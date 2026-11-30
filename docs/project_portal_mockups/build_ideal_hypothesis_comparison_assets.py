@@ -10,8 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "docs/project_portal_mockups/hybrid_site"
-KO_SOURCE = ROOT / "tick_profit_hypotheses_H01-H09.md"
-EN_SOURCE = ROOT / "tick_profit_hypotheses_H01-H09_EN.md"
+KO_SOURCE = ROOT / "docs/research/tick_profit_hypotheses_H01-H09.md"
+EN_SOURCE = ROOT / "docs/research/tick_profit_hypotheses_H01-H09_EN.md"
 REPORT_SOURCE = SITE / "generation-agent-input-mode-report.json"
 GENERATED_SOURCES = [
     (
@@ -241,8 +241,8 @@ def main() -> None:
             },
         ],
         "sources": [
-            {"label": "한국어 이상 가설 원문", "path": "tick_profit_hypotheses_H01-H09.md", "sha256": sha256(KO_SOURCE), "staged_path": ko_copy.name},
-            {"label": "English ideal hypotheses original", "path": "tick_profit_hypotheses_H01-H09_EN.md", "sha256": sha256(EN_SOURCE), "staged_path": en_copy.name},
+            {"label": "한국어 이상 가설 원문", "path": "docs/research/tick_profit_hypotheses_H01-H09.md", "sha256": sha256(KO_SOURCE), "staged_path": ko_copy.name},
+            {"label": "English ideal hypotheses original", "path": "docs/research/tick_profit_hypotheses_H01-H09_EN.md", "sha256": sha256(EN_SOURCE), "staged_path": en_copy.name},
             {"label": "현재 978개 가설 집계", "path": "docs/project_portal_mockups/hybrid_site/generation-agent-input-mode-report.json", "sha256": sha256(REPORT_SOURCE)},
             {"label": "현재 생성 가설 대표 원문", "path": "iterations/generation_agent_input_comparison_clean_safe_20260316_20260320_v1/runs/feature_profile/MK01/all_dates/repeat_01/hypothesis_proposals.json"},
             {"label": "수익 경로 대표 원문", "path": "iterations/generation_agent_input_comparison_clean_safe_20260316_20260320_v1/runs/profit_paths/MK01/all_dates/repeat_01/hypothesis_proposals.json"},
