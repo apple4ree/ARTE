@@ -1,0 +1,315 @@
+{
+  "schema": "framework_artifact.v1",
+  "kind": "research_context",
+  "artifact_id": "c1ebb325d470b1289e75",
+  "created_at": "2026-09-21T12:24:14.166952+00:00",
+  "parents": {},
+  "payload": {
+    "symbols": [
+      "000660",
+      "005930"
+    ],
+    "symbols_by_date": null,
+    "variants_per_hypothesis": null,
+    "stage_symbols": {
+      "discovery": {
+        "symbols": [
+          "005930",
+          "000660"
+        ],
+        "count": 2,
+        "sha256": "c7a1e72906b7d4fb0778179b420e4c9f9a3235e7a94249b1e65bf343405218c9"
+      },
+      "validation": {
+        "symbols": [
+          "005930",
+          "000660"
+        ],
+        "count": 2,
+        "sha256": "c7a1e72906b7d4fb0778179b420e4c9f9a3235e7a94249b1e65bf343405218c9"
+      },
+      "final": {
+        "symbols": [
+          "005930",
+          "000660"
+        ],
+        "count": 2,
+        "sha256": "c7a1e72906b7d4fb0778179b420e4c9f9a3235e7a94249b1e65bf343405218c9"
+      }
+    },
+    "discovery_dates": [
+      "20260316"
+    ],
+    "validation_dates": [
+      "20260317"
+    ],
+    "final_dates": [
+      "20260318"
+    ],
+    "memory": {
+      "path": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/agent_memory.json",
+      "entries": 3,
+      "sha256": "aef1a0a97a69ae0a8c713abe2c5757c3469399a08fb6eedc8638e48a9d01875d",
+      "past_only": false
+    },
+    "market": {
+      "market_id": "KRX",
+      "spec_path": null,
+      "spec_sha256": "146672b6150d3421",
+      "fee_bps": 23.0,
+      "data_root": null,
+      "catalog_sha256": "6edd7782717dd8a5",
+      "observation_profile_id": "universe250_20260326.v1",
+      "observation_profile_sha256": "9c16985cf42fe9af",
+      "workflow_policy_sha256": "df50078f4b03fb92"
+    },
+    "constraints": [
+      "DECISION_TIME_CAUSAL_INPUTS_ONLY",
+      "ACTUAL_BID_ASK_AND_EXPLICIT_23BPS",
+      "DISJOINT_DISCOVERY_VALIDATION_FINAL_DATES",
+      "REFINEMENT_USES_DISCOVERY_ONLY",
+      "FULL_STRATEGY_FROZEN_BEFORE_VALIDATION",
+      "LONG_ONLY",
+      "CANONICAL_ENTRY_AND_EXIT_EXECUTION_FIXED"
+    ],
+    "search_space": "ENTRY_CONDITION_AND_ITS_PARAMETERS_ONLY",
+    "agent": {
+      "model": "gpt-5.6-luna",
+      "effort": "medium",
+      "timeout_seconds": 480
+    },
+    "optimizer": {
+      "name": "OPTUNA",
+      "trials_per_strategy": 24,
+      "spread_floor_bps": [
+        5.0
+      ],
+      "spread_floor_quantiles": [],
+      "spread_floor_ticks": [
+        1.0
+      ],
+      "activity_floor_per_minute": [],
+      "processes": 4,
+      "seed": 1729,
+      "objective": "DISCOVERY_NET_PNL_KRW",
+      "execution_profile": {
+        "schema": "canonical_portfolio_profile.v1",
+        "profile_id": "CANONICAL_PORTFOLIO_TRAILING900_V2",
+        "decision": {
+          "basis": "EVERY_TICK",
+          "interval_seconds": null,
+          "why": "백테스트는 실제로 무엇을 할 수 있었는지를 묻는다. 계속 보다가 조건이 맞고 포지션이 없으면 산다. 간격을 두면 잡을 수 있었던 기회를 버린다",
+          "blocked_while_holding": true,
+          "why_blocked": "포지션을 들고 있는 동안의 신호 틱은 새 결정이 아니다. 그것을 분모에 넣으면 성과가 신호 지속시간에 좌우된다. 겹침 방지는 이것으로 충분하다 — 간격은 필요 없다",
+          "not_the_validation_grid": "검증은 30초 격자로 anchor 를 뽑았다. 그것은 **창이 겹치지 않게 통계를 재려는** 측정 설계지 거래 규칙이 아니다. 백테스트에 그대로 가져오면 기회의 70% 를 이유 없이 버린다"
+        },
+        "entry": {
+          "model": "BEST_QUOTE_QUEUE",
+          "post_price": "BID1",
+          "max_rest_seconds": 10.0,
+          "max_rest_ticks": 100,
+          "timeout_basis": "CLOCK",
+          "timeout_note": "시계가 먼저다. 틱 상한은 안전장치일 뿐 — 둘이 충돌하면 먼저 닿는 쪽에서 끝난다"
+        },
+        "exit": {
+          "model": "BEST_QUOTE_QUEUE",
+          "post_price": "ASK1",
+          "stop_gross_bps": null,
+          "trailing_drawdown_gross_bps": -20.0,
+          "stop_basis": "GROSS",
+          "trailing_mark": "RUNNING_HIGHEST_ASK1_SINCE_ENTRY",
+          "stop_action": "없음. 가격 손절을 걸지 않는다",
+          "trailing_action": "최고 ASK1 대비 -20bps 에서 ASK1 지정가를 건다",
+          "reprice_on_best_ask_change": true,
+          "reprice_action": "기존 ASK1 지정가를 취소하고 새 ASK1에 다시 게시",
+          "limit_rest_seconds": 900.0,
+          "limit_timeout_action": "최대 보유 시간 끝 ASK1 에 매도 지정가를 걸어 300초 따라가다 BID1부터 시장가, 잔여 수량 재시도",
+          "posted_at_entry": false,
+          "why_not_posted_at_entry": "진입 즉시 ASK1 에 걸면 목표 수익이 '그 순간 스프레드' 로 고정된다. 그건 방향 예측 가설이 아니라 스프레드 포획이다. 들고 있다가 가격이 실제로 움직였을 때 나간다",
+          "why_gross": "net 으로 잡으면 BID1 에 사는 순간 이미 -수수료 에서 시작해 여유가 그만큼 줄어든다. 손절선은 가격 이동을 재는 값이다",
+          "stop_vs_trailing": "손절이 없다. 추적 지정가가 최대 보유 시간까지 유지되고, 끝나면 ASK1 을 따라간다",
+          "max_holding_seconds": 900.0,
+          "no_trigger_fallback": "최대 보유 시간 끝 시장가 부분 청산, 잔여 수량 재시도",
+          "why_fallback": "안 팔린 거래를 통계에서 빼면 나쁜 거래만 사라진다",
+          "note": "실제 청산은 최대 900초까지 손절·추적을 기다린다. S30은 Feature Profile의 미래 라벨 창이다",
+          "why_no_stop": "손절 시장가는 BID1 에 던져 스프레드를 내주며 손실을 확정한다. 지정가를 ASK1 에 두고 따라가면 체결 건당 gross 가 올랐다. 끝까지 안 팔린 거래는 최대 보유 시간 끝 시장가가 끝낸다",
+          "lower_follow_seconds": 300.0,
+          "lower_follow_emergency_multiple": null
+        },
+        "queue": {
+          "eligible_trade_volume": "PRICE_FILTERED_OPPOSITE_TRADES",
+          "hold_through": true,
+          "cancel_on_price_change": false,
+          "why_hold_through": "가격이 불리해질 때 주문을 빼면 역선택을 공짜로 피하게 되어 net 이 부풀어 오른다",
+          "order_qty": null,
+          "queue_fraction": 1.0,
+          "unexplained_fill_fraction": 1.0,
+          "price_move_alone_does_not_fill": true,
+          "limits": [
+            "주문 추가·취소·수정이 이 데이터에 없다. 잔량 감소를 체결과 취소로 직접 가를 수 없다",
+            "큐 순번을 관측할 수 없다. 게시 시점 최우선 잔량 뒤에 선다고 가정한다",
+            "정확한 거래소 모사가 아니라 보수적이고 일관된 근사다"
+          ],
+          "order_notional_krw": 1000000.0
+        },
+        "cost": {
+          "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+          "spread_deduction_bps": 0.0,
+          "why": "진입·청산 체결가격이 실제 BID/ASK 에서 나므로 스프레드는 이미 손익에 들어 있다. 또 빼면 두 번 무는 것이다",
+          "explicit_cost_bps": 23.0,
+          "explicit_cost_note": "왕복 수수료·세금. 체결가격에 들어 있지 않은 것만"
+        },
+        "horizon": {
+          "primary_seconds": 30,
+          "note": "성과를 재는 창이다. 청산 규칙이 아니다"
+        },
+        "not_searchable": [
+          "큐 모델",
+          "체결 가정",
+          "비용",
+          "결정 규칙",
+          "진입 주문 정책",
+          "청산 주문 정책",
+          "주문 유지시간",
+          "미설명 잔량 체결 비율",
+          "초기자금",
+          "주문 금액",
+          "정수 수량",
+          "거래 시간"
+        ],
+        "portfolio": {
+          "initial_cash_krw": 10000000.0,
+          "notional_krw": 1000000.0,
+          "equity_fraction": null,
+          "fee_bps": 23.0,
+          "fractional_shares": false,
+          "quantity_rounding": "floor",
+          "max_open_orders": 10,
+          "close_guard": {
+            "entry_cutoff_s": 54900.0,
+            "flatten_start_s": 55020.0,
+            "flatten_market_s": 55140.0
+          }
+        },
+        "objective": {
+          "metric": "net_pnl_krw",
+          "direction": "maximize",
+          "population": "executed_portfolio"
+        },
+        "priority": {
+          "enabled": true,
+          "rule": "같은 틱 신호는 강도순 게시, 자리가 차면 더 약한 대기 주문을 빼고 진입",
+          "score": "계약의 priority_features 를 관측 범위(p1~p99)로 0~1 정규화해 평균",
+          "default_features": [
+            "deep_depth_imbalance_6_10"
+          ]
+        },
+        "session": {
+          "start": "09:00:00",
+          "end_exclusive": "15:20:00",
+          "closing_auction": "excluded",
+          "end_action": "bid_depth_then_carry_remainder",
+          "close_guard": {
+            "entry_cutoff": "15:15:00",
+            "flatten_start": "15:17:00",
+            "flatten_market": "15:19:00",
+            "rule": "entry_cutoff 뒤 새 진입 금지, flatten_start 에 대기 매수를 빼고 보유를 하한 청산(따라가기는 flatten_market 까지), flatten_market 부터 남은 수량을 틱마다 시장가"
+          }
+        },
+        "profile_sha256": "6cdbddaeefe0523d"
+      },
+      "exit_search": {
+        "enabled": false
+      }
+    },
+    "refinement": {
+      "rounds": 0,
+      "max_rounds": 10,
+      "max_proposals_per_branch": 3,
+      "trials_per_strategy": 200,
+      "next_round_min_fills": 30,
+      "populations": [
+        "ALL_DECISIONS",
+        "FILLED_ONLY"
+      ],
+      "parent_improvement_required": false,
+      "decision_floor": null
+    },
+    "runtime_identity": {
+      "git": {
+        "head": "90fbd4f6ef3c0f7eabf97efb35739cb96de974eb",
+        "branch": "refactor/simplify-to-nine",
+        "dirty": true,
+        "status_sha256": "d71f1bdf0a2ca69a7c089a8ec1c0d7893f31e5e2a95a8f5f5a4cd08a1fc59dac"
+      },
+      "python": "3.10.19",
+      "dependencies": {
+        "numpy": "2.2.6",
+        "optuna": "4.8.0",
+        "pandas": "2.3.3",
+        "pyarrow": "23.0.1"
+      },
+      "source_files": {
+        "framework/FeatureProfile/ExtractLabel/__init__.py": "9be76df9660b7843290822e2112c06dabcffd68415c6d9ccdbd4fa8472d1ba38",
+        "framework/FeatureProfile/ExtractLabel/extract.py": "bf94d55c5a7ff4124ed769609841eb09a4d7fddffedfca56d21ef4519099f89d",
+        "framework/FeatureProfile/ExtractLabel/quality.py": "75e994f9bcba6ce117f92d9c2744674b53f3105009cf927a42eb9da5e66a0de7",
+        "framework/__init__.py": "6df7c8b2c9950024e02faa8d602cd0b8b5017c952c40606cd806b53ad1fe2906",
+        "framework/__main__.py": "82a13ea390f92ac62a5ef09a8a4f6db1b192761811bc5105fdf7edb569ea8259",
+        "framework/market.py": "3554db628431fe05459d194189d3c15de286fad632679788ddd4e9f2aa248b9c",
+        "framework/memory.py": "c78dca88f397415164592f8a4c041b0d46da24bcc96b0811ef5457cf208966c9",
+        "framework/agents/__init__.py": "ed8fae053647a273000ad46960a88ab4afdc361942bc1364f4771543b5f59eba",
+        "framework/agents/loss_ledger.py": "b6913efc56b34cb1993d4e053ac2931beeb677b56e64be6a91057febda6779f6",
+        "framework/agents/price_path.py": "343bcf6baa870c1d78234060acb825ae2b4e92745ee880fe0a0f2613d557c3e3",
+        "framework/agents/refinement.py": "ddf243284632f3bdec470042f8b16b76e9f08a111896e539f8017c983c316e42",
+        "framework/agents/runtime.py": "bbf911329b8af2235c2465b6f32c09438d4e80a0b60207d84ab652826affdd10",
+        "framework/calibration.py": "496b0a80d9f4832471a1c39d17b78661d576c0a33a8396d59fa928706abc2fda",
+        "framework/canonical.py": "f5dbb7a5ad0d5f90d5e6a34990e8f7be4b654f92c771ff8f3eb99d550f93e52e",
+        "framework/capability.py": "1bd81cd59dc80c865dafb28eaa3a7aa2b09379d7ab0b11babf996ca4be3af597",
+        "framework/catalog.py": "19f41adb1a15dde6e4221b436e10246e7b7c5efa44c1bd091d94eeedf2e3f917",
+        "framework/config.py": "ffb5c8e73bdd082c3cc9e89e0d2e8cd57d947bac5f9d8bb238052632a49a0ea1",
+        "framework/contract.py": "071db0436d9befbbb462aa002951f90eb7ec57c81768a0d33216006690dd8eae",
+        "framework/contracts/__init__.py": "d122c1a632040d4959ec077e2f2139072b02a25234dff1a27ae323c7a0bc2354",
+        "framework/contracts/artifacts.py": "58484e7e2c4264bbc4bf7c6ec7fe372ba45e5e7984ecfa71ba452fc67e12538d",
+        "framework/data.py": "ccce560af6f160fddcd81f1fded2ae567a712fc67ce6777f1790f10709d919f1",
+        "framework/diagnose.py": "8d47e3d2d13450610569e64cd8719d01a7deef864fef6092aa75f1197856bf2f",
+        "framework/evidence.py": "2807a2884d84f8b7e641d0ad2ffb38ae9ac9b3025fe6c5db4a93060a88c14d12",
+        "framework/executable.py": "37679500dfde8798303377c8ad44749f7fc54d3615bf7bf56c9b8b92fcbf08a8",
+        "framework/execution_profile.py": "c1d8aaaf697feb18db646010898eece1e38b1e5da689ddc4cfc1a71873ae2431",
+        "framework/portfolio.py": "1ed8d4643e59eeb50f874b68d51322cb72de67f7b0cd2dbe17e719a7375b96e5",
+        "framework/exits.py": "b95d36c0bee51bc827b26fd2e535a16006132b88bb847d47b9834852612673b9",
+        "framework/featureprofile.py": "060f9f4f2d6f1a9db7598f19ef946bfcee2722f6b2c2210ad9337b917681827c",
+        "framework/fill.py": "c2b1452aa3d89cc98fd82ee6130a845a029bc38326e930bf4354d061c55f93c9",
+        "framework/hypothesis.py": "3a4a4e447cbe988c044ffd080bba738bb2802c2fe0bfac4238ce0a360c98d3f1",
+        "framework/implementation.py": "958a8abee2513127f06d888cce49eaf6d0059922c1a0e3b450e71467dd2298d1",
+        "framework/joint.py": "5960f535beb6eb5066ea7cfbc4004cbd10459184c7d354cdc3c1ac83d711fc33",
+        "framework/ledger.py": "1d58ea0189950502bd3189d7e9bdeac66b51de42e428121c96f5b0377f0e24a3",
+        "framework/mechanism_graph.py": "feb785fe747ece30cb5d231f37e8c0145550dcb256c8c47b71bdd222bae1891a",
+        "framework/metrics.py": "39fa6af51d0c7dd030fb636b7ec23e92cc8ddfc487aceab4411304620798fc8f",
+        "framework/modules/__init__.py": "24ff52497d3cd8c9a6917605feaa55345ab44060da20422f5b056aa1a97f2bf5",
+        "framework/modules/backtest.py": "0990e735a373ef08bc7a08d73e3a10a0ff48f0727402dd3841efc0acde8a3cdb",
+        "framework/modules/common_stock_cache.py": "4e62000eca59d83ee16181d96c5fffbea87fc842f76d4e9a1e60685ee0e8d0a2",
+        "framework/modules/discovery_loss.py": "6709641b93f0e9b176f11222ba8cf7616d01d1bff02f7efbdee02fac004d0fc3",
+        "framework/modules/evidence.py": "ccec7ed37a0509a5f1ea8dc14d992a2c3d0b068070d0eed214223f01e9c68d3e",
+        "framework/modules/evidence_cache.py": "97605836f90b7d2bc7f2782d10352d890c7996cddd6399fded1238b3a5afd046",
+        "framework/modules/execution_anchor.py": "7fb7f64cfe89d68270dc36c03f0442f703b92b95149619131574dcc2e173fd95",
+        "framework/modules/profile.py": "3c33dcc4bb70c3cd34ba5351e50a61287e7b37e43351a3aa530bf4111e2d7377",
+        "framework/modules/refinement.py": "a0b229d0ea09cf704f1438417bddc64a9678a53b605ae2cf0baa600a161a5ef8",
+        "framework/outcome.py": "79c03741716527e12bbdf49d1d69d084c6887ba97ad40a2999dfba953bb5ec2c",
+        "framework/path_alignment.py": "273f5d71e980e6878e3f6f8e3c0eae1a01c549aaf02aff8bba3038d93f668f81",
+        "framework/profit.py": "1f3b94ff192ad07c4139e5209c4dd0d671687718c850ff2b58373a951352caf4",
+        "framework/profit_target.py": "07989d7af6bc9ae35560429a6ad75a9f4783a2d45f33ef4acd75dbcccb3b43dc",
+        "framework/sample_condition.py": "112bb9ba0fa03725a88be761b474f76171bc1cb4b68f93734d1bf8f18282c102",
+        "framework/stages/__init__.py": "faf4a50f1c6ee2a511bea619da38d5c0027a3740e79cbc6f617b5fba48c4f4df",
+        "framework/stages/evidence_stage.py": "955d5e3e35721d89edc231119237beecf0dd41ebb79e177a2ff5fc09774debe4",
+        "framework/universe.py": "63c1bdf625e02f61eb42908b8235688975a4464e615036157ae3fea760bafc8a",
+        "framework/workflows/__init__.py": "c4b0a3595a5a460a42c7d5f4a1e74521c467bbe9ed9c165350ac8e920e063f1c",
+        "framework/workflows/free_research.py": "c519730b720bfc3de178843d73394e433430c74b12100afcc59da3ea250ab103",
+        "framework/workflows/free_research_campaign.py": "c7edde7bc4008ca35ebad4553f853e873c781e15b6b990978aff05280923d338",
+        "framework/workflows/oos2.py": "2f7715c9082bf7c262ce58b972a478e448f63adb63eb0f7a98977b141c9ba4e9"
+      },
+      "framework_code_sha256": "bb2a0ac5be982b5470334327825f89b3606a7739c76c14dc2dff6f8d920a92fe",
+      "canonical_profile_id": "CANONICAL_PORTFOLIO_V1",
+      "canonical_profile_sha256": "34acb83432b8a57f"
+    }
+  }
+}

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="미래 가격 장면을 찾는 기존 Feature Profile과 주문·체결·보유 경로를 분리해 기록하는 보완 연구를 비교합니다.">
+  <title>Feature Profile · 주문·체결 경로 보완 연구 · KRX Portal</title>
+  <link rel="stylesheet" href="style.css?v=20260824-calendar-v2">
+  <link rel="stylesheet" href="portal-sidebar-nav.css?v=20260813-nav1">
+  <link rel="stylesheet" href="feature-profile-execution-path-research.css?v=20260824-v1">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body data-page="feature-profile-execution-path-research">
+  <div class="app">
+    <aside class="sidebar" id="siteNav" aria-label="포털 탐색">
+      <div class="brand"><a href="index.html">KRX Portal <small>w Damilab</small></a></div>
+      <div class="dday"><span>Feature Profile 보완 연구</span></div>
+      <a class="leaf" href="index.html">홈</a>
+      <a class="leaf" href="meetings.html">미팅 페이지</a>
+      <a class="leaf active" href="research.html">연구 페이지</a>
+    </aside>
+    <button class="nav-scrim" type="button" aria-label="탐색 닫기"></button>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="menu" type="button" aria-controls="siteNav" aria-expanded="false">☰</button>
+        <a class="topbrand" href="index.html">KRX Portal</a>
+      </header>
+
+      <main class="content fep-page">
+        <nav class="fep-crumbs" aria-label="현재 위치"><a href="research.html">연구 페이지</a><span>/</span><span>Feature Profile · 주문·체결 경로 보완 연구</span></nav>
+
+        <header class="fep-hero">
+          <div>
+            <span class="fep-kicker">RESEARCH DESIGN · DISCOVERY → EXECUTION PATH</span>
+            <h1>좋았던 가격 장면이<br><em>거래 가능한 진입</em>은 아니다</h1>
+            <p>현재 Feature Profile은 미래 가격 기회가 있었던 장면을 찾아, 그 직전 시장 상태를 비교하는 발견 도구다. 보완 연구는 그 장면을 주문 대기·체결·보유·청산의 시간 순서로 다시 기록해, 어느 지점에서 거래가 무너지는지 분리하려 한다.</p>
+          </div>
+          <div class="fep-hero-cards" aria-label="핵심 결론">
+            <article><span>현재 Profile</span><b>가격 기회 발견</b><small>미래 최고 ASK1과 BID1의 비용 후 차이</small></article>
+            <article><span>보완 Profile</span><b>거래 경로 분해</b><small>주문 → 체결 → 보유 → 청산</small></article>
+            <article class="boundary"><span>바뀌지 않는 원칙</span><b>미래 feature는 진입에 금지</b><small>각 상태에서는 그때 이미 보인 값만 사용</small></article>
+          </div>
+        </header>
+
+        <aside class="fep-boundary">
+          <b>이 페이지의 범위</b>
+          <p>보완 Profile은 현재 제안된 연구 설계다. 아직 정본 framework의 수익 알고리즘이나 OOS 성과가 아니다. 기존 `PROFIT` label도 실제 체결 증명이 아니라, 미래 가격 기회를 표시한 discovery label로 남는다.</p>
+        </aside>
+
+        <nav class="fep-index" aria-label="페이지 목차">
+          <a href="#example"><span>01</span>한 장면의 차이</a>
+          <a href="#compare"><span>02</span>두 Profile 비교</a>
+          <a href="#states"><span>03</span>상태별 기록</a>
+          <a href="#questions"><span>04</span>연구 질문</a>
+        </nav>
+
+        <section class="fep-section" id="example">
+          <header class="fep-section-head"><span>01 · ONE PRICE SCENE</span><div><h2>같은 “수익 장면”도 실제 거래는 세 갈래로 갈린다</h2><p>아래 숫자는 구조를 보여주는 예시다. 핵심은 +12bp라는 미래 label 하나가 주문 체결과 실제 순손익을 보장하지 않는다는 점이다.</p></div></header>
+
+          <div class="fep-scene">
+            <article class="fep-anchor">
+              <span>현재 Feature Profile의 anchor</span>
+              <div class="fep-price-line"><b>10:00</b><i></i><strong>BID1 100.00</strong></div>
+              <div class="fep-price-line future"><b>미래</b><i></i><strong>최고 ASK1 100.35</strong></div>
+              <code>gross +35bp − 비용 23bp = net +12bp</code>
+              <p><b>PROFIT label.</b> “이 시점에서 본 미래 가격 경로에는 비용 후 기회가 있었다”는 뜻.</p>
+            </article>
+            <div class="fep-branch-grid">
+              <article class="no-fill"><span>경로 A · 미체결</span><h3>가격이 먼저 올라감</h3><p>100.00 BID 지정가는 체결되지 않는다. label에는 좋은 가격 기회지만 거래는 발생하지 않는다.</p><b>실제 순손익: 0bp</b></article>
+              <article class="adverse"><span>경로 B · 늦은 체결</span><h3>매도가 이어진 뒤 체결</h3><p>주문은 체결됐지만, 그 순간은 계속된 매도 압력에 선택된 순간일 수 있다. 미래 최고 ASK가 체결 전이었을 수도 있다.</p><b>실제 순손익: 음수 가능</b></article>
+              <article class="capture"><span>경로 C · 체결 후 반등</span><h3>고점 포착도 별도 문제</h3><p>반등이 와도 알고리즘은 최고 ASK를 미리 알 수 없다. 정해진 청산 규칙과 청산 체결이 남는다.</p><b>실제 순손익: 별도 검증</b></article>
+            </div>
+          </div>
+        </section>
+
+        <section class="fep-section" id="compare">
+          <header class="fep-section-head"><span>02 · WHAT CHANGES</span><div><h2>Feature 수를 마구 늘리는 일이 아니다</h2><p>같은 사건 ID를 유지하되, 값이 관측된 시점과 허용된 행동을 분리한다. 미래 정보를 더 많이 넣는 것이 아니라, 이미 발생한 주문·체결 사건을 한 덩어리로 뭉개지 않는 방식이다.</p></div></header>
+
+          <div class="fep-compare-grid">
+            <article class="fep-compare old">
+              <header><span>현재 Feature Profile</span><h3>anchor 주변의 발견용 비교</h3></header>
+              <dl>
+                <div><dt>입력</dt><dd>anchor 시점과 이전의 호가·flow feature</dd></div>
+                <div><dt>정답</dt><dd>미래 최고 ASK1 기준의 `best_ask_net_bps`</dd></div>
+                <div><dt>체결 정보</dt><dd>queue 결과를 보조 진단으로 부착</dd></div>
+                <div><dt>잘 답하는 질문</dt><dd>“나중에 가격 기회가 있었던 장면은 어떤 모습인가?”</dd></div>
+              </dl>
+            </article>
+            <article class="fep-compare new">
+              <header><span>보완할 Feature Profile</span><h3>사건 하나의 실행 경로</h3></header>
+              <dl>
+                <div><dt>입력</dt><dd>각 상태에서 이미 관측된 feature와 상태 전이</dd></div>
+                <div><dt>정답</dt><dd>체결 여부, 체결 뒤 adverse path, 비용 후 청산 결과</dd></div>
+                <div><dt>체결 정보</dt><dd>보조 열이 아니라 `PENDING → FILLED` 전이 자체</dd></div>
+                <div><dt>잘 답하는 질문</dt><dd>“이 주문을 유지·취소·청산해도 되는가?”</dd></div>
+              </dl>
+            </article>
+          </div>
+
+          <div class="fep-not-replacement"><b>관계</b><span>현재 Profile은 후보 장면을 찾는 데 계속 쓴다.</span><i>→</i><span>보완 Profile은 그 후보가 실제 주문으로 바뀌는 중 어디서 실패하는지 연구한다.</span></div>
+        </section>
+
+        <section class="fep-section" id="states">
+          <header class="fep-section-head"><span>03 · STATE-BY-STATE PROFILE</span><div><h2>한 사건을 네 시점으로 나눠 기록한다</h2><p>각 행에는 `available_at`과 `allowed_action`이 함께 있어야 한다. 따라서 체결 뒤에 본 feature가 과거 진입 조건으로 섞이지 않는다.</p></div></header>
+
+          <div class="fep-state-flow" aria-label="주문과 체결의 상태별 Feature Profile">
+            <article class="decision">
+              <div><span>① DECISION</span><b>진입 판단</b></div>
+              <p>anchor 이전·현재의 spread, order flow, depth, 가격 반응</p>
+              <small>가능한 행동: 진입 / 미진입</small>
+              <em>미래 최고 ASK · 체결 뒤 값은 사용 금지</em>
+            </article>
+            <i>→</i>
+            <article class="pending">
+              <div><span>② PENDING</span><b>주문 대기</b></div>
+              <p>queue 감소, 주문 뒤 가격 반응, 계속된 매도, 대기 시간</p>
+              <small>가능한 행동: 유지 / 취소</small>
+              <em>아직 미체결이면 손익을 붙이지 않음</em>
+            </article>
+            <i>→</i>
+            <article class="filled">
+              <div><span>③ FILLED</span><b>체결 직후·보유</b></div>
+              <p>체결 뒤 flow, microprice, spread, adverse move, 보유 시간</p>
+              <small>가능한 행동: 보유 / 청산</small>
+              <em>이 값으로 과거 진입을 다시 고르지 않음</em>
+            </article>
+            <i>→</i>
+            <article class="closed">
+              <div><span>④ CLOSED</span><b>청산 결과</b></div>
+              <p>실제 exit 가능 가격, 비용 후 net PnL, 미실현·미체결 상태</p>
+              <small>가능한 행동: 없음 · 연구 label</small>
+              <em>다음 후보의 가설 검증에만 사용</em>
+            </article>
+          </div>
+
+          <div class="fep-rule-grid">
+            <article><span>시간 경계</span><b>상태가 바뀐 뒤에만 새 feature를 기록</b><p>예: `FILLED` feature는 fill timestamp 이후에만 시작한다.</p></article>
+            <article><span>행동 경계</span><b>각 feature에는 허용 행동을 하나만 연결</b><p>체결 뒤 관측은 취소가 아니라 청산 규칙의 근거다.</p></article>
+            <article><span>결과 경계</span><b>최종 PnL은 마지막 연구 label</b><p>진입 feature의 정답으로 역류시키지 않고 경로별로 비교한다.</p></article>
+          </div>
+        </section>
+
+        <section class="fep-section" id="questions">
+          <header class="fep-section-head"><span>04 · RESEARCH QUESTIONS</span><div><h2>새 Profile이 답하려는 것은 세 가지</h2><p>“어떤 feature가 수익인가?”라는 한 질문을, 실제 거래 순서에 맞는 세 질문으로 쪼갠다.</p></div></header>
+          <div class="fep-question-grid">
+            <article><span>Q1 · 진입</span><h3>반등 직전과 계속 하락 직전을 구분할 수 있나?</h3><p>기존의 가격 기회 label과 진입 전 feature를 비교한다. 이 단계에서는 아직 체결 뒤 자료를 쓰지 않는다.</p></article>
+            <article><span>Q2 · 주문 대기</span><h3>어떤 미체결 주문은 취소해야 하나?</h3><p>신호 뒤 queue와 매도 압력이 악화될 때, 기다리는 것이 불리한지 본다. 목표는 시도 수 감소가 아니라 불리한 체결 감소다.</p></article>
+            <article><span>Q3 · 체결 뒤</span><h3>체결은 반등의 시작인가, 매도 지속의 결과인가?</h3><p>fill 직후 흐름과 가격 경로를 분리해, 보유·청산 규칙이 비용 후 손익을 남길 수 있는지 본다.</p></article>
+          </div>
+          <aside class="fep-conclusion"><b>핵심 가설</b><p>현재 병목은 수수료를 빼지 않은 label이 아니라, <strong>미래 가격 기회</strong>를 <strong>주문이 체결된 뒤에도 남는 거래 기회</strong>로 바꾸는 경로가 비어 있는 데 있다.</p></aside>
+        </section>
+
+        <footer class="fep-footer"><span>근거 범위</span><code>framework/modules/profile.py · framework/evidence.py · 2026-08 Sandbox 주문·체결 진단</code><a href="feature-profile-quality-profit-paths.html">기존 Feature Profile 보기 →</a><a href="research.html">연구 페이지 목록 →</a></footer>
+      </main>
+    </div>
+  </div>
+  <script src="portal.js?v=20260803-weekly-v3"></script>
+</body>
+</html>

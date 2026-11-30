@@ -1,0 +1,161 @@
+% NAACL 2027 Industry Track. 결과 숫자 출처 (ChatReport/15_llm_lob/):
+%   감사 1~3 = test_0c061d804279b58d/{a,ext,new}_*.csv (사전등록 3bbfa79, c963c50, 95e2ea9)
+%   조종 4~7 = control_test, steer_test2, heldout_test3, panel_test5 (사전등록 2696c53, 1deebfa, 387be5d, d7fd524)
+%   에이전트 예측 8 = agent_test (사전등록 ad5a1ea, GPT 쪽), 발굴 = agent/, agent/big/, standard/
+%   시나리오 9 = writer_test (d529bf0, 이탈 deviation_cv_shuffle.md), 10 = texture_test (ffbaebc), 11 = novelty (4e843fe, 이탈 deviation_column_name.md)
+%   12 = novel_test (829d45f), 13 = novel_render (69762b5), 14 = robust_test (prereg llm_lob_robust_20261024, 이탈 deviation_qwen_throughput.md), 15 = final_test (f6ff6d3, audit_scope.md)
+%   레드팀 보조 (탐색) = redteam/, compare_dev/
+%   발굴: writer/, writer2/, texture/, texture2/, texture3/, writer3/, writer4/, writer5/, renderer/, coupling/, skeleton/, checks/, usecase/, usecase2/
+% 원고 규칙: em-dash 와 세미콜론을 쓰지 않는다. 검사: grep -nE -- '---|;' main.tex (주석 줄 제외)
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\newcommand{\pending}[1]{\textcolor{red}{[#1]}}
+
+\title{Let the LLM Write Constraints, Not Order Books:\\Limit Order Book Scenarios That History Lacks}
+
+\author{Anonymous}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A natural-language request can specify a market scenario that a finite historical library does not contain. We study how an LLM can generate such scenarios as one-second aggregate order book snapshots. The LLM translates a request into constraints on ten-second segments, and a masked-condition renderer trained on real data fills the unspecified values. In a registered test with new requests and starts on previously used NASDAQ test days, generated paths succeed in absent request--stock--checklist cells at a rate of 30.6\% averaged over the three checklist writers, or 25.6\% pooled over cells. Retrieval steering has no successes, while strict path success under all three checklists is 4.7\%. The paths are harder to distinguish from real data than the earlier full-path pipeline, which uses a different renderer and candidate budget, while stitched real data has lower discriminator scores with folds grouped by start. Gains concentrate in a few requests. On a second request set, GPT and Claude constraint writers achieve 20.3\% and 26.6\% macro success against 5.2\% for keyword rules, with the renderer fixed. Eighteen registered studies and exploratory diagnostics document why direct numeric writing fails, what the language model contributes, and the validation still needed for execution testing with aggregate scenarios.
+\end{abstract}
+
+\section{Introduction}
+
+Execution algorithms and risk checks need market scenarios beyond those available in a short historical sample. A request such as ``calm for forty seconds, then a sell-off'' is easy to state, but turning it into plausible prices, trades and depth requires both language interpretation and market structure. Trained order book generators need order-level data \citep{nagy2023generative,li2025mars,berti2025trades,wheeler2024marketgpt}, statistical simulators need calibration \citep{huang2015queue}, and resampling depends on the available history \citep{giegrich2024knn}.
+
+We separate request interpretation from numeric generation (Figure~\ref{fig:pipeline}). An LLM translates the request into a sparse set of time-indexed constraints in market units. A renderer trained on real seconds fills the remaining values. Its output is a sixty-second sequence of best quotes, aggregate depth and trade volume. These are aggregate snapshots for scenario construction, not an order-event simulator. They have no queue positions or response to the tested system's own orders.
+
+This division follows a sequence of failures. Without retrieved examples, direct LLM-written paths satisfy book rules but move only 12 to 21\% of the realized amount. An agent with access to neighboring real moments restores the movement scale, yet does not detectably improve on sampling their statistics. Scenario writing can meet requests that no minute in our data meets, but the paths look synthetic. Borrowing real texture either loses these combinations or breaks the timing between price, volume and depth. Sparse constraints leave the renderer free to supply timing that the request does not specify.
+
+Our contributions are:
+\begin{itemize}
+\item A constraint-and-render design for translating natural-language requests into aggregate market scenarios, with comparisons that hold the renderer fixed to isolate the constraint writer.
+\item An empirical account of its trade-off: better checklist satisfaction than retrieval steering and better discriminator scores than an earlier full-path pipeline with a different renderer and candidate budget, with limited strict success and higher discriminator scores than stitched real data.
+\item A documented audit of direct writing and agentic alternatives, including the dependence of scenario scores on the checklist writer and the limits of downstream risk diagnostics.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth,height=1.85in,keepaspectratio]{fig_pipeline.pdf}
+\caption{Constraint-and-render generation. The LLM reads the request, current book and real-data ranges, then constrains selected ten-second segment statistics. Unspecified items are masked. A renderer trained on real seconds draws 64 guided candidates, and distance on the constrained items selects one sixty-second aggregate path. The example uses request \texttt{gemma901}, the first request of the seventeenth registration, with NVDA at the first start. Values apply separately to each ten-second block. The constraints illustrate the process and are not a success claim. Model-written checklists and discriminators evaluate the output separately.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Constraint-and-Render Method}
+\label{sec:method}
+
+\paragraph{Representation.} Each second contains the best bid and ask, summed five-level depth on each side, and buyer- and seller-initiated volume. The renderer uses six tokens per second: price change, spread, buys, sells, depth change and imbalance. Its causal transformer has six layers and width 256. Binned tokens are decoded by sampling a real value from the selected bin. The current book and ten-second segment summaries condition generation. The decoder enforces positive spreads, nonnegative volume, positive aggregate depth and bounded imbalance. These limited structural constraints do not enforce order-event consistency or queue dynamics.
+
+\paragraph{Constraint writer.} In one call, the LLM sees the request, the current book and the stock's real 1--99\% ranges. It returns constraints over six ten-second segments and nine summary items, including the share of seconds with a trade, in units such as ticks or multiples of typical volume. It leaves unrelated items unspecified. Figures~\ref{fig:pipeline} and~\ref{fig:rendered_example} show the conditions and generated output for a fixed request.
+
+\paragraph{Masked renderer and selection.} We train the renderer on real summaries with randomly masked items. The masking rate varies per example, and all items are hidden in 10\% of examples. At generation only the requested items are visible. Classifier-free guidance \citep{ho2022classifier} of strength 2 compares this input with the fully masked input. We generate 64 candidates and select the one closest on the constrained items. A development version without trade share and with 16 candidates lost most absent-scenario solutions. We selected the item, guidance and candidate count on development data scored by a panel that included GPT.
+
+Figure~\ref{fig:rendered_example} follows the same request and cached constraints as Figure~\ref{fig:pipeline} through generation. The fixed example does not meet every item under any of the three checklists.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_rendered_example.pdf}
+\caption{Illustrative regeneration for \texttt{gemma901} and the pipeline's NVDA start, using stored constraints, original weights, 64 candidates and seed 0. Blue shows generated mid-price changes and trade-volume shares. Grey is the observed continuation, not a request target. Batching differs from the registered run, so this is not its scored path. This preselected example meets 0.50, 0.20 and 0.60 of Gemma, Qwen and Claude checklist items, respectively, with no full completion.}
+\label{fig:rendered_example}
+\end{figure}
+
+\paragraph{Comparators.} The \emph{agent writer} writes every second with tools that report typical stock values and summarize drafts. \emph{Retrieval steering} lets an LLM set segment targets and stitches the nearest real ten-second pieces. A \emph{path with renderer} first asks the agent writer for a full path, then redraws it using its full summary. This comparator uses an earlier renderer and 16 candidates, so its primary comparison also changes the writing procedure, renderer, guidance and candidate count. Exploratory controls below feed full summaries to the same masked renderer with the same 64-candidate budget. The writer comparison fixes the masked renderer and varies only the constraint writer: GPT, Claude, Qwen~3.5~9B or keyword rules committed before the new requests were generated.
+
+\section{Evaluation Setup}
+
+\paragraph{Data and models.} We use NASDAQ (XNAS) five-level data with trade direction, sampled each second, for NVDA, MSFT, AAPL, AMZN, GOOGL and TSLA. Five days (Aug 17 to 21, 2026) form the library, five later days are for development, and ten days (Aug 31 to Sep 14) are the test set. Development days exist only for NVDA and MSFT. We query \texttt{gpt-5.6-luna} through the Codex SDK and \texttt{claude-opus-5-5} through Claude Code at high reasoning effort, and Qwen~3.8~27B and 3.5~9B locally. Gemma~4~31B supplies unseen requests and a checklist from the sixth registration, with further checklists from Qwen~3.8 and Claude. A checklist specifies conditions on segment statistics, such as a high--low range below 0.3 typical moves.
+
+\paragraph{Scenario success.} We report the share of checklist items met and whether every item is met. A request--stock--checklist cell is \emph{absent from our data} if no real minute, scanned every five seconds over that stock's 15 to 20 days, meets every item. A generated path \emph{solves} that cell when it does. \emph{Macro success} averages the generated-path success rates within absent cells over the three checklist writers. \emph{Pooled success} averages each absent cell's path success rate, giving cells equal weight. These rates measure successful generated paths, not the fraction of distinct cells with any successful path. \emph{Strict success} requires all three checklists on paths whose request--stock pair is absent under each. Absence is relative to this sample and these checklists, and does not establish economic feasibility or novelty in the market.
+
+\paragraph{Discriminator realism.} A classifier two-sample test \citep{lopezpaz2017revisiting} measures distinguishability from real test-day minutes, with AUC 0.5 indicating chance classification. The local convolutional discriminator uses ten-second slices with levels removed. Whole-minute and content discriminators also judge full sixty-second series and segment statistics. Each discriminator is trained separately per method at equal path counts. The fifteenth registration's primary discriminator comparisons use random path folds. We also report exploratory folds grouped by start because 24 requests share a start. AUC measures these classifiers' discrimination, not validity for trading.
+
+\paragraph{Study sequence and reuse.} Eighteen registrations fixed hypotheses, data, code checksums and decision rules before their scores were computed. Tests use exact sign-flip tests over days or requests, or request-cluster bootstraps, with Holm correction. ``Detected'' refers to these tests. The fifteenth registration uses 24 new requests, checklists and starts, and the seventeenth uses another new set. They reuse the same ten test days. Registrations nine to fourteen also reuse requests and were designed after earlier test results, so the days partly served as validation by the twelfth. Some exploratory diagnostics and two pre-freeze code checks saw test-day realism numbers. The final comparisons therefore test new requests and starts, not untouched market days. Appendix~\ref{app:design} describes the retained evidence and the accompanying study records.
+
+\section{Results}
+
+\input{tables}
+
+\paragraph{Final system.} The fifteenth registration compares 576 paths per method from 24 new requests and 24 new starts (Table~\ref{tab:final}, Figure~\ref{fig:tradeoff}). The masked renderer with GPT constraints achieves generated-path success of 30.6\% under macro averaging, 25.6\% pooled over absent cells, and 7 of 148 paths (4.7\%) under the strict definition. Macro rates are 32.7\%, 8.5\% and 50.5\% for Gemma, Qwen and Claude checklists. Retrieval steering solves none, with a pooled difference of $+$26 points [13, 38] (detected). The rendered full path achieves 16.9\% macro success. Separately, the registered non-inferiority test uses the pooled difference and meets its criterion (Appendix Table~\ref{tab:prereg3}). Checklist items met rise from 0.42 for steering to 0.75. A descriptive reanalysis finds at least one success across four starts in 81 of 208 absent cells (38.9\%), from 432 total cells, covering 12 of the 21 requests with absent cells (24 requests total), a coverage measure distinct from path success (Appendix Table~\ref{tab:coverage}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_tradeoff.pdf}
+\caption{Fifteenth registration: macro generated-path success in absent cells against local and whole-minute discriminator AUC with exploratory folds grouped by start. Lower AUC means harder to distinguish from real minutes (grey line). Constraints score below the rendered full path and above steering. Registered random-fold scores appear in Appendix Table~\ref{tab:final_random}.}
+\label{fig:tradeoff}
+\end{figure}
+
+\paragraph{Request dependence.} Half of the paths solving at least one absent cell come from three requests asking for trading without price moves. Removing them reduces macro success to 16.6\%, close to 15.3\% for the rendered full path. On the seventeenth registration's new request set, the same GPT design solves 20.3\%. The overall rate therefore depends on the requests and the checklist writer, and the fifteenth registration's 30.6\% should not be read as a general success rate.
+
+\paragraph{Discriminator scores and controls.} With exploratory folds grouped by start (Table~\ref{tab:final}), local, whole-minute and content AUCs are 0.83, 0.90 and 0.75, against 0.93, 0.98 and 0.94 for the rendered full path and 0.76, 0.81 and 0.67 for steering. The method is easier to detect than steering on all three by 0.07 to 0.09. Its solved absent scenarios are easiest to detect (0.94, 0.93 and 0.88). Registered random-fold scores are 0.85, 0.90 and 0.75 against 0.94, 0.98 and 0.94 for the rendered full path (all differences detected), while only the worse whole-minute score versus steering is detected after correction (Appendix Table~\ref{tab:final_random}). The primary path comparator uses a different renderer and fewer candidates. In exploratory controls, feeding full written summaries to the same masked renderer with identical guidance and 64 candidates still gives AUCs of 0.96, 0.98 and 0.94. Steering summaries yield no absent-cell solutions (Appendix Table~\ref{tab:checks}). The same-renderer control retains the score difference, but also changes the writing procedure and cannot isolate sparsity alone.
+
+\paragraph{Constraint writers.} With the renderer fixed, GPT and Claude have macro success of 20.3\% and 26.6\%, against 5.2\% for keyword rules (Table~\ref{tab:writers}). The registered pooled differences are $+$15.2 and $+$21.3 points (detected, Appendix Table~\ref{tab:prereg3}). They meet 0.70 and 0.78 of checklist items against 0.58. Qwen~3.5~9B writes more constraints (33 per path against 28 and 30), meets fewer items than rules (0.49, detected), and solves 3.3\%, although it covers more distinct absent cells than rules (28 against 19). Claude also writes one checklist. It leads GPT under Gemma's checklist but trails under Qwen's, and an exploratory, unadjusted GPT--Claude comparison is inconclusive. Local AUC remains 0.81 to 0.85 across writers and whole-minute AUC 0.90 to 0.91. The keyword rules leave only one of 24 requests unconstrained, so their gap is not a widespread failure to match any keyword. These comparisons support language interpretation as a useful component relative to the tested rules and small model, with rankings dependent on the success measure.
+
+\paragraph{Evaluator and request sensitivity (exploratory).} Rescoring the existing seventeenth-registration outcomes with the same Gemma--Qwen panel for every writer, excluding Claude's checklist, gives macro success of 5.6\% for rules, 3.7\% for Qwen, 16.9\% for GPT and 20.9\% for Claude (Appendix Table~\ref{tab:writer_sensitivity}). Leaving out each request in turn under the original panel gives descriptive influence ranges of 17.0 to 21.9\% for GPT and 23.4 to 28.5\% for Claude, not confidence intervals or new held-out tests.
+
+\paragraph{Larger renderer and revisions.} A renderer with width 384, eight layers and a third more training data lowers held-out loss from 1.42 to 1.19, but changes AUCs by only $-$0.03, $-$0.02 and $-$0.01 (not detected). Novelty non-inferiority is not established ($-$3.7 points [$-$8.6, $+$0.3]). Letting writers inspect segment summaries and revise constraints twice adds 0.009 checklist items for Claude (detected), with no other detected gain. These tests give little evidence that the tested size increase or revision loop resolves the trade-off.
+
+\section{Evidence Behind the Design}
+
+\paragraph{Direct writing and agents.} Without retrieved examples, direct writers satisfy book rules in at least 99.7\% of generated seconds but produce 12 to 21\% of realized movement. An agent that writes five paths, reads the 50 nearest library moments and checks its drafts restores the movement ratio to 0.97 [0.90, 1.06]. On 300 starts it improves CRPS over direct writing, $k$NN-5 and a queue-reactive model \citep{huang2015queue}, but a sampler of the same neighbors' quantiles is 0.05 ticks better (not detected). Claude shows the same pattern. Appendix Tables~\ref{tab:main} and~\ref{tab:forecast} give the audit. This motivates using the LLM for requests beyond neighbor statistics rather than ordinary forecasting.
+
+\paragraph{Synthetic timing.} Earlier scenario writers solve 18\% of absent cells while steering solves none. Whole-window texture reduces this to about 1\%, and borrowing channels separately retains some combinations but introduces detectable timing errors. In a development-only diagnostic, shifting one real channel by two seconds or borrowing it from another minute gives local AUC 0.99 to 1.00. Borrowing all channels jointly gives 0.81 (Appendix Table~\ref{tab:coupling}). This diagnostic concerns cross-channel timing, and does not prove that the final renderer reproduces its full distribution.
+
+\paragraph{Checklist dependence.} Fixed generated paths receive different success rates under model-written checklists (Appendix Table~\ref{tab:writer_sensitivity}). Earlier steering experiments also showed evaluator dependence, with their detailed results retained in the code archive. A panel exposes disagreement between model interpretations \citep{cook2024ticking,zheng2023judging}, but provides no human or market-grounded feasibility standard.
+
+\section{Practical Scope}
+
+The system produces candidate aggregate stress scenarios for inspection. In an exploratory diagnostic (Appendix Table~\ref{tab:usecase2}), the 95th-percentile TWAP sell loss is 4.56 typical-move units, compared with 4.03 in real minutes, 1.94 for steering and 1.32 for rendered full paths. Passive orders remain unfilled in 42 of 576 generated paths (7.3\%), against 0.1\% in unconditional real minutes. A descriptive reanalysis finds 39 of these 42 nonfills (92.9\%) concentrated in two requests explicitly asking for almost no trading, leaving 3 of 528 paths (0.57\%) on the other requests (the same table). This concentration does not identify a model defect or establish causal attribution to the requests. The TWAP comparison also uses unconditional real minutes, and excluding the two requests changes the generated loss tail to 5.09. These magnitudes are diagnostics rather than calibration evidence. This calculation still ignores queue position and market impact, and matching a loss tail does not establish calibrated execution behavior.
+
+Generation uses one LLM call (median 9 to 12 seconds for Claude and GPT), followed by 64 guided candidates from a 4.9M-parameter renderer on one GPU. The path writer uses about four calls and 90 seconds. The one-call latency excludes rendering, and these figures do not measure full workflow cost or deployment benefit. Licensed input data cannot be redistributed, but code, prompts, registrations and raw model responses accompany the study.
+
+\section{Related Work}
+
+Statistical order book models use constant rates \citep{smith2003statistical}, queue-dependent rates \citep{huang2015queue} or self-exciting arrivals \citep{bacry2015hawkes}. Trained generators model messages autoregressively \citep{nagy2023generative,wheeler2024marketgpt}, with diffusion \citep{berti2025trades}, or at market scale \citep{li2025mars}. Conditional GANs \citep{coletta2021towards}, agent-based simulators \citep{byrd2019abides} and semantically conditioned generators \citep{xia2024marketgan} address related tasks. Stylized facts \citep{vyetrenko2019getreal} and LOB-Bench \citep{nagy2025lobbench} offer broader realism targets.
+
+Controllable generators condition on return and arrival paths \citep{huang2026controllable} or liquidity and imbalance \citep{wang2026flowlob}. MarS uses an LLM to retrieve scenario trajectories that guide a trained order model \citep{li2025mars}. Our steering baseline stitches retrieved pieces without that trained generator. Our comparisons therefore do not rank the method against MarS or establish an advantage over trained controllable order-event models. LLM time-series forecasting \citep{gruver2023llmtime,tan2024useful}, uncertainty contraction \citep{hou2026contraction} and failures to track book state \citep{chen2026llmlob} motivate the direct-writing audit.
+
+\section{Conclusion}
+
+LLM-written constraints and a masked renderer generate aggregate scenarios that meet more absent-history checklists than our retrieval-steering baseline. Fixing the renderer shows a contribution from frontier constraint writers relative to keyword rules and a small open model. The resulting paths remain distinguishable from real data, strict success is low, and gains depend on a few requests. Exploratory nonfills concentrate in requests asking for inactivity and leave execution validity unresolved. The supported use is constructing inspectable aggregate scenarios, with further validation needed for operational risk testing.
+
+\section*{Limitations}
+
+We study six large NASDAQ stocks, one exchange's feed and twenty days. The fifteenth registration uses new requests, checklists and starts, but the same ten test days as earlier ones, and its design was tuned on development data from two stocks. ``Absent from our data'' refers to these data only, and some absent cells may be infeasible. Absence and detectability go together, so some solved cells may be implausible rather than unseen. Absence and success are defined per checklist, and strict success under all three checklists stays small (4.7\%). The writers after the eighth registration are mostly GPT. There is no practitioner validation. The constraint-writer comparison uses one rule set we wrote and one small open model, Claude also writes one of the checklists, and Gemma writes both the requests and one checklist. Registrations fifteen to eighteen share the same ten test days, and the eighteenth reuses the seventeenth's requests. Models are reached through vendor tools with default sampling. Paths carry the best quotes and summed depth per second, not five levels or individual orders, and do not model the tested system's own impact. Realism is judged by three discriminators on our own representation, and the fifteenth registration's primary comparisons fold paths at random although 24 share each start. With folds grouped by start the method has higher AUC than stitched real data on all three. The renderers are trained on five to ten days, clip price changes at 15 ticks per second, and are not byte-reproducible on GPU, so we fix their weights by checksum. Three bugs were found after freezing and are documented. A constraint scenario costs one model call (median 9 to 12 seconds for Claude and GPT) and 64 guided candidates of a 4.9M-parameter renderer on one GPU, against about four calls and 90 seconds for a written path. The test days postdate the stated knowledge cutoff of at least one of the models, but we cannot verify whether the data appear in pre-training.
+
+\section*{Ethical Considerations}
+
+The study uses licensed NASDAQ (XNAS) order book data from Databento that we cannot redistribute. With the submission we provide anonymized code, prompts, pre-registrations and the raw model responses, so that it can be rerun on other data even after vendor models change. Simulators that understate risk can cause financial harm when trusted, which is the concern this work addresses.
+
+\bibliography{refs}
+
+\appendix
+
+\section{Supporting Results}
+\label{app:tables}
+
+The retained tables report final comparisons, evaluation sensitivity and motivating audits. Table~\ref{tab:prereg3} gives the registered final-system tests. Table~\ref{tab:final_random} preserves random-fold scores, and Table~\ref{tab:checks} gives exploratory grouped-fold and matched-renderer controls. Tables~\ref{tab:writer_sensitivity} and~\ref{tab:coverage} separate evaluator dependence, path success and distinct-cell coverage. Table~\ref{tab:usecase2} pairs execution diagnostics with their post hoc request decomposition.
+
+\section{Study Records and Evaluation Notes}
+\label{app:design}
+
+Captions retain the original registration numbers. Full registrations, deviations, result CSVs and omitted development comparisons remain in the code archive. Earlier steering gains were not detected on held-out Gemma checklist items (registration six). Registration nine's unshuffled-fold bug and its corrected analysis, which also did not detect the AUC difference, are documented there. Earlier scenario and texture results remain in \path{results/novelty/}. The three-request exclusion rates are recorded in \path{results/final_checks/final_checks_novelty.csv}, and exploratory writer-pair comparisons in \path{results/constraint_test/constraint_confirm.csv}.
+
+\paragraph{Statistical verdicts.} ``Not detected'' means that a registered test did not meet its threshold, not equivalence. ``Non-inferior'' refers to the prespecified margin, not superiority. Intervals are unadjusted unless stated, while $p_{\mathrm{Holm}}$ accounts for comparisons within each registration. Table~\ref{tab:forecast} retains the agent's lack of a detected gain over the neighbor-quantile sampler alongside improvements over weaker baselines.
+
+Exploratory controls do not replace registered tests or untouched-day validation. Matched-renderer controls do not isolate sparsity from the writing procedure.
+
+\input{tables_appendix}
+
+\end{document}

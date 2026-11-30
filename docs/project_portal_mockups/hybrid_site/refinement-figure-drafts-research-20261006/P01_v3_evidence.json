@@ -1,0 +1,139 @@
+{
+  "record_run": "research_20261003T025620Z",
+  "period": "Train, 17–21 August 2026",
+  "counts": {
+    "total": 34941,
+    "profitable": 16862,
+    "nonpositive": 18079
+  },
+  "examples": [
+    {
+      "symbol": "KLAC",
+      "date": "20260820",
+      "entry_time": 1787232876.3652968,
+      "fill_time": 1787232877.8213665,
+      "exit_time": 1787232910.0113337,
+      "entry_price": 186.05999999999997,
+      "exit_price": 186.01708333333332,
+      "executed_quantity": 48,
+      "net_pnl_krw": -2.6180013823994908,
+      "spread_to_round_trip_cost_ratio": 1.720333384095517,
+      "mid_return_20t_bps": 1.8813664095440608,
+      "microprice_velocity": 0.43205329640971785,
+      "diagnostic_cohort": "EARLY_RECOVERY_LATE_REVERSAL",
+      "max_favorable_gross_bps": 1.6123831022274437,
+      "max_adverse_gross_bps": -6.986993442973377,
+      "entry_tick": 352039,
+      "outcome": "Loss",
+      "entry_time_clock": "13:34:36.365",
+      "fill_time_clock": "13:34:37.821",
+      "exit_time_clock": "13:35:10.011"
+    },
+    {
+      "symbol": "MU",
+      "date": "20260817",
+      "entry_time": 1786963599.3417645,
+      "fill_time": 1786963605.2374113,
+      "exit_time": 1786963613.6779046,
+      "entry_price": 1022.2099999999999,
+      "exit_price": 1022.7000000000002,
+      "executed_quantity": 9,
+      "net_pnl_krw": 4.088279846701673,
+      "spread_to_round_trip_cost_ratio": 12.585810070539335,
+      "mid_return_20t_bps": 1.3694677172426672,
+      "microprice_velocity": 0.0,
+      "diagnostic_cohort": "NET_RECOVERY",
+      "max_favorable_gross_bps": 9.000107609982155,
+      "max_adverse_gross_bps": -2.054372389234116,
+      "entry_tick": 489227,
+      "outcome": "Profit",
+      "entry_time_clock": "10:46:39.341",
+      "fill_time_clock": "10:46:45.237",
+      "exit_time_clock": "10:46:53.677"
+    }
+  ],
+  "feature_means": [
+    {
+      "feature": "book_imbalance",
+      "nonpositive_observations": 18079,
+      "profitable_observations": 16862,
+      "nonpositive_median": 0.40326340326340326,
+      "profitable_median": 0.3841083283368609,
+      "nonpositive_mean": 0.35281602340449736,
+      "profitable_mean": 0.33870786221207677,
+      "nonpositive_std": 0.4165446829057997,
+      "profitable_std": 0.42110387208091576,
+      "standardized_difference": -0.03369104498212633
+    },
+    {
+      "feature": "microprice_velocity",
+      "nonpositive_observations": 18079,
+      "profitable_observations": 16862,
+      "nonpositive_median": 0.42756940642150576,
+      "profitable_median": 0.5063134232921395,
+      "nonpositive_mean": 0.6906690366046756,
+      "profitable_mean": 0.8479010823950723,
+      "nonpositive_std": 0.9450024665727039,
+      "profitable_std": 1.1890727608656528,
+      "standardized_difference": 0.14697854885252185
+    },
+    {
+      "feature": "mid_return_20t_bps",
+      "nonpositive_observations": 18079,
+      "profitable_observations": 16862,
+      "nonpositive_median": 0.45972784112002785,
+      "profitable_median": 0.5355899523329377,
+      "nonpositive_mean": 0.5867018193036676,
+      "profitable_mean": 0.7346551917753406,
+      "nonpositive_std": 1.0555347681950362,
+      "profitable_std": 1.2738203487718922,
+      "standardized_difference": 0.12689087435939414
+    },
+    {
+      "feature": "signed_aggr_flow_20",
+      "nonpositive_observations": 18079,
+      "profitable_observations": 16862,
+      "nonpositive_median": 0.99999999999998,
+      "profitable_median": 0.9999999999999796,
+      "nonpositive_mean": 0.8982599808139592,
+      "profitable_mean": 0.9045129268321032,
+      "nonpositive_std": 0.32208957981337877,
+      "profitable_std": 0.31127908731266934,
+      "standardized_difference": 0.01973044494233096
+    },
+    {
+      "feature": "spread_to_round_trip_cost_ratio",
+      "nonpositive_observations": 18079,
+      "profitable_observations": 16862,
+      "nonpositive_median": 2.5447675507523377,
+      "profitable_median": 2.627816467412018,
+      "nonpositive_mean": 3.7528086081384817,
+      "profitable_mean": 4.694024745997713,
+      "nonpositive_std": 3.4108418156707008,
+      "profitable_std": 4.638906398458769,
+      "standardized_difference": 0.23238502957585813
+    }
+  ],
+  "path_cohort": {
+    "early_recovery_late_reversal": 13034,
+    "nonpositive_in_cohort": 7666
+  },
+  "feedback": {
+    "state": "FEEDBACK_READY",
+    "observation": "부모의 경로 예측은 bid_move_bps=NEUTRAL, fill_slippage_bps=NEUTRAL, fill_rate=HIGH, fill_spread_selection=SAME으로 대부분 맞지 않았고, loss_kind=ROSE_THEN_LOST만 유지되었다. 진입 시점 차이는 spread_to_round_trip_cost_ratio가 가장 컸으며, mid_return_20t_bps와 microprice_velocity도 높은 구간에서 순손익이 더 좋았다. 반면 signed_aggr_flow_20과 book_imbalance는 손익 차이를 뒷받침하지 않았다.",
+    "loss_mechanism": "손실은 공격적 매수와 표시 매수 유동성의 결합 자체보다, 진입 시점에 왕복 비용을 감당할 수 있는 스프레드 여유와 이미 형성된 단기 상승 표류가 부족한 상태에서 발생했을 가능성이 있다. 그런 진입은 이후 일부 상승하더라도 trailing_ask_queue에서 되돌림을 맞아 ROSE_THEN_LOST가 될 수 있다.",
+    "rival_explanation": "높은 spread_to_round_trip_cost_ratio 또는 단기 상승 표류를 요구하면 단순히 거래 수와 노출이 줄어 순손실이 작아질 수 있다. 또한 동일한 표현식을 모든 종목에 적용한 결과 특정 종목-일에 집중된 것일 수 있으므로, 더 적은 결정만으로 얻은 개선은 메커니즘의 증거가 아니다.",
+    "prediction": "다음 재생에서 결정 수가 크게 줄지 않은 조건에서도 순손익과 승률이 개선되고, 특히 ROSE_THEN_LOST 비중이 감소해야 한다. 개선은 bid_move_bps나 fill_slippage_bps의 유리한 선택, 또는 fill_rate 감소로 설명되어서는 안 되며, 진입 시점의 스프레드 여유와 단기 가격 표류가 강한 구간에서 일관되게 나타나야 한다.",
+    "evidence_features": [
+      "spread_to_round_trip_cost_ratio",
+      "mid_return_20t_bps",
+      "microprice_velocity",
+      "mid_return_5t_bps",
+      "spread_ticks"
+    ]
+  },
+  "proposal_mechanisms": [
+    "비용을 감당할 수 있는 스프레드 상태에서 이미 형성된 단기 상승 표류를 요구하면, 진입 직후 상승 없이 trailing_ask_queue에서 되돌림을 맞는 진입을 줄일 수 있다.",
+    "넓은 비용 여유와 잔량가중 가격의 상승 표류가 동시에 관측되는 진입만 선택하면, 체결 뒤 상승 탄력이 형성되기 전에 진입해 trailing_ask_queue에서 되돌림을 맞는 경우를 줄일 수 있다."
+  ]
+}

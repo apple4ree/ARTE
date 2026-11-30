@@ -1,0 +1,1076 @@
+{
+ "strategies": [
+  {
+   "strategy_id": "KS001",
+   "title": "Short-horizon aggressive-flow alignment",
+   "rationale": "Recent aggressive buying, improving displayed bid asymmetry, and positive top-level order-flow imbalance may align before upward price continuation.",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "text": "The signed aggressive-flow ratio over the last 20 ticks is high.",
+     "feature": "signed_aggr_flow_20"
+    },
+    {
+     "claim_id": "C2",
+     "text": "The one-tick change in book imbalance is high.",
+     "feature": "book_imbalance_velocity"
+    },
+    {
+     "claim_id": "C3",
+     "text": "Top-level CKS order-flow imbalance is positive.",
+     "feature": "ofi_cks_1"
+    },
+    {
+     "claim_id": "CS",
+     "text": "The spread is wide relative to the round-trip cost.",
+     "feature": "spread_to_round_trip_cost_ratio"
+    }
+   ],
+   "path_prediction": {
+    "bid_move_bps": "POSITIVE_UNDER_COST",
+    "fill_slippage_bps": "NEGATIVE",
+    "fill_rate": "LOW",
+    "fill_spread_selection": "SAME",
+    "fill_opportunity_selection": "MORE",
+    "loss_kind": "ROSE_THEN_LOST"
+   },
+   "variants": [
+    {
+     "variant_id": "D1",
+     "representation": "LEVEL",
+     "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "CS"
+     ],
+     "entry_expression": {
+      "op": "all",
+      "args": [
+       {
+        "op": "all",
+        "args": [
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "signed_aggr_flow_20"
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:flow20_level_q"
+         },
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "book_imbalance_velocity"
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:imbalance_velocity_level_q"
+         },
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "ofi_cks_1"
+          },
+          "comparator": ">",
+          "value": 0.0
+         }
+        ]
+       },
+       {
+        "op": "compare",
+        "input": {
+         "op": "primitive",
+         "primitive_id": "spread_to_round_trip_cost_ratio"
+        },
+        "comparator": ">",
+        "value": "UNRESOLVED:spread_floor"
+       }
+      ]
+     },
+     "parameters": [
+      {
+       "name": "flow20_level_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "imbalance_velocity_level_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "spread_floor",
+       "kind": "literal",
+       "values": [
+        1.087,
+        1.3043,
+        1.5217,
+        1.7391,
+        1.9565,
+        2.1739,
+        2.6087,
+        3.4783
+       ]
+      }
+     ]
+    },
+    {
+     "variant_id": "P1",
+     "representation": "PERSISTENCE",
+     "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "CS"
+     ],
+     "entry_expression": {
+      "op": "all",
+      "args": [
+       {
+        "op": "persistence",
+        "condition": {
+         "op": "all",
+         "args": [
+          {
+           "op": "compare",
+           "input": {
+            "op": "primitive",
+            "primitive_id": "signed_aggr_flow_20"
+           },
+           "comparator": ">",
+           "value": "UNRESOLVED:flow20_persistence_q"
+          },
+          {
+           "op": "compare",
+           "input": {
+            "op": "primitive",
+            "primitive_id": "book_imbalance_velocity"
+           },
+           "comparator": ">",
+           "value": "UNRESOLVED:imbalance_velocity_persistence_q"
+          },
+          {
+           "op": "compare",
+           "input": {
+            "op": "primitive",
+            "primitive_id": "ofi_cks_1"
+           },
+           "comparator": ">",
+           "value": 0.0
+          }
+         ]
+        },
+        "window": 10,
+        "min_true": 6,
+        "time_basis": "tick"
+       },
+       {
+        "op": "compare",
+        "input": {
+         "op": "primitive",
+         "primitive_id": "spread_to_round_trip_cost_ratio"
+        },
+        "comparator": ">",
+        "value": "UNRESOLVED:spread_floor"
+       }
+      ]
+     },
+     "parameters": [
+      {
+       "name": "flow20_persistence_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "imbalance_velocity_persistence_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "spread_floor",
+       "kind": "literal",
+       "values": [
+        1.087,
+        1.3043,
+        1.5217,
+        1.7391,
+        1.9565,
+        2.1739,
+        2.6087,
+        3.4783
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "strategy_id": "KS002",
+   "title": "Contrarian sell-pressure exhaustion",
+   "rationale": "A sharp short-term decline combined with negative recent flow and concentrated bid liquidity may identify selling pressure that is nearing exhaustion.",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "text": "The five-tick mid-price return is low.",
+     "feature": "mid_return_5t_bps"
+    },
+    {
+     "claim_id": "C2",
+     "text": "The signed aggressive-flow ratio over the last 20 ticks is low.",
+     "feature": "signed_aggr_flow_20"
+    },
+    {
+     "claim_id": "C3",
+     "text": "Bid liquidity is highly concentrated at the first level.",
+     "feature": "bid_depth_concentration"
+    },
+    {
+     "claim_id": "CS",
+     "text": "The spread is wide relative to the round-trip cost.",
+     "feature": "spread_to_round_trip_cost_ratio"
+    }
+   ],
+   "path_prediction": {
+    "bid_move_bps": "POSITIVE_UNDER_COST",
+    "fill_slippage_bps": "NEGATIVE",
+    "fill_rate": "HIGH",
+    "fill_spread_selection": "MORE",
+    "fill_opportunity_selection": "MORE",
+    "loss_kind": "PERSISTENT_ADVERSE"
+   },
+   "variants": [
+    {
+     "variant_id": "D1",
+     "representation": "LEVEL",
+     "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "CS"
+     ],
+     "entry_expression": {
+      "op": "all",
+      "args": [
+       {
+        "op": "all",
+        "args": [
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "mid_return_5t_bps"
+          },
+          "comparator": "<",
+          "value": "UNRESOLVED:dip_level_q"
+         },
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "signed_aggr_flow_20"
+          },
+          "comparator": "<",
+          "value": "UNRESOLVED:sell_flow_level_q"
+         },
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "bid_depth_concentration"
+          },
+          "comparator": ">",
+          "value": 0.7
+         }
+        ]
+       },
+       {
+        "op": "compare",
+        "input": {
+         "op": "primitive",
+         "primitive_id": "spread_to_round_trip_cost_ratio"
+        },
+        "comparator": ">",
+        "value": "UNRESOLVED:spread_floor"
+       }
+      ]
+     },
+     "parameters": [
+      {
+       "name": "dip_level_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.05,
+        0.15,
+        0.3
+       ]
+      },
+      {
+       "name": "sell_flow_level_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.05,
+        0.15,
+        0.3
+       ]
+      },
+      {
+       "name": "spread_floor",
+       "kind": "literal",
+       "values": [
+        1.087,
+        1.3043,
+        1.5217,
+        1.7391,
+        1.9565,
+        2.1739,
+        2.6087,
+        3.4783
+       ]
+      }
+     ]
+    },
+    {
+     "variant_id": "A1",
+     "representation": "PRE_ANCHOR_CHANGE",
+     "claim_ids": [
+      "C2",
+      "C3",
+      "CS"
+     ],
+     "entry_expression": {
+      "op": "all",
+      "args": [
+       {
+        "op": "all",
+        "args": [
+         {
+          "op": "compare",
+          "input": {
+           "op": "difference",
+           "input": {
+            "op": "primitive",
+            "primitive_id": "signed_aggr_flow_20"
+           },
+           "lag": 20,
+           "time_basis": "tick"
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:sell_flow_recovery_q"
+         },
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "bid_depth_concentration"
+          },
+          "comparator": ">",
+          "value": 0.7
+         }
+        ]
+       },
+       {
+        "op": "compare",
+        "input": {
+         "op": "primitive",
+         "primitive_id": "spread_to_round_trip_cost_ratio"
+        },
+        "comparator": ">",
+        "value": "UNRESOLVED:spread_floor"
+       }
+      ]
+     },
+     "parameters": [
+      {
+       "name": "sell_flow_recovery_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "spread_floor",
+       "kind": "literal",
+       "values": [
+        1.087,
+        1.3043,
+        1.5217,
+        1.7391,
+        1.9565,
+        2.1739,
+        2.6087,
+        3.4783
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "strategy_id": "KS004",
+   "title": "Bid-queue reset with positive OFI",
+   "rationale": "Repeated downward bid revisions followed by positive top-level order flow may represent queue reset and renewed demand rather than uninterrupted deterioration.",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "text": "The number of bid-best-price drops in the last 50 ticks is high.",
+     "feature": "bid_best_price_drop_count_50t"
+    },
+    {
+     "claim_id": "C2",
+     "text": "Top-level CKS order-flow imbalance is high.",
+     "feature": "ofi_cks_1"
+    },
+    {
+     "claim_id": "C3",
+     "text": "The ratio of five-level bid depth to five-level ask depth is high.",
+     "feature": {
+      "op": "ratio",
+      "numerator": {
+       "op": "primitive",
+       "primitive_id": "bid_depth_total_5"
+      },
+      "denominator": {
+       "op": "primitive",
+       "primitive_id": "ask_depth_total_5"
+      },
+      "zero_policy": "nan"
+     }
+    },
+    {
+     "claim_id": "CS",
+     "text": "The spread is wide relative to the round-trip cost.",
+     "feature": "spread_to_round_trip_cost_ratio"
+    }
+   ],
+   "path_prediction": {
+    "bid_move_bps": "POSITIVE_UNDER_COST",
+    "fill_slippage_bps": "NEGATIVE",
+    "fill_rate": "HIGH",
+    "fill_spread_selection": "SAME",
+    "fill_opportunity_selection": "MORE",
+    "loss_kind": "MIXED"
+   },
+   "variants": [
+    {
+     "variant_id": "D1",
+     "representation": "LEVEL",
+     "claim_ids": [
+      "C1",
+      "C2",
+      "CS"
+     ],
+     "entry_expression": {
+      "op": "all",
+      "args": [
+       {
+        "op": "all",
+        "args": [
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "bid_best_price_drop_count_50t"
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:bid_drop_level_q"
+         },
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "ofi_cks_1"
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:top_ofi_level_q"
+         }
+        ]
+       },
+       {
+        "op": "compare",
+        "input": {
+         "op": "primitive",
+         "primitive_id": "spread_to_round_trip_cost_ratio"
+        },
+        "comparator": ">",
+        "value": "UNRESOLVED:spread_floor"
+       }
+      ]
+     },
+     "parameters": [
+      {
+       "name": "bid_drop_level_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "top_ofi_level_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "spread_floor",
+       "kind": "literal",
+       "values": [
+        1.087,
+        1.3043,
+        1.5217,
+        1.7391,
+        1.9565,
+        2.1739,
+        2.6087,
+        3.4783
+       ]
+      }
+     ]
+    },
+    {
+     "variant_id": "S1",
+     "representation": "SEQUENCE",
+     "claim_ids": [
+      "C1",
+      "C3",
+      "CS"
+     ],
+     "entry_expression": {
+      "op": "all",
+      "args": [
+       {
+        "op": "sequence",
+        "setup": {
+         "op": "compare",
+         "input": {
+          "op": "primitive",
+          "primitive_id": "bid_best_price_drop_count_50t"
+         },
+         "comparator": ">",
+         "value": "UNRESOLVED:bid_drop_sequence_q"
+        },
+        "trigger": {
+         "op": "compare",
+         "input": {
+          "op": "ratio",
+          "numerator": {
+           "op": "primitive",
+           "primitive_id": "bid_depth_total_5"
+          },
+          "denominator": {
+           "op": "primitive",
+           "primitive_id": "ask_depth_total_5"
+          },
+          "zero_policy": "nan"
+         },
+         "comparator": ">",
+         "value": "UNRESOLVED:depth_ratio_sequence_q"
+        },
+        "min_lag": 1,
+        "max_lag": 20,
+        "time_basis": "tick"
+       },
+       {
+        "op": "compare",
+        "input": {
+         "op": "primitive",
+         "primitive_id": "spread_to_round_trip_cost_ratio"
+        },
+        "comparator": ">",
+        "value": "UNRESOLVED:spread_floor"
+       }
+      ]
+     },
+     "parameters": [
+      {
+       "name": "bid_drop_sequence_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "depth_ratio_sequence_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "spread_floor",
+       "kind": "literal",
+       "values": [
+        1.087,
+        1.3043,
+        1.5217,
+        1.7391,
+        1.9565,
+        2.1739,
+        2.6087,
+        3.4783
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "strategy_id": "KS005",
+   "title": "Deep-book support gradient",
+   "rationale": "Positive deep-book asymmetry together with a steeper ask-side than bid-side book may indicate nearby upward price room and stronger underlying bid support.",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "text": "The six-to-ten-level depth imbalance is high.",
+     "feature": "deep_depth_imbalance_6_10"
+    },
+    {
+     "claim_id": "C2",
+     "text": "The ask-side book slope exceeds the bid-side book slope by a high amount.",
+     "feature": {
+      "op": "subtract",
+      "left": {
+       "op": "primitive",
+       "primitive_id": "book_slope_ask"
+      },
+      "right": {
+       "op": "primitive",
+       "primitive_id": "book_slope_bid"
+      }
+     }
+    },
+    {
+     "claim_id": "CS",
+     "text": "The spread is wide relative to the round-trip cost.",
+     "feature": "spread_to_round_trip_cost_ratio"
+    }
+   ],
+   "path_prediction": {
+    "bid_move_bps": "POSITIVE_UNDER_COST",
+    "fill_slippage_bps": "NEGATIVE",
+    "fill_rate": "LOW",
+    "fill_spread_selection": "SAME",
+    "fill_opportunity_selection": "MORE",
+    "loss_kind": "ROSE_THEN_LOST"
+   },
+   "variants": [
+    {
+     "variant_id": "D1",
+     "representation": "LEVEL",
+     "claim_ids": [
+      "C1",
+      "C2",
+      "CS"
+     ],
+     "entry_expression": {
+      "op": "all",
+      "args": [
+       {
+        "op": "all",
+        "args": [
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "deep_depth_imbalance_6_10"
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:deep_imbalance_level_q"
+         },
+         {
+          "op": "compare",
+          "input": {
+           "op": "subtract",
+           "left": {
+            "op": "primitive",
+            "primitive_id": "book_slope_ask"
+           },
+           "right": {
+            "op": "primitive",
+            "primitive_id": "book_slope_bid"
+           }
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:slope_gap_level_q"
+         }
+        ]
+       },
+       {
+        "op": "compare",
+        "input": {
+         "op": "primitive",
+         "primitive_id": "spread_to_round_trip_cost_ratio"
+        },
+        "comparator": ">",
+        "value": "UNRESOLVED:spread_floor"
+       }
+      ]
+     },
+     "parameters": [
+      {
+       "name": "deep_imbalance_level_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "slope_gap_level_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "spread_floor",
+       "kind": "literal",
+       "values": [
+        1.087,
+        1.3043,
+        1.5217,
+        1.7391,
+        1.9565,
+        2.1739,
+        2.6087,
+        3.4783
+       ]
+      }
+     ]
+    },
+    {
+     "variant_id": "A1",
+     "representation": "PRE_ANCHOR_CHANGE",
+     "claim_ids": [
+      "C1",
+      "C2",
+      "CS"
+     ],
+     "entry_expression": {
+      "op": "all",
+      "args": [
+       {
+        "op": "all",
+        "args": [
+         {
+          "op": "compare",
+          "input": {
+           "op": "difference",
+           "input": {
+            "op": "primitive",
+            "primitive_id": "deep_depth_imbalance_6_10"
+           },
+           "lag": 20,
+           "time_basis": "tick"
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:deep_imbalance_change_q"
+         },
+         {
+          "op": "compare",
+          "input": {
+           "op": "subtract",
+           "left": {
+            "op": "primitive",
+            "primitive_id": "book_slope_ask"
+           },
+           "right": {
+            "op": "primitive",
+            "primitive_id": "book_slope_bid"
+           }
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:slope_gap_anchor_q"
+         }
+        ]
+       },
+       {
+        "op": "compare",
+        "input": {
+         "op": "primitive",
+         "primitive_id": "spread_to_round_trip_cost_ratio"
+        },
+        "comparator": ">",
+        "value": "UNRESOLVED:spread_floor"
+       }
+      ]
+     },
+     "parameters": [
+      {
+       "name": "deep_imbalance_change_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "slope_gap_anchor_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "spread_floor",
+       "kind": "literal",
+       "values": [
+        1.087,
+        1.3043,
+        1.5217,
+        1.7391,
+        1.9565,
+        2.1739,
+        2.6087,
+        3.4783
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "strategy_id": "KS006",
+   "title": "Long-drift activity breakout",
+   "rationale": "A positive longer-horizon drift accompanied by unusually high activity and positive aggregate aggressive flow may identify continuation after broad participation arrives.",
+   "claims": [
+    {
+     "claim_id": "C1",
+     "text": "The 100-tick mid-price return is high.",
+     "feature": "mid_return_100t_bps"
+    },
+    {
+     "claim_id": "C2",
+     "text": "The total traded volume over the last 20 ticks is high.",
+     "feature": "vol_flow"
+    },
+    {
+     "claim_id": "C3",
+     "text": "The signed aggressive-flow ratio over the last 100 ticks is positive.",
+     "feature": "signed_aggr_flow_100"
+    },
+    {
+     "claim_id": "CS",
+     "text": "The spread is wide relative to the round-trip cost.",
+     "feature": "spread_to_round_trip_cost_ratio"
+    }
+   ],
+   "path_prediction": {
+    "bid_move_bps": "POSITIVE_UNDER_COST",
+    "fill_slippage_bps": "NEGATIVE",
+    "fill_rate": "LOW",
+    "fill_spread_selection": "SAME",
+    "fill_opportunity_selection": "MORE",
+    "loss_kind": "ROSE_THEN_LOST"
+   },
+   "variants": [
+    {
+     "variant_id": "D1",
+     "representation": "LEVEL",
+     "claim_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "CS"
+     ],
+     "entry_expression": {
+      "op": "all",
+      "args": [
+       {
+        "op": "all",
+        "args": [
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "mid_return_100t_bps"
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:long_drift_level_q"
+         },
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "vol_flow"
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:activity_level_q"
+         },
+         {
+          "op": "compare",
+          "input": {
+           "op": "primitive",
+           "primitive_id": "signed_aggr_flow_100"
+          },
+          "comparator": ">",
+          "value": 0.0
+         }
+        ]
+       },
+       {
+        "op": "compare",
+        "input": {
+         "op": "primitive",
+         "primitive_id": "spread_to_round_trip_cost_ratio"
+        },
+        "comparator": ">",
+        "value": "UNRESOLVED:spread_floor"
+       }
+      ]
+     },
+     "parameters": [
+      {
+       "name": "long_drift_level_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "activity_level_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "spread_floor",
+       "kind": "literal",
+       "values": [
+        1.087,
+        1.3043,
+        1.5217,
+        1.7391,
+        1.9565,
+        2.1739,
+        2.6087,
+        3.4783
+       ]
+      }
+     ]
+    },
+    {
+     "variant_id": "S1",
+     "representation": "SEQUENCE",
+     "claim_ids": [
+      "C1",
+      "C3",
+      "CS"
+     ],
+     "entry_expression": {
+      "op": "all",
+      "args": [
+       {
+        "op": "sequence",
+        "setup": {
+         "op": "compare",
+         "input": {
+          "op": "primitive",
+          "primitive_id": "mid_return_100t_bps"
+         },
+         "comparator": ">",
+         "value": "UNRESOLVED:long_drift_setup_q"
+        },
+        "trigger": {
+         "op": "compare",
+         "input": {
+          "op": "primitive",
+          "primitive_id": "signed_aggr_flow_100"
+         },
+         "comparator": ">",
+         "value": "UNRESOLVED:flow100_trigger_q"
+        },
+        "min_lag": 1,
+        "max_lag": 30,
+        "time_basis": "tick"
+       },
+       {
+        "op": "compare",
+        "input": {
+         "op": "primitive",
+         "primitive_id": "spread_to_round_trip_cost_ratio"
+        },
+        "comparator": ">",
+        "value": "UNRESOLVED:spread_floor"
+       }
+      ]
+     },
+     "parameters": [
+      {
+       "name": "long_drift_setup_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "flow100_trigger_q",
+       "kind": "rolling_quantile",
+       "values": [
+        0.7,
+        0.85,
+        0.95
+       ]
+      },
+      {
+       "name": "spread_floor",
+       "kind": "literal",
+       "values": [
+        1.087,
+        1.3043,
+        1.5217,
+        1.7391,
+        1.9565,
+        2.1739,
+        2.6087,
+        3.4783
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · kmeans 8군 스윕 결과와 체결 진단</title>
+  <link rel="stylesheet" href="framework-stage-guide.css?v=20260721-three-stage-plan">
+  <link rel="stylesheet" href="three-stage-agentic-research-meeting.css?v=20260723-collapse">
+  <style>
+    /* 이 페이지 전용 소량 스타일 (진단 배지·깔때기 막대). 나머지는 공용 CSS 재사용. */
+    .verdict-pass{display:inline-block;border-radius:999px;background:var(--good-soft);color:#05603a;font-size:11px;font-weight:950;padding:3px 10px}
+    .verdict-fail{display:inline-block;border-radius:999px;background:var(--warn-soft);color:#7a2e0e;font-size:11px;font-weight:950;padding:3px 10px}
+    .verdict-none{display:inline-block;border-radius:999px;background:var(--soft);color:#475467;font-size:11px;font-weight:900;padding:3px 10px}
+    .rubric-badge{display:inline-block;border-radius:6px;font-size:10.5px;font-weight:950;padding:3px 8px;white-space:nowrap}
+    .rb-sup{background:var(--good-soft);color:#05603a}
+    .rb-con{background:var(--warn-soft);color:#7a2e0e}
+    .rb-ins{background:#fff4d6;color:#7a5b00}
+    .rb-inv{background:#f2e9ff;color:#5b2ca8}
+    .rb-edge{background:var(--soft);color:#475467}
+    .funnel{display:grid;gap:6px;margin:10px 0}
+    .funnel-row{display:grid;grid-template-columns:130px minmax(0,1fr) 90px;gap:9px;align-items:center;font-size:11.5px}
+    .funnel-row b{color:var(--ink)}
+    .funnel-bar{height:16px;border-radius:5px;background:linear-gradient(90deg,var(--good),#8fd6b6);position:relative;min-width:2px}
+    .funnel-bar.step2{background:linear-gradient(90deg,var(--info,#175cd3),#8fbdf0)}
+    .funnel-bar.step3{background:linear-gradient(90deg,var(--warn),#f4c38f)}
+    .funnel-cnt{text-align:right;font-weight:900;color:#344054}
+    .etf-tag{display:inline-block;border:1px solid #b2ddff;border-radius:5px;background:#eff8ff;color:#175cd3;font-size:9.5px;font-weight:900;padding:1px 6px;margin-left:5px}
+    .fillbar{display:grid;grid-template-columns:1fr;gap:4px;margin:8px 0}
+    .fillbar > div{display:grid;grid-template-columns:220px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:11.5px}
+    .fseg{height:15px;border-radius:5px}
+    .fseg.cancel{background:#f4a68a}.fseg.timeout{background:#f0d08a}.fseg.fill{background:#7fc9a6}
+  </style>
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body>
+<main>
+  <aside role="alert" style="margin:0 0 16px;padding:14px 16px;border:2px solid #b42318;border-radius:10px;background:#fff1f0;color:#7a271a;font-weight:800;line-height:1.55">폐기된 과거 실험: 이 페이지의 구 83종목 K-means 계약은 2026-07-28 퇴역했습니다. 현재 정본은 전체 L10 적격 2,668종목을 전량 배정한 K-means 7군이며, 아래 결과를 현재 종목군 성과로 재사용하면 안 됩니다.</aside>
+  <div class="toplinks">
+    ← 진입 77→청산 75 프레임워크
+    평가 Agent 팀
+    <a class="toplink" href="index.html">KRX Portal 홈</a>
+  </div>
+
+  <header class="framework-hero">
+    <div class="hero-main">
+      <span class="eyebrow">Meeting Board · 2026-07-24</span>
+      <span class="status warn">스냅샷 큐 근사 — 양수/PASS도 실거래 수익 증거 아님</span>
+      <h1>kmeans 8군 스윕<br>결과 · 알고리즘 평가 · 체결 진단</h1>
+      <p class="lead">진입→청산 프레임워크를 <b>알던 종목군(kmeans MK01~MK08)</b>에 그대로 돌린 결과입니다. 각 군의 <span class="term-tip" tabindex="0" data-tip="스캔한 predicate 조합(단일·2개·3개)의 총 개수. '몇 개의 후보 수식을 훑었나'.">총 후보 수식</span>에서 <span class="term-tip" tabindex="0" data-tip="발굴 게이트(발굴창에서 비용 차감 후 양수)를 통과해 검증 대상이 된 후보.">승격</span>·<span class="term-tip" tabindex="0" data-tip="선택에 쓰지 않은 5거래일(2026-03-26~04-01)에서 비용 차감 후 누적 순손익이 양수로 확인된 후보.">5일 OOS 수익</span>·<span class="term-tip" tabindex="0" data-tip="완성 패키지를 5일 OOS에서 재생해 얻은 최종 판정. 이 보드가 읽는 코드 게이트 결과.">최종 판정</span>까지의 깔때기, 유일하게 PASS한 군의 평가, 그리고 “왜 체결률이 낮은가”의 구조 진단을 한 화면에 둡니다.</p>
+    </div>
+    <aside class="hero-contract">
+      <span>한 줄 결론</span>
+      <strong>8군 중 완주 3, PASS 1(MK07)<br>단 ETF·3bps·15체결 = 유망하나 미검증</strong>
+      <dl>
+        <div><dt>주식군</dt><dd>MK01~06·08 모두 23bps 벽 못 넘음(승격조차 대부분 0)</dd></div>
+        <div><dt>MK07</dt><dd>전부 ETF(수수료 3bps) — 주식 목표와 다른 비용 체제</dd></div>
+        <div><dt>체결률</dt><dd>낮은 건 setup 빈약이 아니라 큐 구조(앞 큐 소진 전 가격변경 취소 73.6%)</dd></div>
+        <div><dt>부수확</dt><dd>MK05는 데이터갭을 새 가드가 크래시 없이 진단</dd></div>
+      </dl>
+    </aside>
+  </header>
+
+  <nav class="framework-nav" aria-label="이 페이지 섹션">
+    <a href="#funnel"><span>Part 1</span><b>군별 깔때기</b></a>
+    <a href="#failures"><span>Part 2</span><b>실패 진단</b></a>
+    <a href="#mk07"><span>Part 3</span><b>MK07 평가</b></a>
+    <a href="#fillrate"><span>Part 4</span><b>체결률 구조</b></a>
+    <span>Ref</span><b>프레임워크</b>
+  </nav>
+
+  <!-- ───────────────── Part 1 : 깔때기 ───────────────── -->
+  <section class="section" id="funnel">
+    <div class="section-head">
+      <h2>Part 1 · 군별 깔때기 — 총 수식 → Pass</h2>
+      <p>각 군을 진입→청산 파이프라인으로 실행. 수십만~백만 개 조합을 스캔해 승격은 손에 꼽고, 5일 OOS 수익은 MK07의 3개뿐입니다. 수수료는 종목별(주식 23bps / <span class="term-tip" tabindex="0" data-tip="ETF/ETN은 증권거래세 면제라 왕복 비용이 ~3bps로 주식(~23bps)보다 훨씬 낮다. 인과 커널이 종목별로 자동 적용.">ETF 3bps</span>) 자동 적용.</p>
+    </div>
+    <div class="contract-table-wrap">
+      <table class="contract-table">
+        <thead><tr><th>군</th><th>종목</th><th>총 후보 수식</th><th>승격</th><th>5일 OOS 수익</th><th>최종 판정</th><th>메모</th></tr></thead>
+        <tbody>
+          <tr><td><b>MK01</b></td><td>19</td><td>467,126</td><td>0</td><td>—</td><td><span class="verdict-none">후보 없음</span></td><td>발굴 게이트 통과 0</td></tr>
+          <tr><td><b>MK02</b></td><td>11</td><td>508,812</td><td>0</td><td>—</td><td><span class="verdict-none">후보 없음</span></td><td>〃</td></tr>
+          <tr><td><b>MK03</b></td><td>6</td><td>1,383,670</td><td>0</td><td>—</td><td><span class="verdict-none">후보 없음</span></td><td>〃</td></tr>
+          <tr><td><b>MK04</b></td><td>7</td><td>449,090</td><td>0</td><td>—</td><td><span class="verdict-none">후보 없음</span></td><td>〃</td></tr>
+          <tr><td><b>MK05</b></td><td>4</td><td>—</td><td>—</td><td>—</td><td><span class="verdict-none">데이터 갭</span></td><td>eval일 유효행 0 (가드가 진단)</td></tr>
+          <tr><td><b>MK06</b></td><td>8</td><td>654,500</td><td>24</td><td>0</td><td><span class="verdict-fail">FAIL</span></td><td>승격되나 OOS 전멸</td></tr>
+          <tr><td><b>MK07</b> <span class="etf-tag">전부 ETF</span></td><td>7</td><td>1,383,670</td><td>6</td><td><b>3</b></td><td><span class="verdict-pass">PASS</span></td><td>3bps 비용 체제</td></tr>
+          <tr><td><b>MK08</b></td><td>21</td><td>522,707</td><td>2</td><td>0</td><td><span class="verdict-fail">FAIL</span></td><td>승격되나 OOS 전멸</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>깔때기 감각:</b> 후보 수식은 수십만 개인데 <b>승격은 0~24개</b>, 그중 <b>5일 OOS에서 수익 확인은 MK07의 3개뿐</b>. 즉 “<span class="term-tip" tabindex="0" data-tip="비용 차감 후 양수 순손익을 내는 조합이 데이터에 거의 없다는 뜻. 스캔량이 많아도 통과가 적으면 신호가 비용을 못 넘는 것.">많이 훑어도 벽을 못 넘는다</span>”가 그대로 보입니다.</div>
+  </section>
+
+  <!-- ───────────────── Part 2 : 실패 진단 ───────────────── -->
+  <section class="section" id="failures">
+    <div class="section-head">
+      <h2>Part 2 · 실패 진단</h2>
+      <p>완주하지 못한 군은 두 갈래입니다 — “후보가 안 나옴”과 “데이터 갭”. 둘 다 크래시가 아니라 <b>명확한 종료</b>입니다.</p>
+    </div>
+    <div class="status-audit-grid">
+      <article class="audit-partial"><span>MK01~04 · 주식군</span><strong>승격 0 → 후보 없음으로 정지</strong><p>수십만 조합을 스캔했으나 발굴 단계에서 <b>비용 차감 후 양수 조합이 하나도 없음</b>. 진입 동결 단계가 “후보 없음”을 명확히 알리고 멈춥니다(암호 크래시 아님).</p></article>
+      <article class="audit-partial"><span>MK05 · 데이터 갭</span><strong>확인일(eval)에 유효 호가 0행</strong><p>학습일엔 데이터가 있으나 <b>확인일에 유효 LOB 스냅샷이 0행</b> — 데이터 갭. 이번 코드 감사에서 넣은 <span class="term-tip" tabindex="0" data-tip="빈 입력에서 암호 같은 오류로 죽던 것을, 원인을 짚는 명확한 메시지로 바꾼 방어 가드. 2026-07-23 활성 코드 감사 Tier2.">빈-입력 가드</span>가 “데이터 갭 의심”으로 <b>진단하며 정지</b>(실전에서 가드가 값을 한 사례).</p></article>
+    </div>
+    <div class="framework-note good"><b>부수 소득:</b> 이 스윕이 방금 강화한 방어 가드의 실효를 확인해줬습니다 — 예전이라면 MK05가 알 수 없는 오류로 죽었을 자리에서, 지금은 “왜 못 돌렸는지”를 사람이 읽고 조치할 수 있는 메시지가 나옵니다.</div>
+  </section>
+
+  <!-- ───────────────── Part 3 : MK07 평가 ───────────────── -->
+  <section class="section" id="mk07">
+    <div class="section-head">
+      <h2>Part 3 · MK07(유일 PASS) 알고리즘 평가</h2>
+      <p>코드 게이트는 PASS. 하지만 평가 Agent 역할(인과성·증거계보·손익장부·체결가능성·강건성·적용범위·미시구조·생애/청산)로 나누어 보면, 서로 다른 방향의 findings가 함께 나타납니다.</p>
+    </div>
+
+    <div class="data-split-grid">
+      <article><span>진입 조건</span><strong>넓은 스프레드 · 얇은 매도벽 · 낮은 매수 체결압</strong><p>1호가 매도잔량 하위20% ∧ maker 매수체결압력 하위20% ∧ 스프레드 상위80% (ETF 넓은-스프레드 포착형)</p></article>
+      <article><span>청산 규칙</span><strong>발굴 규칙이 고정청산을 못 이김</strong><p>빈 규칙 = 기본(고정) 청산으로 배포. 즉 사실상 진입 + 기본 청산</p></article>
+      <article><span>5일 OOS</span><strong>시도 345 · 체결 15(4.3%)</strong><p>시도당 <b>+0.30bps</b> · 누적 +102 · 양수날 3/5 · 체결거래 평균 +6.8bps</p></article>
+      <article class="is-sealed"><span>결정적 한계</span><strong>ETF 3bps · 15체결</strong><p>주식 23bps 목표와 다른 비용 체제 + 통계적으로 얇은 표본</p></article>
+    </div>
+
+    <h3 style="margin:16px 0 6px">종목별 5일 OOS <small style="font-weight:600;color:#667085">(<span class="term-tip" tabindex="0" data-tip="pooled(합산) 대신 종목별로 나눠 보는 게 기본. 한 종목이 전체를 끌거나 끄는 착시를 걷어낸다.">종목별 분해 기본</span>)</small></h3>
+    <div class="contract-table-wrap">
+      <table class="contract-table">
+        <thead><tr><th>종목</th><th>이름</th><th>시도</th><th>체결</th><th>체결률</th><th>시도당 net</th><th>누적 net</th></tr></thead>
+        <tbody>
+          <tr><td>498400</td><td>KODEX 200타겟위클리커버드콜</td><td>203</td><td>10</td><td>4.9%</td><td>+3.20</td><td>+32</td></tr>
+          <tr><td>396500</td><td>TIGER 반도체TOP10</td><td>106</td><td>4</td><td>3.8%</td><td>+9.12</td><td>+36</td></tr>
+          <tr><td>233740</td><td>KODEX 코스닥150레버리지</td><td>30</td><td><b>1</b></td><td>3.3%</td><td>+33.62</td><td><b>+34</b></td></tr>
+          <tr><td>379800</td><td>KODEX 미국S&amp;P500</td><td>2</td><td>0</td><td>0%</td><td>—</td><td>0</td></tr>
+          <tr><td>229200</td><td>KODEX 코스닥150</td><td>4</td><td>0</td><td>0%</td><td>—</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>강건성 경고:</b> 최대 기여 종목(396500, +36)을 빼도 누적 +66으로 살아남지만, <b>233740의 +34는 단 1건의 체결</b>에서 나옵니다 — 누적의 1/3이 한 거래. 15체결짜리 결과라 <span class="term-tip" tabindex="0" data-tip="표본이 적으면 우연한 몇 거래가 결과를 좌우해, 다음 기간엔 재현되지 않을 수 있다.">단일 거래 의존</span>이 큽니다.</div>
+
+    <h3 style="margin:16px 0 6px">평가 축별 findings</h3>
+    <div class="contract-table-wrap">
+      <table class="contract-table">
+        <thead><tr><th>평가 축</th><th>finding 종류</th><th>관측·해석</th></tr></thead>
+        <tbody>
+          <tr><td><b>인과성</b></td><td><span class="rubric-badge rb-sup">OBSERVED_PATTERN</span></td><td>문턱은 발굴창 동결, OOS는 분리 — 프레임워크가 강제</td></tr>
+          <tr><td><b>증거계보</b></td><td><span class="rubric-badge rb-sup">OBSERVED_PATTERN</span></td><td>시도-단위 parquet·산출물 완비, 동일 실행·정책 해시</td></tr>
+          <tr><td><b>손익장부</b><br><small>시도당 vs 체결당</small></td><td><span class="rubric-badge rb-edge">OBSERVED_PATTERN</span></td><td>시도당 +0.30·체결당 +6.8로 모집단 차이가 큼. 시도당 결과는 겨우 양수</td></tr>
+          <tr><td><b>체결 선택</b></td><td><span class="rubric-badge rb-ins">DATA_GAP</span></td><td>총 <b>15체결</b>(4.3%)뿐이라 조건부 패턴을 세분화하기 어려움</td></tr>
+          <tr><td><b>강건성</b></td><td><span class="rubric-badge rb-con">COUNTEREVIDENCE</span></td><td>종목 제거엔 버티나 233740은 단 1체결(+34)이 누적 1/3</td></tr>
+          <tr><td><b>적용범위</b></td><td><span class="rubric-badge rb-edge">OBSERVED_PATTERN</span></td><td><b>ETF 전용·3bps 체제</b> — 23bps 주식 목표와 다른 범위이며 세그먼트 분해 없음</td></tr>
+          <tr><td><b>미시구조 메커니즘</b></td><td><span class="rubric-badge rb-ins">DATA_GAP</span></td><td>대조군·실패반례 분석 없음</td></tr>
+          <tr><td><b>생애/청산</b></td><td><span class="rubric-badge rb-ins">DATA_GAP</span></td><td>발굴 청산이 고정청산을 못 이김(빈 규칙), MFE/MAE 미분석</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>종합 findings:</b> 코드 게이트 결과는 PASS이고 시도당 손익도 양수다. 동시에 <b>ETF 3bps 체제</b>, <b>15체결</b>, 단일 거래 집중, 미시구조 대조군과 MFE/MAE 부재가 함께 남는다. 이 항목들을 하나의 Agent status로 압축하지 않는다. ETF는 과거 낙관체결 <span class="term-tip" tabindex="0" data-tip="과거 ETF에서 +19bp 통과 주장이 매도체결 낙관 가정 때문으로 밝혀져 철회된 사건. 성급한 양수는 추가 감사가 필요.">false-positive 이력</span>도 있어, 스냅샷 큐 양수는 실거래 수익 증거가 아닙니다.</div>
+  </section>
+
+  <!-- ───────────────── Part 4 : 체결률 구조 ───────────────── -->
+  <section class="section" id="fillrate">
+    <div class="section-head">
+      <h2>Part 4 · 체결률이 낮은 이유 — setup이 아니라 큐 구조</h2>
+      <p>“체결률 낮음 = 조건이 빈약해서?”라는 물음의 답: <b>아니오</b>. MK07은 345번 발동(트리거 충분)했는데 체결이 15건인 것 — 문제는 트리거 수가 아니라 <span class="term-tip" tabindex="0" data-tip="조건이 걸린 뒤(트리거) 실제로 큐에서 체결까지 가는 비율. 여기가 병목.">트리거→체결 전환</span>입니다.</p>
+    </div>
+
+    <div class="framework-note"><b>우리 주문의 위치:</b> 매수 1호가 <b>표시잔량 전체 뒤</b>에 1주를 겁니다. 그게 다 소진돼야 내 1주가 체결되고, <b>가격이 한 번이라도 바뀌면 취소</b>(우선순위 복구 없음), TTL 10초/100틱. 이게 <span class="term-tip" tabindex="0" data-tip="주문 ID·실제 우선순위를 알 수 없는 스냅샷 데이터에서, 낙관하지 않고 '표시잔량 전체 뒤'로 보수적으로 두는 근사. 교수님·전문가와 합의한 현실적 가정.">maker-or-skip 근사</span>입니다.</div>
+
+    <p style="font-size:12.5px;color:#344054;margin:6px 0"><b>대표종목 498400의 OOS 첫날 진단</b> — 우리가 뒤에 서는 매수 1호가 표시잔량이 <b>중앙 2,098주</b>(평균 6,235주). <b>조건을 아예 빼고 매 세션 틱마다 걸어봐도</b> 결과는:</p>
+    <div class="fillbar">
+      <div><span>가격변경 취소 <small style="color:#7a2e0e">(앞 큐 소진 전 bid 이동)</small></span><div class="fseg cancel" style="width:73.6%"></div><span class="funnel-cnt">73.6%</span></div>
+      <div><span>시간초과 <small style="color:#7a5b00">(10s 내 못 비움)</small></span><div class="fseg timeout" style="width:17.1%"></div><span class="funnel-cnt">17.1%</span></div>
+      <div><span>체결 <small style="color:#05603a">(앞 큐 전부 소진)</small></span><div class="fseg fill" style="width:9.3%"></div><span class="funnel-cnt">9.3%</span></div>
+    </div>
+    <div class="framework-note"><b>천장이 ~9%:</b> 조건이 없어도 체결은 9%대가 한계이고, <b>73.6%는 앞의 2,100주가 줄기도 전에 bid가 한 틱 움직여</b> 취소됩니다. 즉 체결률 낮음은 <b>정직한 큐 근사의 본질</b>(교수님이 지적한 지점)이지, setup이 빈약해서가 아닙니다.</div>
+
+    <div class="status-audit-grid">
+      <article class="audit-partial"><span>왜 MK07은 4.3%로 더 낮나</span><strong>조건이 조용한 구간을 고름</strong><p>MK07 조건(스프레드 상위20%+매수압력 낮음)은 <b>거래가 뜸한 구간</b>을 고릅니다. 조용하면 매수호가를 때리는 매도체결이 적어 앞 큐가 더 안 줄고 체결↓. 조건의 임무는 “수익 날 순간”이지 “체결 잘 될 순간”이 아니라서 둘이 상충.</p></article>
+      <article class="audit-todo"><span>체결률을 올리려면 (선택지)</span><strong>얇은 큐 · 매도압력 · taker</strong><p>①진입 조건에 “1호가 잔량 작을 때” 추가(앞 큐 얇음→체결↑, 단 변동 큰 순간) ②강한 매도압력 순간(단 하락 진입=long엔 불리) ③taker 즉시 체결(체결률 100%이나 스프레드+수수료를 넘어야 net 양수).</p></article>
+    </div>
+  </section>
+
+  <!-- ───────────────── 한계·다음 ───────────────── -->
+  <section class="section" id="limits">
+    <div class="section-head"><h2>한계 · 다음</h2></div>
+    <div class="framework-note"><b>정직 병기:</b> 모든 수치는 <b>스냅샷 큐 근사</b> — 주문 ID·실제 우선순위가 없어 <b>양수/PASS도 실거래 수익 증거가 아닙니다</b>. MK07은 ETF 3bps·15체결이라 “유망하나 미검증”, 주식군은 여전히 23bps 벽 앞입니다.</div>
+    <div class="data-split-grid">
+      <article><span>다음 ①</span><strong>MK07 압박 검증</strong><p>종목 제거·꼬리 절단·placebo로 15체결 결과가 우연인지 재확인</p></article>
+      <article><span>다음 ②</span><strong>체결-수익 트레이드오프</strong><p>“얇은 큐” 조건을 넣어 체결률↑ 시 수익이 유지되는지 측정</p></article>
+      <article><span>다음 ③</span><strong>MK05 데이터 갭 규명</strong><p>같은 종목이 profile 실행선 eval 데이터가 있었는데 왜 이번엔 비었나</p></article>
+      <article><span>다음 ④</span><strong>스윕 확장</strong><p>profile 주식군까지 같은 깔때기로 넓혀 비교</p></article>
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    ← 진입 77→청산 75 프레임워크로
+  </footer>
+</main>
+</body>
+</html>

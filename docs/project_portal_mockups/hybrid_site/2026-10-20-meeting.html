@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>10/20 미팅 자료 · LLM 호가 감사 확증과 주문 지연 점검 · Dami Lab</title>
+  <meta name="description" content="10-12~10-20 정리. LLM 호가 시뮬레이터 사전등록 3건 확증, KRX 백테스트의 체결 가정·주문 지연 점검, 지연 25ms 새 탐색 시작.">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <link rel="stylesheet" href="meeting-template.css?v=20260903-v1">
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">RESEARCH MEETING · 2026-10-20</div>
+  <h1>LLM 호가 감사는 세 번 확증했고<br>KRX 전략은 주문 지연 앞에서 무너졌다</h1>
+  <p class="subtitle">지난주(10-12)부터 오늘(10-20)까지 한 일을 정리했어. 이번 주 주력은 LLM 호가 시뮬레이터 논문이야. 사전등록 3건을 확증했어. KRX 쪽은 백테스트가 실전에서 쓸 전략을 가려낼 수 있는지 점검했어. 체결 가정과 주문 지연 둘 다 결과를 크게 흔들어서, 지연 25ms를 넣고 새로 탐색하는 중이야.</p>
+  <div class="meta">
+    <span class="pill">정리 범위: 2026-10-12~10-20</span>
+    <span class="pill">성과는 net 기준</span>
+    <span class="pill">확증 = 사전등록 + audit 통과만</span>
+    <span class="pill">KRX 지연 재생은 민감도 확인 · 확증 아님</span>
+  </div>
+</header>
+
+<main>
+
+  <section class="takeaway">
+    <div>
+      <span class="tag">TAKEAWAY</span>
+      <h2>09-15 run 의 동결 전략 24개는 지연 25ms 를 넣으면 Validation·Final 둘 다 전부 적자다.</h2>
+      <p>지연이 25ms 든 100ms 든 결과가 거의 같아. 손해는 지연의 길이가 아니라 0ms 만 누리던 공짜 혜택이 사라져서 생겨. 신호가 꺼지면 즉시 멈추고, 매도 가격을 즉시 고치는 것 같은 혜택이야. 전략이 0ms 세상에서 골라졌으니 지연을 넣고 다시 골라야 해서, 10-19 에 새 탐색을 띄웠어.</p>
+    </div>
+    <div class="verdict">
+      <strong>18 → 0</strong>
+      <span>Final 양수 전략 수 · 0ms → 25ms</span>
+    </div>
+  </section>
+
+  <nav class="toc-panel">
+    <span class="tag">목차</span>
+    <ol class="toc">
+      <li><a href="#chapter-1"><small>01</small>LLM 호가 시뮬레이터 · 확증 3건</a></li>
+      <li><a href="#chapter-2"><small>02</small>KRX 백테스트 · 체결 가정 민감도</a></li>
+      <li><a href="#chapter-3"><small>03</small>한투 주문 지연 실측</a></li>
+      <li><a href="#chapter-4"><small>04</small>KRX 백테스트 · 지연 재생과 새 탐색</a></li>
+      <li><a href="#chapter-5"><small>05</small>미국장 · 논문 · 비교군</a></li>
+      <li><a href="#chapter-6"><small>06</small>남은 문제</a></li>
+    </ol>
+  </nav>
+
+  <!-- 01 LLM LOB -->
+  <section class="chapter" id="chapter-1">
+    <header class="chapter-head">
+      <div class="chapter-no">01</div>
+      <div>
+        <h2>LLM 호가 시뮬레이터 · 확증 3건</h2>
+        <p class="lead">그대로 가져다 쓴 LLM 이 호가 시뮬레이터 노릇을 할 수 있나? → 겉보기엔 그럴듯한데 시장만큼 안 움직인다.</p>
+      </div>
+    </header>
+
+    <div class="prose">
+      <p>NAACL 2027 Industry Track 투고용이야 (마감 10-31 AoE). 과거 30초 호가를 주고 다음 10초를 만들게 했어. 1초 격자, 5단계 호가, 중간가 CRPS 로 채점했어. CRPS 는 예측 분포가 실제값에서 얼마나 먼지 재는 점수로, 낮을수록 좋아. 모델은 gpt-5.6-luna 와 claude-opus-5-5 이고 effort 는 high 야. 코드는 <code>llm_lob/</code> 에 따로 두고 framework 는 import 하지 않아.</p>
+      <p>LLM 을 쓰는 방식은 셋을 비교했어. 쓰기는 LLM 이 다음 10초 호가를 직접 만들어. 상황 고르기는 비슷한 과거 상황 후보들에 LLM 이 확률을 매기고 그 비율로 섞어. 균등은 그 후보들을 똑같이 섞는 기준선이야.</p>
+    </div>
+
+    <table>
+      <thead><tr><th>사전등록</th><th>범위</th><th>검출된 것</th><th>검출 안 된 것</th></tr></thead>
+      <tbody>
+        <tr><td>① llm_lob_oos_20261016<br><small>freeze 3bbfa79</small></td><td>NVDA·MSFT, 테스트 10일 (08-31~09-14)</td><td>F1: 쓰기 LLM 의 움직임 비율 GPT 0.14 [0.10, 0.20], Claude 0.20 [0.15, 0.29]. 실제 시장의 1/5 이하로만 움직여.</td><td>F2~F4 (Holm 보정 뒤)</td></tr>
+        <tr><td>② llm_lob_ext_20261016<br><small>freeze c963c50</small></td><td>같은 날, 새 시작점 300개, 3,600회 호출 · 오류 0</td><td>G1 Claude: 상황 고르기가 쓰기보다 0.44 좋음 · G2 두 모델: 상황 고르기가 균등보다 나쁨 (GPT +0.36, Claude +0.14) · G3: 변동성이 크면 쓰기가 더 뒤짐 (+0.76 / +0.87)</td><td>G1 GPT (−0.18)</td></tr>
+        <tr><td>③ llm_lob_new_20261019<br><small>freeze 95e2ea9</small></td><td>새 종목 AAPL · AMZN · GOOGL · TSLA, 2,880회</td><td>N1 재현 (0.12 / 0.21) · N2 GPT: 균등이 쓰기보다 0.67 좋음 · N3 GPT: 상황 고르기가 균등보다 0.68 나쁨</td><td>N2 Claude (Holm p 0.059), N3 Claude, N4, N5 (G3 는 새 종목에서 재현 안 됨)</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">숫자는 10초 중간가 CRPS 차이(틱). 셋 다 사전등록 뒤 audit 통과, 격자를 다시 만들어 돌려도 결과 파일이 바이트 단위로 같았어.</p>
+
+    <div class="cards">
+      <article class="card good">
+        <h4>논문 결론</h4>
+        <p>이득은 실제 데이터에서 비슷한 상황을 찾아 묶는 데서 나와. 모델 판단을 더하면 오히려 손해야 (G2·N3). 원고 <code>paper/llm_lob/main.tex</code> 에 ①②③을 다 넣었어. 본문 6쪽 안이고, 레드팀 검토 2번을 반영했어.</p>
+      </article>
+      <article class="card caution">
+        <h4>발굴 구간 탐색 (확증 아님)</h4>
+        <p>가까운 과거 5개(kNN-5) 점수 4.85 ≈ 무작위 5개 4.87. 방향 적중률은 51% 야. 10초 앞은 아무도 못 맞혀. 점수 차이는 흔들림의 크기를 얼마나 맞히느냐에서 나와.</p>
+      </article>
+      <article class="card">
+        <h4>후속 연구 (탐색)</h4>
+        <p>스냅샷 사이 이벤트 복원기: 숨은 흐름의 77~108% 를 되찾아 (기준선 11~31%). 생성기 둘: 큐 반응형 <code>qr.py</code> 움직임 0.77/0.81, 이어붙이기 <code>stitch.py</code> 0.94/0.83. 손잡이는 모두 예상 방향으로 단조야. 지금 LLM 시나리오 제어기 실험 <code>control.py</code> 가 288회 중 약 82회째 돌고 있어.</p>
+      </article>
+    </div>
+    <p class="note">진행판: <a href="llm-lob-progress-research-20261019.html">llm-lob-progress-<wbr>research-<wbr>20261019.html</a> · 결과 CSV <code>ChatReport/15_llm_lob/</code> · 코드·논문 커밋 2daf115. <code>control.py</code> 와 <code>stitch.py</code> 수정분은 아직 커밋 전이야.</p>
+  </section>
+
+  <!-- 02 ufrac -->
+  <section class="chapter" id="chapter-2">
+    <header class="chapter-head">
+      <div class="chapter-no">02</div>
+      <div>
+        <h2>KRX 백테스트 · 체결 가정 민감도</h2>
+        <p class="lead">이 백테스트가 실전에 쓸 전략을 가려낼 수 있나? → 수익의 상당 부분이 낙관적인 체결 가정 하나에 걸려 있다.</p>
+      </div>
+    </header>
+
+    <div class="prose">
+      <p>지정가 주문을 내면 내 앞에 줄이 있어. 백테스트는 두 가지로 그 줄이 줄어든다고 쳐. 하나는 실제로 관측된 반대쪽 체결이야. 다른 하나는 이유를 모르게 잔량이 줄어든 몫이야. 그 몫에 곱하는 비율이 <code>unexplained_fill_fraction</code> 이고 기본값은 1.0 이야. 1.0 이면 내 뒤에서 일어난 취소까지 내 줄이 줄어든 걸로 쳐. 그래서 줄이 빨리 줄고 내 주문이 빨리 체결돼. 낙관적인 가정이야.</p>
+      <p>09-15 run 의 동결 전략 24개를 이 값만 바꿔서 다시 재생했어. 종목은 전종목 2,482개, 날짜는 Validation 04-21·22, Final 04-23·24. 1.0 행이 지금 코드로 다시 돌린 기준값이야.</p>
+    </div>
+
+    <table>
+      <thead><tr><th>unexplained_<wbr>fill_<wbr>fraction</th><th>Validation<br>양수 · net 합계</th><th>Final<br>양수 · net 합계</th><th>두 구간 다 양수</th></tr></thead>
+      <tbody>
+        <tr><td>1.0 (기본)</td><td>9 / 24<br>−4,754,169원</td><td>18 / 24<br>+5,899,205원</td><td>9</td></tr>
+        <tr><td>0.5</td><td>4 / 24<br>−11,219,675원</td><td>11 / 24<br>−1,994,215원</td><td>4</td></tr>
+        <tr><td>0.0</td><td>3 / 24<br>−15,187,362원</td><td>3 / 24<br>−9,310,004원</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">계좌 하나에 초기 1,000만원, 주문당 최대 100만원, 동시 주문 10개, 비용 23bp. 양수는 그 구간의 계좌 순손익이 0보다 큰 것.</p>
+    <p class="boundary">이 값이 몇이 맞는지는 이 결과로 알 수 <b>없어</b>. 결과가 이 가정에 크게 기댄다는 것만 보여줘.</p>
+  </section>
+
+  <!-- 03 KIS latency -->
+  <section class="chapter" id="chapter-3">
+    <header class="chapter-head">
+      <div class="chapter-no">03</div>
+      <div>
+        <h2>한투 주문 지연 실측</h2>
+        <p class="lead">백테스트의 주문 지연을 몇 ms 로 잡아야 하나? → 실전 주문 전송은 약 20ms 다.</p>
+      </div>
+    </header>
+
+    <div class="prose">
+      <p>10-19 장중에 한국투자증권 실전 계좌로 쟀어. 010580 에스엠벡셀, 13시대. 현재가보다 10% 낮은 매수 지정가 1주를 걸고 바로 취소하기를 20번 했어. 닿지 않는 가격이라 체결은 0건이고 남은 주문도 0건이야.</p>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric"><strong>18.9 ms</strong><span>주문 → 접수 응답 p50 (최대 23.8)</span></div>
+      <div class="metric"><strong>22.1 ms</strong><span>주문 → 접수 통보 p50 (최대 43.8)</span></div>
+      <div class="metric"><strong>18.8 ms</strong><span>취소 → 응답 p50</span></div>
+      <div class="metric"><strong>~5 ms</strong><span>네트워크 왕복 (TCP 연결)</span></div>
+    </div>
+
+    <div class="cards">
+      <article class="card caution">
+        <h4>모의 계좌는 못 쓴다</h4>
+        <p>같은 측정이 p50 2.7초 나왔어. 시세 조회도 2.2초라 모의 서버 자체가 느린 거야. 시간대마다 크게 흔들려서 실전 값으로 못 써.</p>
+      </article>
+      <article class="card">
+        <h4>못 잰 것</h4>
+        <p>시세가 들어오는 데 걸리는 시간 (한투 시세의 거래소 시각이 1초 단위라 못 쟀어). 주문이 거래소에 도착한 시각. 장 시작과 마감의 혼잡한 시간대.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 04 latency replay -->
+  <section class="chapter" id="chapter-4">
+    <header class="chapter-head">
+      <div class="chapter-no">04</div>
+      <div>
+        <h2>KRX 백테스트 · 지연 재생과 새 탐색</h2>
+        <p class="lead">지연을 넣으면 09-15 전략들은 어떻게 되나? → 전부 적자가 된다. 그래서 지연을 넣고 다시 탐색한다.</p>
+      </div>
+    </header>
+
+    <div class="prose">
+      <p>09-15 run 은 주문 지연 없이(0ms) 돌았어. 같은 동결 전략 24개를 지연 25ms 와 100ms 로 다시 재생했어. 체결 가정 비율은 1.0 그대로야.</p>
+    </div>
+
+    <table>
+      <thead><tr><th>지연</th><th>Validation<br>양수 · net 합계</th><th>Final<br>양수 · net 합계</th><th>Final 체결당 net (중앙값)</th></tr></thead>
+      <tbody>
+        <tr><td>0ms</td><td>9 / 24<br>−4,754,169원</td><td>18 / 24<br>+5,899,205원</td><td>+6.5bp</td></tr>
+        <tr><td>25ms</td><td>0 / 24<br>−27,663,811원</td><td>0 / 24<br>−21,177,176원</td><td>−9.3bp</td></tr>
+        <tr><td>100ms</td><td>0 / 24<br>−28,177,463원</td><td>0 / 24<br>−20,810,728원</td><td>−8.1bp</td></tr>
+        <tr><td>25ms + 진입 대기</td><td>0 / 24<br>−28,704,497원</td><td>0 / 24<br>−22,193,350원</td><td>−7.3bp</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">진입 대기 = 자리가 찼을 때 강한 신호를 버리지 않고, 약한 주문의 취소가 도착하면 그때 진입하게 바꾼 재생이야. 진입 체결 수는 0ms 23,278건, 25ms 23,938건으로 비슷해 (Final).</p>
+
+    <div class="cards">
+      <article class="card caution">
+        <h4>왜 25ms 와 100ms 가 같나</h4>
+        <p>25ms 동안 가격이 움직여서 생긴 손해라면 100ms 가 훨씬 나빠야 해. 그런데 같아. 원인은 지연의 길이가 아니야. 재생 코드는 지연이 0인지 아닌지로 갈려서 규칙 자체가 달라져.</p>
+      </article>
+      <article class="card bad">
+        <h4>무엇이 깎였나 (Final)</h4>
+        <p>체결당 gross 29.3bp → 15.3bp. 체결의 89% 를 차지하는 따라가기 청산은 33bp → 17bp. 진입 뒤 최대 상승폭(MFE) 평균은 48.1bp → 38.5bp. 신호가 꺼져도 취소가 도착할 때까지 계속 체결되고, 매도 가격을 고쳐 걸 때마다 늦게 도착해. 둘 다 실제 주문에서도 생기는 일이야.</p>
+      </article>
+      <article class="card">
+        <h4>진입 대기는 효과가 없다</h4>
+        <p>거절은 74만 건에서 52만 건으로 줄었는데, 손익은 그대로야. 강한 신호는 원래도 다음 틱에 다시 시도하고 있었거든.</p>
+      </article>
+    </div>
+
+    <p class="warning">지연 재생 몇 개 전략에서 장 마감 미청산(<code>INCOMPLETE</code>)이 났어. Final 25ms 기준 4건이고 전부 04-24 야. 상한가로 매도 호가가 0이 됐거나, 거래가 드문 종목이라 15:20 전에 다음 호가가 없었어. 그래서 보낸 매도 주문이 도착하지 못했어. 데이터 밖의 체결을 지어내지 않는 의도된 동작이라 그대로 두기로 했어 (10-19 결정).</p>
+
+    <div class="state-flow">
+      <div class="state-step"><b>발굴</b><span>10-19 끝 · 전략 6개</span></div>
+      <div class="state-step"><b>청산 탐색</b><span>10-19 끝 · 약 10시간</span></div>
+      <div class="state-step"><b>정제</b><span>진행 중 · 자식 18개 중 9번째</span></div>
+      <div class="state-step"><b>Validation · Final · OOS2</b><span>대기</span></div>
+    </div>
+    <p class="note">새 탐색 run: <code>allstocks_<wbr>2x3_<wbr>fo3_<wbr>r2_<wbr>d2_<wbr>v2_<wbr>o2_<wbr>nas18_<wbr>trailing900_<wbr>exitsearch_<wbr>lat25_<wbr>20261019T083633Z</code>. 09-15 run 과 설정이 같고 <code>--order-latency-ms 25</code> 만 더했어. 진행은 <a href="research-run-settlement.html?run=allstocks_2x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat25_20261019T083633Z">중간 결산 페이지</a>에서 볼 수 있어. Final 결과는 10-20 밤에 나올 것 같아.</p>
+    <p class="boundary">Validation(04-21·22)과 Final(04-23·24)은 이번 점검에서 여러 번 들여다봤어. 그래서 새 run 의 두 구간 결과는 깨끗한 OOS 가 <b>아니야</b>. 깨끗한 확인은 OOS2 (07-22~08-14) 몫이야.</p>
+  </section>
+
+  <!-- 05 US / paper / baseline -->
+  <section class="chapter" id="chapter-5">
+    <header class="chapter-head">
+      <div class="chapter-no">05</div>
+      <div>
+        <h2>미국장 · 논문 · 비교군</h2>
+        <p class="lead">그 밖에 10-12~10-13 에 한 일.</p>
+      </div>
+    </header>
+
+    <table>
+      <thead><tr><th>주제</th><th>한 일</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td>미국장 KS001__<wbr>D2__<wbr>R02__<wbr>FO01</td><td>원래 OOS (08-31~09-04) 를 분석하고, 남은 5일 (09-08~09-14) 에 전략을 얼린 채 다시 돌림 (10-13)</td><td>원래 OOS net +13.92%, MDD 0.11%, 체결 9,112건, 체결당 +1.91bp. 남은 5일 net +14.52%, MDD 0.10%, 체결당 +1.93bp, 5일 모두 양수. 종목 기여는 MU 가 57.5% 이고, MU · MSFT · PLTR · KLAC 넷이 94.6%.</td></tr>
+        <tr><td>ARTE 논문 점검</td><td>체크리스트로 Overleaf 원고 전체를 평가함. 원고는 안 고침 (10-12)</td><td>급히 고칠 것 3개: Test 날짜를 개발 중에 봤다는 사실이 안 적혀 있음 · Table 3 의 ARTE 행이 ablation 과 같은 run 이라는 걸 안 밝힘 · Figure 5 의 feedback 이 옛 규칙으로 만든 입력임.</td></tr>
+        <tr><td>비교군</td><td>진행 상황만 확인 (10-12)</td><td>Table 3 은 15개 방법 다 채움. 1초 학습형 4개 완료, IC 부호는 1초로 바꿔도 안 바뀜. 결정 대기 3건: AlphaForge 1초, 1초 점수를 엔진에 태우기, AlphaAgent·R&amp;D-Agent 를 엔진에 태우기.</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">미국장 5일 재실행은 사전등록 없이 돌린 숫자 확인이야. OOS 확증이 아니야. 사용자 쪽 IR 1.3973 은 기준을 여러 개 바꿔 봐도 재현이 안 돼서, 계산식을 아직 확인 못 했어.</p>
+  </section>
+
+  <!-- 06 pending -->
+  <section class="chapter" id="chapter-6">
+    <header class="chapter-head">
+      <div class="chapter-no">06</div>
+      <div>
+        <h2>남은 문제</h2>
+        <p class="lead">다음에 할 일.</p>
+      </div>
+    </header>
+    <div class="cards">
+      <article class="card">
+        <h4>KRX 지연 탐색</h4>
+        <p>새 run 이 끝나면 Validation·Final·OOS2 를 결산해. 지연 25ms 아래서도 양수인 전략이 나오는지 보는 게 핵심이야. 시세 수신 지연은 여전히 못 쟀어.</p>
+      </article>
+      <article class="card">
+        <h4>지연 경로 정비 (나중에)</h4>
+        <p>주문 도착을 타이머로 처리하기, 상한가처럼 한쪽만 있는 호가도 읽어 들이기. 둘 다 미청산 건을 줄여. 다만 두 번째는 모든 run 의 입력을 바꿔서 따로 결정해야 해.</p>
+      </article>
+      <article class="card">
+        <h4>LLM 호가 논문</h4>
+        <p>10-31 제출. 남은 일: 원고 통독, 익명 코드 저장소, PDF 공유 위치. 후속 연구로 LLM 시나리오 제어기 실험이 진행 중이야.</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="final-line">
+    <strong>다음 걸음</strong>
+    <p>오늘 밤 지연 25ms run 의 Final 결과를 보고, 내일 OOS2 까지 결산해. 그 사이 LLM 호가 논문은 제출 준비를 이어가.</p>
+  </div>
+
+  <a class="back-link" href="meetings.html">← 미팅 페이지</a>
+</main>
+
+<script src="report-chart-first.js?v=20260824-v1"></script>
+</body>
+</html>

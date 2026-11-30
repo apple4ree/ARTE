@@ -1,0 +1,690 @@
+{
+ "final": [
+  {
+   "strategy": "KS001__D1",
+   "net": 7833.936501995311,
+   "fills": 2296,
+   "win_rate": 0.4372822299651568,
+   "mean_net": 3.411993249999929,
+   "mdd": 0.005009046668039474
+  },
+  {
+   "strategy": "KS001__D2",
+   "net": 11285.672544995788,
+   "fills": 2455,
+   "win_rate": 0.44114052953156824,
+   "mean_net": 4.5970152932790285,
+   "mdd": 0.0045805850085655075
+  },
+  {
+   "strategy": "KS001__D3",
+   "net": 8765.45646100142,
+   "fills": 2411,
+   "win_rate": 0.4350891746163418,
+   "mean_net": 3.635610311489093,
+   "mdd": 0.0034240996441184945
+  },
+  {
+   "strategy": "KS002__D1",
+   "net": 7441.002948998357,
+   "fills": 2591,
+   "win_rate": 0.39907371671169434,
+   "mean_net": 2.8718652832883595,
+   "mdd": 0.0035891964648592234
+  },
+  {
+   "strategy": "KS002__D2",
+   "net": 11279.136041996186,
+   "fills": 2338,
+   "win_rate": 0.4195893926432849,
+   "mean_net": 4.82426691274584,
+   "mdd": 0.00450589839150628
+  },
+  {
+   "strategy": "KS002__D3",
+   "net": 1963.1276590016205,
+   "fills": 2376,
+   "win_rate": 0.3985690235690236,
+   "mean_net": 0.8262321797138156,
+   "mdd": 0.005716842670446254
+  }
+ ],
+ "validation": [
+  {
+   "strategy": "KS001__D1",
+   "net": 11468.200989993755,
+   "fills": 2830,
+   "win_rate": 0.42226148409893993,
+   "mean_net": 4.052367840989318,
+   "mdd": 0.0038557847263058775
+  },
+  {
+   "strategy": "KS001__D2",
+   "net": 14718.610967989312,
+   "fills": 3011,
+   "win_rate": 0.42577216871471274,
+   "mean_net": 4.888279962803106,
+   "mdd": 0.004531280213640243
+  },
+  {
+   "strategy": "KS001__D3",
+   "net": 19427.627206000034,
+   "fills": 2947,
+   "win_rate": 0.43501866304716663,
+   "mean_net": 6.592340416016618,
+   "mdd": 0.003828788101871372
+  },
+  {
+   "strategy": "KS002__D1",
+   "net": 7329.486633002642,
+   "fills": 3068,
+   "win_rate": 0.4178617992177314,
+   "mean_net": 2.3890112884615307,
+   "mdd": 0.010277595296960595
+  },
+  {
+   "strategy": "KS002__D2",
+   "net": 10628.595770002343,
+   "fills": 2669,
+   "win_rate": 0.4050206069689022,
+   "mean_net": 3.9822389546645267,
+   "mdd": 0.004375594099212288
+  },
+  {
+   "strategy": "KS002__D3",
+   "net": 13410.874841000303,
+   "fills": 2843,
+   "win_rate": 0.42173760112557157,
+   "mean_net": 4.717156117129779,
+   "mdd": 0.006621475656618303
+  }
+ ],
+ "discovery_best": {
+  "KS001__D1": {
+   "value": 14409.645991996047,
+   "params": {
+    "ks001_flow_level_q": 0.85,
+    "ks001_velocity_level_q": 0.85,
+    "spread_floor_q": 0.7,
+    "spread_floor_ticks": 1
+   },
+   "trials": 24,
+   "complete": 24,
+   "positive": 24,
+   "grid": 24
+  },
+  "KS001__D2": {
+   "value": 18253.026226999005,
+   "params": {
+    "ks001_flow_change_q": 0.65,
+    "ks001_velocity_change_q": 0.65,
+    "spread_floor_q": 0.7,
+    "spread_floor_ticks": 1
+   },
+   "trials": 24,
+   "complete": 24,
+   "positive": 24,
+   "grid": 24
+  },
+  "KS001__D3": {
+   "value": 16356.089093001327,
+   "params": {
+    "ks001_sequence_flow_q": 0.85,
+    "ks001_sequence_velocity_q": 0.65,
+    "spread_floor_q": 0.7,
+    "spread_floor_ticks": 2
+   },
+   "trials": 24,
+   "complete": 24,
+   "positive": 24,
+   "grid": 24
+  },
+  "KS002__D1": {
+   "value": 10877.39944000647,
+   "params": {
+    "ks002_concentration_level_q": 0.65,
+    "ks002_sell_level_q": 0.65,
+    "spread_floor_q": 0.5,
+    "spread_floor_ticks": 2
+   },
+   "trials": 24,
+   "complete": 24,
+   "positive": 18,
+   "grid": 24
+  },
+  "KS002__D2": {
+   "value": 10530.33673001104,
+   "params": {
+    "ks002_concentration_persist_q": 0.65,
+    "ks002_sell_persist_q": 0.85,
+    "spread_floor_q": 0.9,
+    "spread_floor_ticks": 1
+   },
+   "trials": 24,
+   "complete": 24,
+   "positive": 20,
+   "grid": 24
+  },
+  "KS002__D3": {
+   "value": 11526.840323003475,
+   "params": {
+    "ks002_composite_q": 0.9,
+    "spread_floor_q": 0.5,
+    "spread_floor_ticks": 2
+   },
+   "trials": 18,
+   "complete": 18,
+   "positive": 18,
+   "grid": 18
+  }
+ },
+ "trade_stats": [
+  {
+   "strategy": "KS001__D1",
+   "fills": 2296,
+   "win": 43.72822299651568,
+   "hold_med": 58.75550305843353,
+   "net_bps_med": -2.8253535159157286,
+   "trailing%": 91.2020905923345,
+   "horizon%": 8.188153310104529
+  },
+  {
+   "strategy": "KS001__D2",
+   "fills": 2455,
+   "win": 44.11405295315682,
+   "hold_med": 51.87927985191345,
+   "net_bps_med": -2.6312446220589916,
+   "trailing%": 91.89409368635438,
+   "horizon%": 7.4949083503055
+  },
+  {
+   "strategy": "KS001__D3",
+   "fills": 2411,
+   "win": 43.50891746163418,
+   "hold_med": 56.69203805923462,
+   "net_bps_med": -2.8049122542218576,
+   "trailing%": 91.82911654914973,
+   "horizon%": 7.507258399004563
+  },
+  {
+   "strategy": "KS002__D1",
+   "fills": 2591,
+   "win": 39.907371671169436,
+   "hold_med": 50.41920804977417,
+   "net_bps_med": -4.37736821059087,
+   "trailing%": 92.70551910459282,
+   "horizon%": 6.754148977228869
+  },
+  {
+   "strategy": "KS002__D2",
+   "fills": 2338,
+   "win": 41.958939264328485,
+   "hold_med": 60.73945665359497,
+   "net_bps_med": -3.471751827730073,
+   "trailing%": 92.0017108639863,
+   "horizon%": 7.3994867408041065
+  },
+  {
+   "strategy": "KS002__D3",
+   "fills": 2376,
+   "win": 39.85690235690236,
+   "hold_med": 57.232361793518066,
+   "net_bps_med": -4.810080770568214,
+   "trailing%": 91.4983164983165,
+   "horizon%": 7.912457912457913
+  }
+ ],
+ "perday": {
+  "발굴 2일": [
+   {
+    "contract_id": "KS001__D1__V12e91b75693b",
+    "date": "20260817",
+    "net": 8199.130350000198,
+    "fills": 922,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V12e91b75693b",
+    "date": "20260818",
+    "net": 3969.822944999526,
+    "fills": 1017,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V1461842a7c8e",
+    "date": "20260817",
+    "net": 4693.421335000018,
+    "fills": 991,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V1461842a7c8e",
+    "date": "20260818",
+    "net": -1428.1295459998591,
+    "fills": 1072,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V263f33ced83a",
+    "date": "20260817",
+    "net": 6635.117618000059,
+    "fills": 950,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V263f33ced83a",
+    "date": "20260818",
+    "net": 5882.14720599986,
+    "fills": 1022,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V3a2a73137af7",
+    "date": "20260817",
+    "net": -979.6728159996753,
+    "fills": 1008,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V3a2a73137af7",
+    "date": "20260818",
+    "net": 4895.956926999743,
+    "fills": 1062,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V5a5d7dce02dd",
+    "date": "20260817",
+    "net": 1628.5296290001343,
+    "fills": 1010,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V5a5d7dce02dd",
+    "date": "20260818",
+    "net": 10699.857381999827,
+    "fills": 1007,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V60ace550ffd7",
+    "date": "20260817",
+    "net": 5634.746738000097,
+    "fills": 925,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V60ace550ffd7",
+    "date": "20260818",
+    "net": 7345.7651769996555,
+    "fills": 1027,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V61aac8175597",
+    "date": "20260817",
+    "net": 6635.117618000059,
+    "fills": 950,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V61aac8175597",
+    "date": "20260818",
+    "net": 5281.13913299988,
+    "fills": 1015,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V7bd3b66204f2",
+    "date": "20260817",
+    "net": 796.7846819999062,
+    "fills": 1024,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V7bd3b66204f2",
+    "date": "20260818",
+    "net": 835.9080879997658,
+    "fills": 1077,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V9846112b2f82",
+    "date": "20260817",
+    "net": 6564.520308000061,
+    "fills": 1006,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V9846112b2f82",
+    "date": "20260818",
+    "net": -381.34943799971416,
+    "fills": 1085,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V9fed17b8b2b5",
+    "date": "20260817",
+    "net": 5054.775950999983,
+    "fills": 1035,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__V9fed17b8b2b5",
+    "date": "20260818",
+    "net": 8317.643801000013,
+    "fills": 1067,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Va6cacb6b932f",
+    "date": "20260817",
+    "net": 3947.6932320002543,
+    "fills": 1045,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Va6cacb6b932f",
+    "date": "20260818",
+    "net": 4969.601203999844,
+    "fills": 1103,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Ve7e3c12270fb",
+    "date": "20260817",
+    "net": 8199.130350000198,
+    "fills": 922,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Ve7e3c12270fb",
+    "date": "20260818",
+    "net": 5113.784340999675,
+    "fills": 1001,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Veb449d401fae",
+    "date": "20260817",
+    "net": 6410.496622000014,
+    "fills": 1001,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Veb449d401fae",
+    "date": "20260818",
+    "net": 7999.14937000001,
+    "fills": 1001,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Vfa0e29720b64",
+    "date": "20260817",
+    "net": 3297.859821000084,
+    "fills": 1001,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Vfa0e29720b64",
+    "date": "20260818",
+    "net": 9903.003360999972,
+    "fills": 1040,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Vfad4922cf703",
+    "date": "20260817",
+    "net": 6950.342976000124,
+    "fills": 931,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Vfad4922cf703",
+    "date": "20260818",
+    "net": 6114.908437999955,
+    "fills": 970,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Vfe4b80d6e714",
+    "date": "20260817",
+    "net": 1897.6073290000102,
+    "fills": 1039,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__Vfe4b80d6e714",
+    "date": "20260818",
+    "net": 1911.9968019992248,
+    "fills": 1086,
+    "strategy": "KS001__D1"
+   }
+  ],
+  "검증 2일": [
+   {
+    "contract_id": "KS001__D1__VKS001__D1",
+    "date": "20260819",
+    "net": 8201.541908999974,
+    "fills": 1506,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__VKS001__D1",
+    "date": "20260820",
+    "net": 3266.659080999797,
+    "fills": 1324,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D2__VKS001__D2",
+    "date": "20260819",
+    "net": 6827.836427000022,
+    "fills": 1596,
+    "strategy": "KS001__D2"
+   },
+   {
+    "contract_id": "KS001__D2__VKS001__D2",
+    "date": "20260820",
+    "net": 7890.774541000131,
+    "fills": 1415,
+    "strategy": "KS001__D2"
+   },
+   {
+    "contract_id": "KS001__D3__VKS001__D3",
+    "date": "20260819",
+    "net": 10313.698762000722,
+    "fills": 1580,
+    "strategy": "KS001__D3"
+   },
+   {
+    "contract_id": "KS001__D3__VKS001__D3",
+    "date": "20260820",
+    "net": 9113.928444000248,
+    "fills": 1367,
+    "strategy": "KS001__D3"
+   },
+   {
+    "contract_id": "KS002__D1__VKS002__D1",
+    "date": "20260819",
+    "net": 1921.1938340001768,
+    "fills": 1597,
+    "strategy": "KS002__D1"
+   },
+   {
+    "contract_id": "KS002__D1__VKS002__D1",
+    "date": "20260820",
+    "net": 5408.292798999796,
+    "fills": 1471,
+    "strategy": "KS002__D1"
+   },
+   {
+    "contract_id": "KS002__D2__VKS002__D2",
+    "date": "20260819",
+    "net": 5277.510609999877,
+    "fills": 1397,
+    "strategy": "KS002__D2"
+   },
+   {
+    "contract_id": "KS002__D2__VKS002__D2",
+    "date": "20260820",
+    "net": 5351.085159999746,
+    "fills": 1272,
+    "strategy": "KS002__D2"
+   },
+   {
+    "contract_id": "KS002__D3__VKS002__D3",
+    "date": "20260819",
+    "net": 9439.815360999857,
+    "fills": 1469,
+    "strategy": "KS002__D3"
+   },
+   {
+    "contract_id": "KS002__D3__VKS002__D3",
+    "date": "20260820",
+    "net": 3971.0594800001063,
+    "fills": 1374,
+    "strategy": "KS002__D3"
+   }
+  ],
+  "Final 2일": [
+   {
+    "contract_id": "KS001__D1__VKS001__D1",
+    "date": "20260821",
+    "net": 5450.727922000058,
+    "fills": 1166,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D1__VKS001__D1",
+    "date": "20260824",
+    "net": 2383.208579999778,
+    "fills": 1130,
+    "strategy": "KS001__D1"
+   },
+   {
+    "contract_id": "KS001__D2__VKS001__D2",
+    "date": "20260821",
+    "net": 6453.001346999691,
+    "fills": 1266,
+    "strategy": "KS001__D2"
+   },
+   {
+    "contract_id": "KS001__D2__VKS001__D2",
+    "date": "20260824",
+    "net": 4832.671198000325,
+    "fills": 1189,
+    "strategy": "KS001__D2"
+   },
+   {
+    "contract_id": "KS001__D3__VKS001__D3",
+    "date": "20260821",
+    "net": 7449.985140999821,
+    "fills": 1202,
+    "strategy": "KS001__D3"
+   },
+   {
+    "contract_id": "KS001__D3__VKS001__D3",
+    "date": "20260824",
+    "net": 1315.471320000384,
+    "fills": 1209,
+    "strategy": "KS001__D3"
+   },
+   {
+    "contract_id": "KS002__D1__VKS002__D1",
+    "date": "20260821",
+    "net": 6292.892030000125,
+    "fills": 1308,
+    "strategy": "KS002__D1"
+   },
+   {
+    "contract_id": "KS002__D1__VKS002__D1",
+    "date": "20260824",
+    "net": 1148.1109190000154,
+    "fills": 1283,
+    "strategy": "KS002__D1"
+   },
+   {
+    "contract_id": "KS002__D2__VKS002__D2",
+    "date": "20260821",
+    "net": 8416.196713999763,
+    "fills": 1107,
+    "strategy": "KS002__D2"
+   },
+   {
+    "contract_id": "KS002__D2__VKS002__D2",
+    "date": "20260824",
+    "net": 2862.9393280000127,
+    "fills": 1231,
+    "strategy": "KS002__D2"
+   },
+   {
+    "contract_id": "KS002__D3__VKS002__D3",
+    "date": "20260821",
+    "net": 4973.8225839999195,
+    "fills": 1205,
+    "strategy": "KS002__D3"
+   },
+   {
+    "contract_id": "KS002__D3__VKS002__D3",
+    "date": "20260824",
+    "net": -3010.694924999892,
+    "fills": 1171,
+    "strategy": "KS002__D3"
+   }
+  ]
+ },
+ "parents4": {
+  "KS001__D1": {
+   "value": -15677.138825023314,
+   "params": {
+    "bid_support_q": 0.85,
+    "selling_pressure_q": 0.3,
+    "spread_floor_q": 0.5
+   },
+   "trials": 12,
+   "complete": 12,
+   "positive": 0,
+   "grid": 12
+  },
+  "KS001__D2": {
+   "value": -12361.602620022837,
+   "params": {
+    "absorption_composite_q": 0.7,
+    "spread_floor_q": 0.5
+   },
+   "trials": 9,
+   "complete": 9,
+   "positive": 0,
+   "grid": 9
+  },
+  "KS002__D1": {
+   "value": -3086.6024625437567,
+   "params": {
+    "ask_concentration_q": 0.3,
+    "drift_q": 0.65,
+    "spread_floor_q": 0.7
+   },
+   "trials": 12,
+   "complete": 12,
+   "positive": 0,
+   "grid": 12
+  },
+  "KS002__D2": {
+   "value": 2551.818847458926,
+   "params": {
+    "sequence_ask_q": 0.15,
+    "sequence_drift_q": 0.7,
+    "spread_floor_q": 0.5
+   },
+   "trials": 12,
+   "complete": 12,
+   "positive": 1,
+   "grid": 12
+  }
+ },
+ "kids4": {
+  "KS001__D1__R01__FO01": -5197.47972502606,
+  "KS001__D1__R01__FO02": -21866.381192523288
+ }
+}

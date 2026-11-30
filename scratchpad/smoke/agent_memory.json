@@ -1,0 +1,599 @@
+{
+  "schema": "agent_memory.v1",
+  "entries": [
+    {
+      "run": "krx",
+      "unit": "KS001__D1",
+      "hypothesis": {
+        "title": "Aggressive-flow continuation with strengthening book imbalance",
+        "rationale": "A sustained surplus of buyer-initiated volume accompanied by improving bid-side book imbalance may indicate that upward pressure is persisting rather than being a single-tick transaction burst.",
+        "claims": [
+          "Recent buyer-initiated volume exceeds recent seller-initiated volume over the last 20 ticks.",
+          "The bid-ask quantity imbalance is increasing from the previous tick.",
+          "The spread is several price ticks wide (framework gate)."
+        ]
+      },
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_20"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:ks001_flow_level_q",
+                "claim_ids": [
+                  "C1"
+                ]
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "book_imbalance_velocity"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:ks001_velocity_level_q",
+                "claim_ids": [
+                  "C2"
+                ]
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_to_round_trip_cost_ratio"
+            },
+            "comparator": ">",
+            "value": "UNRESOLVED:spread_floor",
+            "claim_ids": [
+              "CS"
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_ticks"
+            },
+            "comparator": ">=",
+            "value": "UNRESOLVED:spread_floor_ticks",
+            "claim_ids": [
+              "CT"
+            ]
+          }
+        ]
+      },
+      "parameters": {
+        "ks001_flow_level_q": 0.85,
+        "ks001_velocity_level_q": 0.85,
+        "spread_floor": 2.6087,
+        "spread_floor_ticks": 6
+      },
+      "oos": {
+        "attempts": 0,
+        "fills": 0,
+        "net_bps_total": 0.0,
+        "net_bps_per_fill": null,
+        "net_pnl_krw": 0.0,
+        "bid_move_predicted": "POSITIVE_UNDER_COST",
+        "bid_move_actual": null,
+        "alignment_hits": 0,
+        "alignment_total": 0
+      },
+      "three_stage_positive": false,
+      "dates": [
+        "20260316",
+        "20260317",
+        "20260318"
+      ]
+    },
+    {
+      "run": "krx",
+      "unit": "KS001__D2",
+      "hypothesis": {
+        "title": "Aggressive-flow continuation with strengthening book imbalance",
+        "rationale": "A sustained surplus of buyer-initiated volume accompanied by improving bid-side book imbalance may indicate that upward pressure is persisting rather than being a single-tick transaction burst.",
+        "claims": [
+          "Recent buyer-initiated volume exceeds recent seller-initiated volume over the last 20 ticks.",
+          "The bid-ask quantity imbalance is increasing from the previous tick.",
+          "The spread is several price ticks wide (framework gate)."
+        ]
+      },
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "difference",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "signed_aggr_flow_20"
+                  },
+                  "lag": 20,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:ks001_flow_change_q",
+                "claim_ids": [
+                  "C1"
+                ]
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "difference",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "book_imbalance_velocity"
+                  },
+                  "lag": 5,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:ks001_velocity_change_q",
+                "claim_ids": [
+                  "C2"
+                ]
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_to_round_trip_cost_ratio"
+            },
+            "comparator": ">",
+            "value": "UNRESOLVED:spread_floor",
+            "claim_ids": [
+              "CS"
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_ticks"
+            },
+            "comparator": ">=",
+            "value": "UNRESOLVED:spread_floor_ticks",
+            "claim_ids": [
+              "CT"
+            ]
+          }
+        ]
+      },
+      "parameters": {
+        "ks001_flow_change_q": 0.65,
+        "ks001_velocity_change_q": 0.85,
+        "spread_floor": 2.6087,
+        "spread_floor_ticks": 8
+      },
+      "oos": {
+        "attempts": 0,
+        "fills": 0,
+        "net_bps_total": 0.0,
+        "net_bps_per_fill": null,
+        "net_pnl_krw": 0.0,
+        "bid_move_predicted": "POSITIVE_UNDER_COST",
+        "bid_move_actual": null,
+        "alignment_hits": 0,
+        "alignment_total": 0
+      },
+      "three_stage_positive": false,
+      "dates": [
+        "20260316",
+        "20260317",
+        "20260318"
+      ]
+    },
+    {
+      "run": "krx",
+      "unit": "KS001__D3",
+      "hypothesis": {
+        "title": "Aggressive-flow continuation with strengthening book imbalance",
+        "rationale": "A sustained surplus of buyer-initiated volume accompanied by improving bid-side book imbalance may indicate that upward pressure is persisting rather than being a single-tick transaction burst.",
+        "claims": [
+          "Recent buyer-initiated volume exceeds recent seller-initiated volume over the last 20 ticks.",
+          "The bid-ask quantity imbalance is increasing from the previous tick.",
+          "The spread is several price ticks wide (framework gate)."
+        ]
+      },
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "sequence",
+            "setup": {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "signed_aggr_flow_20"
+              },
+              "comparator": ">",
+              "value": "UNRESOLVED:ks001_sequence_flow_q",
+              "claim_ids": [
+                "C1"
+              ]
+            },
+            "trigger": {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "book_imbalance_velocity"
+              },
+              "comparator": ">",
+              "value": "UNRESOLVED:ks001_sequence_velocity_q",
+              "claim_ids": [
+                "C2"
+              ]
+            },
+            "min_lag": 1,
+            "max_lag": 20,
+            "time_basis": "tick",
+            "claim_ids": [
+              "C1",
+              "C2"
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_to_round_trip_cost_ratio"
+            },
+            "comparator": ">",
+            "value": "UNRESOLVED:spread_floor",
+            "claim_ids": [
+              "CS"
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_ticks"
+            },
+            "comparator": ">=",
+            "value": "UNRESOLVED:spread_floor_ticks",
+            "claim_ids": [
+              "CT"
+            ]
+          }
+        ]
+      },
+      "parameters": {
+        "ks001_sequence_flow_q": 0.85,
+        "ks001_sequence_velocity_q": 0.85,
+        "spread_floor": 2.6087,
+        "spread_floor_ticks": 7
+      },
+      "oos": {
+        "attempts": 0,
+        "fills": 0,
+        "net_bps_total": 0.0,
+        "net_bps_per_fill": null,
+        "net_pnl_krw": 0.0,
+        "bid_move_predicted": "POSITIVE_UNDER_COST",
+        "bid_move_actual": null,
+        "alignment_hits": 0,
+        "alignment_total": 0
+      },
+      "three_stage_positive": false,
+      "dates": [
+        "20260316",
+        "20260317",
+        "20260318"
+      ]
+    },
+    {
+      "run": "krx2",
+      "unit": "KS001__D1",
+      "hypothesis": {
+        "title": "Aggressive-flow continuation with strengthening book imbalance",
+        "rationale": "A sustained surplus of buyer-initiated volume accompanied by improving bid-side book imbalance may indicate that upward pressure is persisting rather than being a single-tick transaction burst.",
+        "claims": [
+          "Recent buyer-initiated volume exceeds recent seller-initiated volume over the last 20 ticks.",
+          "The bid-ask quantity imbalance is increasing from the previous tick.",
+          "The spread is several price ticks wide (framework gate)."
+        ]
+      },
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_20"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:ks001_flow_level_q",
+                "claim_ids": [
+                  "C1"
+                ]
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "book_imbalance_velocity"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:ks001_velocity_level_q",
+                "claim_ids": [
+                  "C2"
+                ]
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_to_round_trip_cost_ratio"
+            },
+            "comparator": ">",
+            "value": "UNRESOLVED:spread_floor",
+            "claim_ids": [
+              "CS"
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_ticks"
+            },
+            "comparator": ">=",
+            "value": "UNRESOLVED:spread_floor_ticks",
+            "claim_ids": [
+              "CT"
+            ]
+          }
+        ]
+      },
+      "parameters": {
+        "ks001_flow_level_q": 0.85,
+        "ks001_velocity_level_q": 0.85,
+        "spread_floor": 0.2174,
+        "spread_floor_ticks": 1
+      },
+      "oos": {
+        "attempts": 6183,
+        "fills": 23,
+        "net_bps_total": -494.90825839413384,
+        "net_bps_per_fill": -21.517750364962343,
+        "net_pnl_krw": -41109.400000002235,
+        "bid_move_predicted": "POSITIVE_UNDER_COST",
+        "bid_move_actual": "NEGATIVE",
+        "alignment_hits": 2,
+        "alignment_total": 5
+      },
+      "three_stage_positive": false,
+      "dates": [
+        "20260316",
+        "20260317",
+        "20260318"
+      ]
+    },
+    {
+      "run": "krx2",
+      "unit": "KS001__D2",
+      "hypothesis": {
+        "title": "Aggressive-flow continuation with strengthening book imbalance",
+        "rationale": "A sustained surplus of buyer-initiated volume accompanied by improving bid-side book imbalance may indicate that upward pressure is persisting rather than being a single-tick transaction burst.",
+        "claims": [
+          "Recent buyer-initiated volume exceeds recent seller-initiated volume over the last 20 ticks.",
+          "The bid-ask quantity imbalance is increasing from the previous tick.",
+          "The spread is several price ticks wide (framework gate)."
+        ]
+      },
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "difference",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "signed_aggr_flow_20"
+                  },
+                  "lag": 20,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:ks001_flow_change_q",
+                "claim_ids": [
+                  "C1"
+                ]
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "difference",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "book_imbalance_velocity"
+                  },
+                  "lag": 5,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:ks001_velocity_change_q",
+                "claim_ids": [
+                  "C2"
+                ]
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_to_round_trip_cost_ratio"
+            },
+            "comparator": ">",
+            "value": "UNRESOLVED:spread_floor",
+            "claim_ids": [
+              "CS"
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_ticks"
+            },
+            "comparator": ">=",
+            "value": "UNRESOLVED:spread_floor_ticks",
+            "claim_ids": [
+              "CT"
+            ]
+          }
+        ]
+      },
+      "parameters": {
+        "ks001_flow_change_q": 0.85,
+        "ks001_velocity_change_q": 0.85,
+        "spread_floor": 0.2174,
+        "spread_floor_ticks": 1
+      },
+      "oos": {
+        "attempts": 4556,
+        "fills": 29,
+        "net_bps_total": -527.7988336371188,
+        "net_bps_per_fill": -18.199959780590305,
+        "net_pnl_krw": -43189.0,
+        "bid_move_predicted": "POSITIVE_UNDER_COST",
+        "bid_move_actual": "NEGATIVE",
+        "alignment_hits": 2,
+        "alignment_total": 5
+      },
+      "three_stage_positive": false,
+      "dates": [
+        "20260316",
+        "20260317",
+        "20260318"
+      ]
+    },
+    {
+      "run": "krx2",
+      "unit": "KS001__D3",
+      "hypothesis": {
+        "title": "Aggressive-flow continuation with strengthening book imbalance",
+        "rationale": "A sustained surplus of buyer-initiated volume accompanied by improving bid-side book imbalance may indicate that upward pressure is persisting rather than being a single-tick transaction burst.",
+        "claims": [
+          "Recent buyer-initiated volume exceeds recent seller-initiated volume over the last 20 ticks.",
+          "The bid-ask quantity imbalance is increasing from the previous tick.",
+          "The spread is several price ticks wide (framework gate)."
+        ]
+      },
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "sequence",
+            "setup": {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "signed_aggr_flow_20"
+              },
+              "comparator": ">",
+              "value": "UNRESOLVED:ks001_sequence_flow_q",
+              "claim_ids": [
+                "C1"
+              ]
+            },
+            "trigger": {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "book_imbalance_velocity"
+              },
+              "comparator": ">",
+              "value": "UNRESOLVED:ks001_sequence_velocity_q",
+              "claim_ids": [
+                "C2"
+              ]
+            },
+            "min_lag": 1,
+            "max_lag": 20,
+            "time_basis": "tick",
+            "claim_ids": [
+              "C1",
+              "C2"
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_to_round_trip_cost_ratio"
+            },
+            "comparator": ">",
+            "value": "UNRESOLVED:spread_floor",
+            "claim_ids": [
+              "CS"
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_ticks"
+            },
+            "comparator": ">=",
+            "value": "UNRESOLVED:spread_floor_ticks",
+            "claim_ids": [
+              "CT"
+            ]
+          }
+        ]
+      },
+      "parameters": {
+        "ks001_sequence_flow_q": 0.85,
+        "ks001_sequence_velocity_q": 0.85,
+        "spread_floor": 0.2174,
+        "spread_floor_ticks": 1
+      },
+      "oos": {
+        "attempts": 6790,
+        "fills": 30,
+        "net_bps_total": -650.061699606495,
+        "net_bps_per_fill": -21.6687233202165,
+        "net_pnl_krw": -53297.60000000149,
+        "bid_move_predicted": "POSITIVE_UNDER_COST",
+        "bid_move_actual": "NEGATIVE",
+        "alignment_hits": 2,
+        "alignment_total": 5
+      },
+      "three_stage_positive": false,
+      "dates": [
+        "20260316",
+        "20260317",
+        "20260318"
+      ]
+    }
+  ]
+}

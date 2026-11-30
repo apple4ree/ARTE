@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="기존 수익 장면 특징표와 더 안전하게 고른 수익 장면 특징표를 같은 가설 생성 Agent에 입력한 전후 비교">
+  <title>안전한 수익 장면 선별 전후 비교 · KRX Portal</title>
+  <link rel="stylesheet" href="style.css?v=20260812-clean-safe2">
+  <link rel="stylesheet" href="feature-profile-quality-profit-clean-safe-comparison.css?v=20260814-sample-balance2">
+  <link rel="stylesheet" href="feature-profile-quality-profit-clean-safe-meeting-note.css?v=20260813-v1">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="siteNav" aria-label="포털 탐색">
+      <div class="brand"><a href="index.html">KRX Portal <small>w Damilab</small></a></div>
+      <div class="dday"><span>Clean-safe comparison</span></div>
+      <div class="group"><span>홈</span></div>
+      <a class="leaf" href="index.html">홈</a>
+      <a class="leaf" href="weekly-research-advisor-meeting.html">지난주 종합 미팅</a>
+      <div class="group"><span>수익·실패 장면 특징표</span></div>
+      <a class="leaf" href="feature-profile-quality-profit-paths.html">기존 수익 장면 특징표</a>
+      기존 Terra 가설 원문
+      <a class="leaf active" href="feature-profile-quality-profit-clean-safe-comparison.html" aria-current="page">Clean-safe 전후 비교</a>
+      <a class="leaf" href="optimal-stopping-exit-learning.html">Exit 학습 설계</a>
+      생성 결과 저장소
+    </aside>
+    <button class="nav-scrim" type="button" aria-label="탐색 닫기"></button>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="menu" type="button" aria-controls="siteNav" aria-expanded="false">☰</button>
+        <a class="topbrand" href="index.html">KRX Portal</a>
+      </header>
+
+      <main class="content cs-page">
+        <nav class="cs-crumbs" aria-label="현재 위치">
+          <a href="feature-profile-quality-profit-paths.html">기존 수익 장면 특징표</a><span>/</span>
+          기존 Terra 가설<span>/</span>
+          <span>Clean-safe 전후 비교</span>
+        </nav>
+
+        <header class="cs-hero">
+          <div>
+            <span class="cs-kicker">기존 수익 장면 → 더 안전한 수익 장면 · 같은 Agent</span>
+            <h1>근거는 크게 바뀌고,<br><em>큰 이야기는 조금 바뀜</em></h1>
+            <p>ETF와 MK05를 빼고, 진입 뒤 추가 하락·수익 확인 속도·마지막 수익을 모두 통과한 장면만 남김. 각 수익 장면에 맞는 실패 비교 장면을 다시 붙인 뒤 같은 가설 생성 Agent에 넣어 무엇이 달라졌는지 비교.</p>
+          </div>
+          <div id="heroMetrics" class="cs-hero-metrics" aria-label="핵심 변화"></div>
+        </header>
+
+        <aside class="cs-boundary">
+          <b>읽는 법</b>
+          <p>이 페이지의 ‘달라졌다’는 뜻은 수익과 실패를 가른 시장 특징과 Agent의 시장 가설이 달라졌다는 뜻. 미래 결과를 보고 고른 연구용 장면이므로 수익성·백테스트·새 기간 증거는 아님.</p>
+        </aside>
+
+        <section class="cs-weekly-bridge" aria-label="이번 주 전체 연구에서 이 자료의 위치">
+          <header><span>WEEKLY RESEARCH POSITION</span><h2>이 자료가 이번 주 전체 연구에서 뜻하는 것</h2></header>
+          <div><article><small>좋아진 것</small><b>Agent가 읽는 근거 폭</b><p>실제 Agent 6회. 근거 행 344→1,464, 고유 feature 43→61, 실제 인용 단서 형태 25→32.</p></article><article><small>남은 문제</small><b>메커니즘 다양성</b><p>이후 가설 20개 중 17개가 여러 시간에서 같은 방향. 매도 충격 뒤 반등 이야기도 16/20으로 여전히 집중.</p></article><article><small>다른 갈래와의 관계</small><b>M10·M3의 직접 선행자료 아님</b><p>이 자료는 clean-safe Agent 입력 실험. MK03 사건·재시도 연구와는 데이터 계보가 다르고, 공통 연구 방법에서만 만남.</p></article></div>
+          <a href="weekly-research-advisor-meeting.html">두 연구 갈래를 합친 종합 미팅 보기 →</a>
+        </section>
+
+        <section class="cs-section" aria-labelledby="judgementTitle">
+          <header class="cs-section-head"><span>00 · 결론</span><div><h2 id="judgementTitle">한눈에 보는 변화</h2><p id="generatedAt">데이터를 불러오는 중…</p></div></header>
+          <div id="judgementGrid" class="cs-judgement-grid"></div>
+        </section>
+
+        <section class="cs-section" aria-labelledby="profileTitle">
+          <header class="cs-section-head"><span>01 · 수익 장면 특징표</span><div><h2 id="profileTitle">어떤 수익 장면만 Agent의 정답으로 남겼나</h2><p>안전 조건을 통과한 수익 장면마다 실패 비교 장면을 새로 고르고, 시장지표 차이를 처음부터 다시 계산.</p></div></header>
+          <div class="cs-contract-flow">
+            <article><span>① 대상 종목</span><b>보통주만</b><p>ETF·ETN, MK05 제외</p></article>
+            <i>→</i>
+            <article><span>② 진입 뒤 흔들림</span><b>추가 하락 10bp 이내</b><p>스프레드·비용 이후 더 밀린 폭을 제한</p></article>
+            <i>→</i>
+            <article><span>③ 수익 확인 속도</span><b>미래시간 절반 안</b><p>주어진 시간의 50% 안에 +10bp 확인</p></article>
+            <i>→</i>
+            <article><span>④ 끝까지 남은 수익</span><b>비용 후 +10bp 이상</b><p>주어진 시간이 끝날 때도 수익 유지</p></article>
+          </div>
+          <div id="profileComparison" class="cs-comparison-cards"></div>
+          <div id="sampleBalance" class="cs-sample-balance"></div>
+          <div id="baselineCounts" class="cs-baseline-strip"></div>
+        </section>
+
+        <section class="cs-section" aria-labelledby="generationTitle">
+          <header class="cs-section-head"><span>02 · 시장 가설 생성</span><div><h2 id="generationTitle">Agent의 시장 설명은 얼마나 달라졌나</h2><p>모델과 질문 방식은 고정. 수익·실패 장면에서 뽑은 시장 특징만 전후 교체.</p></div></header>
+          <div id="familyComparison" class="cs-family-comparison"></div>
+          <div id="patternComparison" class="cs-pattern-comparison"></div>
+        </section>
+
+        <section class="cs-section" aria-labelledby="qualityTitle">
+          <header class="cs-section-head"><span>03 · 개선과 경제성</span><div><h2 id="qualityTitle">무엇이 좋아졌고, 왜 돈으로 이어지지 않았나</h2><p>가설 표현의 개선과 실행 결과를 한 덩어리로 보지 않고, 정답지 → 가설 → 알고리즘 → 비용 후 결과 순서로 분리해 읽음.</p></div></header>
+          <aside id="qualityHeadline" class="cs-quality-headline"></aside>
+          <h3 class="cs-subtitle">고친 뒤 좋아진 점</h3>
+          <div id="qualityMetrics" class="cs-quality-metrics"></div>
+          <div id="qualityImprovements" class="cs-reason-grid improvement"></div>
+          <aside id="qualityGap" class="cs-inline-boundary"></aside>
+
+          <div id="implementationBridge" class="cs-implementation-bridge"></div>
+          <h3 class="cs-subtitle">경제적 품질로 이어지지 못한 이유</h3>
+          <div id="economicMetrics" class="cs-economic-metrics"></div>
+          <div id="economicReasons" class="cs-reason-grid"></div>
+          <aside id="economicConclusion" class="cs-economic-conclusion"></aside>
+        </section>
+
+        <section class="cs-section" aria-labelledby="featureTitle">
+          <header class="cs-section-head"><span>04 · 시장지표</span><div><h2 id="featureTitle">Agent가 주로 본 시장지표도 크게 바뀌었나</h2><p>횟수는 해당 시장지표를 근거로 사용한 가설 수. 한 가설에서 여러 형태로 써도 한 번만 셈.</p></div></header>
+          <div id="featureSummary" class="cs-feature-summary"></div>
+          <div class="cs-feature-shift-grid">
+            <section><header><span>더 많이</span><h3>가설 근거로 더 많이 본 시장지표</h3></header><div id="featureGains" class="cs-feature-list"></div></section>
+            <section class="less"><header><span>덜 많이</span><h3>가설 근거로 덜 본 시장지표</h3></header><div id="featureLosses" class="cs-feature-list"></div></section>
+          </div>
+        </section>
+
+        <section class="cs-section" aria-labelledby="clusterTitle">
+          <header class="cs-section-head"><span>05 · 종목군별</span><div><h2 id="clusterTitle">종목군별 이전 ↔ 이후</h2><p>가설 제목과 실제로 근거로 사용한 시장지표·관측 형태를 나란히 비교.</p></div></header>
+          <div id="clusterTabs" class="cs-tabs" role="tablist" aria-label="종목군 선택"></div>
+          <article id="clusterOverview" class="cs-cluster-overview"></article>
+          <div id="clueDelta" class="cs-clue-delta"></div>
+          <div class="cs-hypothesis-compare">
+            <section><header><span>이전</span><h3>기존 수익 장면에서 만든 가설</h3></header><div id="beforeHypotheses" class="cs-hypothesis-list"></div></section>
+            <section class="after"><header><span>이후</span><h3>더 안전한 수익 장면에서 만든 가설</h3></header><div id="afterHypotheses" class="cs-hypothesis-list"></div></section>
+          </div>
+        </section>
+
+        <section class="cs-section cs-ideal-section" aria-labelledby="idealTitle">
+          <header class="cs-section-head"><span>06 · 생성 가설 진단</span><div><h2 id="idealTitle">새 가설은 왜 수익 알고리즘이 되지 못했나</h2><p>위에서 생성된 20개 가설의 문장과, 그중 6개를 8개 계약으로 옮긴 결과를 함께 보고 원인을 추적. 이어서 우리가 원하는 가설의 생성 형태를 예측.</p></div></header>
+          <aside id="idealVerdict" class="cs-ideal-verdict"></aside>
+          <div id="idealEvidence" class="cs-ideal-evidence"></div>
+
+          <h3 class="cs-subtitle">학술적 설명에 머문 이유</h3>
+          <div id="academicCauseChain" class="cs-cause-chain"></div>
+          <div id="generationFormula" class="cs-generation-formula"></div>
+
+          <h3 class="cs-subtitle">이상적인 가설 생성 방식 예측</h3>
+          <aside id="idealQuestion" class="cs-ideal-question"></aside>
+          <div id="idealBlocks" class="cs-ideal-blocks"></div>
+          <aside id="idealPrediction" class="cs-ideal-prediction"></aside>
+
+          <h3 class="cs-subtitle">가장 가까운 사람 작성 초안</h3>
+          <article class="cs-draft-card">
+            <header id="draftHeader"></header>
+            <p id="draftThesis" class="cs-draft-thesis"></p>
+            <div id="draftSteps" class="cs-draft-steps"></div>
+            <div class="cs-draft-notes"><p id="draftWhy"></p><p id="draftBoundary"></p></div>
+          </article>
+        </section>
+
+        <footer class="cs-footer">
+          <span>분석 근거</span><code>수익 장면 선별 전후 비교 + 6개 가설·8개 계약 후행 진단 재생 + 이상적 가설 설계 초안</code>
+          기존 가설 원문 보기 →
+          <a href="feature-profile-quality-profit-paths.html">기존 수익·실패 장면 특징표 보기 →</a>
+          <a href="optimal-stopping-exit-learning.html">Exit 학습 설계 보기 →</a>
+        </footer>
+        <div id="loadError" class="cs-error" hidden></div>
+      </main>
+    </div>
+  </div>
+  <script defer src="feature-profile-quality-profit-clean-safe-comparison.js?v=20260814-sample-balance2"></script>
+</body>
+</html>

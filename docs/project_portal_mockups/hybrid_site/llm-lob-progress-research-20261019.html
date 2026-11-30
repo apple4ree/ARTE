@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM 호가 연구 진행판</title>
+<meta name="description" content="LLM 호가 시뮬레이터 연구(NAACL 2027 Industry 투고)의 단계, 사전등록별 판정, 논문 상태, 남은 결정.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+<link rel="stylesheet" href="llm-lob-progress-research-20261019.css?v=2026-10-202030">
+<script defer src="report-chart-first.js?v=20260824-v2"></script>
+</head>
+<body>
+<main class="lp">
+<div class="wrap">
+  <header style="display:grid;gap:6px">
+    <h1>LLM 호가 시뮬레이터 연구 진행판</h1>
+    <p class="sub">NAACL 2027 Industry Track 투고 · 마감 <span class="mono">2026-10-31 AoE</span> · 갱신 <span class="mono" id="upd">2026-10-20 20:30 KST</span></p>
+  </header>
+
+  <section class="now" aria-label="지금 상태">
+    <p><strong>지금:</strong> 두 갈래 병행. (1) 지금 논문은 10-31 NAACL Industry 제출 준비. (2) 후속 연구(이벤트 복원·상호작용 시뮬레이터) 탐색 시작.</p>
+    <p class="sub">새 종목 4개에서도 정지 현상 재현 (GPT 0.12, Claude 0.21). GPT 는 "균등 고르기 &gt; 쓰기" 직접 검출. Claude 는 같은 방향이나 검출 못 함 (Holm p 0.059).</p>
+  </section>
+
+  <section>
+    <h2>단계</h2>
+    <ol class="steps">
+      <li class="done"><div class="row"><b>설계 · 개발 구간</b><span class="when">~10-15</span></div>
+        <p class="sub">NVDA·MSFT, 과거 30초 → 미래 10초 호가 쓰기. 쓰기 LLM 이 거의 안 움직이는 현상 발견.</p></li>
+      <li class="done"><div class="row"><b>첫 사전등록 · 테스트 60개 시작점</b><span class="when">10-16 · 3bbfa79</span></div>
+        <p class="sub">F1 지지 (정지 현상 확증). F2~F4 검출 못 함.</p></li>
+      <li class="done"><div class="row"><b>두 번째 사전등록 · 새 시작점 300개</b><span class="when">10-16 · c963c50</span></div>
+        <p class="sub">G1 Claude 검출, G2·G3 두 모델 검출. 감사·재현 통과.</p></li>
+      <li class="done"><div class="row"><b>논문 반영 · 레드팀 검토</b><span class="when">10-16</span></div>
+        <p class="sub">본문 5쪽 (한도 6쪽). 과장 문장 7곳 고침.</p></li>
+      <li class="done"><div class="row"><b>세 번째 사전등록 · 새 종목 4개</b><span class="when">10-19 · 95e2ea9</span></div>
+        <p class="sub">AAPL·AMZN·GOOGL·TSLA, 시작점 240개. 논문의 가장 큰 약점(종목 2개)을 메우고, "실제 데이터에서 고르기가 쓰기보다 낫다"를 처음 직접 검정.</p></li>
+      <li class="done"><div class="row"><b>채점 · 감사 · 재현 · 논문 반영</b><span class="when">10-19</span></div>
+        <p class="sub">세 등록서 감사 통과. 격자 재생성 후 결과 CSV 바이트 동일. 논문 본문 6쪽 안.</p></li>
+      <li class="run"><div class="row"><b>논문 마무리</b><span class="chip c-run">진행</span><span class="when">~10-31</span></div>
+        <p class="sub">통독·문구 다듬기, 익명 코드 준비. 커밋·공개는 사용자 확인 뒤.</p></li>
+      <li class="run"><div class="row"><b>후속 연구 · 이벤트 복원</b><span class="chip c-run">탐색</span><span class="when">10-19~</span></div>
+        <p class="sub">원본이 메시지 단위(MBP-10: 추가·취소·체결)라 스냅샷 사이 실제 이벤트를 정답으로 쓸 수 있음. 첫 측정: 1초 간격이면 상위 5단계에서 NVDA 이벤트 119개(중앙값), 총 흐름이 순 변화의 17배. 0.1초면 5개·6.5배.<br>복원 E (창고 학습·개발 평가): 숨은 흐름 크기를 실제의 77~108% 되찾음 (B0 는 11~31%). 구간별 오차는 42~57% (B0 66~96%).<br>생성기 E 두 개 완성 (기본 상태, NVDA / MSFT):<br>· 큐 반응형 <code class="mono">qr.py</code>: 움직임 0.77 / 0.81, 스프레드 1.80 / 10.2틱 (실제 1.61 / 9.84), 잔량 정상.<br>· 실제 구간 이어붙이기 <code class="mono">stitch.py</code>: 움직임 0.94 / 0.83, 스프레드 1.68 / 9.05틱.<br>손잡이 (매도 압력·유동성/잔량·활동성/체결량) 모두 예상 방향으로 단조.</p></li>
+      <li class="run"><div class="row"><b>후속 연구 · LLM 시나리오 제어기</b><span class="chip c-run">탐색</span><span class="when">10-20</span></div>
+        <p class="sub">자연어 요청 24개 → 제어기가 이어붙이기 생성기 손잡이를 10초 6칸마다 정함 → 60초 생성. 채점 = 요청마다 미리 적은 숨은 기준표 만족 비율 (개발 구간, 종목 2 × 경로 100). LLM 288회 오류 0.<br>· 손잡이 0: 0.30 · 키워드 규칙: 0.57 · LLM 1회: GPT 0.62 / Claude 0.65 · LLM + 진단 2번: 0.62 / 0.66 · 기준표를 보는 optimizer: 0.65.<br>· 시간 순서가 있는 요청 9개 ("처음 조용하다 끝에 급락" 등): LLM 이 규칙보다 +0.25 / +0.31, 거의 모든 칸에서 이김.<br>· 1분 전체가 한 성격인 요청 15개: 규칙이 LLM 보다 0.05~0.07 나음.<br>· 진단 피드백은 거의 효과 없음. 기준표를 보는 optimizer 도 LLM 과 비슷 → 지금 한계는 생성기·손잡이 쪽 (조용함·잔량 얇아짐 같은 요청은 누구도 0.5 아래).</p></li>
+      <li class="run"><div class="row"><b>네 번째 사전등록 · LLM 제어기 테스트</b><span class="chip c-good">완료</span><span class="when">10-20 · 2696c53</span></div>
+        <p class="sub">후속 연구를 논문에 넣기로 결정 (문제 제시 → 해결). 새 요청 24개 (GPT·Claude 가 12개씩), 6종목, 테스트 날짜. 비교: 키워드 규칙 · 시간 규칙 · LLM 1회 · LLM + 진단 · optimizer. 검정 C1~C4 × 모델 2, Holm. LLM 864회 오류 0. 네 등록 모두 감사 통과, 격자 재생성 후 결과 바이트 동일.<br>만족 비율: 손잡이 0 0.31 · 키워드 규칙 0.46 · 시간 규칙 0.48 · GPT 0.60 · Claude 0.62 · 기준표 탐색 0.60.<br>C1 (LLM − 키워드) +0.13 / +0.16 검출 · C2 (LLM − 시간 규칙) +0.12 / +0.14 검출 · C3 기준표 탐색 대비 비열등 지지 (둘 다) · C4 피드백 효과 검출 못 함.<br>차이는 시간 순서 요청에서 나옴 (규칙 0.34~0.37 대 LLM 0.61~0.64). 탐색: 기준표 탐색은 자기 시작점 0.71 대 채점 0.60 (과적합).</p></li>
+      <li class="done"><div class="row"><b>다섯 번째 사전등록 · 목표값 생성기 (개선)</b><span class="chip c-good">완료</span><span class="when">10-20 · 1deebfa</span></div>
+        <p class="sub">진단: 실패는 손잡이가 없는 항목(조용한 가격·스프레드)에 몰림. 개선: 손잡이 대신 10초 칸마다 목표값 6개 (가격 위치·출렁임·스프레드·잔량·체결량·매도 비율), 가까운 200개 중 목표에 맞는 실제 조각 고르기 (<code class="mono">steer.py</code>).<br>새 요청 24개, 6종목. LLM 576회 오류 0. 감사·재현 통과.<br>만족 비율: Claude 0.64 → 0.77 · GPT 0.63 → 0.73. 모든 항목 만족 0.21 → 0.43 / 0.37. 규칙은 0.57~0.60.<br>D1 (목표값 − 손잡이) +0.10 / +0.13 검출 · D2 (목표값 LLM − 시간 규칙) +0.14 / +0.17 검출. 이음매는 오히려 자연스러워짐 (1.17 대 1.30).</p></li>
+      <li class="done"><div class="row"><b>약점 보완 · 여섯 번째 사전등록</b><span class="chip c-warn">검출 못 함</span><span class="when">10-20 · 387be5d</span></div>
+        <p class="sub">요청은 Gemma 4 31B (Google, 처음 쓰는 모델), 기준표에 목표값에 없는 숨긴 통계 7개, 로컬 Qwen 3.8 27B 제어기 추가. 720회 오류 0, 감사·재현 통과.<br>숨긴 통계 만족: 목표값 LLM 0.36~0.37 · 시간 규칙 0.30 · 손잡이 0.39~0.40 · Qwen ≈ GPT·Claude. 검정 7개 전부 검출 못 함.<br>원인 (탐색): Gemma 기준 103개 중 19개는 누구도 못 닿음. "이상" 요구에 목표를 기준 근처에 두면 통과 0.10 → 목표값 이득은 어휘 일치에 기댐.<br>분리 실험: 개선은 목표값에서 (후보 수만 늘리면 효과 없음). 사실성: 교차 호가 0, 이음매 스프레드·잔량 튐 1.35~1.73 (실제 1.0).<br>쓸모 예시: LLM 이 쓴 시장은 TWAP 손실 95% 최악을 1/3~1/6 로 과소평가, 조종한 스트레스 요청은 실제 95% 수준을 매번.</p></li>
+      <li class="done"><div class="row"><b>일곱 번째 사전등록 · 세 작성자 기준표</b><span class="chip c-good">완료</span><span class="when">10-20 · d7fd524</span></div>
+        <p class="sub">범위 목표(B) 는 개발 구간에서 효과 없음 → 원인은 모델마다 "넓다·두껍다" 해석이 다름 (작성자 비교: 같은 경로라도 기준표 작성자에 따라 목표값 대 손잡이 순위가 뒤집힘).<br>그래서 새 요청 24개마다 Gemma·GPT·Claude 가 각각 기준표를 쓰고 평균으로 채점. 576회 오류 0, 감사·재현 통과.<br>P1 (LLM − 강화 시간 규칙) +0.13 / +0.14 검출 · P2 (목표값 − 손잡이) +0.02 검출 못 함.<br>결론: "LLM 이 조종, 숫자는 실제 데이터" 는 작성자가 바뀌어도 성립. 세밀한 조종 방식의 이득은 채점자에 따라 달라짐.</p></li>
+      <li class="run"><div class="row"><b>논문 재구성</b><span class="chip c-run">초안 완료</span><span class="when">10-20</span></div>
+        <p class="sub">새 제목 "Looks Valid, Doesn't Move: LLMs Should Steer Limit Order Book Simulators, Not Write Them". 감사 절 압축 + 제어기 절 (네·다섯·여섯 번째 등록) + 쓸모 예시 절. 감사 표·그림은 부록. 본문 정확히 6쪽. 남은 것: 통독, 익명 코드.</p></li>
+      <li class="todo"><div class="row"><b>사용자 결정 · 제출 준비</b><span class="chip c-warn">결정 필요</span></div>
+        <p class="sub">아래 "정할 것" 참고.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>등록별 판정</h2>
+    <p class="note" style="margin-bottom:12px">숫자는 10초 중간가 CRPS 차이(틱). CRPS 는 낮을수록 좋아서, 음수면 앞쪽 방법이 더 나음. 날짜 10개 부호 뒤집기 + Holm. "검출 못 함"은 "차이 없음"이 아님.</p>
+
+    <div class="reg">
+      <div class="reg-head"><b>① 첫 등록</b><span class="sub">테스트 60개 시작점 · NVDA·MSFT</span></div>
+      <div class="table"><table>
+        <thead><tr><th>검정</th><th>뜻</th><th>GPT</th><th>Claude</th></tr></thead>
+        <tbody>
+          <tr><td>F1</td><td>쓰기 움직임 비율 &lt; 0.5</td><td class="num">0.14 <span class="chip c-good">지지</span></td><td class="num">0.20 <span class="chip c-good">지지</span></td></tr>
+          <tr><td>F2</td><td>과거를 넣으면/바꾸면 달라지나</td><td><span class="chip c-none">검출 못 함</span></td><td><span class="chip c-none">검출 못 함</span></td></tr>
+          <tr><td>F3</td><td>상황 고르기 − 쓰기</td><td class="num">−0.11 <span class="chip c-none">검출 못 함</span></td><td class="num">+0.05 <span class="chip c-none">검출 못 함</span></td></tr>
+          <tr><td>F4</td><td>상황 고르기 − 균등</td><td class="num">+0.25 <span class="chip c-none">검출 못 함</span></td><td class="num">+0.24 <span class="chip c-none">검출 못 함</span></td></tr>
+        </tbody></table></div>
+    </div>
+
+    <div class="reg">
+      <div class="reg-head"><b>② 두 번째 등록</b><span class="sub">새 시작점 300개 · NVDA·MSFT</span></div>
+      <div class="table"><table>
+        <thead><tr><th>검정</th><th>뜻</th><th>GPT</th><th>Claude</th></tr></thead>
+        <tbody>
+          <tr><td>G1</td><td>상황 고르기 − 쓰기</td><td class="num">−0.18 <span class="chip c-none">검출 못 함</span></td><td class="num">−0.44 <span class="chip c-good">검출 · 고르기가 나음</span></td></tr>
+          <tr><td>G2</td><td>상황 고르기 − 균등</td><td class="num">+0.36 <span class="chip c-warn">검출 · 모델이 손해</span></td><td class="num">+0.14 <span class="chip c-warn">검출 · 모델이 손해</span></td></tr>
+          <tr><td>G3</td><td>변동성 클 때 쓰기가 더 뒤지나</td><td class="num">+0.76 <span class="chip c-good">검출</span></td><td class="num">+0.87 <span class="chip c-good">검출</span></td></tr>
+        </tbody></table></div>
+      <p class="note">G2 원인(탐색): 모델 확률이 정보 없이 몇 후보에 쏠림. 정답 후보에 준 확률 0.11/0.10 대 균등 0.1. 손해 거의 전부가 "덜 퍼짐" 항.</p>
+    </div>
+
+    <div class="reg">
+      <div class="reg-head"><b>③ 세 번째 등록</b><span class="sub">새 종목 4개 · 시작점 240개 · AAPL·AMZN·GOOGL·TSLA</span></div>
+      <div class="table"><table>
+        <thead><tr><th>검정</th><th>뜻 (예상 방향)</th><th>GPT</th><th>Claude</th></tr></thead>
+        <tbody>
+          <tr><td>N1</td><td>쓰기 움직임 비율 &lt; 0.5 (F1 재현)</td><td class="num">0.12 <span class="chip c-good">지지</span></td><td class="num">0.21 <span class="chip c-good">지지</span></td></tr>
+          <tr><td>N2</td><td>균등 고르기 − 쓰기 (음수 = 데이터 묶기 이득, 새 검정)</td><td class="num">−0.67 <span class="chip c-good">검출 · 고르기가 나음</span></td><td class="num">−0.53 <span class="chip c-none">검출 못 함 (p 0.059)</span></td></tr>
+          <tr><td>N3</td><td>상황 고르기 − 균등 (양수, G2 재현)</td><td class="num">+0.68 <span class="chip c-warn">검출 · 모델이 손해</span></td><td class="num">+0.15 <span class="chip c-none">검출 못 함</span></td></tr>
+          <tr><td>N4</td><td>kNN-5 검색 − 쓰기 (음수, 새 검정)</td><td class="num">−0.10 <span class="chip c-none">검출 못 함</span></td><td class="num">+0.05 <span class="chip c-none">검출 못 함</span></td></tr>
+          <tr><td>N5</td><td>변동성 클 때 쓰기가 더 뒤지나 (양수, G3 재현)</td><td class="num">+0.68 <span class="chip c-none">검출 못 함</span></td><td class="num">+0.10 <span class="chip c-none">검출 못 함</span></td></tr>
+        </tbody></table></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>논문</h2>
+    <ul class="plain">
+      <li>제목: <i>Looks Valid, Doesn't Move: Auditing Off-the-Shelf LLM Tools as Limit Order Book Simulators</i></li>
+      <li>본문 6쪽 안 (Limitations 가 6쪽에서 시작) · em-dash·세미콜론 0건.</li>
+      <li>①②③ 결과 모두 반영. 초록·기여·결론·한계 수정 ("1/5 이하" → "약 1/5 이하", 종목 6개로).</li>
+      <li>PDF 는 서버의 <code class="mono">paper/llm_lob/main.pdf</code>. 공유 위치(Overleaf 등)는 미정.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>정할 것</h2>
+    <ul class="plain">
+      <li><b>커밋</b>: 코드·논문 소스 10-20 커밋함. 그 뒤 만든 <code class="mono">control.py</code>·<code class="mono">stitch.py</code> 수정은 아직.</li>
+      <li><b>익명 코드 공개</b>: 이중맹검이라 익명 저장소가 필요. 데이터는 재배포 불가.</li>
+      <li><b>최종 통독 · 제출</b>: 10-31 AoE 전.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>파일 위치</h2>
+    <div class="table"><table class="paths">
+      <tbody>
+        <tr><td>사전등록서</td><td><code>ChatReport/07_executable_spec/llm_lob_{oos,ext}_20261016/</code>, <code>llm_lob_new_20261019/</code></td></tr>
+        <tr><td>결과 CSV</td><td><code>ChatReport/15_llm_lob/test_0c061d804279b58d/</code> (a_*, ext_*, new_*, explore_*)</td></tr>
+        <tr><td>코드</td><td><code>llm_lob/</code> (extend.py = ②, newstock.py = ③, explore.py = 탐색, events·qr·stitch·control = 후속)</td></tr>
+        <tr><td>후속 결과</td><td><code>ChatReport/15_llm_lob/events/</code>, <code>ChatReport/15_llm_lob/control/</code></td></tr>
+        <tr><td>논문</td><td><code>paper/llm_lob/main.tex</code> · 표·그림은 <code>make_tables.py</code></td></tr>
+      </tbody></table></div>
+  </section>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · micro_profile 38군 스윕 — 실험·결과·발굴검증·시사점</title>
+  <link rel="stylesheet" href="framework-stage-guide.css?v=20260721-three-stage-plan">
+  <link rel="stylesheet" href="three-stage-agentic-research-meeting.css?v=20260723-collapse">
+  <style>
+    .verdict-pass{display:inline-block;border-radius:999px;background:var(--good-soft);color:#05603a;font-size:11px;font-weight:950;padding:3px 10px}
+    .verdict-fail{display:inline-block;border-radius:999px;background:var(--warn-soft);color:#7a2e0e;font-size:11px;font-weight:950;padding:3px 10px}
+    .verdict-none{display:inline-block;border-radius:999px;background:var(--soft);color:#475467;font-size:11px;font-weight:900;padding:3px 10px}
+    .sample-good{display:inline-block;border-radius:6px;background:var(--good-soft);color:#05603a;font-size:10px;font-weight:950;padding:2px 7px}
+    .sample-mid{display:inline-block;border-radius:6px;background:var(--soft);color:#475467;font-size:10px;font-weight:900;padding:2px 7px}
+    .sample-thin{display:inline-block;border-radius:6px;background:var(--warn-soft);color:#7a2e0e;font-size:10px;font-weight:950;padding:2px 7px}
+    .funnel{display:grid;gap:7px;margin:12px 0}
+    .funnel-row{display:grid;grid-template-columns:170px minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:12px}
+    .funnel-row b{color:var(--ink)}
+    .funnel-bar{height:17px;border-radius:5px;background:linear-gradient(90deg,var(--good),#8fd6b6);min-width:3px}
+    .funnel-bar.step2{background:linear-gradient(90deg,var(--info,#175cd3),#8fbdf0)}
+    .funnel-bar.step3{background:linear-gradient(90deg,var(--warn),#f4c38f)}
+    .funnel-cnt{text-align:right;font-weight:900;color:#344054}
+    .row-repro{background:#eafaf1}
+    .row-fluke td{color:#7a2e0e}
+    .sc-tag{display:inline-block;border:1px solid #d0d5dd;border-radius:5px;background:#f9fafb;color:#475467;font-size:9px;font-weight:900;padding:1px 5px;margin-left:4px}
+    .status-audit-grid article.audit-good{border-top-color:var(--good);background:#f2fbf6}
+    .contract-table.t24{min-width:0}
+    .contract-table.t24 td,.contract-table.t24 th{padding:9px 10px}
+    .contract-table.t24 td:nth-child(2){max-width:300px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5}
+    /* tooltip: 줄바꿈(pre-line) 허용 + 표 밖으로 안 잘리게 wrap overflow 해제(이 페이지 표는 좁아 가로스크롤 불필요) */
+    .term-tip::after{white-space:pre-line;text-align:left}
+    .contract-table{min-width:0}
+    .contract-table-wrap{overflow:visible}
+    /* feature 빈도 막대 */
+    .featbar{display:grid;gap:5px;margin:8px 0}
+    .featbar > div{display:grid;grid-template-columns:190px minmax(0,1fr) 34px;gap:9px;align-items:center;font-size:11.5px}
+    .featbar .fb{height:14px;border-radius:4px;background:linear-gradient(90deg,#6941c6,#b89be8)}
+    .featbar code{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#344054}
+    .featbar .fc{text-align:right;font-weight:900;color:#344054}
+    /* 알고리즘 원본 카드 */
+    .algo{border:1px solid #e4e7ec;border-radius:11px;padding:12px 14px;background:#fff;margin:9px 0}
+    .algo-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+    .algo-head b{font-size:13px;color:var(--ink)}
+    .algo-head .who{font-size:10.5px;color:#667085;font-weight:700;margin-left:auto}
+    .rawrule{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.7;color:#1f2937}
+    .rawrule .lab{display:inline-block;min-width:38px;color:#6941c6;font-weight:900}
+    .rawrule .op{color:#b42318;font-weight:800}
+    .rawrule .sep{color:#98a2b3}
+    .arch-strong{color:#067647;font-weight:900}.arch-weak{color:#175cd3;font-weight:900}
+    .costgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+    .costgrid div{border:1px solid var(--line);border-radius:9px;background:#fff;padding:11px 13px}
+    .costgrid span{display:block;color:var(--accent);font-size:9.5px;font-weight:950;text-transform:uppercase}
+    .costgrid strong{display:block;color:var(--ink);font-size:17px;margin:4px 0 2px}
+    .costgrid small{color:#667085;font-size:10.5px}
+    /* walk-forward 타임라인 그림 */
+    .wf-wrap{overflow-x:auto;margin:10px 0}
+    .wf{display:grid;grid-template-columns:40px repeat(25,minmax(15px,1fr));gap:3px 2px;align-items:center;min-width:560px}
+    .wf .wlab{grid-column:1;color:#475467;font-weight:800;font-size:10px}
+    .wf .cell{height:15px;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8.5px;font-weight:900;white-space:nowrap;overflow:hidden}
+    .wf .disc{background:linear-gradient(90deg,#175cd3,#6ba4ec)}
+    .wf .val{background:linear-gradient(90deg,#12b76a,#7fd6a8)}
+    .wf .axis{grid-row:1;color:#98a2b3;font-size:9px;font-weight:700}
+    .wf-legend{display:flex;gap:14px;font-size:11px;color:#475467;margin:6px 0}
+    .wf-legend i{display:inline-block;width:14px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+  </style>
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body>
+<main>
+  <aside role="alert" style="margin:0 0 16px;padding:14px 16px;border:2px solid #b42318;border-radius:10px;background:#fff1f0;color:#7a271a;font-weight:800;line-height:1.55">폐기된 과거 실험: 이 페이지의 83종목·38군 계약은 2026-07-28 퇴역했습니다. 현재 정본은 전체 L10 적격 2,668종목을 전량 배정한 K-means 7군이며, 아래 결과를 현재 종목군 성과로 재사용하면 안 됩니다.</aside>
+  <div class="toplinks">
+    통합 미팅 →
+    <a class="toplink" href="mk-cluster-sweep-results.html">← kmeans 8군 스윕</a>
+    진입→청산 프레임워크
+    <a class="toplink" href="index.html">KRX Portal 홈</a>
+    <a class="toplink" href="profile38-reduced-5d5d-results.html">feature 축소 5+5 결과 →</a>
+    <a class="toplink" href="mechanism-agent-refinement-results.html">Agent 재작성 실험 →</a>
+  </div>
+
+  <header class="framework-hero">
+    <div class="hero-main">
+      <span class="eyebrow">Meeting Board · 2026-07-27</span>
+      <span class="status warn">스냅샷 큐 근사 · "PROFITABLE"은 약한 기준(OOS 시도당 net &gt; 0) — 실거래 수익 증거 아님</span>
+      <h1>micro_profile 38군 스윕<br>실험 · 결과 · 발굴/검증 점검 · 시사점</h1>
+      <p class="lead">활성 종목군 38개에 진입→청산 프레임워크를 <b>날짜창 8개(5일 발굴 + 5일 검증)</b>로 총 <b>304회</b> 실행. 체결은 <span class="term-tip" tabindex="0" data-tip="지정가를 취소하지 않고 게시가에 두는 스냅샷 기반 큐 근사. 실제 주문 ID·큐 순번·숨은 주문·지연시간은 관측하지 않는다.">hold-through(큐 근사)</span>. 이 페이지는 <b>실험 방법·세팅·비용 → 결과 → 발굴/검증 점검 → 시사점(원본 알고리즘 10개)</b> 순서.</p>
+    </div>
+    <aside class="hero-contract">
+      <span>한 줄 결론</span>
+      <strong>hold-through 근사에서 OBI·모멘텀 계열의 고체결 사례가 두드러졌고,<br>스프레드 포착 계열은 저체결. 정확히 같은 조합의 군내 재현은 1군뿐.</strong>
+      <dl>
+        <div><dt>세팅</dt><dd>4축 3분위 결정론 클러스터 · 발굴5일+검증5일 · 8창 · 38군</dd></div>
+        <div><dt>비용</dt><dd>LLM 토큰 0(결정론) · 후보평가 중앙 7.9초 · 304run 실소요 2.1h(10 병렬)</dd></div>
+        <div><dt>결과</dt><dd>OOS 산출물 148 → 양수 26 / 17군, 양수군 체결률 중앙 33%</dd></div>
+        <div><dt>병목</dt><dd>153 run 승격 0 · 입력 없음 2 · 후속 OOS 미생성 1 · 청산 개선 중앙 0bps</dd></div>
+      </dl>
+    </aside>
+  </header>
+
+  <nav class="framework-nav" aria-label="이 페이지 섹션">
+    <a href="#exp"><span>Part 1</span><b>실험(방법·세팅·비용)</b></a>
+    <a href="#result"><span>Part 2</span><b>실험 결과</b></a>
+    <a href="#audit"><span>Part 3</span><b>발굴·검증 점검</b></a>
+    <a href="#implications"><span>Part 4</span><b>시사점 + 원본 10개</b></a>
+    <a href="profile38-overfit-followup.html"><span>후속</span><b>과적합 축소 실험 →</b></a>
+    <a href="profile38-reduced-5d5d-results.html"><span>5+5 결과</span><b>축소 feature 재실행 →</b></a>
+  </nav>
+
+  <!-- ═══════════════ Part 1 · 실험 ═══════════════ -->
+  <section class="section" id="exp">
+    <div class="section-head"><h2>Part 1 · 실험</h2>
+      <p>한 문장: <b>진입→청산 프레임워크를 종목군 38개에, 날짜만 바꿔 8번씩, 총 304번 돌렸다.</b> 확인 항목은 <span class="term-tip" tabindex="0" data-tip="창별로 같은 진입 조합이 다시 선택되는지와 큐 근사 OOS에서 net이 양수인지 기록한다. 반복 관측 자체가 진짜 엣지를 입증하지는 않는다.">창별 동일 조합 여부 + 큐 근사 OOS 결과</span>입니다.</p>
+    </div>
+
+    <h3 style="margin:14px 0 6px">① 실험 세팅 — 종목군 클러스터링</h3>
+    <div class="framework-note"><b>micro_profile 군</b>은 종목의 <b>미시구조 프로파일</b>로 묶은 것. <span class="term-tip" tabindex="0" data-tip="정답 라벨 없이 데이터 구조만으로 묶음. 미래 수익·PnL·체결 결과는 쓰지 않지만, 군집 입력 기간 자체는 각 walk-forward 창보다 미래까지 포함하므로 완전한 시점 인과 군집은 아니다.">비지도(수익/체결 라벨 안 씀)</span> · <b>4개 주축 3분위(상/중/하) 결정론 정렬</b>(+보조 2축). 83종목 · 1,576 종목-일(2026-03-16~04-24) 기준. <b>중요:</b> 이 군집 입력에는 스윕 마지막 날(04-20) 이후이자 봉인 구간인 <b>04-21~24</b>도 들어가므로, 수익 라벨 누수는 없지만 각 창 시점에서 미리 만들 수 있었던 완전 인과적 유니버스는 아닙니다.</div>
+    <div class="contract-table-wrap">
+      <table class="contract-table">
+        <thead><tr><th>축(score)</th><th>무엇을 재나 (구성 지표)</th></tr></thead>
+        <tbody>
+          <tr><td><b>심도 유동성</b> depth_liquidity</td><td>L1/L5 호가잔량 · 회전율 proxy · 분당 체결 이벤트</td></tr>
+          <tr><td><b>미시 비용</b> micro_cost</td><td>중앙 스프레드 · p90 스프레드 · 스프레드 불안정성</td></tr>
+          <tr><td><b>실현 변동성</b> realized_volatility</td><td>1/5/20틱 중간가 수익률 변동성 · 장중 범위 · 20틱 꼬리수익률</td></tr>
+          <tr><td><b>매도 취약성</b> ask_fragility</td><td>얇은 매도심도 · 매도 L1 비중 · 매도 공백 · 매도 소진 · 조용/넓은/얇은 매도 상태 빈도</td></tr>
+          <tr><td>flow_activity <small>(보조)</small></td><td>체결 빈도 · 20틱 flow · vol_flow</td></tr>
+          <tr><td>quote_mobility <small>(보조)</small></td><td>매도/매수 호가 상·하 이동 빈도</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>기간 배치 = <span class="term-tip" tabindex="0" data-tip="Walk-forward: 과거 구간에서 규칙을 배우고, 그 규칙을 바로 뒤따르는 미래 구간에서 시험한 뒤 창을 앞으로 밀며 반복.">walk-forward(전진 검증)</span>:</b> "<b>과거에서 배우고 → 바로 다음 미래에서 시험</b>"을 창을 앞으로 밀며 반복합니다. 한 창은 <b>발굴 5거래일</b>(<span class="term-tip" tabindex="0" data-tip="발굴 5일은 파이프라인 split 규칙상 앞 3일=채굴+문턱 동결, 끝 2일=승격 게이트로 쪼개진다.">앞 3일 채굴+2일 승격</span>) + <b>바로 이어지는 검증 5거래일</b>(held-out). 시작일을 <b>2거래일씩 앞으로 밀어 8세트</b>. 개별 run 안에서는 최종 진입식 선택이 검증 성적을 사용하지 않고, 검증 구간도 발굴보다 항상 미래입니다. 다만 <b>군집 입력이 미래·봉인일을 포함</b>하고, 여러 겹치는 OOS를 본 뒤 페이지에서 승자를 고르므로 <b>스윕 전체가 lookahead/사후선택에서 완전히 자유롭다는 뜻은 아닙니다.</b></div>
+
+    <div class="wf-wrap">
+      <div class="wf">
+        <div class="axis" style="grid-column:2/8">← 03-16</div>
+        <div class="axis" style="grid-column:20/27;text-align:right">04-20 →</div>
+        <div class="wlab" style="grid-row:2">w0</div><div class="cell disc" style="grid-row:2;grid-column:2/7">발굴</div><div class="cell val" style="grid-row:2;grid-column:7/12">검증</div>
+        <div class="wlab" style="grid-row:3">w1</div><div class="cell disc" style="grid-row:3;grid-column:4/9">발굴</div><div class="cell val" style="grid-row:3;grid-column:9/14">검증</div>
+        <div class="wlab" style="grid-row:4">w2</div><div class="cell disc" style="grid-row:4;grid-column:6/11">발굴</div><div class="cell val" style="grid-row:4;grid-column:11/16">검증</div>
+        <div class="wlab" style="grid-row:5">w3</div><div class="cell disc" style="grid-row:5;grid-column:8/13">발굴</div><div class="cell val" style="grid-row:5;grid-column:13/18">검증</div>
+        <div class="wlab" style="grid-row:6">w4</div><div class="cell disc" style="grid-row:6;grid-column:10/15">발굴</div><div class="cell val" style="grid-row:6;grid-column:15/20">검증</div>
+        <div class="wlab" style="grid-row:7">w5</div><div class="cell disc" style="grid-row:7;grid-column:12/17">발굴</div><div class="cell val" style="grid-row:7;grid-column:17/22">검증</div>
+        <div class="wlab" style="grid-row:8">w6</div><div class="cell disc" style="grid-row:8;grid-column:14/19">발굴</div><div class="cell val" style="grid-row:8;grid-column:19/24">검증</div>
+        <div class="wlab" style="grid-row:9">w7</div><div class="cell disc" style="grid-row:9;grid-column:16/21">발굴</div><div class="cell val" style="grid-row:9;grid-column:21/26">검증</div>
+      </div>
+    </div>
+    <div class="wf-legend"><span><i class="disc" style="background:linear-gradient(90deg,#175cd3,#6ba4ec)"></i>발굴 5일 (배움)</span><span><i class="val" style="background:linear-gradient(90deg,#12b76a,#7fd6a8)"></i>검증 5일 (held-out, 늘 발굴 뒤)</span><span>가로축 = 비봉인 25거래일 · 창을 2일씩 →</span></div>
+    <div class="framework-note"><b>그림 읽기:</b> 각 줄이 한 세트(창). <b>파랑(발굴) 바로 오른쪽에 초록(검증)</b>이 붙고, 줄이 내려갈수록 2칸씩 오른쪽으로 밀립니다 = 시간 전진. 봉인 5일(04-21~27)은 <b>스윕 날짜축</b>에서는 제외했습니다. 단, 위에서 설명했듯 <b>군집 생성 입력에는 04-21~24가 포함</b>됐습니다. 또한 창이 2일씩만 밀리므로 이웃 OOS는 5일 중 3일이 겹쳐 <b>완전 독립이 아닙니다.</b></div>
+
+    <h3 style="margin:16px 0 6px">② 실험 비용</h3>
+    <div class="costgrid">
+      <div><span>LLM 토큰</span><strong>0</strong><small>결정론 파이프라인 — LLM 안 씀(numba/pandas)</small></div>
+      <div><span>후보 평가 시간</span><strong>7.9초</strong><small>elapsed 기록 149 run 중앙(3.1~90.4s)</small></div>
+      <div><span>조합 스캔</span><strong>중앙 56.5만</strong><small>유효 입력 302 run 범위 39.6만~138.4만</small></div>
+      <div><span>OOS 산출 run</span><strong>중앙 4.8분</strong><small>디렉터리 생성→마지막 산출물 1.4~22.3분</small></div>
+      <div><span>스윕 전체(실소요)</span><strong>~2.1시간</strong><small>304 run을 10개씩 병렬 → 실제 기다린 시간 127분</small></div>
+    </div>
+    <div class="framework-note"><b>체결·비용 가정:</b> 매수 1호가 표시잔량 전체 뒤에 1주를 게시하고 100틱/10초 대기합니다. 스냅샷 사이 미설명 잔량 감소는 100% 큐 소진으로 인정하며, 주식 왕복 23bps·ETF/ETN 3bps를 적용합니다. 주문 ID·실제 큐 순번·숨은 주문·지연시간은 관측하지 않습니다. 또한 원 실행 폴더에는 <code>run_config.json</code>이 없고 패키지의 <code>engine_commit</code>도 비어 있어, 현재 래퍼가 논리적 재실행은 돕지만 원 실행의 정확한 코드 커밋까지 고정한 완전 재현 증거는 아닙니다.</div>
+  </section>
+
+  <!-- ═══════════════ Part 2 · 결과 ═══════════════ -->
+  <section class="section" id="result">
+    <div class="section-head"><h2>Part 2 · 실험 결과</h2>
+      <p>304 run은 <b>유효 스캔 후 승격 0이 153개</b>, 입력 없음 2개, 후보 후 OOS 미생성 1개였습니다. OOS 산출물 148개 중 양수는 <b>26개(17군)</b>이며, 이 26개의 체결률 중앙값은 33%입니다.</p>
+    </div>
+    <div class="funnel">
+      <div class="funnel-row"><b>실행 (38군×8창)</b><div class="funnel-bar" style="width:100%"></div><span class="funnel-cnt">304</span></div>
+      <div class="funnel-row"><b>OOS 평가 산출물</b><div class="funnel-bar step2" style="width:48.7%"></div><span class="funnel-cnt">148</span></div>
+      <div class="funnel-row"><b>OOS PROFITABLE</b><div class="funnel-bar step3" style="width:8.6%"></div><span class="funnel-cnt">26</span></div>
+    </div>
+
+    <h3 style="margin:14px 0 6px">① 종목군별 최고 수익 알고리즘 <small style="font-weight:600;color:#667085">(군마다 net 최고 1개)</small></h3>
+    <div class="contract-table-wrap">
+      <table class="contract-table t24">
+        <thead><tr><th>군·창</th><th>진입 (요지)</th><th>청산</th><th>체결</th><th>net</th><th>표본</th></tr></thead>
+        <tbody>
+          <tr><td><b>M001</b> w4</td><td>미시가격편차↑ + 매수1호가 얇음 + 1호가큐 매도우위</td><td>규칙</td><td>59%</td><td>+21.33</td><td><span class="sample-mid">얇은표본</span></td></tr>
+          <tr><td><b>M002</b> w7</td><td>깊은불균형 약 + OBI↑ + 평균스프레드↑</td><td>규칙</td><td>38%</td><td>+2.47</td><td><span class="sample-mid">보통</span></td></tr>
+          <tr><td><b>M003</b> w6</td><td>매도공백↑ + OBI↑ + 단기수익률↑</td><td>규칙</td><td>71%</td><td>+13.49</td><td><span class="sample-good">양호</span></td></tr>
+          <tr class="row-fluke"><td><b>M004</b> w7</td><td>스프레드↑ + 매수압력↓ + 매도1호가 얇음</td><td>고정</td><td>2%</td><td>+4.16</td><td><span class="sample-thin">얇음</span></td></tr>
+          <tr><td><b>M010</b> w5</td><td>매수회복↑ + 미시가격편차↓ + 1호가큐 매수우위</td><td>규칙</td><td>50%</td><td>+2.21</td><td><span class="sample-good">양호</span></td></tr>
+          <tr><td><b>M013</b> w1</td><td>매도공백↑ + obi3 낮음 + obi5↑</td><td>고정</td><td>26%</td><td>+1.39</td><td><span class="sample-thin">얇음</span></td></tr>
+          <tr class="row-repro"><td><b>M014</b> w5</td><td>스프레드↑ + 매수압력↓ + 매도1호가 얇음 <span class="sc-tag">동일 조합</span></td><td>고정</td><td>4%</td><td>+1.06</td><td><span class="sample-thin">얇음</span></td></tr>
+          <tr><td><b>M015</b> w6</td><td>매수압력↓ + 스프레드↑ + 매도체결↓</td><td>고정</td><td>8%</td><td>+1.38</td><td><span class="sample-thin">얇음</span></td></tr>
+          <tr><td><b>M018</b> w7</td><td>중기수익률↓ + 현재스프레드 좁음 + 평균스프레드↑</td><td>고정</td><td>64%</td><td>+3.21</td><td><span class="sample-mid">얇은표본</span></td></tr>
+          <tr><td><b>M020</b> w4</td><td>매수회복↑ + 미시가격편차↑ + 1호가큐 매도우위</td><td>고정</td><td>14%</td><td>+1.33</td><td><span class="sample-thin">얇음</span></td></tr>
+          <tr><td><b>M021</b> w5</td><td>스프레드↑ + 거래한산 + 매도1호가 얇음</td><td>고정</td><td>9%</td><td>+0.13</td><td><span class="sample-thin">얇음</span></td></tr>
+          <tr><td><b>M023</b> w4</td><td>매도기울기 급 + kyle-λ↑ + OBI↑</td><td>고정</td><td>16%</td><td>+3.34</td><td><span class="sample-thin">얇음</span></td></tr>
+          <tr><td><b>M025</b> w0</td><td>매도기울기 완만 + 단기수익률↑ + vamp↑</td><td>고정</td><td>24%</td><td>+0.94</td><td><span class="sample-mid">보통</span></td></tr>
+          <tr><td><b>M026</b> w4</td><td>매도10 얇음 + 매도공백↑ + 매수회복↑</td><td>고정</td><td>37%</td><td>+4.50</td><td><span class="sample-mid">보통</span></td></tr>
+          <tr><td><b>M030</b> w1</td><td>저가권 + 거래한산 + 호가왜도↑</td><td>규칙</td><td>28%</td><td>+0.08</td><td><span class="sample-mid">보통</span></td></tr>
+          <tr><td><b>M032</b> w0</td><td>매도5 두꺼움 + 북두께 얇음 + 중기수익률↓</td><td>고정</td><td>15%</td><td>+0.74</td><td><span class="sample-thin">얇음</span></td></tr>
+          <tr class="row-fluke"><td><b>M034</b> w5</td><td>스프레드↑ + 거래한산 + 매도1호가 얇음</td><td>고정</td><td>2%</td><td>+1.82</td><td><span class="sample-thin">얇음</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin:16px 0 6px">② 같은 군에서 양수였던 복수 창 <small style="font-weight:600;color:#667085">(2창 이상 양수인 6군 · 계열은 사후 분류)</small></h3>
+    <div class="contract-table-wrap">
+      <table class="contract-table">
+        <thead><tr><th>군</th><th>양수 창</th><th>진입 조합</th><th>사후 분류 계열</th></tr></thead>
+        <tbody>
+          <tr><td><b>M003</b></td><td>4창 (0·1·6·7)</td><td>4개 전부 다름</td><td>전부 <b>OBI·모멘텀 계열</b>(같은 결, 다른 수식)</td></tr>
+          <tr><td><b>M002</b></td><td>3창 (0·3·7)</td><td>3개 다름</td><td>OBI/스프레드 계열</td></tr>
+          <tr><td><b>M001</b></td><td>2창 (3·4)</td><td>2개 다름</td><td>미시가격·큐불균형 계열</td></tr>
+          <tr class="row-repro"><td><b>M014</b></td><td>2창 (5·6)</td><td><b>1개 (동일)</b></td><td>스프레드 포착 — <b>두 겹치는 창에서 동일</b></td></tr>
+          <tr><td><b>M013</b></td><td>2창 (1·7)</td><td>2개 다름</td><td>매도공백/스프레드</td></tr>
+          <tr><td><b>M018</b></td><td>2창 (3·7)</td><td>2개 다름</td><td>OBI/스프레드</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>반복 구조의 사실 범위:</b> 정확히 같은 진입 조합이 두 창에서 나온 것은 <b>M014 하나</b>입니다. M003의 4개 조합은 서로 다르며, OBI·흐름·모멘텀이라는 넓은 범주로 <b>사후에 묶은 분류</b>입니다. 인접 창의 OOS 날짜도 5일 중 3일이 겹치므로 이를 독립적인 아이디어 재현으로 세면 안 됩니다.</div>
+
+    <h3 style="margin:16px 0 6px">③ 전체 최다 feature & 수익 구조 <small style="font-weight:600;color:#667085">(수익 26개 진입식 집계)</small></h3>
+    <div class="featbar">
+      <div><span class="term-tip" tabindex="0" data-tip="스프레드 = 매수 1호가와 매도 1호가의 가격 틈(bps).
+크면 한 번 사서 팔 때 먹을 여지가 크다(대신 잘 안 붙음).">​<code>raw:spread_bps</code></span><div class="fb" style="width:100%"></div><span class="fc">10</span></div>
+      <div><span class="term-tip" tabindex="0" data-tip="1호가 큐 불균형 = 매수 1호가 잔량 vs 매도 1호가 잔량.
+높으면 매수 쪽이 두꺼움(오를 쪽에 무게).">​<code>raw:queue_imbalance_best</code></span><div class="fb" style="width:50%"></div><span class="fc">5</span></div>
+      <div><span class="term-tip" tabindex="0" data-tip="매도 1호가 잔량(매도벽 두께).
+낮으면 벽이 얇아 값이 위로 뚫고 오르기 쉽다.">​<code>raw:ask_queue_depth_at_l1</code></span><div class="fb" style="width:50%"></div><span class="fc">5</span></div>
+      <div><span class="term-tip" tabindex="0" data-tip="미시가격 괴리 = 잔량가중 공정가(microprice)와 중간가의 차이(bps).
+크면 곧 그 방향으로 움직일 신호.">​<code>microprice_dev_bps</code></span><div class="fb" style="width:40%"></div><span class="fc">4</span></div>
+      <div><span class="term-tip" tabindex="0" data-tip="OBI(Order Book Imbalance) = 상위 10호가까지의 매수-매도 잔량 불균형.
+높으면 매수 쪽이 두꺼움.">​<code>obi_10</code></span><div class="fb" style="width:40%"></div><span class="fc">4</span></div>
+      <div><span class="term-tip" tabindex="0" data-tip="매수 체결 압력 = 매수 쪽 지정가가 실제 체결되는 압력.
+낮으면 매수세가 조용한 구간.">​<code>maker_buy_fill_pressure</code></span><div class="fb" style="width:40%"></div><span class="fc">4</span></div>
+      <div><code><span class="term-tip" tabindex="0" data-tip="매도 공백 = 매도 잔량이 최근 100틱 사이 갑자기 빠진 정도.
+높으면 매도벽이 사라지는 중(위로 뚫릴 여지).">ask_vacuum_100</span> · <span class="term-tip" tabindex="0" data-tip="중간가 수익률(최근 N틱) = 막 오르내리는 모멘텀.">mid_return</span> · <span class="term-tip" tabindex="0" data-tip="매수 회복 = 눌렸던 매수세가 다시 살아나는 정도.">buy_recover</span> · <span class="term-tip" tabindex="0" data-tip="거래량 흐름 = 최근 체결 활동성. 낮으면 한산한 구간.">vol_flow</span></code><div class="fb" style="width:30%"></div><span class="fc">3</span></div>
+    </div>
+    <div class="framework-note"><b>양수 26개의 사후 분류:</b> OBI·흐름·모멘텀 계열에는 체결률 50~71%인 대표 사례가 있지만 M003 w0는 39%입니다. 동일한 스프레드 3종 조합을 쓴 M004·M014는 체결률 2~4%였습니다. 이 구분은 결과를 본 뒤 붙인 <b>기술적 요약</b>이며, 두 구조의 우열을 독립 검증한 결과는 아닙니다.</div>
+  </section>
+
+  <!-- ═══════════════ Part 3 · 발굴·검증 점검 ═══════════════ -->
+  <section class="section" id="audit">
+    <div class="section-head"><h2>Part 3 · 발굴 · 검증 점검</h2>
+      <p>파이프라인이 어디서 막히고, 발굴창 성적이 검증(OOS)에서 얼마나 유지되는지.</p>
+    </div>
+
+    <h3 style="margin:14px 0 6px">① 진입 / 청산 발굴 병목</h3>
+    <div class="status-audit-grid">
+      <article class="audit-partial"><span>진입 발굴 병목</span><strong>153 run에서 승격 0</strong><p>유효 스캔 302개 중 <b>153개는 승격 기준을 넘긴 조합이 없었습니다</b>. 별도로 2개는 사용 가능한 입력이 없었고, M003 w2는 30개가 승격됐지만 최종 OOS 산출물이 없습니다. 따라서 156개 전체를 "비용을 못 넘김" 하나로 묶거나, 이 수치만으로 엣지 희소성을 입증할 수는 없습니다.</p></article>
+      <article class="audit-partial"><span>청산 선택 결과</span><strong>학습 13 / 고정 13</strong><p>양수 26개 중 학습 청산 선택 13개, 고정 청산 선택 13개입니다. 26개 전체에서 최종 선택 청산의 <b>고정 대비 이득 중앙값은 +0.0bps</b>이고 평균 +25.5bps는 일부 큰 값의 영향을 받습니다. oracle 비교는 사후 최적 상한 진단이지 달성 가능한 청산 수익의 증거는 아닙니다.</p></article>
+    </div>
+
+    <h3 style="margin:16px 0 6px">② IS eval vs 최종 OOS <small style="font-weight:600;color:#667085">(전체 148개와 OOS 양수 선별군)</small></h3>
+    <div class="contract-table-wrap">
+      <table class="contract-table">
+        <thead><tr><th>모집단</th><th>IS eval 중앙</th><th>OOS 중앙</th><th>감쇠·판정</th></tr></thead>
+        <tbody>
+          <tr><td><b>OOS 양수 선별 26개</b></td><td>+1.84 bps</td><td>+1.38 bps</td><td>14/26 감쇠</td></tr>
+          <tr><td><b>OOS 산출물 전체 148개</b></td><td>+3.15 bps</td><td>−2.90 bps</td><td>136/148 감쇠 · 122개 OOS 비양수</td></tr>
+          <tr><td colspan="4">26개 행은 OOS가 양수인 결과만 사후 선별한 부분집합입니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>비교의 한계:</b> 26개의 +1.84 → +1.38만으로 일반화 성능을 판단할 수 없습니다. 전체 148개에서는 중앙값이 +3.15 → −2.90이고 136개가 감쇠했습니다. 또한 IS entry 평가의 기준 청산과 최종 OOS 청산은 완전히 같지 않으며, 양수 26개 중 13개는 학습 청산을 선택했습니다. 다중검정 보정과 최소 체결수 게이트도 PROFITABLE 판정에는 없습니다.</div>
+
+    <h3 style="margin:16px 0 6px">③ OOS 양수 산출물 통계 요약 <small style="font-weight:600;color:#667085">(통계 모듈 계산값 · 인과적 판정 아님)</small></h3>
+    <p style="font-size:12.5px;color:#344054;margin:4px 0 8px">통계 평가 모듈(<span class="term-tip" tabindex="0" data-tip="analysis/common_evaluation/trade_analysis.py — 판정 플래그를 뺀 순수 통계 코어. 거래장부에서 집중도·안정성·승률 등 숫자만 계산하고, 좋다/나쁘다 판정은 하지 않는다.">analyze_trade_ledger</span>)이 양수 net 외에 <b>4가지 표본 특성</b>을 계산합니다:</p>
+    <ul style="font-size:12px;color:#475467;line-height:1.7;margin:0 0 8px 18px">
+      <li><b><span class="term-tip" tabindex="0" data-tip="HHI = Herfindahl-Hirschman Index
+(원래 시장 독점도 지표 → 여기선 이익 집중도).
+
+계산: 각 이익 거래의 전체 이익 대비 비중 s_i 를 제곱해 합
+  HHI = Σ s_i²
+제곱이라 한 거래가 몰아먹을수록 값이 급증.
+
+범위 0~1 · 1/HHI ≈ 수익 지탱 실질 거래 수
+예) 10거래가 고루 → 0.10 / 1거래가 전부 → 1.00">집중도(HHI)</span></b> — 0에 가까울수록 양의 수익이 여러 거래에 고르게 분포하고, 1에 가까울수록 소수 양의 거래에 집중됩니다.</li>
+      <li><b>상위 5% 제거 후 net</b> — 이 값이 양수면 수익 상위 5% 거래를 제거한 뒤에도 합계가 양수라는 뜻입니다. 이것만으로 엣지의 존재가 입증되지는 않습니다.</li>
+      <li><b>안정성(날짜·레짐)</b> — 거래 시도가 있었던 그룹 중 몇 개가 양수인지. 요청한 5일 중 시도가 없는 날짜는 분모에서 빠지며, 전부 양수여도 시기·상황에 무관하다는 뜻은 아닙니다.</li>
+      <li><b>승률</b> — 체결 거래 중 이긴 비율.</li>
+    </ul>
+    <div class="contract-table-wrap">
+      <table class="contract-table t24">
+        <thead><tr><th>군·창</th><th>체결</th><th>net</th><th><span class="term-tip" tabindex="0" data-tip="HHI = Herfindahl-Hirschman Index (이익 집중도).
+
+계산: 각 이익 거래의 전체 이익 대비 비중을 제곱해 합산
+  HHI = Σ (거래 이익 / 전체 이익)²
+
+읽는 법:
+  0에 가까움 = 양의 수익이 여러 거래에 고루 분산
+  1에 가까움 = 양의 수익이 한두 거래에 집중
+
+직관: 1 / HHI ≈ 수익을 지탱하는 실질 거래 수
+  (0.02 → 약 50개, 0.99 → 약 1개)">집중도 HHI</span></th><th>상위5% 제거후</th><th>안정성(날짜/레짐)</th><th>승률</th></tr></thead>
+        <tbody>
+          <tr class="row-repro"><td><b>M003</b> w6</td><td>160</td><td>+13.49</td><td><span class="sample-good">0.02</span></td><td><span class="sample-good">+647</span></td><td><span class="sample-good">5/5 · 3/3</span></td><td>69%</td></tr>
+          <tr><td><b>M003</b> w0</td><td>18</td><td>+11.75</td><td><span class="sample-good">0.11</span></td><td><span class="sample-good">+170</span></td><td><span class="sample-mid">2/4 · 2/2</span></td><td>89%</td></tr>
+          <tr><td><b>M003</b> w1</td><td>216</td><td>+8.62</td><td><span class="sample-good">0.04</span></td><td><span class="sample-thin">−2,511</span></td><td><span class="sample-good">3/3 · 3/3</span></td><td>75%</td></tr>
+          <tr><td><b>M001</b> w4</td><td>19</td><td>+21.33</td><td><span class="sample-mid">0.35</span></td><td><span class="sample-thin">−1</span></td><td><span class="sample-good">5/5 · 3/3</span></td><td>74%</td></tr>
+          <tr><td><b>M002</b> w3</td><td>538</td><td>+0.66</td><td><span class="sample-good">0.02</span></td><td><span class="sample-thin">−8,786</span></td><td><span class="sample-mid">3/5 · 2/3</span></td><td>70%</td></tr>
+          <tr><td><b>M002</b> w7</td><td>97</td><td>+2.47</td><td><span class="sample-good">0.05</span></td><td><span class="sample-thin">−3,648</span></td><td><span class="sample-mid">3/5 · 2/3</span></td><td>68%</td></tr>
+          <tr><td><b>M001</b> w3</td><td>127</td><td>+5.60</td><td><span class="sample-good">0.09</span></td><td><span class="sample-thin">−1,280</span></td><td><span class="sample-mid">2/5 · 2/3</span></td><td>71%</td></tr>
+          <tr><td><b>M003</b> w7</td><td>133</td><td>+0.46</td><td><span class="sample-good">0.04</span></td><td><span class="sample-thin">−3,033</span></td><td><span class="sample-mid">3/4 · 1/3</span></td><td>62%</td></tr>
+          <tr><td><b>M026</b> w4</td><td>34</td><td>+4.50</td><td><span class="sample-mid">0.11</span></td><td><span class="sample-thin">−716</span></td><td><span class="sample-mid">2/5 · 2/3</span></td><td>65%</td></tr>
+          <tr><td><b>M010</b> w5</td><td>61</td><td>+2.21</td><td><span class="sample-mid">0.16</span></td><td><span class="sample-thin">−937</span></td><td><span class="sample-thin">1/5 · 1/3</span></td><td>72%</td></tr>
+          <tr class="row-fluke"><td><b>M004</b> w7</td><td>2</td><td>+4.16</td><td><span class="sample-thin">0.99</span></td><td><span class="sample-mid">+0</span></td><td><span class="sample-thin">2/4 · 1/3</span></td><td>표본부족</td></tr>
+          <tr class="row-fluke row-repro"><td><b>M014</b> w5/w6</td><td>4/1</td><td>+1.06/+0.11</td><td><span class="sample-thin">0.49/1.0</span></td><td><span class="sample-thin">−23/+0</span></td><td><span class="sample-thin">낮음</span></td><td>표본부족</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>표에서 직접 확인되는 것:</b> 상위 5% 제거 후 양수인 행은 M003 w6과 w0이며, 그중 관측된 날짜·레짐 그룹도 모두 양수인 것은 M003 w6입니다(HHI 0.0188). M003 w0의 날짜 값은 2/4입니다. 다만 M003 군은 046970 단일 종목이라 종목 간 재현 증거는 아닙니다. M004 w7의 HHI는 0.99(2체결), M014는 0.49/1.0(4/1체결)로 모두 표본이 매우 작습니다.</div>
+  </section>
+
+  <!-- ═══════════════ Part 4 · 시사점 + 원본 10개 ═══════════════ -->
+  <section class="section" id="implications">
+    <div class="section-head"><h2>Part 4 · 시사점</h2></div>
+    <div class="status-audit-grid">
+      <article class="audit-partial"><span>①</span><strong>hold-through 근사의 사후 패턴</strong><p>양수 26개 안에서 일부 OBI·모멘텀 사례는 고체결이었고, 동일 스프레드 3종 조합의 M004·M014는 2~4%였습니다. 독립 비교 실험은 아닙니다.</p></article>
+      <article class="audit-partial"><span>②</span><strong>청산 선택 결과</strong><p>양수 26개는 학습 청산 13개·고정 청산 13개이며, 26개 전체에서 최종 선택 청산의 고정 대비 이득 중앙값은 0.0bps입니다.</p></article>
+      <article class="audit-partial"><span>③</span><strong>전체 OOS 감쇠</strong><p>OOS 산출물 148개 중 136개가 IS보다 낮았고 중앙값은 +3.15→−2.90bps였습니다. 정확한 조합 반복은 M014뿐이며 창 사이 날짜도 겹칩니다.</p></article>
+      <article class="is-sealed"><span>④</span><strong>증거 경계</strong><p>스냅샷 큐 근사이고 PROFITABLE은 net&gt;0의 느슨한 기준입니다. 클러스터 입력에는 04-21~24 sealed 날짜가 포함돼 이 결과는 최종 sealed 검증이 아닙니다.</p></article>
+    </div>
+
+    <h3 style="margin:16px 0 8px">OOS 양수 산출물 중 원본 10개 <small style="font-weight:600;color:#667085">(진입/청산 그대로 — q80 = 상위20% 문턱)</small></h3>
+
+    <div class="algo"><div class="algo-head"><b class="arch-strong">1. M003 w6</b> — 표의 세 조건 동시 충족(체결 71%·net +13.49)<span class="who">OBI·모멘텀 + 배운 청산</span></div>
+      <div class="rawrule"><span class="lab">진입</span> ask_vacuum_20 <span class="op">&gt;</span> q80 <span class="sep">∧</span> obi_ex_bbo <span class="op">&gt;</span> q70 <span class="sep">∧</span> raw:mid_return_20t_bps <span class="op">&gt;</span> q80<br>
+      <span class="lab">청산</span> exit:obi_10 <span class="op">&lt;</span> q05 <span class="sep">(불균형 무너지면 나감)</span></div></div>
+
+    <div class="algo"><div class="algo-head"><b class="arch-strong">2. M003 w1</b> — 고체결 양수 사례(체결 64%·net +8.62)<span class="who">공격흐름+스프레드 + 2조건 청산</span></div>
+      <div class="rawrule"><span class="lab">진입</span> bid_depth_total_10 <span class="op">&gt;</span> q20 <span class="sep">∧</span> raw:signed_aggr_flow_20 <span class="op">&gt;</span> q40 <span class="sep">∧</span> raw:spread_bps <span class="op">&gt;</span> q80<br>
+      <span class="lab">청산</span> exit:ask_depth_total_10 <span class="op">&gt;</span> q90 <span class="sep">∧</span> exit:obi_5 <span class="op">&lt;</span> q05</div></div>
+
+    <div class="algo"><div class="algo-head"><b class="arch-strong">3. M002 w3</b> — 체결 최다 양수 사례(체결 62%·538건·net +0.66)<span class="who">OBI+스프레드</span></div>
+      <div class="rawrule"><span class="lab">진입</span> obi_10 <span class="op">&gt;</span> q80 <span class="sep">∧</span> raw:bid_queue_depth_at_l1 <span class="op">&lt;</span> q30 <span class="sep">∧</span> raw:spread_bps <span class="op">&gt;</span> q80<br>
+      <span class="lab">청산</span> exit:ask_depth_total_10 <span class="op">&gt;</span> q95 <span class="sep">(매도벽 두꺼워지면)</span></div></div>
+
+    <div class="algo"><div class="algo-head"><b>4. M001 w4</b> — 최고 net이나 표본 얇음(시도 32·체결 19, 59%·net +21.33)<span class="who">미시가격 역행</span></div>
+      <div class="rawrule"><span class="lab">진입</span> microprice_dev_bps <span class="op">&gt;</span> q80 <span class="sep">∧</span> raw:bid_queue_depth_at_l1 <span class="op">&lt;</span> q30 <span class="sep">∧</span> raw:queue_imbalance_best <span class="op">&lt;</span> q60<br>
+      <span class="lab">청산</span> pre_exit20t:bid_depth_total_10 <span class="op">&gt;</span> q80</div></div>
+
+    <div class="algo"><div class="algo-head"><b>5. M003 w0</b> — 이색 feature(체결 39%·net +11.75)<span class="who">kyle-λ·OBI속도·체결비율</span></div>
+      <div class="rawrule"><span class="lab">진입</span> kyle_lambda_proxy <span class="op">&lt;</span> q50 <span class="sep">∧</span> obi5_velocity_100 <span class="op">&gt;</span> q70 <span class="sep">∧</span> recent_taker_sell_ratio <span class="op">&lt;</span> q20<br>
+      <span class="lab">청산</span> exit:signed_volume_cumulative <span class="op">&lt;</span> q05 <span class="sep">∧</span> exit:raw:spread_bps <span class="op">&lt;</span> q05</div></div>
+
+    <div class="algo"><div class="algo-head"><b>6. M026 w4</b> — 매도벽 붕괴형(체결 37%·net +4.50)<span class="who">매도공백+매수회복</span></div>
+      <div class="rawrule"><span class="lab">진입</span> ask_depth_total_10 <span class="op">&lt;</span> q40 <span class="sep">∧</span> ask_vacuum_100 <span class="op">&gt;</span> q80 <span class="sep">∧</span> buy_recover <span class="op">&gt;</span> q60<br>
+      <span class="lab">청산</span> 고정</div></div>
+
+    <div class="algo"><div class="algo-head"><b>7. M030 w1</b> — 시도 많고 net 미미(시도 347·체결 98, 28%·net +0.08)<span class="who">저가권+한산+호가왜도</span></div>
+      <div class="rawrule"><span class="lab">진입</span> mid_px <span class="op">&lt;</span> q30 <span class="sep">∧</span> vol_flow <span class="op">&lt;</span> q20 <span class="sep">∧</span> book_skew_l1_vs_l2_3 <span class="op">&gt;</span> q80<br>
+      <span class="lab">청산</span> pre_exit100t:bid_build_100 <span class="op">&gt;</span> q95 <span class="sep">∧</span> pre_exit100t:bid_depth_total_5 <span class="op">&gt;</span> q95</div></div>
+
+    <div class="algo"><div class="algo-head"><b>8. M023 w4</b> — kyle-λ 높음(체결 16%·net +3.34)<span class="who">비용 큰 구간</span></div>
+      <div class="rawrule"><span class="lab">진입</span> book_slope_ask <span class="op">&lt;</span> q20 <span class="sep">∧</span> kyle_lambda_proxy <span class="op">&gt;</span> q80 <span class="sep">∧</span> obi_10 <span class="op">&gt;</span> q50<br>
+      <span class="lab">청산</span> 고정</div></div>
+
+    <div class="algo"><div class="algo-head"><b class="arch-weak">9. M004 w7</b> — 스프레드 3종 조합(체결 <b>2%</b>·net +4.16)<span class="who">관측 체결 2건</span></div>
+      <div class="rawrule"><span class="lab">진입</span> raw:spread_bps <span class="op">&gt;</span> q80 <span class="sep">∧</span> maker_buy_fill_pressure <span class="op">&lt;</span> q20 <span class="sep">∧</span> raw:ask_queue_depth_at_l1 <span class="op">&lt;</span> q20<br>
+      <span class="lab">청산</span> 고정 <span class="sep">(관측 체결 2건)</span></div></div>
+
+    <div class="algo row-repro" style="background:#eafaf1"><div class="algo-head"><b class="arch-weak">10. M014 w5·w6</b> — 두 창에서 동일 조합(체결 4%·2%)<span class="who">겹치는 OOS 창</span></div>
+      <div class="rawrule"><span class="lab">진입</span> raw:spread_bps <span class="op">&gt;</span> q80 <span class="sep">∧</span> maker_buy_fill_pressure <span class="op">&lt;</span> q20 <span class="sep">∧</span> raw:ask_queue_depth_at_l1 <span class="op">&lt;</span> q20 <span class="sep">(9번과 동일 조합)</span><br>
+      <span class="lab">청산</span> 고정 — 두 창의 OOS 날짜가 5일 중 3일 겹치며, 체결은 각각 4건·1건</div></div>
+
+    <div class="framework-note"><b>원본 10개에서 확인되는 범위:</b> 1~5번은 18~538체결·체결률 39~71%이고, 9~10번의 동일 스프레드 3종 조합은 각각 2·4·1체결(2~4%)입니다. M014의 동일 조합 반복은 인접 창의 겹치는 OOS 날짜에서 나온 결과이므로 독립 재현으로 볼 수 없습니다.</div>
+
+    <div class="data-split-grid" style="margin-top:12px">
+      <article><span>다음 ①</span><strong>M003 압박 검증</strong><p>단일 종목임을 전제로 placebo·꼬리절단 후 다종목 재시험</p></article>
+      <article><span>다음 ②</span><strong>독립 재현 게이트</strong><p>겹치지 않는 창·봉인 split에서 동일 조합을 재시험</p></article>
+      <article><span>다음 ③</span><strong>청산 비교 정렬</strong><p>IS·OOS에 같은 기준 청산을 적용해 동등 비교</p></article>
+      <article><span>다음 ④</span><strong>롤링 분위수 검토</strong><p>고정 분위수의 레짐-드리프트 보완</p></article>
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    <a href="mk-cluster-sweep-results.html">← kmeans 8군 스윕</a>
+    진입→청산 프레임워크 →
+    <a href="mechanism-agent-refinement-results.html">Agent 재작성 실험 →</a>
+  </footer>
+</main>
+</body>
+</html>

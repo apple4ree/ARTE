@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 반복 개선과 최종 선택</title>
+<link rel="stylesheet" href="slides.css?v=74">
+</head>
+<body>
+<section class="slide page">
+  <img class="mark" src="logo.png" alt="DAMI Lab">
+  <div class="sec">03&nbsp; Method</div>
+  <h1>반복 개선과 최종 선택</h1>
+  <div class="rule"></div>
+  <div class="body">
+<div class="tf" style="grid-template-columns: 1fr 31cqw; flex: none;"><ul class="bl sm"><li><b>Discovery: 탐색과 개선</b><ul><li>진입 조건식별 파라미터 조합을 탐색하여 기준 알고리즘을 구성하고 최대 2 라운드 개선</li><li>완료 거래 30건 이상인 후보 중 순손익이 가장 높은 후보가 다음 시작점</li></ul></li><li><b>Validation: 선택과 고정</b><ul><li>계좌 순손익이 가장 높은 후보를 선택하고 조건식, 파라미터, 청산 규칙을 고정</li></ul></li><li><b>Test: 적용</b><ul><li><em>Validation과 Test 결과는 Discovery 개선에 사용하지 않음</em></li></ul></li></ul><figure><img src="fig2_agents.png" alt="그림 2 중 Feedback Agent와 Refinement Agent."><figcaption>그림 2 중 Feedback Agent와 Refinement Agent</figcaption></figure></div><div class="ex" style="margin-top: 0.6cqw;">
+      <div>
+        <h4>Feedback Agent 출력 예시: 1 라운드 진단</h4>
+        <dl class="fb">
+          <dt>관측</dt><dd>예상 경로는 대부분 불일치, ROSE_THEN_LOST만 유지. 수익·손실 거래의 차이는 spread_to_round_trip_cost_ratio가 가장 큼</dd>
+          <dt>설명</dt><dd>왕복 비용을 감당할 스프레드 여유와 단기 상승 표류가 부족한 진입이 되돌림 손실로 이어졌을 가능성</dd>
+          <dt>대안 설명</dt><dd>조건을 강화하면 거래 수만 줄어 손실이 작아질 수 있음</dd>
+          <dt>예측</dt><dd>결정 수가 크게 줄지 않고도 순손익·승률 개선, ROSE_THEN_LOST 비중 감소</dd>
+        </dl>
+      </div>
+      <div>
+        <h4>Refinement Agent 출력 예시: 수정 조건식 2개</h4>
+        <pre><i>A</i>  all[ spread_to_round_trip_cost_ratio &gt; q_ratio,
+        mid_return_20t_bps &gt; q_mid20 ]
+<i>B</i>  all[ spread_to_round_trip_cost_ratio &gt; q_ratio,
+        microprice_velocity &gt; q_vel ]
+<i>q ∈ {0.75, 0.9}  rolling quantile</i></pre>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>동국대학교 컴퓨터·AI학과 DAMI Lab</span><span>15</span></div>
+</section>
+</body>
+</html>

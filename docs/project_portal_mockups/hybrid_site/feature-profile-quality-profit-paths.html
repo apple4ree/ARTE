@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · Feature Profile 품질 수익 구간</title>
+  <link rel="stylesheet" href="feature-profile-quality-profit-paths.css?v=20260806-v3">
+  <link rel="stylesheet" href="feature-profile-quality-profit-oracle.css?v=20260806-v3">
+  <link rel="stylesheet" href="feature-profile-quality-profit-analysis.css?v=20260806-v4">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body data-catalog="feature-profile-quality-profit-paths.json?v=20260806-v3">
+<main>
+  <nav class="toplinks">
+    <a href="feature-profile-profit-window-research.html">← Profit 구간 연구</a>
+    Feature Profile
+    <a href="feature-profile-quality-profit-clean-safe-comparison.html">Clean-safe 전후 비교</a>
+    <a href="index.html">KRX Portal 홈</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <span class="eyebrow">QUALITY-GATED FUTURE PROFIT · PROFILE PREPROCESSING</span>
+      <h1>잠깐의 양수가 아니라<br><em>+10bp를 10틱 버틴 구간</em></h1>
+      <p>현재 ASK1에 진입한 뒤, 종목별 비용을 차감한 BID1 순수익이 +10bp 이상인 상태가 연속 10틱 유지되고 그 확인 전 저점이 −60bp 아래로 내려가지 않은 사건만 봅니다.</p>
+    </div>
+    <div id="heroCount" class="hero-count"><span>UNIQUE START EVENTS</span><strong>—</strong><small>불러오는 중…</small></div>
+  </header>
+
+  <section id="summaryMetrics" class="metrics" aria-label="분석 요약"></section>
+
+  <aside class="boundary">
+    <b>읽는 법</b>
+    <span>이 구간은 미래 가격으로 골랐기 때문에 발견용 정답지입니다. 진입 규칙, 백테스트, OOS 수익 증거가 아닙니다. 같은 시작점이 여러 horizon에서 통과하면 가격 경로는 하나만 저장하고 horizon 관측치는 따로 셉니다.</span>
+  </aside>
+
+  <details class="pipeline-details">
+    <summary>
+      <span><i>PIPELINE &amp; METHOD</i><b>이 페이지의 분석 파이프라인 전체 보기</b><small>원자료 → Profit 라벨 → 보유 경로 → 비슷한 실패 비교 → feature 선별 → 공동 발생</small></span>
+      <em aria-hidden="true">+</em>
+    </summary>
+    <div class="pipeline-content">
+      <div class="pipeline-overview">
+        <p>이 페이지는 한 가지 검정이 아니라 세 분석을 이어 붙입니다.</p>
+        <div><span><b>① Profit 경로</b>어떤 가격 경로가 강한 Profit 조건을 통과했는지</span><span><b>② 보유 변화</b>통과한 뒤 88개 feature가 어떻게 변했는지</span><span><b>③ 진입 비교</b>성공과 비슷한 실패의 진입 상태가 무엇이 달랐는지</span></div>
+      </div>
+      <ol class="pipeline-steps">
+        <li>
+          <span>01</span><div><h3>원자료와 비용 계약 고정</h3><p>2026-03-16~20 KRX L2를 MK01~MK07, 2,540개 종목-일로 나눕니다. 미래창은 T100과 30·60·90·120·180·240초. 왕복 비용은 보통주 23bp, ETF·ETN 3bp.</p></div>
+        </li>
+        <li>
+          <span>02</span><div><h3>각 틱에 미래 결과 라벨 부여</h3><p>현재 ASK1 매수, 미래 BID1 청산으로 순수익을 계산합니다. <code>+10bp 이상 10틱 연속</code>, 확인 전 최저 순수익 <code>−60bp 이상</code>을 모두 통과해야 Robust Profit. 미래창이 끝까지 없는 틱은 손실이 아니라 NO_LABEL.</p></div>
+        </li>
+        <li>
+          <span>03</span><div><h3>연속 Profit 틱을 Region으로 묶기</h3><p>통과 틱 사이의 빈틈 2틱까지 메우고 최소 5틱짜리 Region만 남깁니다. 같은 시작점이 여러 horizon에서 통과하면 가격 경로는 하나로 저장하지만, horizon 결과는 별도 관측으로 유지.</p></div>
+        </li>
+        <li>
+          <span>04</span><div><h3>두 가지 보유 경로에서 feature 반복 측정</h3><p><b>10틱 확인 경로</b>는 진입→첫 +10bp 연속 구간의 마지막 틱. <b>최고 BID 경로</b>는 진입→각 horizon 최고 BID가 처음 나온 틱. 양쪽 모두 진입·25%·50%·75%·종점에서 같은 88개 feature를 계산합니다.</p><small>최고 BID와 10틱 확인은 미래를 보고 정한 종점. 실행 가능한 청산 규칙이 아니라 사후 설명용.</small></div>
+        </li>
+        <li>
+          <span>05</span><div><h3>Profit마다 비교할 실패를 고르기</h3><p>겹치는 미래창은 한 사건 블록으로 합치고 종목-일-horizon당 대표 Profit을 최대 3개 사용합니다. 같은 종목·날짜·horizon에서 Profit 미래창과 겹치지 않는 실패를 연결합니다.</p><ul><li><b>무작위 시간대</b> — 기존 Baseline 참고용</li><li><b>Context 실패</b> — 시간·스프레드·가격대·변동성·장부 두께가 가장 비슷한 실패</li><li><b>Near-miss</b> — 10bp 유지 또는 −60bp 조건을 거의 통과한 실패</li><li><b>메커니즘 실패</b> — 같은 표본에서 배운 MK별 anchor 상태까지 비슷한 실패. 보조 비교용</li></ul></div>
+        </li>
+        <li>
+          <span>06</span><div><h3>진입 정보만으로 88개 feature 비교</h3><p>각 feature를 <code>진입값</code>, <code>현재−5틱 전</code>, <code>현재−20틱 전</code>의 세 형태로 만듭니다. 미래 가격은 성공·실패 라벨에만 쓰고, 진입 feature에는 현재 또는 과거 틱만 사용.</p></div>
+        </li>
+        <li>
+          <span>07</span><div><h3>날짜와 horizon에서 반복되는 후보만 선별</h3><p>최소 5개 horizon, 중앙 효과 0.25 IQR 이상, AUC edge 0.03 이상, 종목-날짜 방향 일치율 55% 이상, horizon 방향 일치율 70% 이상을 모두 요구합니다. 그래서 무작위 비교 256개 후보 중 Context 72개, Context∩Near-miss 51개가 남았습니다.</p></div>
+        </li>
+        <li>
+          <span>08</span><div><h3>같은 사건에서 feature가 함께 나타났는지 검사</h3><p>개별 후보를 임의로 AND하지 않습니다. 같은 Profit-실패 쌍에서 두 feature가 동시에 같은 방향으로 벌어졌는지 측정합니다. 최소 5개 horizon, 공동 pair-win 40% 이상, 독립 기대 대비 1.05배 이상, 조건 출현률 lift 1.25배 이상을 표시.</p><small>화면의 control 중앙값 threshold와 lift는 같은 표본을 설명하는 값. 실전 숫자 threshold나 수익 확률이 아님.</small></div>
+        </li>
+        <li>
+          <span>09</span><div><h3>화면에 표시하고 해석 경계 유지</h3><p><b>변화 큰 순</b>은 <code>|median(종점−진입)| ÷ 진입 IQR</code>. 선 그래프는 각 checkpoint 중앙값을 진입 중앙값 0, 진입 IQR 1로 바꿔 표시합니다. 가격 경로는 사건별 실제 비용으로 +10bp·−60bp 선을 다시 계산합니다.</p><small>보유 변화는 Profit만 본 사후 진단이라 진입 예측력·인과관계·백테스트·OOS 증거가 아닙니다. 실제 전략화 전에는 matched 실패의 동일 보유시간 변화와 미사용 날짜 검증이 필요.</small></div>
+        </li>
+      </ol>
+      <aside class="pipeline-boundary"><b>한 줄 결론</b><span>미래로 강한 Profit 표본을 만든 뒤, 보유 중 변화는 설명하고, 진입 feature는 비슷한 실패와 따로 비교하는 discovery 파이프라인.</span></aside>
+    </div>
+  </details>
+
+  <section class="panel entry-analysis-panel">
+    <div class="section-heading">
+      <div><span>MATCHED ENTRY PROFILE</span><h2>성공과 비슷한 실패를 직접 비교</h2></div>
+      <p>무작위 일반 틱이 아니라 같은 종목·날짜·horizon에서 시간, 가격대, 스프레드, 변동성, 장부 두께가 비슷한 실패와 비교</p>
+    </div>
+    <div class="entry-analysis-grid">
+      <article class="analysis-card"><h3>후보 생존</h3><p>쉬운 무작위 비교에서 엄격한 실패 비교로 바꿨을 때 남는 후보</p><div id="candidateSurvival" class="bar-list"></div></article>
+      <article class="analysis-card"><h3>비교군 거리</h3><p>낮을수록 Profit과 시장 상태가 더 비슷함</p><div id="matchBalance" class="bar-list"></div></article>
+      <article class="analysis-card wide"><h3>Horizon별 진입 분리력</h3><p>Context 실패에서도 살아남은 후보의 중앙 효과. 진입 시 IQR 단위</p><div id="horizonEffect" class="horizon-effect"></div></article>
+    </div>
+    <div class="analysis-split">
+      <div><h3>MK별 생존 신호</h3><div id="clusterSignals" class="cluster-signal-grid"></div></div>
+      <aside id="jointSpotlight" class="joint-spotlight"></aside>
+    </div>
+  </section>
+
+  <section class="panel feature-panel">
+    <div class="section-heading">
+      <div><span>88 FEATURE HOLDING-PATH OBSERVATION</span><h2>보유 중 feature 중앙값 변화</h2></div>
+      <p id="holdingDescription">진입부터 horizon 최고 BID까지 5개 지점에서 같은 계산식을 반복 측정한 값</p>
+    </div>
+    <div class="selectors compact-selectors">
+      <label><span>종목군</span><select id="clusterFilter"></select></label>
+      <label><span>Horizon</span><select id="horizonFilter"></select></label>
+      <label><span>Holding 정의</span><select id="holdingMode"><option value="oracle_best_bid">진입 → 최고 BID</option><option value="ten_tick_confirmation">진입 → 10틱 확인</option></select></label>
+      <label><span>Feature 정렬</span><select id="featureSort"><option value="normalized">변화 큰 순</option><option value="name">이름 순</option><option value="missing">결측 적은 순</option></select></label>
+    </div>
+    <div class="holding-chart-guide"><b>그래프 눈금</b><span>각 feature의 진입 중앙값을 0, 진입 시 표본의 IQR을 1로 맞춤. 위로 가면 증가, 아래로 가면 감소.</span></div>
+    <div id="holdingCharts" class="holding-chart-grid" aria-live="polite"></div>
+    <details class="feature-table-details"><summary>88개 feature 숫자 표 열기</summary><div class="table-wrap"><table><thead><tr><th>Feature</th><th>진입</th><th>25%</th><th>50%</th><th>75%</th><th id="holdingEndLabel">최고 BID</th><th id="holdingDeltaLabel">최고−진입</th><th>짝 표본</th></tr></thead><tbody id="featureRows"></tbody></table></div></details>
+  </section>
+
+  <section class="panel path-panel">
+    <div class="section-heading">
+      <div><span>ASK / BID PRICE PATHS</span><h2>통과한 Profit 사건의 가격 경로</h2></div>
+      <p id="resultSummary">사건 목록을 불러오는 중…</p>
+    </div>
+    <div class="selectors path-selectors">
+      <label><span>종목</span><select id="symbolFilter"><option value="">전체 종목</option></select></label>
+      <label><span>날짜</span><select id="dateFilter"><option value="">전체 날짜</option></select></label>
+      <label><span>정렬</span><select id="sortOrder"><option value="time">날짜·시간 순</option><option value="mae">저점 낮은 순</option><option value="confirm">확인 빠른 순</option><option value="best">최고 수익 큰 순</option></select></label>
+      <button id="resetFilters" type="button">필터 초기화</button>
+    </div>
+    <div class="legend"><span><i class="bid"></i>BID</span><span><i class="ask"></i>ASK</span><span><i class="target"></i>+10bp</span><span><i class="floor"></i>−60bp</span><span><i class="entry"></i>진입</span><span><i class="confirm"></i>10틱 확인</span><span><i class="oracle"></i>Horizon 최고 BID</span></div>
+    <div id="eventGrid" class="event-grid" aria-live="polite"></div>
+    <nav class="pagination"><button id="previousPage" type="button">← 이전 12건</button><span id="pageStatus">1 / 1</span><button id="nextPage" type="button">다음 12건 →</button></nav>
+  </section>
+
+  <footer><span>Feature Profile 전처리 연구 · Generation Agent 변경 없음</span><span>Future-selected discovery only · not OOS or execution evidence</span></footer>
+</main>
+<script src="feature-profile-quality-profit-paths.js?v=20260806-v3"></script>
+</body>
+</html>

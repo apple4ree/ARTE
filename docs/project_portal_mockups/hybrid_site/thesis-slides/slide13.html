@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 Knowledge Agent: 진입 조건식 생성</title>
+<link rel="stylesheet" href="slides.css?v=74">
+</head>
+<body>
+<section class="slide page">
+  <img class="mark" src="logo.png" alt="DAMI Lab">
+  <div class="sec">03&nbsp; Method</div>
+  <h1>Knowledge Agent: 진입 조건식 생성</h1>
+  <div class="rule"></div>
+  <div class="body">
+<div class="eq s">
+      <div class="f"><i>a<sub>t</sub></i> = <i>f<sub>v</sub></i>(<i>X</i><sub>≤<i>t</i></sub>; <i>θ<sub>v</sub></i>) ∈ {0, 1}</div>
+      <dl><dt>X<sub>≤t</sub></dt><dd>시점 t까지의 시장 정보</dd><dt>θ<sub>v</sub></dt><dd>임계값·시간 파라미터</dd><dt>a<sub>t</sub> = 1</dt><dd>진입 조건 성립</dd></dl>
+    </div><div class="bl3"><ul class="bl sm"><li><b>입력: 제한된 행동 공간</b><ul><li><em>카탈로그의 feature·연산자</em>만 사용 (매수·매도 가격, 1–10단계 잔량, 파생 feature)</li><li>연산자: 비교, 산술, 호가 단계 집계, 이동 통계, 지속·순서 조건</li><li>시장 결과와 손익 라벨은 제공하지 않음</li><li>매매 방향과 청산 규칙은 출력에 포함할 수 없음</li></ul></li></ul><ul class="bl sm"><li><b>출력: 조건식, 파라미터 후보, 예상 경로</b><ul><li>가설을 주장(claim) 단위로 적고, 주장마다 feature를 지정</li><li>가설당 서로 다른 표현 형태의 조건식 2개</li><li>임계값은 <em>후보 집합</em>만 제시. 값은 Discovery 탐색이 결정</li><li><em>예상 경로</em>: 대기 중 호가, 체결 후 매수호가 방향, 손실 경로를 평가 전에 범주로 예측</li></ul></li></ul><ul class="bl sm"><li><b>실행 전 검사</b><ul><li>카탈로그에 없는 feature, <em>미래 정보</em>를 쓰는 feature는 거부</li><li>인용하지 않은 주장의 feature를 쓰는 조건식은 거부</li><li>선언한 표현 형태와 실제 식이 일치해야 함</li></ul></li></ul></div><div class="ex">
+      <div>
+        <h4>Agent 출력 예시: [Persistent aggressive buying with improving book support]</h4>
+        <pre>all[ signed_aggr_flow_20 &gt; q_flow,  book_imbalance &gt; q_book ]
+q_flow ∈ {0.6, 0.8}   q_book ∈ {0.6, 0.8}   <i>rolling quantile</i>
+<i>+ framework:</i> spread_to_round_trip_cost_ratio &gt; {1, 1.25, 1.5, 2}
+<i>→ 2 × 2 × 4 = 16 파라미터 조합</i></pre>
+      </div>
+      <div>
+        <h4>같은 가설의 예상 경로와 Discovery 관측</h4>
+        <div class="pv">
+          <span class="h">항목</span><span class="h">예측</span><span class="h">관측</span><span class="h"></span>
+          <span>대기 중 호가</span><span>하락<small>NEGATIVE</small></span><span>변화 없음<small>NEUTRAL</small></span><span class="x">불일치</span>
+          <span>체결 후 매수호가 방향</span><span>비용 미만 상승<small>POSITIVE_UNDER_COST</small></span><span>변화 없음<small>NEUTRAL</small></span><span class="x">불일치</span>
+          <span>손실 경로</span><span>상승 후 손실<small>ROSE_THEN_LOST</small></span><span>상승 후 손실<small>ROSE_THEN_LOST</small></span><span class="o">일치</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>동국대학교 컴퓨터·AI학과 DAMI Lab</span><span>13</span></div>
+</section>
+</body>
+</html>

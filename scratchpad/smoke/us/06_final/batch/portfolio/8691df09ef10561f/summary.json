@@ -1,0 +1,66 @@
+{
+  "schema": "canonical_portfolio.v1",
+  "state": "COMPLETE",
+  "contract_id": "KS002__D2__VKS002__D2",
+  "dates": [
+    "20260821",
+    "20260824"
+  ],
+  "initial_cash_krw": 1000000.0,
+  "notional_krw": 100000.0,
+  "equity_fraction": null,
+  "ending_equity_krw": 996870.060542997,
+  "ending_cash_krw": 996870.060542997,
+  "net_pnl_krw": -3129.939457003027,
+  "total_return": -0.003129939457003017,
+  "max_drawdown": 0.004438028494681001,
+  "sharpe": -39.93711129679492,
+  "sharpe_observations": 2,
+  "sharpe_unavailable_reason": null,
+  "fills": 385,
+  "entry_filled_orders": 385,
+  "partial_entries": 335,
+  "skipped_insufficient_cash": 0,
+  "skipped_below_one_share": 0,
+  "open_positions": {},
+  "max_concurrent_positions": 2,
+  "max_reserved_krw": 199979.12591300003,
+  "mean_net_pnl_krw": -8.129712875324575,
+  "median_net_pnl_krw": -8.264129999998545,
+  "win_rate": 0.35324675324675325,
+  "daily_returns": [
+    {
+      "date": "20260821",
+      "equity_krw": 997993.7232679982,
+      "return": -0.0020062767320018215
+    },
+    {
+      "date": "20260824",
+      "equity_krw": 996870.060542997,
+      "return": -0.0011259216353803891
+    }
+  ],
+  "accounting_identity_ok": true,
+  "objective": {
+    "metric": "net_pnl_krw",
+    "direction": "maximize",
+    "value": -3129.939457003027
+  },
+  "assumptions": {
+    "fractional_shares": false,
+    "quantity_rounding": "floor",
+    "cost_timing": "round_trip_at_entry_fill",
+    "valuation": "BID1",
+    "annual_trading_days": 252,
+    "risk_free_rate": 0,
+    "same_time_order": "observed_quotes_then_sells_then_buys_then_expiry_then_symbol_code_entries",
+    "market_remainder": "retry_on_next_quote_and_mark_open_if_unliquidated",
+    "queue_unexplained_fill_fraction": 1.0,
+    "market_impact": "historical_snapshots_unchanged"
+  },
+  "artifacts": {
+    "orders": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/us/06_final/batch/portfolio/8691df09ef10561f/orders.parquet",
+    "equity": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/us/06_final/batch/portfolio/8691df09ef10561f/equity.parquet",
+    "ledger": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/us/06_final/batch/portfolio/8691df09ef10561f/ledger.parquet"
+  }
+}

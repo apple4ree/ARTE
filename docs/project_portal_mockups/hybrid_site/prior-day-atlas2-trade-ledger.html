@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · 전일 Atlas 2 전체 거래 경로</title>
+  <link rel="stylesheet" href="profile38-entry-loss-trades.css?v=20260803-atlas2-v1">
+  <link rel="stylesheet" href="profile38-entry-adverse-feature-analysis.css?v=20260803-atlas2-v2">
+  <link rel="stylesheet" href="prior-day-atlas-feature-followup.css?v=20260803-atlas2-v2">
+  <link rel="stylesheet" href="prior-day-atlas-cluster-feature-analysis.css?v=20260803-atlas2-v2">
+  <link rel="stylesheet" href="core3-oos-trade-ledger.css?v=20260803-atlas2-v1">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body data-catalog="prior-day-atlas2-all-trades.json?v=20260803-atlas2-v1" data-adverse-catalog="prior-day-atlas2-feature-analysis.json?v=20260803-atlas2-v2" data-followup-catalog="prior-day-atlas2-feature-followup.json?v=20260803-atlas2-v2" data-cluster-feature-catalog="prior-day-atlas2-cluster-feature-analysis.json?v=20260803-atlas2-v2">
+<main class="loss-report">
+  <nav class="toplinks" aria-label="상위 페이지">
+    <a href="index.html">← KRX Portal 홈</a>
+    <a href="prior-day-atlas-trade-ledger.html">MK01·MK04·MK06 장부</a>
+    기존 Codex Agent 분석
+    <a href="#trade-paths">가격 경로 바로가기 ↓</a>
+  </nav>
+
+  <header class="loss-hero">
+    <div>
+      <span class="eyebrow">Prior-day Atlas 2 · complete filled OOS paths</span>
+      <h1>새 세 종목군의<br><em>전체 체결 가격 경로</em></h1>
+      <p>MK02·MK05·MK07 전일 백분위 5+5 실험에서 OOS까지 간 동결 알고리즘 63개를 한곳에 모았습니다. 현재 양수 알고리즘은 0개이며, 종목군·창·알고리즘·체결 손익별로 BID/ASK 경로와 진입·청산을 확인할 수 있습니다.</p>
+    </div>
+    <div id="heroCount" class="hero-count">
+      <span>FILLED ALGORITHM-TRADE ROWS</span>
+      <strong>—</strong>
+      <small>불러오는 중…</small>
+    </div>
+  </header>
+
+  <section id="summaryMetrics" class="summary-metrics" aria-label="전체 체결 요약"></section>
+
+  <aside class="reading-note">
+    <b>범위와 판정 경계</b>
+    <span>한 카드는 <strong>동결 알고리즘 하나에서 모델 체결된 진입 시도 하나</strong>입니다. 미체결 시도는 알고리즘 판정에서 0 bps로 포함되지만 가격 경로 카드는 체결 건만 표시합니다. 보라색 세로선은 snapshot-queue 체결, 주황색은 저장된 <code>queue_net</code>과 일치시킨 동결 청산입니다. 겹치는 OOS 창과 반복 신호가 있으므로 합계는 독립 포트폴리오 수익률이 아닙니다.</span>
+  </aside>
+
+  <section class="feature-followup-section" id="feature-followup">
+    <div class="section-heading">
+      <div>
+        <span>FEATURE FOLLOW-UP · THREE CHECKS</span>
+        <h2>전체 차이를 세 방식으로<br>다시 확인했습니다</h2>
+      </div>
+      <p>① 손실·수익 전체 대조, ② 알고리즘별 방향 투표, ③ 동일 원시 신호 중복 제거를 모두 통과하는 특징만 다음 실험 후보로 남깁니다.</p>
+    </div>
+    <div id="featureFollowup"><div class="feature-followup-loader">후속 feature 분석을 불러오는 중…</div></div>
+  </section>
+
+  <section class="cluster-feature-section" id="cluster-feature-analysis">
+    <div class="cluster-feature-shell">
+      <div class="cluster-feature-heading">
+        <div>
+          <span>WITHIN-CLUSTER REANALYSIS</span>
+          <h2>MK02·MK05·MK07을<br>서로 섞지 않고 분석</h2>
+        </div>
+        <p>같은 정규화·손실 정의·중복 제거 계약을 종목군 안에서 다시 적용합니다. 한 군에 후보가 없으면 강제로 조건을 만들지 않고 ABSTAIN으로 남깁니다.</p>
+      </div>
+      <div id="clusterFeatureAnalysis"><div class="cluster-feature-loader">종목군별 feature 분석을 불러오는 중…</div></div>
+    </div>
+  </section>
+
+  <section class="adverse-feature-section" id="entry-feature-contrast">
+    <div class="section-heading">
+      <div>
+        <span>ENTRY FEATURE CONTRAST · ALL 63 PACKAGES</span>
+        <h2>손실과 수익 체결은<br>진입 때 무엇이 달랐나</h2>
+      </div>
+      <p>최고 BID도 진입가를 회복하지 못한 손실, 나머지 손실, 수익 체결을 package·종목 내부 백분위로 비교합니다. 사후 손실군 B 자체는 진입 조건으로 사용하지 않습니다.</p>
+    </div>
+    <div id="adverseFeatureAnalysis"><div class="feature-analysis-loader">Atlas2 진입 feature를 불러오는 중…</div></div>
+  </section>
+
+  <section class="trade-section" id="trade-paths">
+    <div class="section-heading">
+      <div>
+        <span>POST-ENTRY PRICE PATHS · MK02 / MK05 / MK07</span>
+        <h2>알고리즘과 거래 손익을 고르고<br>BID / ASK 경로 비교하기</h2>
+      </div>
+      <p id="resultSummary">거래 목록을 불러오는 중…</p>
+    </div>
+
+    <form class="trade-controls core3-controls" aria-label="전일 Atlas 2 거래 필터">
+      <label><span>종목군</span><select id="clusterFilter"><option value="">전체 종목군</option></select></label>
+      <label><span>OOS 창</span><select id="windowFilter"><option value="">전체 창</option></select></label>
+      <label><span>OOS 알고리즘 결과</span><select id="packageVerdictFilter"><option value="">전체 알고리즘</option><option value="PROFITABLE">양수 알고리즘</option><option value="UNPROFITABLE">비양수 알고리즘</option></select></label>
+      <label class="algorithm-select"><span>동결 알고리즘</span><select id="packageFilter"><option value="">전체 63개 알고리즘</option></select></label>
+      <label><span>체결 손익</span><select id="outcomeFilter"><option value="">전체 체결</option><option value="PROFIT">수익 거래</option><option value="LOSS">손실 거래</option><option value="FLAT">0 bps 거래</option></select></label>
+      <label><span>종목</span><select id="symbolFilter"><option value="">전체 종목</option></select></label>
+      <label><span>OOS 날짜</span><select id="dateFilter"><option value="">전체 날짜</option></select></label>
+      <label><span>정렬</span><select id="sortOrder"><option value="date">날짜·시간 순</option><option value="netDesc">수익 큰 순</option><option value="netAsc">손실 큰 순</option><option value="recovery">진입 후 최고 BID 반등 순</option></select></label>
+      <button id="resetFilters" type="button">필터 초기화</button>
+    </form>
+
+    <aside id="packageDetail" class="core3-package-detail" hidden></aside>
+    <div id="filteredMetrics" class="core3-filtered-metrics" aria-label="필터 결과 요약"></div>
+
+    <div class="price-legend" aria-label="그래프 범례">
+      <span><i class="line bid"></i>BID</span>
+      <span><i class="line ask"></i>ASK</span>
+      <span><i class="line entry"></i>진입 가격</span>
+      <span><i class="entry-pin"></i>queue 체결</span>
+      <span><i class="exit-pin"></i>저장 원장과 일치한 청산</span>
+    </div>
+
+    <div id="tradeGrid" class="trade-grid" aria-live="polite"></div>
+    <nav class="pagination" aria-label="거래 페이지">
+      <button id="previousPage" type="button">← 이전 12건</button>
+      <span id="pageStatus">1 / 1</span>
+      <button id="nextPage" type="button">다음 12건 →</button>
+    </nav>
+  </section>
+
+  <footer>
+    <a href="index.html">KRX Portal로 돌아가기</a>
+    <span>MK02·MK05·MK07 전체 양수·비양수 패키지 · snapshot-queue 연구 재생</span>
+  </footer>
+</main>
+<script src="prior-day-atlas-feature-followup.js?v=20260803-atlas2-v2"></script>
+<script src="prior-day-atlas-cluster-feature-analysis.js?v=20260803-atlas2-v2"></script>
+<script src="core3-entry-adverse-feature-analysis.js?v=20260803-atlas2-v2"></script>
+<script src="core3-oos-trade-ledger.js?v=20260803-atlas2-v1"></script>
+</body>
+</html>

@@ -1,0 +1,2758 @@
+{
+  "schema": "feature_profile_generation_cluster_detail.v1",
+  "run_id": "core-mk-multihorizon-20260316-20260320-v1-s180--mk05",
+  "batch_id": "core-mk-multihorizon-20260316-20260320-v1-s180",
+  "kind": "cluster_generation_run",
+  "status": "COMPLETED",
+  "evidence_level": "DISCOVERY_HYPOTHESIS_ONLY",
+  "title": "MK05 · 초고호가이동·고활동형 · S180 · core Feature Profile",
+  "created_at": "2026-08-04T08:38:01.876885+00:00",
+  "source_commit": "b3be313",
+  "cluster_id": "MK05",
+  "cluster_label": "초고호가이동·고활동형",
+  "dates": [
+    "20260316",
+    "20260317",
+    "20260318",
+    "20260319",
+    "20260320"
+  ],
+  "horizon": {
+    "key": "S180",
+    "kind": "seconds",
+    "value": 180,
+    "holding_window": null,
+    "holding_seconds": 180
+  },
+  "horizon_statistics": {
+    "horizon_key": "S180",
+    "cluster_id": "ALL",
+    "region_count": 54597,
+    "symbol_count": 502,
+    "symbol_day_count": 2374,
+    "fixed_horizon_positive_regions": 25704,
+    "fixed_horizon_positive_rate_conditional": 0.470795098631793,
+    "oracle_at_boundary_regions": 6564,
+    "oracle_at_boundary_rate": 0.12022638606516842,
+    "quantiles": {
+      "length_ticks": {
+        "p10": 7.0,
+        "p25": 11.0,
+        "p50": 29.0,
+        "p75": 96.0,
+        "p90": 293.0
+      },
+      "first_profit_hold_ticks": {
+        "p10": 28.0,
+        "p25": 58.0,
+        "p50": 142.0,
+        "p75": 298.0,
+        "p90": 510.0
+      },
+      "first_profit_hold_seconds": {
+        "p10": 29.741844200000003,
+        "p25": 68.787655,
+        "p50": 135.967073,
+        "p75": 176.07208,
+        "p90": 179.65082
+      },
+      "oracle_hold_ticks": {
+        "p10": 31.0,
+        "p25": 63.0,
+        "p50": 149.0,
+        "p75": 306.0,
+        "p90": 520.0
+      },
+      "oracle_hold_seconds": {
+        "p10": 33.79894027709961,
+        "p25": 75.15628051757812,
+        "p50": 141.51170349121094,
+        "p75": 176.88528442382812,
+        "p90": 179.66934814453126
+      },
+      "oracle_best_net_bps": {
+        "p10": 0.7906417846679688,
+        "p25": 2.4712181091308594,
+        "p50": 7.188678741455078,
+        "p75": 13.068531036376953,
+        "p90": 22.454544067382812
+      },
+      "fixed_net_bps": {
+        "p10": -72.38272094726562,
+        "p25": -23.0,
+        "p50": -2.199167251586914,
+        "p75": 7.09027099609375,
+        "p90": 15.910507202148438
+      },
+      "oracle_mae_gross_bps": {
+        "p10": -108.8139281828074,
+        "p25": -56.497175141242934,
+        "p50": -28.530670470756064,
+        "p75": -15.503875968992247,
+        "p90": -9.784735812133071
+      },
+      "oracle_mfe_gross_bps": {
+        "p10": 23.790642347343375,
+        "p25": 25.471217524197655,
+        "p50": 30.211480362537763,
+        "p75": 36.101083032490976,
+        "p90": 45.45454545454545
+      }
+    }
+  },
+  "batch_events": [],
+  "core_scope": {
+    "requested_symbols": 50,
+    "completed_symbol_profiles": 46,
+    "no_profile_symbols": 4,
+    "failed_symbols": 0,
+    "contributing_symbols": 46,
+    "symbol_records": [
+      {
+        "cluster_id": "MK05",
+        "symbol": "069660",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 146,
+        "profit_entries": 146,
+        "baseline_entries": 720,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/069660",
+        "region_summary_sha256": "c09acdc967b2b27a1b96ef7809f3342417acc8311df786f5069e62bf20fbfe72",
+        "profile_manifest_sha256": "c3d6939af6cc02c8978d62fc411c5267086c07fd17a8a38227beca764eae2924"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "102110",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 179,
+        "profit_entries": 179,
+        "baseline_entries": 890,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/102110",
+        "region_summary_sha256": "ca2fdc2c1560fb21426fe69067e64f8dfc9ee2d0cc77578cb5a3da6448ff51b4",
+        "profile_manifest_sha256": "82f5ce985fd31f3610b4edf8fafa745728669594a57a692c366fca4cac30ae85"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "105190",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 127,
+        "profit_entries": 127,
+        "baseline_entries": 630,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/105190",
+        "region_summary_sha256": "73d4071520b81ab54804e06c9b0e33155655f1ad4720852729f79c525f1fea98",
+        "profile_manifest_sha256": "7ee6205c9d5b13ae617f92f5d644326192196cebf216a51aed3e0ffbf3939ae7"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "108450",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 33,
+        "profit_entries": 33,
+        "baseline_entries": 165,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/108450",
+        "region_summary_sha256": "745b83b1d9d7fcc5ecda353f1a5b5c2a8a9493f5e333234003899ad467b23880",
+        "profile_manifest_sha256": "9681c585344d0eff275168c84b696dda7d86c3f1b995f0a2ac0d06f9c6856207"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "122090",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 45,
+        "profit_entries": 45,
+        "baseline_entries": 225,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/122090",
+        "region_summary_sha256": "4ebc273fea200b1f7ebd48fb149e39e6b55010103c74e8841b1a947cf6cc26d7",
+        "profile_manifest_sha256": "a9ffe692d17c9a70e5965c983bfc65b399fb3f48046c2966f7dd6720ee0f04c7"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "122630",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 629,
+        "profit_entries": 629,
+        "baseline_entries": 3130,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/122630",
+        "region_summary_sha256": "be001e7c1e27dca7bc401c5ea45e2f214584854ee49c381efb1d8c548f07c8e5",
+        "profile_manifest_sha256": "fc28371af833ae3861aa346046cff41fb183712be92d69de374ac8673f58c4f1"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "123320",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 289,
+        "profit_entries": 289,
+        "baseline_entries": 1440,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/123320",
+        "region_summary_sha256": "d33d727272ee8751205d3cacb23baac303a61919958cb787e1c32b565156af5d",
+        "profile_manifest_sha256": "6b34782d099ab07f138f39425d25c86e3ea126937bd908dfae3b0686aadd5b7e"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "143850",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "NO_REGION",
+        "profile_status": "NO_PROFILE",
+        "profit_regions": 0,
+        "profit_entries": 0,
+        "baseline_entries": 0,
+        "feature_count": 0,
+        "symbol_dir": "symbols/MK05/143850",
+        "region_summary_sha256": "a325227c47d19643aa0ca5c558d421a8763a063b580dfeb549e69d49c02ac463",
+        "profile_manifest_sha256": "f4c0db6a6a97a33a707f4c5c82d2209c9fccd30032589f31f45da530bbb5aed2"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "148020",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 147,
+        "profit_entries": 147,
+        "baseline_entries": 730,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/148020",
+        "region_summary_sha256": "4c3d4d1ed3d2f577482c18a839fc3859daf839c1707b4c6b4c0b4f75e1e83a7e",
+        "profile_manifest_sha256": "d5d7b01540db8a4cdfcefac6e7046820a6c0b7ed542ded4044dacddc3a75ed77"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "152100",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 99,
+        "profit_entries": 99,
+        "baseline_entries": 490,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/152100",
+        "region_summary_sha256": "3dd92afc557c9331eb351d1f1634435ce7d1b0448ecb0a9027c979887269d8b9",
+        "profile_manifest_sha256": "05b1fc453cc135535fca9aeec84e579c8cc39e31f9358c054a0dffb5b5dae3e6"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "152500",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 159,
+        "profit_entries": 159,
+        "baseline_entries": 790,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/152500",
+        "region_summary_sha256": "0d2ad954c621fc7d7ce70cf7f49f46cc275aae55600ab4f3454233cbc6cf3871",
+        "profile_manifest_sha256": "99da11bb0833bfba36e63385783290619250032893201b01b6e7a00d558c124b"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "225040",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 2,
+        "profit_entries": 2,
+        "baseline_entries": 10,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/225040",
+        "region_summary_sha256": "7cf7f3e81490cf5c0f8eba6fe94e15776229c366f3b056bad0c45f7a3e12e723",
+        "profile_manifest_sha256": "fad532faa3fe0991545aeadff40b3d1fcae71da67228ee82c66b907e02cbd9b5"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "225130",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 19,
+        "profit_entries": 19,
+        "baseline_entries": 95,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/225130",
+        "region_summary_sha256": "e7b5ae7de4c0b1a69c5fa2d9a161b810462da6d6b4764f4907bf45b06feb1ad7",
+        "profile_manifest_sha256": "eca9ec0a4a470685236ec4ad9205689f3ab3938e7a90aa57d3f6b5cbf1695fb7"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "266370",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 62,
+        "profit_entries": 62,
+        "baseline_entries": 305,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/266370",
+        "region_summary_sha256": "7d6b3a63dc34695e34b828438c7bde57d8ddc65fb413664cdf7dda6e13405189",
+        "profile_manifest_sha256": "543e0e716c2687e71c7a2e4da118349f82c0ee2d98c873df62a09c842e0b7b72"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "267770",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 392,
+        "profit_entries": 392,
+        "baseline_entries": 1950,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/267770",
+        "region_summary_sha256": "20a3d441b2cb87eb0ae0537bef6790c2d6b0c3f011efa2167e9febaa56386b12",
+        "profile_manifest_sha256": "902aa532259bf76af06c63648ad2e2dc5e2d754065366be6ec84d07dc631f37f"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "277640",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 24,
+        "profit_entries": 24,
+        "baseline_entries": 120,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/277640",
+        "region_summary_sha256": "298f96061a588261ab612095e9b6135326f48394d7f69aaf043cebcab604cb59",
+        "profile_manifest_sha256": "05e77dc39e9dd0c71722e81a86c561a071d420a10fd52c2e7287ea7d3323b3ad"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "284980",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 32,
+        "profit_entries": 32,
+        "baseline_entries": 150,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/284980",
+        "region_summary_sha256": "fa8323467f3d9ceda993611d7e7e14d5704be55788cbebc420e1647e2bf6dbb1",
+        "profile_manifest_sha256": "419b5cce2a4d042c417def8f95bb97f5bba552246024d8eefbd45ee6702e5882"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "290130",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 64,
+        "profit_entries": 64,
+        "baseline_entries": 320,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/290130",
+        "region_summary_sha256": "e407952f61f8abb4b9c3389de1fe31d9a8737b150896348c27d2a6777d27ac6b",
+        "profile_manifest_sha256": "c5bd22c24747a567f384b45b6bc104738eebee821eb91fbdbf7121133936778f"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "292190",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 24,
+        "profit_entries": 24,
+        "baseline_entries": 120,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/292190",
+        "region_summary_sha256": "654103a05692b47702f10e7671a0ae8a2ea96f58c8d76220536d1d1d32ea44b9",
+        "profile_manifest_sha256": "96c9ddcfcb3df21cc6696a5b056d8d15271ef771bfcedf129e91dd56ab1de58e"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "293180",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 82,
+        "profit_entries": 82,
+        "baseline_entries": 400,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/293180",
+        "region_summary_sha256": "9b0138812f6bea929e0dd5f59d30d56882aabf8625e0a712883a83c455408b8c",
+        "profile_manifest_sha256": "c87e40ed0e9c6a8eb777aa864ec263fae4504c9efed280724e7c047bbee4cdc6"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "294400",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 105,
+        "profit_entries": 105,
+        "baseline_entries": 520,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/294400",
+        "region_summary_sha256": "2a9938d4dba33e4a00af5a46ccc22d01f0d1cdad74cca2f1ac7e306fe181640c",
+        "profile_manifest_sha256": "b096a4c8814d270f5670b6462b315dc73ad3e35ba40d3c1cfa177a7118d42f59"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "295040",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 42,
+        "profit_entries": 42,
+        "baseline_entries": 205,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/295040",
+        "region_summary_sha256": "ef7797fc934bfcb5b9a63dda57f3846fae4f0a585f7e3c5ea86f49c2d76e674a",
+        "profile_manifest_sha256": "a57667c6a68acd582049feb86b4593fdfbd08ebfe23266573fc0728f27f83b30"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "298690",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 46,
+        "profit_entries": 46,
+        "baseline_entries": 230,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/298690",
+        "region_summary_sha256": "2e0355122a7368eed9f33d88f7d16b116c73506b851ec9d77b808ad1772790e3",
+        "profile_manifest_sha256": "8c9e10a2ae32193898c0f92e89f21794338a7fa6c1679302a4af6899e34e6de2"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "302450",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 23,
+        "profit_entries": 23,
+        "baseline_entries": 115,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/302450",
+        "region_summary_sha256": "518228494b62497fdaec3f65c57c1693e7c978ec6b1c4347e2d05152cea4423b",
+        "profile_manifest_sha256": "ff6fabed89f68cb463c0422b9b84fd0f22b75760edcd1b4b4f1008ec2e87ff0f"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "304770",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 39,
+        "profit_entries": 39,
+        "baseline_entries": 195,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/304770",
+        "region_summary_sha256": "65e66b6c2300d7c95e1e06b973c17335bbd58007a0b54f9fd8742908b070db43",
+        "profile_manifest_sha256": "7cf28f8f47e0d10e22c7b18c66a1d8c9bca0d59232cfa98cd0a729134e0d58a6"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "305050",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 13,
+        "profit_entries": 13,
+        "baseline_entries": 65,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/305050",
+        "region_summary_sha256": "a4aa4aa26cc6a5e34b6e9f989db8782c5f587c78a1229b9223edee3cb6699356",
+        "profile_manifest_sha256": "82dfc842aaf5b8149939960a93dbb4d9c14b0dcd5d5d14179fa81d96c5f5d85a"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "310960",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 63,
+        "profit_entries": 63,
+        "baseline_entries": 310,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/310960",
+        "region_summary_sha256": "2ed328ea825c46a73902e00e827bdc68ef171d7cbcb7a200f8d6f3ed099f6898",
+        "profile_manifest_sha256": "413bf8b5eae9887776002a9604ad490e52d61da93823f390356f47eb1d5c3145"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "315930",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 62,
+        "profit_entries": 62,
+        "baseline_entries": 305,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/315930",
+        "region_summary_sha256": "f5c613daef30b6357f71a07c64db618952742e36b853bd0b32922d4d790550de",
+        "profile_manifest_sha256": "b074be17fbc7e2e3dcde3ea56277e26aabc5c9cec651fd49f8a3bdd06bb43c12"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "322410",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 10,
+        "profit_entries": 10,
+        "baseline_entries": 45,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/322410",
+        "region_summary_sha256": "f4eb36616fa091cbccdfcb0c22ddd19f4fc606abcc18aaeeeb6a5d16b1ee7e09",
+        "profile_manifest_sha256": "1a509188a196c1f687df613c92fb7863a3316de03a06c1d4b53c91fb7483b480"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "332500",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 53,
+        "profit_entries": 53,
+        "baseline_entries": 260,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/332500",
+        "region_summary_sha256": "c8dc3b7ad16169d4efbc7f82cd124cb51304c54a4062f1eaa86d4cb575a6a773",
+        "profile_manifest_sha256": "2d8215d18a61ffb9c3934facc4680e2707bed95d3abe98d43ec170b09a8b269c"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "359210",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 21,
+        "profit_entries": 21,
+        "baseline_entries": 105,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/359210",
+        "region_summary_sha256": "125759cc4e83a879145b529e0d02c59e51c8296fa38ca3855070b85d752179a1",
+        "profile_manifest_sha256": "429ef48dfe7db5958e39549b8eb868f9b52f6649f86211f9d0c0f97620b96d4f"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "361580",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 118,
+        "profit_entries": 118,
+        "baseline_entries": 585,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/361580",
+        "region_summary_sha256": "599243b72de8943743c0ab2db3eb36109e3a3a591c18bcb8b29dd599c86e529d",
+        "profile_manifest_sha256": "a4ba73f3ff4caec8fa3b70afe56b8285e373ef6a1ad54eabc87e55a57e29a9a3"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "365780",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 4,
+        "profit_entries": 4,
+        "baseline_entries": 20,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/365780",
+        "region_summary_sha256": "ba9eda76bdf39979109e1807fe90e2d1e320c815434379baed95da1c81927ea0",
+        "profile_manifest_sha256": "fbfc24a825a1e941edbb8da5ac9529d12842ff9eecc911eb113620dd3a62708f"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "367770",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 49,
+        "profit_entries": 49,
+        "baseline_entries": 240,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/367770",
+        "region_summary_sha256": "fef3a8a71a6de79fe222c252a50a4846d426915e305e7ec0ecf7ad7d40bf703d",
+        "profile_manifest_sha256": "e8757ebb602883f632c76032802a43c610bd55b031b668a1f642a5000f769b6b"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "380340",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 10,
+        "profit_entries": 10,
+        "baseline_entries": 50,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/380340",
+        "region_summary_sha256": "c2ac232041dac6cd05e91e94021bc0b08ba92aa82ccfa2102b2324d627856af6",
+        "profile_manifest_sha256": "4fc487e0279bce6cdb23401f6b37b606350cff1a8161541876e2d6e074b18ce5"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "381560",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 20,
+        "profit_entries": 20,
+        "baseline_entries": 100,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/381560",
+        "region_summary_sha256": "97c4e28ab86e2b878e9e71ce65d670a50f54358d80cd98669864fb29f06d8657",
+        "profile_manifest_sha256": "963b79f354992dfffba9d79fe82ef601bc9473ad7a5892e1dcc425748e71cbc3"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "411540",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 22,
+        "profit_entries": 22,
+        "baseline_entries": 110,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/411540",
+        "region_summary_sha256": "df744d47f8fdcee98d5344d69f10789a328a9945722d02abb82a110e04ae1c02",
+        "profile_manifest_sha256": "7f2dad03c3d060f4c7907a401d02119db2b6bd935aa05e3c5d130b77c7b1cc34"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "439870",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 4,
+        "profit_entries": 4,
+        "baseline_entries": 20,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/439870",
+        "region_summary_sha256": "a81edf522bd05aa174108b746f442f9536ed80b410a3df4b77b7d39140a2767a",
+        "profile_manifest_sha256": "af43237d873472bc0160f71467c9a3ec8ae6b7946fdb305e73726d178d2b3086"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "440650",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "NO_REGION",
+        "profile_status": "NO_PROFILE",
+        "profit_regions": 0,
+        "profit_entries": 0,
+        "baseline_entries": 0,
+        "feature_count": 0,
+        "symbol_dir": "symbols/MK05/440650",
+        "region_summary_sha256": "8e505ce04e04031fb6ed9d21568c6d22323acb7c407dad1e7aa3ef0751567ad4",
+        "profile_manifest_sha256": "7cb5d9d7ffb3fe5851b28eca8450b38714414aafa5d73d337de7a5d2d20dd6d6"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "451060",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 55,
+        "profit_entries": 55,
+        "baseline_entries": 270,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/451060",
+        "region_summary_sha256": "401830916b0cab6870564bcf619dc41bff8f54a71126bc6bae67ac6d61e1357a",
+        "profile_manifest_sha256": "9eda435330e37d49e1d07a49c67cea3d598587494d9dd7768f03fafcb69c56a3"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "454320",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 32,
+        "profit_entries": 32,
+        "baseline_entries": 160,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/454320",
+        "region_summary_sha256": "c9451edfc8a7f911cc1ce10cabe89436a9c7b9a6acb920a32a976fb91d777feb",
+        "profile_manifest_sha256": "b0a8653f01b55d0e82b0f7ef965947d8944dfe12a1556456a513c4141a92268d"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "456880",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "NO_REGION",
+        "profile_status": "NO_PROFILE",
+        "profit_regions": 0,
+        "profit_entries": 0,
+        "baseline_entries": 0,
+        "feature_count": 0,
+        "symbol_dir": "symbols/MK05/456880",
+        "region_summary_sha256": "f1e420f83571f2df4d812ad646cdf42d23df1b391175d9b3bf4a0c8aae90c0c6",
+        "profile_manifest_sha256": "54b14b2148df708e8ebea050f95b235f18d9c4eafac7523f949da4a99ff5fa02"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "459790",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "NO_REGION",
+        "profile_status": "NO_PROFILE",
+        "profit_regions": 0,
+        "profit_entries": 0,
+        "baseline_entries": 0,
+        "feature_count": 0,
+        "symbol_dir": "symbols/MK05/459790",
+        "region_summary_sha256": "cd9b529e95f2ba610dad99888d27a35b393aedb294cbe41a5897fb052ec50188",
+        "profile_manifest_sha256": "7dd0501c291b2fa35e12cc2dee9d5241caba9f1924fb8be878acb4d1f7224a25"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "471230",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 3,
+        "profit_entries": 3,
+        "baseline_entries": 15,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/471230",
+        "region_summary_sha256": "00359c9af08e2e5b9d54cfd3d597e1f601ec16ae85dc292293f8f63f1d567afd",
+        "profile_manifest_sha256": "9bd7ec0f0d2f3e54c181332e825343ff0cf49ead507f50f803581d7d8820fe34"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "474590",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 67,
+        "profit_entries": 67,
+        "baseline_entries": 325,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/474590",
+        "region_summary_sha256": "bd10e33193c40a6115f4cd3721fe540e0c00af104bd1dbf904199ea4e8878c86",
+        "profile_manifest_sha256": "a8b7bca8702a5178382b2bd5c02696edf383a72a950bdde18ab35049e8818809"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "486240",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 18,
+        "profit_entries": 18,
+        "baseline_entries": 90,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/486240",
+        "region_summary_sha256": "7c65c719629dc0a9ebfe0c9706c709d321074f7a619f4de0fc106c4c3c3690e6",
+        "profile_manifest_sha256": "a82fca9c145e4a85191c40a601dd7a008c5a18ae650d366533016bdf93fd5314"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "487130",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 32,
+        "profit_entries": 32,
+        "baseline_entries": 160,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/487130",
+        "region_summary_sha256": "67829504af1a9a4fd78a739c3fd278b3cc0b8ccbed8afbbdb668e64fe2233f70",
+        "profile_manifest_sha256": "dc59b6ca006f698640ee12bc85d51a8acf08cef9c62e7ddc5a8f62362aaeff37"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "494310",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 525,
+        "profit_entries": 525,
+        "baseline_entries": 2610,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/494310",
+        "region_summary_sha256": "81b3f3ad197c6c05257c628ee8f9d2f96363045990d9d14699327982d720f076",
+        "profile_manifest_sha256": "629c21649aefafbe3570a52b7c3ecf99a1d9e6f418743661c0255a0d38dbb2a7"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "495330",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 18,
+        "profit_entries": 18,
+        "baseline_entries": 90,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/495330",
+        "region_summary_sha256": "b22d1139adb7d2b410d14f9c3416799bfe86fc89c7dc41b7b248a1225edff529",
+        "profile_manifest_sha256": "27356114033d41451fc361704577ce0d1737ad2a4fa40106051411213f1cb4aa"
+      },
+      {
+        "cluster_id": "MK05",
+        "symbol": "496090",
+        "elapsed_seconds": 0.0,
+        "resumed": false,
+        "region_status": "COMPLETED",
+        "profile_status": "COMPLETED",
+        "profit_regions": 36,
+        "profit_entries": 36,
+        "baseline_entries": 180,
+        "feature_count": 88,
+        "symbol_dir": "symbols/MK05/496090",
+        "region_summary_sha256": "37f51583892b43e8f1c71f4b57c69a07bdf62a6b241b391cf2b76979fd2721de",
+        "profile_manifest_sha256": "fe2d0dbd0389ca4f5812703ea09eebfa24335552c978551f6c58976166c9fdc3"
+      }
+    ],
+    "selected_counts": {
+      "069660": {
+        "profit_available": 146,
+        "profit_selected": 20,
+        "baseline_available": 720,
+        "baseline_selected": 100
+      },
+      "102110": {
+        "profit_available": 179,
+        "profit_selected": 20,
+        "baseline_available": 890,
+        "baseline_selected": 100
+      },
+      "105190": {
+        "profit_available": 127,
+        "profit_selected": 20,
+        "baseline_available": 630,
+        "baseline_selected": 100
+      },
+      "108450": {
+        "profit_available": 33,
+        "profit_selected": 20,
+        "baseline_available": 165,
+        "baseline_selected": 100
+      },
+      "122090": {
+        "profit_available": 45,
+        "profit_selected": 20,
+        "baseline_available": 225,
+        "baseline_selected": 100
+      },
+      "122630": {
+        "profit_available": 629,
+        "profit_selected": 20,
+        "baseline_available": 3130,
+        "baseline_selected": 100
+      },
+      "123320": {
+        "profit_available": 289,
+        "profit_selected": 20,
+        "baseline_available": 1440,
+        "baseline_selected": 100
+      },
+      "148020": {
+        "profit_available": 147,
+        "profit_selected": 20,
+        "baseline_available": 730,
+        "baseline_selected": 100
+      },
+      "152100": {
+        "profit_available": 99,
+        "profit_selected": 20,
+        "baseline_available": 490,
+        "baseline_selected": 100
+      },
+      "152500": {
+        "profit_available": 159,
+        "profit_selected": 20,
+        "baseline_available": 790,
+        "baseline_selected": 100
+      },
+      "225040": {
+        "profit_available": 2,
+        "profit_selected": 2,
+        "baseline_available": 10,
+        "baseline_selected": 10
+      },
+      "225130": {
+        "profit_available": 19,
+        "profit_selected": 19,
+        "baseline_available": 95,
+        "baseline_selected": 95
+      },
+      "266370": {
+        "profit_available": 62,
+        "profit_selected": 20,
+        "baseline_available": 305,
+        "baseline_selected": 100
+      },
+      "267770": {
+        "profit_available": 392,
+        "profit_selected": 20,
+        "baseline_available": 1950,
+        "baseline_selected": 100
+      },
+      "277640": {
+        "profit_available": 24,
+        "profit_selected": 20,
+        "baseline_available": 120,
+        "baseline_selected": 100
+      },
+      "284980": {
+        "profit_available": 32,
+        "profit_selected": 20,
+        "baseline_available": 150,
+        "baseline_selected": 100
+      },
+      "290130": {
+        "profit_available": 64,
+        "profit_selected": 20,
+        "baseline_available": 320,
+        "baseline_selected": 100
+      },
+      "292190": {
+        "profit_available": 24,
+        "profit_selected": 20,
+        "baseline_available": 120,
+        "baseline_selected": 100
+      },
+      "293180": {
+        "profit_available": 82,
+        "profit_selected": 20,
+        "baseline_available": 400,
+        "baseline_selected": 100
+      },
+      "294400": {
+        "profit_available": 105,
+        "profit_selected": 20,
+        "baseline_available": 520,
+        "baseline_selected": 100
+      },
+      "295040": {
+        "profit_available": 42,
+        "profit_selected": 20,
+        "baseline_available": 205,
+        "baseline_selected": 100
+      },
+      "298690": {
+        "profit_available": 46,
+        "profit_selected": 20,
+        "baseline_available": 230,
+        "baseline_selected": 100
+      },
+      "302450": {
+        "profit_available": 23,
+        "profit_selected": 20,
+        "baseline_available": 115,
+        "baseline_selected": 100
+      },
+      "304770": {
+        "profit_available": 39,
+        "profit_selected": 20,
+        "baseline_available": 195,
+        "baseline_selected": 100
+      },
+      "305050": {
+        "profit_available": 13,
+        "profit_selected": 13,
+        "baseline_available": 65,
+        "baseline_selected": 65
+      },
+      "310960": {
+        "profit_available": 63,
+        "profit_selected": 20,
+        "baseline_available": 310,
+        "baseline_selected": 100
+      },
+      "315930": {
+        "profit_available": 62,
+        "profit_selected": 20,
+        "baseline_available": 305,
+        "baseline_selected": 100
+      },
+      "322410": {
+        "profit_available": 10,
+        "profit_selected": 10,
+        "baseline_available": 45,
+        "baseline_selected": 45
+      },
+      "332500": {
+        "profit_available": 53,
+        "profit_selected": 20,
+        "baseline_available": 260,
+        "baseline_selected": 100
+      },
+      "359210": {
+        "profit_available": 21,
+        "profit_selected": 20,
+        "baseline_available": 105,
+        "baseline_selected": 100
+      },
+      "361580": {
+        "profit_available": 118,
+        "profit_selected": 20,
+        "baseline_available": 585,
+        "baseline_selected": 100
+      },
+      "365780": {
+        "profit_available": 4,
+        "profit_selected": 4,
+        "baseline_available": 20,
+        "baseline_selected": 20
+      },
+      "367770": {
+        "profit_available": 49,
+        "profit_selected": 20,
+        "baseline_available": 240,
+        "baseline_selected": 100
+      },
+      "380340": {
+        "profit_available": 10,
+        "profit_selected": 10,
+        "baseline_available": 50,
+        "baseline_selected": 50
+      },
+      "381560": {
+        "profit_available": 20,
+        "profit_selected": 20,
+        "baseline_available": 100,
+        "baseline_selected": 100
+      },
+      "411540": {
+        "profit_available": 22,
+        "profit_selected": 20,
+        "baseline_available": 110,
+        "baseline_selected": 100
+      },
+      "439870": {
+        "profit_available": 4,
+        "profit_selected": 4,
+        "baseline_available": 20,
+        "baseline_selected": 20
+      },
+      "451060": {
+        "profit_available": 55,
+        "profit_selected": 20,
+        "baseline_available": 270,
+        "baseline_selected": 100
+      },
+      "454320": {
+        "profit_available": 32,
+        "profit_selected": 20,
+        "baseline_available": 160,
+        "baseline_selected": 100
+      },
+      "471230": {
+        "profit_available": 3,
+        "profit_selected": 3,
+        "baseline_available": 15,
+        "baseline_selected": 15
+      },
+      "474590": {
+        "profit_available": 67,
+        "profit_selected": 20,
+        "baseline_available": 325,
+        "baseline_selected": 100
+      },
+      "486240": {
+        "profit_available": 18,
+        "profit_selected": 18,
+        "baseline_available": 90,
+        "baseline_selected": 90
+      },
+      "487130": {
+        "profit_available": 32,
+        "profit_selected": 20,
+        "baseline_available": 160,
+        "baseline_selected": 100
+      },
+      "494310": {
+        "profit_available": 525,
+        "profit_selected": 20,
+        "baseline_available": 2610,
+        "baseline_selected": 100
+      },
+      "495330": {
+        "profit_available": 18,
+        "profit_selected": 18,
+        "baseline_available": 90,
+        "baseline_selected": 90
+      },
+      "496090": {
+        "profit_available": 36,
+        "profit_selected": 20,
+        "baseline_available": 180,
+        "baseline_selected": 100
+      }
+    }
+  },
+  "input": {
+    "profile_config": {
+      "schema": "legacy_cluster_feature_profile_config.v1",
+      "source_commit": "b3be313",
+      "cluster_id": "MK05",
+      "cluster_label": "초고호가이동·고활동형",
+      "dates": [
+        "20260316",
+        "20260317",
+        "20260318",
+        "20260319",
+        "20260320"
+      ],
+      "horizon": {
+        "key": "S180",
+        "kind": "seconds",
+        "value": 180,
+        "holding_window": null,
+        "holding_seconds": 180
+      },
+      "core_symbols": 50,
+      "max_profit_entries_per_symbol": 20,
+      "baseline_per_profit": 5,
+      "random_seed_contract": "sha256(cluster_id:symbol:entry_type)",
+      "future_label_warning": "Profit entries were selected with future outcomes and are discovery-only."
+    },
+    "generation_config": {
+      "schema": "legacy_hypothesis_generation_config.v1",
+      "source_commit": "b3be313",
+      "symbol": "MK05_CORE",
+      "train_dates": [
+        "20260316",
+        "20260317",
+        "20260318",
+        "20260319",
+        "20260320"
+      ],
+      "n_candidates": 3,
+      "top_k_features": 20,
+      "model": "gpt-5.6-sol",
+      "reasoning_effort": "high",
+      "feedback_text": "",
+      "authority": "generation_only",
+      "future_label_warning": "Feature Profile rows were selected with future outcome labels and are discovery-only."
+    }
+  },
+  "profile": {
+    "status": "COMPLETED",
+    "profit_entries": 821,
+    "baseline_entries": 4100,
+    "feature_count": 88,
+    "top_features": [
+      {
+        "feature": "microprice_velocity_1t",
+        "n_profit": 807,
+        "n_baseline": 4100,
+        "profit_p10": -9.967691907273156,
+        "baseline_p10": -1.5902103895584658,
+        "profit_p25": -2.770736647570799,
+        "baseline_p25": -0.0025003198282344,
+        "profit_p50": -0.3259774818638213,
+        "baseline_p50": 0.0,
+        "profit_p75": 0.0,
+        "baseline_p75": 0.0035356855831565,
+        "profit_p90": 0.3878812543441372,
+        "baseline_p90": 1.493704343346382,
+        "profit_p95": 2.839737496500632,
+        "baseline_p95": 3.5479249448557044,
+        "profit_p97": 4.491091533479413,
+        "baseline_p97": 5.48181495942695,
+        "profit_p99": 8.499949636929147,
+        "baseline_p99": 10.509075693989844,
+        "profit_p99_5": 11.536442564470944,
+        "baseline_p99_5": 14.148358062167867,
+        "delta_p50": -0.3259774818638213,
+        "delta_iqr_norm": -54.005498611489976,
+        "baseline_iqr": 0.0060360054113909,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "microprice_velocity_1t / spread_bps",
+        "n_profit": 807,
+        "n_baseline": 4100,
+        "profit_p10": -1.33756058335783,
+        "baseline_p10": -0.1490691810887589,
+        "profit_p25": -0.4350343159477536,
+        "baseline_p25": -0.000263033070887,
+        "profit_p50": -0.0208333333333333,
+        "baseline_p50": 0.0,
+        "profit_p75": 0.0,
+        "baseline_p75": 0.0004319252652437,
+        "profit_p90": 0.0575373228863897,
+        "baseline_p90": 0.1478928497344967,
+        "profit_p95": 0.23839316878201,
+        "baseline_p95": 0.3888713502511026,
+        "profit_p97": 0.3864348009618703,
+        "baseline_p97": 0.5669658963384817,
+        "profit_p99": 0.8057381974210159,
+        "baseline_p99": 0.9422272807420554,
+        "profit_p99_5": 0.9276053092713616,
+        "baseline_p99_5": 1.0912894472872527,
+        "delta_p50": -0.0208333333333333,
+        "delta_iqr_norm": -29.9778162951814,
+        "baseline_iqr": 0.0006949583361307,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "ofi_cks_1",
+        "n_profit": 807,
+        "n_baseline": 4100,
+        "profit_p10": -12542.0,
+        "baseline_p10": -6270.2999999999965,
+        "profit_p25": -7000.0,
+        "baseline_p25": -148.5,
+        "profit_p50": -3099.0,
+        "baseline_p50": 0.0,
+        "profit_p75": -2.0,
+        "baseline_p75": 65.0,
+        "profit_p90": 0.0,
+        "baseline_p90": 6000.0,
+        "profit_p95": 3387.4999999999877,
+        "baseline_p95": 10000.0,
+        "profit_p97": 5000.0,
+        "baseline_p97": 12239.739999999983,
+        "profit_p99": 9936.63999999999,
+        "baseline_p99": 20000.0,
+        "profit_p99_5": 10284.480000000009,
+        "baseline_p99_5": 22854.46000000008,
+        "delta_p50": -3099.0,
+        "delta_iqr_norm": -14.515222482435597,
+        "baseline_iqr": 213.5,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "pct_rank(microprice_velocity_1t, 500)",
+        "n_profit": 691,
+        "n_baseline": 3836,
+        "profit_p10": 0.0139720558882235,
+        "baseline_p10": 0.1067864271457085,
+        "profit_p25": 0.06187624750499,
+        "baseline_p25": 0.3213572854291417,
+        "profit_p50": 0.1776447105788423,
+        "baseline_p50": 0.7225548902195609,
+        "profit_p75": 0.6986027944111777,
+        "baseline_p75": 0.8143712574850299,
+        "profit_p90": 0.8582834331337326,
+        "baseline_p90": 0.9051896207584832,
+        "profit_p95": 0.9201596806387226,
+        "baseline_p95": 0.9486027944111776,
+        "profit_p97": 0.9606786427145708,
+        "baseline_p97": 0.9660678642714572,
+        "profit_p99": 0.9862275449101796,
+        "baseline_p99": 0.9920159680638724,
+        "profit_p99_5": 0.991117764471058,
+        "baseline_p99_5": 0.996007984031936,
+        "delta_p50": -0.5449101796407185,
+        "delta_iqr_norm": -1.1052631578947367,
+        "baseline_iqr": 0.4930139720558882,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "zscore(microprice_velocity_1t, 500)",
+        "n_profit": 691,
+        "n_baseline": 3836,
+        "profit_p10": -2.85608414126578,
+        "baseline_p10": -0.6193816550731583,
+        "profit_p25": -1.2075549439143485,
+        "baseline_p25": -0.0326804124586504,
+        "profit_p50": -0.0674552634664992,
+        "baseline_p50": -0.0010885757503658,
+        "profit_p75": 0.0150207491793459,
+        "baseline_p75": 0.0342213911435865,
+        "profit_p90": 0.1706078290393057,
+        "baseline_p90": 0.6125821403304949,
+        "profit_p95": 0.7032805196295457,
+        "baseline_p95": 1.3442704226704751,
+        "profit_p97": 1.5411686098250117,
+        "baseline_p97": 1.942278222814096,
+        "profit_p99": 2.51120901062164,
+        "baseline_p99": 3.360004163085211,
+        "profit_p99_5": 3.526904088341597,
+        "baseline_p99_5": 4.465579741472409,
+        "delta_p50": -0.0663666877161334,
+        "delta_iqr_norm": -0.9920014729455552,
+        "baseline_iqr": 0.066901803602237,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "zscore(ofi_depth_5, 500)",
+        "n_profit": 691,
+        "n_baseline": 3836,
+        "profit_p10": -2.058451099588974,
+        "baseline_p10": -1.3426060548116916,
+        "profit_p25": -1.483528739367383,
+        "baseline_p25": -0.5975689608761645,
+        "profit_p50": -0.9750943595064804,
+        "baseline_p50": -0.0094448746723291,
+        "profit_p75": -0.0754741050830613,
+        "baseline_p75": 0.546110746706211,
+        "profit_p90": 0.3340829857739822,
+        "baseline_p90": 1.2805013784886747,
+        "profit_p95": 0.9025365643400528,
+        "baseline_p95": 1.6073570620920754,
+        "profit_p97": 1.194615573831858,
+        "baseline_p97": 1.8555256814623815,
+        "profit_p99": 1.735931707647762,
+        "baseline_p99": 2.2481930704807955,
+        "profit_p99_5": 1.956991614446931,
+        "baseline_p99_5": 2.5293463685538238,
+        "delta_p50": -0.9656494848341513,
+        "delta_iqr_norm": -0.844335593638745,
+        "baseline_iqr": 1.1436797075823757,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "mid_return_5t_bps",
+        "n_profit": 804,
+        "n_baseline": 4100,
+        "profit_p10": -12.179286260282929,
+        "baseline_p10": -2.6372528087803144,
+        "profit_p25": -4.430758330811212,
+        "baseline_p25": -0.9607177618850696,
+        "profit_p50": -1.499994414465618,
+        "baseline_p50": 0.0,
+        "profit_p75": 0.0,
+        "baseline_p75": 0.8490045834927928,
+        "profit_p90": 0.8662734890964681,
+        "baseline_p90": 2.48293510216736,
+        "profit_p95": 2.0403173494336606,
+        "baseline_p95": 4.044408447258839,
+        "profit_p97": 3.710865871086228,
+        "baseline_p97": 5.8124498782423135,
+        "profit_p99": 15.239567674567818,
+        "baseline_p99": 9.540444106329398,
+        "profit_p99_5": 27.669900608898907,
+        "baseline_p99_5": 12.282740377315555,
+        "delta_p50": -1.499994414465618,
+        "delta_iqr_norm": -0.8288533422249508,
+        "baseline_iqr": 1.8097223453778624,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "pct_rank(ofi_depth_5, 500)",
+        "n_profit": 691,
+        "n_baseline": 3836,
+        "profit_p10": 0.0239520958083832,
+        "baseline_p10": 0.1017964071856287,
+        "profit_p25": 0.0798403193612774,
+        "baseline_p25": 0.2589820359281436,
+        "profit_p50": 0.1916167664670658,
+        "baseline_p50": 0.590818363273453,
+        "profit_p75": 0.4151696606786427,
+        "baseline_p75": 0.7544910179640718,
+        "profit_p90": 0.7105788423153693,
+        "baseline_p90": 0.8942115768463074,
+        "profit_p95": 0.8363273453093811,
+        "baseline_p95": 0.9481037924151696,
+        "profit_p97": 0.8760479041916165,
+        "baseline_p97": 0.9700598802395208,
+        "profit_p99": 0.9431137724550902,
+        "baseline_p99": 0.9880239520958084,
+        "profit_p99_5": 0.9711576846307384,
+        "baseline_p99_5": 0.996007984031936,
+        "delta_p50": -0.3992015968063872,
+        "delta_iqr_norm": -0.8056394763343403,
+        "baseline_iqr": 0.4955089820359282,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "pct_rank(ofi_depth_10, 500)",
+        "n_profit": 691,
+        "n_baseline": 3836,
+        "profit_p10": 0.0259481037924151,
+        "baseline_p10": 0.0978043912175648,
+        "profit_p25": 0.0818363273453093,
+        "baseline_p25": 0.2589820359281436,
+        "profit_p50": 0.1976047904191616,
+        "baseline_p50": 0.5688622754491018,
+        "profit_p75": 0.4281437125748503,
+        "baseline_p75": 0.7465069860279441,
+        "profit_p90": 0.7085828343313373,
+        "baseline_p90": 0.8932135728542914,
+        "profit_p95": 0.8343313373253494,
+        "baseline_p95": 0.9461077844311376,
+        "profit_p97": 0.9079840319361274,
+        "baseline_p97": 0.9700598802395208,
+        "profit_p99": 0.9700598802395208,
+        "baseline_p99": 0.9913173652694612,
+        "profit_p99_5": 0.9771457085828344,
+        "baseline_p99_5": 0.998003992015968,
+        "delta_p50": -0.3712574850299402,
+        "delta_iqr_norm": -0.761514841351075,
+        "baseline_iqr": 0.4875249500998004,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "zscore(ofi_depth_10, 500)",
+        "n_profit": 691,
+        "n_baseline": 3836,
+        "profit_p10": -1.9842086833784405,
+        "baseline_p10": -1.355437568228858,
+        "profit_p25": -1.4612710984483872,
+        "baseline_p25": -0.64752171549794,
+        "profit_p50": -0.892790911787002,
+        "baseline_p50": -0.0075196669290041,
+        "profit_p75": -0.060866466904627,
+        "baseline_p75": 0.5520722017905415,
+        "profit_p90": 0.4214650046533835,
+        "baseline_p90": 1.3008811858410958,
+        "profit_p95": 0.9743653972310632,
+        "baseline_p95": 1.6333492182024731,
+        "profit_p97": 1.3162984451318973,
+        "baseline_p97": 1.8659995557203968,
+        "profit_p99": 1.757170498382654,
+        "baseline_p99": 2.2641741120570176,
+        "profit_p99_5": 2.159312815779233,
+        "baseline_p99_5": 2.471646677444172,
+        "delta_p50": -0.8852712448579979,
+        "delta_iqr_norm": -0.7379757700497789,
+        "baseline_iqr": 1.1995939172884815,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "ofi_depth_5",
+        "n_profit": 807,
+        "n_baseline": 4100,
+        "profit_p10": -46776.4,
+        "baseline_p10": -27006.6,
+        "profit_p25": -29937.5,
+        "baseline_p25": -9090.5,
+        "profit_p50": -12251.0,
+        "baseline_p50": 0.0,
+        "profit_p75": -772.0,
+        "baseline_p75": 7656.75,
+        "profit_p90": 4738.399999999998,
+        "baseline_p90": 24340.299999999992,
+        "profit_p95": 12046.899999999996,
+        "baseline_p95": 36219.29999999997,
+        "profit_p97": 17894.339999999964,
+        "baseline_p97": 44761.919999999984,
+        "profit_p99": 39267.31999999999,
+        "baseline_p99": 60306.339999999946,
+        "profit_p99_5": 43657.29000000001,
+        "baseline_p99_5": 72680.90000000004,
+        "delta_p50": -12251.0,
+        "delta_iqr_norm": -0.7315230858797713,
+        "baseline_iqr": 16747.25,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "ofi_depth_10",
+        "n_profit": 807,
+        "n_baseline": 4100,
+        "profit_p10": -63878.4,
+        "baseline_p10": -33002.8,
+        "profit_p25": -39939.5,
+        "baseline_p25": -10832.75,
+        "profit_p50": -14136.0,
+        "baseline_p50": 0.0,
+        "profit_p75": -352.5,
+        "baseline_p75": 10030.5,
+        "profit_p90": 7492.199999999997,
+        "baseline_p90": 31305.8,
+        "profit_p95": 18639.999999999996,
+        "baseline_p95": 47334.64999999993,
+        "profit_p97": 28905.09999999997,
+        "baseline_p97": 60163.88999999996,
+        "profit_p99": 51597.19999999996,
+        "baseline_p99": 90402.60999999984,
+        "profit_p99_5": 62785.91000000001,
+        "baseline_p99_5": 107964.7300000001,
+        "delta_p50": -14136.0,
+        "delta_iqr_norm": -0.6775550309755192,
+        "baseline_iqr": 20863.25,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "mid_return_20t_bps",
+        "n_profit": 798,
+        "n_baseline": 4099,
+        "profit_p10": -15.602824768641506,
+        "baseline_p10": -6.406883058051641,
+        "profit_p25": -6.298023253315794,
+        "baseline_p25": -2.3485522612590426,
+        "profit_p50": -1.9501744175300324,
+        "baseline_p50": 0.0,
+        "profit_p75": 0.7893977081782473,
+        "baseline_p75": 2.2759655422831404,
+        "profit_p90": 4.607376720913532,
+        "baseline_p90": 6.347498552987924,
+        "profit_p95": 8.944255788441659,
+        "baseline_p95": 9.901578260409725,
+        "profit_p97": 11.823545186377054,
+        "baseline_p97": 13.265751755453328,
+        "profit_p99": 28.54481857090051,
+        "baseline_p99": 19.68954157049165,
+        "profit_p99_5": 39.52974467027467,
+        "baseline_p99_5": 26.403757535203116,
+        "delta_p50": -1.9501744175300324,
+        "delta_iqr_norm": -0.4217032997551187,
+        "baseline_iqr": 4.624517803542183,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "bid_queue_depth_at_l1",
+        "n_profit": 821,
+        "n_baseline": 4100,
+        "profit_p10": 2.0,
+        "baseline_p10": 3.0,
+        "profit_p25": 15.0,
+        "baseline_p25": 50.0,
+        "profit_p50": 829.0,
+        "baseline_p50": 2421.0,
+        "profit_p75": 5000.0,
+        "baseline_p75": 5169.25,
+        "profit_p90": 9791.0,
+        "baseline_p90": 10000.0,
+        "profit_p95": 10000.0,
+        "baseline_p95": 10017.0,
+        "profit_p97": 11531.2,
+        "baseline_p97": 12261.0,
+        "profit_p99": 19766.599999999948,
+        "baseline_p99": 17640.289999999946,
+        "profit_p99_5": 20204.2,
+        "baseline_p99_5": 20000.0,
+        "delta_p50": -1592.0,
+        "delta_iqr_norm": -0.3109830541583239,
+        "baseline_iqr": 5119.25,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "mid_return_100t_bps",
+        "n_profit": 779,
+        "n_baseline": 4064,
+        "profit_p10": -33.212689320018974,
+        "baseline_p10": -16.90073721313151,
+        "profit_p25": -15.182642859736958,
+        "baseline_p25": -6.896433121546343,
+        "profit_p50": -3.9912193175014967,
+        "baseline_p50": 0.0,
+        "profit_p75": 2.860960251651373,
+        "baseline_p75": 7.29541538647065,
+        "profit_p90": 12.271281683703906,
+        "baseline_p90": 18.16463964256781,
+        "profit_p95": 21.92514999069192,
+        "baseline_p95": 28.25053075756733,
+        "profit_p97": 26.842450646486206,
+        "baseline_p97": 33.8373797363481,
+        "profit_p99": 44.80556076788091,
+        "baseline_p99": 49.63546046228797,
+        "profit_p99_5": 75.00253479419663,
+        "baseline_p99_5": 55.68391157457703,
+        "delta_p50": -3.9912193175014967,
+        "delta_iqr_norm": -0.2812332244983345,
+        "baseline_iqr": 14.191848508016992,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "ask_queue_arrival_count_5s",
+        "n_profit": 821,
+        "n_baseline": 4100,
+        "profit_p10": 1.0,
+        "baseline_p10": 0.0,
+        "profit_p25": 6.0,
+        "baseline_p25": 4.0,
+        "profit_p50": 10.0,
+        "baseline_p50": 8.0,
+        "profit_p75": 15.0,
+        "baseline_p75": 12.0,
+        "profit_p90": 19.0,
+        "baseline_p90": 16.0,
+        "profit_p95": 21.0,
+        "baseline_p95": 18.0,
+        "profit_p97": 22.0,
+        "baseline_p97": 20.0,
+        "profit_p99": 24.799999999999955,
+        "baseline_p99": 23.0,
+        "profit_p99_5": 26.0,
+        "baseline_p99_5": 24.0,
+        "delta_p50": 2.0,
+        "delta_iqr_norm": 0.25,
+        "baseline_iqr": 8.0,
+        "delta_iqr_status": "OK",
+        "direction": "higher_in_profit"
+      },
+      {
+        "feature": "realized_vol_100t_bps",
+        "n_profit": 778,
+        "n_baseline": 4064,
+        "profit_p10": 0.572087820148411,
+        "baseline_p10": 0.4874347227107898,
+        "profit_p25": 0.8115231595392355,
+        "baseline_p25": 0.7038907968318262,
+        "profit_p50": 1.2740827295232775,
+        "baseline_p50": 1.0837566934412342,
+        "profit_p75": 2.195234363128762,
+        "baseline_p75": 1.62564381849064,
+        "profit_p90": 5.743546259298109,
+        "baseline_p90": 2.396086899674417,
+        "profit_p95": 10.678729148414092,
+        "baseline_p95": 3.1906115161397506,
+        "profit_p97": 13.606884496492318,
+        "baseline_p97": 4.438630022556559,
+        "profit_p99": 21.07852496263233,
+        "baseline_p99": 7.624055237792783,
+        "profit_p99_5": 28.879204937097256,
+        "baseline_p99_5": 10.318224638469164,
+        "delta_p50": 0.1903260360820435,
+        "delta_iqr_norm": 0.2064826820307323,
+        "baseline_iqr": 0.9217530216588136,
+        "delta_iqr_status": "OK",
+        "direction": "higher_in_profit"
+      },
+      {
+        "feature": "recent_taker_sell_ratio",
+        "n_profit": 821,
+        "n_baseline": 4100,
+        "profit_p10": 0.0,
+        "baseline_p10": 0.0,
+        "profit_p25": 0.0,
+        "baseline_p25": 0.0,
+        "profit_p50": 0.1538461538461538,
+        "baseline_p50": 0.3103448275862069,
+        "profit_p75": 0.74,
+        "baseline_p75": 0.8235294117647058,
+        "profit_p90": 1.0,
+        "baseline_p90": 1.0,
+        "profit_p95": 1.0,
+        "baseline_p95": 1.0,
+        "profit_p97": 1.0,
+        "baseline_p97": 1.0,
+        "profit_p99": 1.0,
+        "baseline_p99": 1.0,
+        "profit_p99_5": 1.0,
+        "baseline_p99_5": 1.0,
+        "delta_p50": -0.1564986737400531,
+        "delta_iqr_norm": -0.1900341038272073,
+        "baseline_iqr": 0.8235294117647058,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "bid_depth_total_1_10",
+        "n_profit": 821,
+        "n_baseline": 4100,
+        "profit_p10": 2955.0,
+        "baseline_p10": 6653.100000000001,
+        "profit_p25": 10315.0,
+        "baseline_p25": 15174.75,
+        "profit_p50": 20131.0,
+        "baseline_p50": 23312.5,
+        "profit_p75": 30681.0,
+        "baseline_p75": 33019.75,
+        "profit_p90": 43979.0,
+        "baseline_p90": 47155.0,
+        "profit_p95": 52924.0,
+        "baseline_p95": 57218.3,
+        "profit_p97": 61946.59999999995,
+        "baseline_p97": 68141.40999999999,
+        "profit_p99": 88683.19999999997,
+        "baseline_p99": 102459.3499999999,
+        "profit_p99_5": 108059.69999999995,
+        "baseline_p99_5": 110346.13000000003,
+        "delta_p50": -3181.5,
+        "delta_iqr_norm": -0.1782852339590921,
+        "baseline_iqr": 17845.0,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      },
+      {
+        "feature": "microprice_dev_bps / spread_bps",
+        "n_profit": 821,
+        "n_baseline": 4100,
+        "profit_p10": -0.4992684718479558,
+        "baseline_p10": -0.4984508539362456,
+        "profit_p25": -0.490099010032543,
+        "baseline_p25": -0.453416154958118,
+        "profit_p50": -0.1355498747296207,
+        "baseline_p50": -0.0015794906309666,
+        "profit_p75": 0.2286620528164829,
+        "baseline_p75": 0.2984035622925457,
+        "profit_p90": 0.4922958374721869,
+        "baseline_p90": 0.4911248971266944,
+        "profit_p95": 0.4984962295813534,
+        "baseline_p95": 0.4984837265962923,
+        "profit_p97": 0.4993419750697538,
+        "baseline_p97": 0.4992006393386538,
+        "profit_p99": 0.4998000397811548,
+        "baseline_p99": 0.4998000395686037,
+        "profit_p99_5": 0.4998455738604692,
+        "baseline_p99_5": 0.4998333609729032,
+        "delta_p50": -0.1339703840986541,
+        "delta_iqr_norm": -0.1781948265317802,
+        "baseline_iqr": 0.7518197172506638,
+        "delta_iqr_status": "OK",
+        "direction": "lower_in_profit"
+      }
+    ],
+    "summary_markdown": "# Core Cluster Feature Profile — MK05\n\n- **Cluster label**: 초고호가이동·고활동형\n- **Dates**: ['20260316', '20260317', '20260318', '20260319', '20260320']\n- **Core symbols requested**: 50\n- **Completed symbol Profiles**: 46\n- **NO_PROFILE symbols**: 4\n- **FAILED symbols**: 0\n- **Contributing symbols**: 46\n- **Pooled profit entries**: 821\n- **Pooled baseline ticks**: 4100\n- **Per-symbol profit cap**: 20\n- **Extractor config**: label_mode=taker_directional, region_mode=holding, horizon_key=S180, horizon_kind=seconds, horizon=180, holding_window=0, holding_seconds=180, fee_bps_rt=23.0, tradeable_edge_bps=0.0, edge_threshold_bps=0, min_run_ticks=5, max_gap_ticks=2\n\nThis is a discovery-only pooled profile. Profit rows use future outcomes. The per-symbol cap limits event-rich symbols but does not turn the result into OOS evidence.\n\n## Top profile contrasts\n\n| feature | profit p50 | baseline p50 | delta p50 | baseline IQR | IQR status | direction |\n|---|---:|---:|---:|---:|---|---|\n| `microprice_velocity_1t` | -0.326 | +0 | -0.326 | +0.006036 | OK | lower_in_profit |\n| `microprice_velocity_1t / spread_bps` | -0.02083 | +0 | -0.02083 | +0.000695 | OK | lower_in_profit |\n| `ofi_cks_1` | -3099 | +0 | -3099 | +213.5 | OK | lower_in_profit |\n| `pct_rank(microprice_velocity_1t, 500)` | +0.1776 | +0.7226 | -0.5449 | +0.493 | OK | lower_in_profit |\n| `zscore(microprice_velocity_1t, 500)` | -0.06746 | -0.001089 | -0.06637 | +0.0669 | OK | lower_in_profit |\n| `zscore(ofi_depth_5, 500)` | -0.9751 | -0.009445 | -0.9656 | +1.144 | OK | lower_in_profit |\n| `mid_return_5t_bps` | -1.5 | +0 | -1.5 | +1.81 | OK | lower_in_profit |\n| `pct_rank(ofi_depth_5, 500)` | +0.1916 | +0.5908 | -0.3992 | +0.4955 | OK | lower_in_profit |\n| `pct_rank(ofi_depth_10, 500)` | +0.1976 | +0.5689 | -0.3713 | +0.4875 | OK | lower_in_profit |\n| `zscore(ofi_depth_10, 500)` | -0.8928 | -0.00752 | -0.8853 | +1.2 | OK | lower_in_profit |\n| `ofi_depth_5` | -1.225e+04 | +0 | -1.225e+04 | +1.675e+04 | OK | lower_in_profit |\n| `ofi_depth_10` | -1.414e+04 | +0 | -1.414e+04 | +2.086e+04 | OK | lower_in_profit |\n| `mid_return_20t_bps` | -1.95 | +0 | -1.95 | +4.625 | OK | lower_in_profit |\n| `bid_queue_depth_at_l1` | +829 | +2421 | -1592 | +5119 | OK | lower_in_profit |\n| `mid_return_100t_bps` | -3.991 | +0 | -3.991 | +14.19 | OK | lower_in_profit |\n| `ask_queue_arrival_count_5s` | +10 | +8 | +2 | +8 | OK | higher_in_profit |\n| `realized_vol_100t_bps` | +1.274 | +1.084 | +0.1903 | +0.9218 | OK | higher_in_profit |\n| `recent_taker_sell_ratio` | +0.1538 | +0.3103 | -0.1565 | +0.8235 | OK | lower_in_profit |\n| `bid_depth_total_1_10` | +2.013e+04 | +2.331e+04 | -3182 | +1.784e+04 | OK | lower_in_profit |\n| `microprice_dev_bps / spread_bps` | -0.1355 | -0.001579 | -0.134 | +0.7518 | OK | lower_in_profit |\n\n## Interpretation boundary\n\n- `delta_p50` is a difference of medians, not a mean effect.\n- `delta_iqr_norm` is a discovery ranking aid, not a significance test.\n- `ZERO_BASELINE_IQR` rows are retained but receive no normalized score.\n- Generated StrategySpecs must be frozen before unused-period evaluation.\n"
+  },
+  "generation": {
+    "model": "gpt-5.6-sol",
+    "reasoning_effort": "high",
+    "elapsed_seconds": 113.32056661101524,
+    "candidate_count": 3,
+    "candidate_count_matches_request": true,
+    "sandbox": "read-only",
+    "approval_mode": "deny_all",
+    "ephemeral": true,
+    "web_search": "disabled",
+    "authority_boundary": {
+      "can_generate": true,
+      "can_evaluate": false,
+      "can_tune": false,
+      "can_promote": false,
+      "wired_to_active_strategy_search": false
+    },
+    "proposal_audit": {
+      "schema": "legacy_hypothesis_generation_audit.v1",
+      "valid": true,
+      "proposal_count": 3,
+      "duplicate_proposal_ids": [],
+      "unknown_features_by_proposal": {},
+      "allowed_feature_count": 420
+    },
+    "usage": {
+      "last": {
+        "cachedInputTokens": 0,
+        "inputTokens": 33301,
+        "outputTokens": 5955,
+        "reasoningOutputTokens": 3419,
+        "totalTokens": 39256
+      },
+      "modelContextWindow": 258400,
+      "total": {
+        "cachedInputTokens": 0,
+        "inputTokens": 33301,
+        "outputTokens": 5955,
+        "reasoningOutputTokens": 3419,
+        "totalTokens": 39256
+      }
+    },
+    "proposals": [
+      {
+        "proposal_id": "mk05_sell_shock_passive_absorption_v1",
+        "hypothesis": "The discovery profile's negative depth OFI, short markdown, lower sell-toxicity ratio, shorter bid queue, and elevated ask arrivals support testing an early sell-shock absorption entry. Post a maker bid only after sell pressure has moderated, then allow roughly the 180-tick discovery horizon for a rebound; this is a future-selected hypothesis, not evidence of profitability.",
+        "lob_hypothesis_id": "sell_shock_absorption_rebound",
+        "tradingview_family": "structure/liquidity",
+        "family_prior": "liquidity sweep followed by absorption and replenishment, used only as a hypothesis prior",
+        "lob_hypothesis": "A negative depth-OFI shock and short markdown may rebound when sell toxicity decelerates, liquidity arrivals resume, and a short maker-buy queue permits a controlled passive fill.",
+        "expected_failure_modes": [
+          "negative OFI represents continuing informed selling rather than temporary pressure",
+          "the passive bid fills only when renewed selling sweeps the queue",
+          "the rebound is too small or too slow to overcome the 23 bps round-trip fee",
+          "ask arrivals represent persistent overhead supply rather than stable replenishment"
+        ],
+        "validator_plan": [
+          "bucket results by initial z:ofi_depth_5:500 shock strength and raw:mid_return_20t_bps markdown",
+          "separate entry misses, adverse maker fills, and wrong-direction trades",
+          "measure entry_fill-to-exit_fill net bps by up, sideways, and down trade segments",
+          "compare rebound timing at 54, 108, 180, and 216 ticks without using future labels as predicates"
+        ],
+        "profitability_requirements": [
+          "retain the profile-supported negative-OFI and short-markdown event rather than treating low toxicity alone as alpha",
+          "require low contemporaneous sell toxicity and a short displayed bid queue before posting",
+          "demonstrate that maker-fill improvement exceeds adverse selection and fees",
+          "show that down-segment false entries are reduced by the toxicity and queue gates"
+        ],
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "taker",
+          "entry_timeout": {
+            "min": 20.0,
+            "max": 80.0,
+            "default": 45.0
+          },
+          "exit_timeout": {
+            "min": 1.0,
+            "max": 12.0,
+            "default": 4.0
+          }
+        },
+        "regime": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": {
+              "min": 1.5,
+              "max": 5.0,
+              "default": 3.0
+            }
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": {
+              "min": 0.15,
+              "max": 0.5,
+              "default": 0.3
+            }
+          },
+          {
+            "feature": "raw:bid_queue_depth_at_l1",
+            "op": "<",
+            "threshold": {
+              "min": 300.0,
+              "max": 2000.0,
+              "default": 1000.0
+            }
+          }
+        ],
+        "steps": [
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": "<",
+              "threshold": {
+                "min": -1.4,
+                "max": -0.6,
+                "default": -0.95
+              }
+            },
+            {
+              "feature": "raw:mid_return_20t_bps",
+              "op": "<",
+              "threshold": {
+                "min": -4.0,
+                "max": -0.5,
+                "default": -1.8
+              }
+            }
+          ],
+          [
+            {
+              "feature": "raw:ask_queue_arrival_count_5s",
+              "op": ">",
+              "threshold": {
+                "min": 8.0,
+                "max": 14.0,
+                "default": 10.0
+              }
+            },
+            {
+              "feature": "raw:recent_taker_sell_ratio",
+              "op": "<",
+              "threshold": {
+                "min": 0.12,
+                "max": 0.4,
+                "default": 0.25
+              }
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": {
+                "min": 3.0,
+                "max": 9.0,
+                "default": 6.0
+              }
+            }
+          ]
+        ],
+        "step_lags": [
+          {
+            "min": 3.0,
+            "max": 40.0,
+            "default": 15.0
+          }
+        ],
+        "exit": {
+          "target_bps": {
+            "min": 8.0,
+            "max": 45.0,
+            "default": 20.0
+          },
+          "stop_bps": {
+            "min": 38.0,
+            "max": 90.0,
+            "default": 55.0
+          },
+          "trail_bps": {
+            "min": 20.0,
+            "max": 55.0,
+            "default": 30.0
+          },
+          "max_hold": {
+            "min": 108.0,
+            "max": 216.0,
+            "default": 180.0
+          },
+          "cooldown": {
+            "min": 20.0,
+            "max": 180.0,
+            "default": 60.0
+          },
+          "time_stop_ticks": {
+            "min": 70.0,
+            "max": 150.0,
+            "default": 110.0
+          },
+          "time_stop_min_net_bps": {
+            "min": -12.0,
+            "max": 2.0,
+            "default": -6.0
+          }
+        },
+        "code": {
+          "status": "completed",
+          "model": "gpt-5.6-sol",
+          "reasoning_effort": "high",
+          "iterations": [
+            {
+              "iteration": 1,
+              "status": "accepted",
+              "source": "iteration-01.py",
+              "feedback": "iteration-01.feedback.json",
+              "source_sha256": "c6a82b7c3778ec11d788712737162aa9f7eb019bb689dd27ef2b7f61a5441679"
+            }
+          ],
+          "feedback": [
+            {
+              "name": "iteration-01.feedback.json",
+              "payload": {
+                "schema": "catalog_grounded_code_combined_feedback.v1",
+                "valid": true,
+                "static": {
+                  "schema": "catalog_grounded_code_feedback.v1",
+                  "valid": true,
+                  "issues": [],
+                  "required_functions": [
+                    "build_features",
+                    "entry_signal",
+                    "run_strategy"
+                  ],
+                  "used_features": [
+                    "raw:spread_bps",
+                    "raw:recent_taker_sell_ratio",
+                    "raw:bid_queue_depth_at_l1",
+                    "z:ofi_depth_5:500",
+                    "raw:mid_return_20t_bps",
+                    "raw:ask_queue_arrival_count_5s",
+                    "raw:bid_queue_depletion_5s_bps"
+                  ]
+                },
+                "runtime": {
+                  "schema": "catalog_grounded_code_runtime_feedback.v1",
+                  "valid": true,
+                  "issues": []
+                }
+              }
+            }
+          ],
+          "final_source_name": "final.py",
+          "final_source_sha256": "c6a82b7c3778ec11d788712737162aa9f7eb019bb689dd27ef2b7f61a5441679",
+          "source": "\"\"\"Standalone KRX tick strategy for sell-shock passive absorption.\n\nHypothesis:\nThe discovery profile's negative depth OFI, short markdown, lower sell-toxicity\nratio, shorter bid queue, and elevated ask arrivals support testing an early\nsell-shock absorption entry. Post a maker bid only after sell pressure has\nmoderated, then allow roughly the 180-tick discovery horizon for a rebound.\n\nDiscovery-only warning:\nThis is a future-selected hypothesis and is not evidence of profitability.\nMaker fills use a transparent quote-touch proxy only; they do not claim queue\npriority, actual order placement, or guaranteed execution.\n\"\"\"\n\nimport numpy as np\n\n\n_EPS = 1.0e-9\n\n_ENTRY_TIMEOUT_TICKS = 45\n_EXIT_TIMEOUT_TICKS = 4\n_STEP_LAG_TICKS = 15\n\n_TARGET_BPS = 20.0\n_STOP_BPS = 55.0\n_TRAIL_BPS = 30.0\n_MAX_HOLD_TICKS = 180\n_COOLDOWN_TICKS = 60\n_TIME_STOP_TICKS = 110\n_TIME_STOP_MIN_NET_BPS = -6.0\n\n\ndef _validated_inputs(data):\n    required = (\n        \"bid_price\",\n        \"ask_price\",\n        \"bid_qty\",\n        \"ask_qty\",\n        \"trade_price\",\n        \"trade_volume\",\n        \"trade_side\",\n        \"time_s\",\n    )\n    missing = [name for name in required if name not in data]\n    if missing:\n        raise KeyError(\"Missing data arrays: \" + \", \".join(missing))\n\n    arrays = {name: np.asarray(data[name]) for name in required}\n    n = arrays[\"trade_price\"].shape[0]\n\n    for name in (\"bid_price\", \"ask_price\", \"bid_qty\", \"ask_qty\"):\n        if arrays[name].ndim != 2 or arrays[name].shape != (n, 10):\n            raise ValueError(\"%s must have shape (n, 10)\" % name)\n\n    for name in (\"trade_price\", \"trade_volume\", \"trade_side\", \"time_s\"):\n        if arrays[name].ndim != 1 or arrays[name].shape[0] != n:\n            raise ValueError(\"%s must have shape (n,)\" % name)\n\n    return arrays, n\n\n\ndef _rolling_sum(values, window):\n    values = np.asarray(values, dtype=float)\n    n = values.size\n    result = np.zeros(n, dtype=float)\n    if n == 0:\n        return result\n\n    cumulative = np.cumsum(values, dtype=float)\n    result[:] = cumulative\n    if n > window:\n        result[window:] -= cumulative[:-window]\n    return result\n\n\ndef _rolling_zscore(values, window):\n    values = np.asarray(values, dtype=float)\n    n = values.size\n    result = np.zeros(n, dtype=float)\n    if n == 0:\n        return result\n\n    finite = np.isfinite(values)\n    clean = np.where(finite, values, 0.0)\n\n    prefix_sum = np.concatenate(([0.0], np.cumsum(clean, dtype=float)))\n    prefix_sq = np.concatenate(\n        ([0.0], np.cumsum(clean * clean, dtype=float))\n    )\n    prefix_count = np.concatenate(\n        ([0], np.cumsum(finite.astype(np.int64), dtype=np.int64))\n    )\n\n    minimum_samples = max(20, window // 5)\n\n    for tick in range(n):\n        start = max(0, tick - window + 1)\n        stop = tick + 1\n        count = int(prefix_count[stop] - prefix_count[start])\n\n        if (\n            not finite[tick]\n            or count < minimum_samples\n            or count < 2\n        ):\n            continue\n\n        total = prefix_sum[stop] - prefix_sum[start]\n        total_sq = prefix_sq[stop] - prefix_sq[start]\n        mean = total / count\n\n        variance_numerator = total_sq - count * mean * mean\n        variance = max(variance_numerator / (count - 1), 0.0)\n        std = np.sqrt(variance)\n\n        result[tick] = (values[tick] - mean) / (std + _EPS)\n\n    return result\n\n\ndef _depth_ofi_cks(bid_price, ask_price, bid_qty, ask_qty):\n    n = bid_price.shape[0]\n    result = np.zeros(n, dtype=float)\n    if n < 2:\n        return result\n\n    for level in range(5):\n        current_bid_price = bid_price[1:, level]\n        previous_bid_price = bid_price[:-1, level]\n        current_bid_qty = bid_qty[1:, level]\n        previous_bid_qty = bid_qty[:-1, level]\n\n        bid_event = np.where(\n            current_bid_price > previous_bid_price,\n            current_bid_qty,\n            np.where(\n                current_bid_price == previous_bid_price,\n                current_bid_qty - previous_bid_qty,\n                -previous_bid_qty,\n            ),\n        )\n\n        current_ask_price = ask_price[1:, level]\n        previous_ask_price = ask_price[:-1, level]\n        current_ask_qty = ask_qty[1:, level]\n        previous_ask_qty = ask_qty[:-1, level]\n\n        ask_event = np.where(\n            current_ask_price < previous_ask_price,\n            current_ask_qty,\n            np.where(\n                current_ask_price == previous_ask_price,\n                current_ask_qty - previous_ask_qty,\n                -previous_ask_qty,\n            ),\n        )\n\n        valid = (\n            np.isfinite(current_bid_price)\n            & np.isfinite(previous_bid_price)\n            & np.isfinite(current_bid_qty)\n            & np.isfinite(previous_bid_qty)\n            & np.isfinite(current_ask_price)\n            & np.isfinite(previous_ask_price)\n            & np.isfinite(current_ask_qty)\n            & np.isfinite(previous_ask_qty)\n        )\n\n        result[1:] += np.where(valid, bid_event - ask_event, 0.0)\n\n    return result\n\n\ndef build_features(data):\n    arrays, n = _validated_inputs(data)\n\n    bid_price = arrays[\"bid_price\"].astype(float, copy=False)\n    ask_price = arrays[\"ask_price\"].astype(float, copy=False)\n    bid_qty = arrays[\"bid_qty\"].astype(float, copy=False)\n    ask_qty = arrays[\"ask_qty\"].astype(float, copy=False)\n    trade_side = arrays[\"trade_side\"]\n\n    best_bid = bid_price[:, 0]\n    best_ask = ask_price[:, 0]\n    mid = (best_bid + best_ask) * 0.5\n\n    spread_bps = np.zeros(n, dtype=float)\n    valid_mid = (\n        np.isfinite(best_bid)\n        & np.isfinite(best_ask)\n        & np.isfinite(mid)\n        & (mid > 0.0)\n    )\n    spread_bps[valid_mid] = (\n        (best_ask[valid_mid] - best_bid[valid_mid])\n        / (mid[valid_mid] + _EPS)\n        * 10000.0\n    )\n\n    valid_trade_event = trade_side != 0\n    sell_trade_event = trade_side == 2\n    recent_event_count = _rolling_sum(valid_trade_event.astype(float), 50)\n    recent_sell_count = _rolling_sum(sell_trade_event.astype(float), 50)\n    recent_taker_sell_ratio = np.divide(\n        recent_sell_count,\n        np.maximum(recent_event_count, _EPS),\n        out=np.zeros(n, dtype=float),\n        where=recent_event_count > 0.0,\n    )\n\n    bid_queue_depth = np.where(\n        np.isfinite(bid_qty[:, 0]),\n        bid_qty[:, 0],\n        0.0,\n    )\n\n    raw_depth_ofi = _depth_ofi_cks(\n        bid_price,\n        ask_price,\n        bid_qty,\n        ask_qty,\n    )\n    depth_ofi_z500 = _rolling_zscore(raw_depth_ofi, 500)\n\n    mid_return_20t_bps = np.zeros(n, dtype=float)\n    if n:\n        reference_indices = np.maximum(np.arange(n) - 20, 0)\n        reference_mid = mid[reference_indices]\n        valid_return = (\n            np.isfinite(mid)\n            & np.isfinite(reference_mid)\n            & (reference_mid > 0.0)\n        )\n        mid_return_20t_bps[valid_return] = (\n            (mid[valid_return] - reference_mid[valid_return])\n            / np.maximum(reference_mid[valid_return], _EPS)\n            * 10000.0\n        )\n\n    ask_arrival_event = np.zeros(n, dtype=float)\n    bid_depletion_event = np.zeros(n, dtype=float)\n    if n > 1:\n        ask_arrival_event[1:] = (\n            np.isfinite(best_ask[1:])\n            & np.isfinite(best_ask[:-1])\n            & (best_ask[:-1] > 0.0)\n            & (best_ask[1:] < best_ask[:-1])\n        ).astype(float)\n\n        bid_depletion_event[1:] = (\n            np.isfinite(best_bid[1:])\n            & np.isfinite(best_bid[:-1])\n            & (best_bid[:-1] > 0.0)\n            & (best_bid[1:] < best_bid[:-1])\n        ).astype(float)\n\n    ask_arrival_count = _rolling_sum(ask_arrival_event, 50)\n    bid_depletion_count = _rolling_sum(bid_depletion_event, 50)\n\n    return {\n        \"raw:spread_bps\": spread_bps,\n        \"raw:recent_taker_sell_ratio\": recent_taker_sell_ratio,\n        \"raw:bid_queue_depth_at_l1\": bid_queue_depth,\n        \"z:ofi_depth_5:500\": depth_ofi_z500,\n        \"raw:mid_return_20t_bps\": mid_return_20t_bps,\n        \"raw:ask_queue_arrival_count_5s\": ask_arrival_count,\n        \"raw:bid_queue_depletion_5s_bps\": bid_depletion_count,\n    }\n\n\ndef entry_signal(data):\n    features = build_features(data)\n    n = features[\"raw:spread_bps\"].size\n\n    regime = (\n        (features[\"raw:spread_bps\"] < 3.0)\n        & (features[\"raw:recent_taker_sell_ratio\"] < 0.3)\n        & (features[\"raw:bid_queue_depth_at_l1\"] < 1000.0)\n    )\n\n    step_one = (\n        (features[\"z:ofi_depth_5:500\"] < -0.95)\n        & (features[\"raw:mid_return_20t_bps\"] < -1.8)\n    )\n\n    step_two = (\n        (features[\"raw:ask_queue_arrival_count_5s\"] > 10.0)\n        & (features[\"raw:recent_taker_sell_ratio\"] < 0.25)\n        & (features[\"raw:bid_queue_depletion_5s_bps\"] < 6.0)\n    )\n\n    signal = np.zeros(n, dtype=bool)\n    setup_tick = None\n\n    for tick in range(n):\n        if setup_tick is None:\n            if step_one[tick]:\n                setup_tick = tick\n            continue\n\n        lag = tick - setup_tick\n        if lag > _STEP_LAG_TICKS:\n            setup_tick = tick if step_one[tick] else None\n            continue\n\n        if lag > 0 and step_two[tick]:\n            signal[tick] = bool(regime[tick])\n            setup_tick = None\n\n    return signal\n\n\ndef _statistics(trades):\n    if not trades:\n        return {\n            \"trade_count\": 0,\n            \"mean_net_bps\": 0.0,\n            \"median_net_bps\": 0.0,\n            \"win_rate\": 0.0,\n            \"profit_factor\": 0.0,\n            \"max_drawdown_bps\": 0.0,\n        }\n\n    returns = np.asarray(\n        [trade[\"net_bps\"] for trade in trades],\n        dtype=float,\n    )\n    trade_count = int(returns.size)\n    gross_profit = float(np.maximum(returns, 0.0).sum())\n    gross_loss = float(np.minimum(returns, 0.0).sum())\n\n    if gross_profit == 0.0:\n        profit_factor = 0.0\n    elif gross_loss == 0.0:\n        profit_factor = None\n    else:\n        profit_factor = gross_profit / abs(gross_loss)\n\n    equity = np.cumsum(returns)\n    running_peak = np.maximum.accumulate(\n        np.concatenate(([0.0], equity))\n    )[1:]\n    max_drawdown = float(np.max(running_peak - equity))\n\n    return {\n        \"trade_count\": trade_count,\n        \"mean_net_bps\": float(np.mean(returns)),\n        \"median_net_bps\": float(np.median(returns)),\n        \"win_rate\": float(np.mean(returns > 0.0)),\n        \"profit_factor\": profit_factor,\n        \"max_drawdown_bps\": max_drawdown,\n    }\n\n\ndef run_strategy(data, fee_bps_rt=23.0):\n    arrays, n = _validated_inputs(data)\n    signals = entry_signal(data)\n\n    best_bid = arrays[\"bid_price\"][:, 0].astype(float, copy=False)\n    best_ask = arrays[\"ask_price\"][:, 0].astype(float, copy=False)\n    trade_price = arrays[\"trade_price\"].astype(float, copy=False)\n    trade_volume = arrays[\"trade_volume\"].astype(float, copy=False)\n    trade_side = arrays[\"trade_side\"]\n\n    trades = []\n    pending_entry = None\n    position = None\n    pending_exit = None\n    next_entry_tick = 0\n\n    for tick in range(n):\n        if pending_exit is not None:\n            age = tick - pending_exit[\"submit_tick\"]\n            executable_bid = best_bid[tick]\n\n            if (\n                age <= _EXIT_TIMEOUT_TICKS\n                and np.isfinite(executable_bid)\n                and executable_bid > 0.0\n            ):\n                exit_price = float(executable_bid)\n                net_bps = (\n                    (exit_price / position[\"entry_price\"] - 1.0) * 10000.0\n                    - float(fee_bps_rt)\n                )\n                trades.append(\n                    {\n                        \"entry_tick\": int(position[\"entry_tick\"]),\n                        \"exit_tick\": int(tick),\n                        \"entry_price\": float(position[\"entry_price\"]),\n                        \"exit_price\": exit_price,\n                        \"net_bps\": float(net_bps),\n                        \"exit_reason\": pending_exit[\"reason\"],\n                    }\n                )\n                position = None\n                pending_exit = None\n                next_entry_tick = tick + _COOLDOWN_TICKS\n                continue\n\n            if age > _EXIT_TIMEOUT_TICKS:\n                pending_exit = None\n\n        if position is not None:\n            executable_bid = best_bid[tick]\n            valid_exit_quote = (\n                np.isfinite(executable_bid) and executable_bid > 0.0\n            )\n            hold_ticks = tick - position[\"entry_tick\"]\n            exit_reason = None\n\n            if valid_exit_quote:\n                current_net_bps = (\n                    (executable_bid / position[\"entry_price\"] - 1.0)\n                    * 10000.0\n                    - float(fee_bps_rt)\n                )\n                position[\"peak_net_bps\"] = max(\n                    position[\"peak_net_bps\"],\n                    float(current_net_bps),\n                )\n\n                if current_net_bps >= _TARGET_BPS:\n                    exit_reason = \"target\"\n                elif current_net_bps <= -_STOP_BPS:\n                    exit_reason = \"stop\"\n                elif (\n                    position[\"peak_net_bps\"] - current_net_bps\n                    >= _TRAIL_BPS\n                ):\n                    exit_reason = \"trailing_stop\"\n                elif (\n                    hold_ticks >= _TIME_STOP_TICKS\n                    and current_net_bps <= _TIME_STOP_MIN_NET_BPS\n                ):\n                    exit_reason = \"time_stop\"\n                elif hold_ticks >= _MAX_HOLD_TICKS:\n                    exit_reason = \"max_hold\"\n            elif hold_ticks >= _MAX_HOLD_TICKS:\n                exit_reason = \"max_hold\"\n\n            if exit_reason is not None:\n                pending_exit = {\n                    \"submit_tick\": tick,\n                    \"reason\": exit_reason,\n                }\n\n                if valid_exit_quote:\n                    exit_price = float(executable_bid)\n                    net_bps = (\n                        (exit_price / position[\"entry_price\"] - 1.0)\n                        * 10000.0\n                        - float(fee_bps_rt)\n                    )\n                    trades.append(\n                        {\n                            \"entry_tick\": int(position[\"entry_tick\"]),\n                            \"exit_tick\": int(tick),\n                            \"entry_price\": float(position[\"entry_price\"]),\n                            \"exit_price\": exit_price,\n                            \"net_bps\": float(net_bps),\n                            \"exit_reason\": exit_reason,\n                        }\n                    )\n                    position = None\n                    pending_exit = None\n                    next_entry_tick = tick + _COOLDOWN_TICKS\n            continue\n\n        if pending_entry is not None:\n            order_age = tick - pending_entry[\"submit_tick\"]\n\n            if order_age > _ENTRY_TIMEOUT_TICKS:\n                pending_entry = None\n            elif order_age > 0:\n                sell_trade_touch = (\n                    trade_side[tick] == 2\n                    and np.isfinite(trade_price[tick])\n                    and trade_price[tick] > 0.0\n                    and np.isfinite(trade_volume[tick])\n                    and trade_volume[tick] > 0.0\n                    and trade_price[tick] <= pending_entry[\"limit_price\"]\n                )\n                displayed_quote_touch = (\n                    np.isfinite(best_ask[tick])\n                    and best_ask[tick] > 0.0\n                    and best_ask[tick] <= pending_entry[\"limit_price\"]\n                )\n\n                if sell_trade_touch or displayed_quote_touch:\n                    entry_price = float(pending_entry[\"limit_price\"])\n                    initial_net_bps = (\n                        (best_bid[tick] / entry_price - 1.0) * 10000.0\n                        - float(fee_bps_rt)\n                        if np.isfinite(best_bid[tick])\n                        and best_bid[tick] > 0.0\n                        else -float(fee_bps_rt)\n                    )\n                    position = {\n                        \"entry_tick\": tick,\n                        \"entry_price\": entry_price,\n                        \"peak_net_bps\": float(initial_net_bps),\n                    }\n                    pending_entry = None\n                    continue\n\n        if (\n            position is None\n            and pending_entry is None\n            and tick >= next_entry_tick\n            and signals[tick]\n            and np.isfinite(best_bid[tick])\n            and best_bid[tick] > 0.0\n        ):\n            pending_entry = {\n                \"submit_tick\": tick,\n                \"limit_price\": float(best_bid[tick]),\n            }\n\n    return {\n        \"trades\": trades,\n        \"statistics\": _statistics(trades),\n    }\n",
+          "authority_boundary": {
+            "discovery_hypothesis": true,
+            "synthetic_validation_only": true,
+            "backtested": false,
+            "oos_evidence": false
+          }
+        }
+      },
+      {
+        "proposal_id": "mk05_confirmed_rebound_taker_v1",
+        "hypothesis": "The profile identifies negative OFI and negative recent returns before future-selected profitable windows, but a taker entry should not buy the falling state directly. This sequence waits for positive microprice and book-imbalance acceleration after the shock, demanding a stronger directional classifier and using a 54-180 tick holding window.",
+        "lob_hypothesis_id": "sell_shock_absorption_rebound",
+        "tradingview_family": "mean-reversion/reversal",
+        "family_prior": "sell-pressure exhaustion followed by observable order-book recovery, used only as a hypothesis prior",
+        "lob_hypothesis": "A broad sell shock may become a tradeable taker rebound only after microprice velocity and book-imbalance velocity turn decisively positive while spread and residual sell toxicity remain controlled.",
+        "expected_failure_modes": [
+          "positive recovery signals are a one-tick bounce inside a continuing decline",
+          "confirmation arrives after most of the rebound has already occurred",
+          "taker spread and fees exceed the small rebound implied by many discovery rows",
+          "the setup earns only in up trade segments and continues to misclassify sideways or down paths"
+        ],
+        "validator_plan": [
+          "measure shock-to-confirmation lag and reject confirmations arriving after the configured sequence window",
+          "bucket forward net bps by joint microprice and book-imbalance recovery strength",
+          "report up, sideways, and down entry_fill-to-exit_fill segment counts and net bps separately",
+          "attribute exits among target, stop, time stop, and max hold to detect stalled false rebounds"
+        ],
+        "profitability_requirements": [
+          "require post-shock recovery rather than entering solely because OFI and returns are negative",
+          "use a tight spread and low residual sell-toxicity gate to cover taker costs",
+          "demonstrate non-negative net contribution outside isolated up-segment winners or materially suppress sideways and down entries",
+          "show that the time stop removes stalled trades without converting the strategy into fee-level churn"
+        ],
+        "side": "long",
+        "execution": {
+          "entry_mode": "taker",
+          "exit_mode": "taker",
+          "entry_timeout": {
+            "min": 2.0,
+            "max": 20.0,
+            "default": 8.0
+          },
+          "exit_timeout": {
+            "min": 1.0,
+            "max": 12.0,
+            "default": 4.0
+          }
+        },
+        "regime": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": {
+              "min": 1.2,
+              "max": 3.5,
+              "default": 2.2
+            }
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": {
+              "min": 0.15,
+              "max": 0.55,
+              "default": 0.3
+            }
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.5
+          }
+        ],
+        "steps": [
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": "<",
+              "threshold": {
+                "min": -1.5,
+                "max": -0.7,
+                "default": -0.95
+              }
+            },
+            {
+              "feature": "raw:ofi_cks_1",
+              "op": "<",
+              "threshold": {
+                "min": -6000.0,
+                "max": -1000.0,
+                "default": -3000.0
+              }
+            },
+            {
+              "feature": "raw:mid_return_20t_bps",
+              "op": "<",
+              "threshold": {
+                "min": -5.0,
+                "max": -0.8,
+                "default": -2.0
+              }
+            }
+          ],
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": {
+                "min": 0.8,
+                "max": 2.4,
+                "default": 1.3
+              }
+            },
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": {
+                "min": 0.8,
+                "max": 2.4,
+                "default": 1.3
+              }
+            },
+            {
+              "feature": "z:obi5_velocity_20:500",
+              "op": ">",
+              "threshold": {
+                "min": 0.8,
+                "max": 2.2,
+                "default": 1.2
+              }
+            }
+          ]
+        ],
+        "step_lags": [
+          {
+            "min": 3.0,
+            "max": 45.0,
+            "default": 18.0
+          }
+        ],
+        "exit": {
+          "target_bps": {
+            "min": 12.0,
+            "max": 60.0,
+            "default": 28.0
+          },
+          "stop_bps": {
+            "min": 40.0,
+            "max": 95.0,
+            "default": 60.0
+          },
+          "trail_bps": {
+            "min": 22.0,
+            "max": 60.0,
+            "default": 35.0
+          },
+          "max_hold": {
+            "min": 54.0,
+            "max": 180.0,
+            "default": 120.0
+          },
+          "cooldown": {
+            "min": 25.0,
+            "max": 180.0,
+            "default": 70.0
+          },
+          "time_stop_ticks": {
+            "min": 40.0,
+            "max": 100.0,
+            "default": 70.0
+          },
+          "time_stop_min_net_bps": {
+            "min": -10.0,
+            "max": 4.0,
+            "default": -3.0
+          }
+        },
+        "code": {
+          "status": "completed",
+          "model": "gpt-5.6-sol",
+          "reasoning_effort": "high",
+          "iterations": [
+            {
+              "iteration": 1,
+              "status": "accepted",
+              "source": "iteration-01.py",
+              "feedback": "iteration-01.feedback.json",
+              "source_sha256": "e9e5b4558029e3ee4e9977bc4508a4913c834144c24ceff787ff55e579131304"
+            }
+          ],
+          "feedback": [
+            {
+              "name": "iteration-01.feedback.json",
+              "payload": {
+                "schema": "catalog_grounded_code_combined_feedback.v1",
+                "valid": true,
+                "static": {
+                  "schema": "catalog_grounded_code_feedback.v1",
+                  "valid": true,
+                  "issues": [],
+                  "required_functions": [
+                    "build_features",
+                    "entry_signal",
+                    "run_strategy"
+                  ],
+                  "used_features": [
+                    "raw:spread_bps",
+                    "raw:recent_taker_sell_ratio",
+                    "raw:is_closing_burst",
+                    "z:ofi_depth_10:500",
+                    "raw:ofi_cks_1",
+                    "raw:mid_return_20t_bps",
+                    "z:microprice_velocity:500",
+                    "z:book_imbalance_velocity:500",
+                    "z:obi5_velocity_20:500"
+                  ]
+                },
+                "runtime": {
+                  "schema": "catalog_grounded_code_runtime_feedback.v1",
+                  "valid": true,
+                  "issues": []
+                }
+              }
+            }
+          ],
+          "final_source_name": "final.py",
+          "final_source_sha256": "e9e5b4558029e3ee4e9977bc4508a4913c834144c24ceff787ff55e579131304",
+          "source": "\"\"\"Standalone causal KRX tick strategy for mk05_confirmed_rebound_taker_v1.\n\nHypothesis: a broad sell shock may become a tradeable taker rebound only after\nobservable microprice and order-book imbalance recovery, while spread and\nresidual sell toxicity remain controlled.\n\nDiscovery-only warning: this strategy is a research hypothesis, not evidence of\nlive profitability. Future-selected profitable windows must not be used as\nentry features or as proof of out-of-sample performance. Any maker adaptation\nmay use only a transparent quote-touch fill proxy and must not claim queue\npriority.\n\"\"\"\n\nimport numpy as np\n\n\n_EPS = 1.0e-9\n\n_ENTRY_TIMEOUT = 8.0\n_EXIT_TIMEOUT = 4.0\n\n_STEP_LAG = 18\n_TARGET_BPS = 28.0\n_STOP_BPS = 60.0\n_TRAIL_BPS = 35.0\n_MAX_HOLD = 120\n_COOLDOWN = 70\n_TIME_STOP_TICKS = 70\n_TIME_STOP_MIN_NET_BPS = -3.0\n\n\ndef _arrays(data):\n    required = (\n        \"bid_price\",\n        \"ask_price\",\n        \"bid_qty\",\n        \"ask_qty\",\n        \"trade_price\",\n        \"trade_volume\",\n        \"trade_side\",\n        \"time_s\",\n    )\n    missing = [name for name in required if name not in data]\n    if missing:\n        raise KeyError(\"missing data arrays: \" + \", \".join(missing))\n\n    arrays = {name: np.asarray(data[name]) for name in required}\n    bid_price = arrays[\"bid_price\"]\n    n = bid_price.shape[0] if bid_price.ndim == 2 else -1\n\n    for name in (\"bid_price\", \"ask_price\", \"bid_qty\", \"ask_qty\"):\n        if arrays[name].shape != (n, 10):\n            raise ValueError(\"%s must have shape (n, 10)\" % name)\n\n    for name in (\"trade_price\", \"trade_volume\", \"trade_side\", \"time_s\"):\n        if arrays[name].shape != (n,):\n            raise ValueError(\"%s must have shape (n,)\" % name)\n\n    return arrays, n\n\n\ndef _trailing_sum(values, window):\n    values = np.asarray(values, dtype=float)\n    n = values.size\n    if n == 0:\n        return np.zeros(0, dtype=float)\n\n    prefix = np.empty(n + 1, dtype=float)\n    prefix[0] = 0.0\n    prefix[1:] = np.cumsum(values)\n    end = np.arange(1, n + 1)\n    start = np.maximum(end - int(window), 0)\n    return prefix[end] - prefix[start]\n\n\ndef _rolling_zscore(values, window):\n    \"\"\"Causal current-inclusive rolling z-score with sample std (ddof=1).\"\"\"\n    x = np.asarray(values, dtype=float)\n    n = x.size\n    result = np.zeros(n, dtype=float)\n    if n == 0:\n        return result\n\n    finite = np.isfinite(x)\n    clean = np.where(finite, x, 0.0)\n    count_values = finite.astype(float)\n\n    count_prefix = np.empty(n + 1, dtype=float)\n    sum_prefix = np.empty(n + 1, dtype=float)\n    square_prefix = np.empty(n + 1, dtype=float)\n    count_prefix[0] = 0.0\n    sum_prefix[0] = 0.0\n    square_prefix[0] = 0.0\n    count_prefix[1:] = np.cumsum(count_values)\n    sum_prefix[1:] = np.cumsum(clean)\n    square_prefix[1:] = np.cumsum(clean * clean)\n\n    end = np.arange(1, n + 1)\n    start = np.maximum(end - int(window), 0)\n    count = count_prefix[end] - count_prefix[start]\n    total = sum_prefix[end] - sum_prefix[start]\n    total_square = square_prefix[end] - square_prefix[start]\n\n    minimum_periods = max(20, int(window) // 5)\n    eligible = finite & (count >= minimum_periods) & (count > 1.0)\n    if not np.any(eligible):\n        return result\n\n    mean = np.zeros(n, dtype=float)\n    mean[eligible] = total[eligible] / count[eligible]\n\n    variance_numerator = np.zeros(n, dtype=float)\n    variance_numerator[eligible] = (\n        total_square[eligible]\n        - total[eligible] * total[eligible] / count[eligible]\n    )\n    variance_numerator = np.maximum(variance_numerator, 0.0)\n\n    std = np.zeros(n, dtype=float)\n    std[eligible] = np.sqrt(\n        variance_numerator[eligible] / (count[eligible] - 1.0)\n    )\n    result[eligible] = (\n        (x[eligible] - mean[eligible]) / (std[eligible] + _EPS)\n    )\n    result[~np.isfinite(result)] = 0.0\n    return result\n\n\ndef _minute_of_session(time_s):\n    \"\"\"Derive KRX minutes since 09:00 from common time_s representations.\"\"\"\n    time_s = np.asarray(time_s, dtype=float)\n    minute = np.full(time_s.shape, np.nan, dtype=float)\n    finite = np.isfinite(time_s)\n    if not np.any(finite):\n        return minute\n\n    values = time_s[finite]\n    derived = np.empty(values.shape, dtype=float)\n\n    epoch = np.abs(values) >= 100000000.0\n    seconds_of_day = (~epoch) & (values >= 9.0 * 3600.0)\n\n    derived[epoch] = (\n        np.mod(values[epoch] + 9.0 * 3600.0, 24.0 * 3600.0)\n        - 9.0 * 3600.0\n    ) / 60.0\n    derived[seconds_of_day] = (\n        values[seconds_of_day] - 9.0 * 3600.0\n    ) / 60.0\n    elapsed = ~(epoch | seconds_of_day)\n    derived[elapsed] = values[elapsed] / 60.0\n\n    minute[finite] = derived\n    return minute\n\n\ndef build_features(data):\n    arrays, n = _arrays(data)\n\n    bid_price = np.asarray(arrays[\"bid_price\"], dtype=float)\n    ask_price = np.asarray(arrays[\"ask_price\"], dtype=float)\n    bid_qty = np.asarray(arrays[\"bid_qty\"], dtype=float)\n    ask_qty = np.asarray(arrays[\"ask_qty\"], dtype=float)\n    trade_side = np.asarray(arrays[\"trade_side\"])\n    time_s = np.asarray(arrays[\"time_s\"], dtype=float)\n\n    bid1 = bid_price[:, 0]\n    ask1 = ask_price[:, 0]\n    bq1 = bid_qty[:, 0]\n    aq1 = ask_qty[:, 0]\n    mid = (bid1 + ask1) * 0.5\n\n    spread_bps = (ask1 - bid1) / (mid + _EPS) * 10000.0\n\n    valid_trade = np.isfinite(trade_side) & (trade_side != 0)\n    sell_trade = valid_trade & (trade_side == 2)\n    valid_count = _trailing_sum(valid_trade.astype(float), 50)\n    sell_count = _trailing_sum(sell_trade.astype(float), 50)\n    recent_taker_sell_ratio = np.divide(\n        sell_count,\n        valid_count,\n        out=np.zeros(n, dtype=float),\n        where=valid_count > 0.0,\n    )\n\n    minute = _minute_of_session(time_s)\n    is_closing_burst = (\n        np.isfinite(minute) & (minute >= 330.0) & (minute < 390.0)\n    ).astype(float)\n\n    ofi_cks_1 = np.zeros(n, dtype=float)\n    ofi_depth_10 = np.zeros(n, dtype=float)\n    if n > 1:\n        for level in range(10):\n            bp = bid_price[:, level]\n            ap = ask_price[:, level]\n            bq = bid_qty[:, level]\n            aq = ask_qty[:, level]\n\n            bid_event = np.zeros(n, dtype=float)\n            ask_event = np.zeros(n, dtype=float)\n\n            bid_event[1:] = np.where(\n                bp[1:] > bp[:-1],\n                bq[1:],\n                np.where(\n                    bp[1:] == bp[:-1],\n                    bq[1:] - bq[:-1],\n                    -bq[:-1],\n                ),\n            )\n            ask_event[1:] = np.where(\n                ap[1:] < ap[:-1],\n                aq[1:],\n                np.where(\n                    ap[1:] == ap[:-1],\n                    aq[1:] - aq[:-1],\n                    -aq[:-1],\n                ),\n            )\n\n            level_ofi = bid_event - ask_event\n            level_ofi[~np.isfinite(level_ofi)] = np.nan\n            if level == 0:\n                ofi_cks_1 = level_ofi.copy()\n            ofi_depth_10 += level_ofi\n\n    mid_return_20t_bps = np.zeros(n, dtype=float)\n    if n:\n        reference = np.empty(n, dtype=float)\n        reference[: min(20, n)] = mid[0]\n        if n > 20:\n            reference[20:] = mid[:-20]\n        mid_return_20t_bps = (\n            (mid - reference) / np.maximum(reference, _EPS) * 10000.0\n        )\n\n    microprice = (\n        ask1 * bq1 + bid1 * aq1\n    ) / (bq1 + aq1 + _EPS)\n    microprice_velocity = np.zeros(n, dtype=float)\n    if n > 1:\n        microprice_velocity[1:] = (\n            (microprice[1:] - microprice[:-1])\n            / (mid[1:] + _EPS)\n            * 10000.0\n        )\n\n    obi1 = (bq1 - aq1) / (bq1 + aq1 + _EPS)\n    book_imbalance_velocity = np.zeros(n, dtype=float)\n    if n > 1:\n        book_imbalance_velocity[1:] = obi1[1:] - obi1[:-1]\n\n    bid_qty_5 = np.sum(bid_qty[:, :5], axis=1)\n    ask_qty_5 = np.sum(ask_qty[:, :5], axis=1)\n    obi5 = (\n        (bid_qty_5 - ask_qty_5)\n        / (bid_qty_5 + ask_qty_5 + _EPS)\n    )\n    obi5_velocity_20 = np.full(n, np.nan, dtype=float)\n    if n > 20:\n        obi5_velocity_20[20:] = obi5[20:] - obi5[:-20]\n\n    return {\n        \"raw:spread_bps\": spread_bps,\n        \"raw:recent_taker_sell_ratio\": recent_taker_sell_ratio,\n        \"raw:is_closing_burst\": is_closing_burst,\n        \"z:ofi_depth_10:500\": _rolling_zscore(ofi_depth_10, 500),\n        \"raw:ofi_cks_1\": ofi_cks_1,\n        \"raw:mid_return_20t_bps\": mid_return_20t_bps,\n        \"z:microprice_velocity:500\": _rolling_zscore(\n            microprice_velocity, 500\n        ),\n        \"z:book_imbalance_velocity:500\": _rolling_zscore(\n            book_imbalance_velocity, 500\n        ),\n        \"z:obi5_velocity_20:500\": _rolling_zscore(\n            obi5_velocity_20, 500\n        ),\n    }\n\n\ndef entry_signal(data):\n    features = build_features(data)\n    n = features[\"raw:spread_bps\"].size\n\n    regime = (\n        np.isfinite(features[\"raw:spread_bps\"])\n        & (features[\"raw:spread_bps\"] < 2.2)\n        & np.isfinite(features[\"raw:recent_taker_sell_ratio\"])\n        & (features[\"raw:recent_taker_sell_ratio\"] < 0.3)\n        & np.isfinite(features[\"raw:is_closing_burst\"])\n        & (features[\"raw:is_closing_burst\"] < 0.5)\n    )\n\n    step_one = (\n        np.isfinite(features[\"z:ofi_depth_10:500\"])\n        & (features[\"z:ofi_depth_10:500\"] < -0.95)\n        & np.isfinite(features[\"raw:ofi_cks_1\"])\n        & (features[\"raw:ofi_cks_1\"] < -3000.0)\n        & np.isfinite(features[\"raw:mid_return_20t_bps\"])\n        & (features[\"raw:mid_return_20t_bps\"] < -2.0)\n    )\n\n    step_two = (\n        np.isfinite(features[\"z:microprice_velocity:500\"])\n        & (features[\"z:microprice_velocity:500\"] > 1.3)\n        & np.isfinite(features[\"z:book_imbalance_velocity:500\"])\n        & (features[\"z:book_imbalance_velocity:500\"] > 1.3)\n        & np.isfinite(features[\"z:obi5_velocity_20:500\"])\n        & (features[\"z:obi5_velocity_20:500\"] > 1.2)\n    )\n\n    signal = np.zeros(n, dtype=bool)\n    setup_tick = -1\n\n    for tick in range(n):\n        if setup_tick >= 0 and tick - setup_tick > _STEP_LAG:\n            setup_tick = -1\n\n        if (\n            setup_tick >= 0\n            and 0 < tick - setup_tick <= _STEP_LAG\n            and step_two[tick]\n            and regime[tick]\n        ):\n            signal[tick] = True\n            setup_tick = -1\n\n        if step_one[tick]:\n            setup_tick = tick\n\n    return signal\n\n\ndef _valid_ask(price):\n    return bool(np.isfinite(price) and price > 0.0)\n\n\ndef _valid_bid(price):\n    return bool(np.isfinite(price) and price > 0.0)\n\n\ndef _net_bps(entry_price, exit_price, fee_bps_rt):\n    return (\n        (float(exit_price) / float(entry_price) - 1.0) * 10000.0\n        - float(fee_bps_rt)\n    )\n\n\ndef _statistics(trades):\n    count = len(trades)\n    if count == 0:\n        return {\n            \"trade_count\": 0,\n            \"mean_net_bps\": 0.0,\n            \"median_net_bps\": 0.0,\n            \"win_rate\": 0.0,\n            \"profit_factor\": 0.0,\n            \"max_drawdown_bps\": 0.0,\n        }\n\n    returns = np.asarray(\n        [trade[\"net_bps\"] for trade in trades], dtype=float\n    )\n    gross_profit = float(np.sum(np.maximum(returns, 0.0)))\n    gross_loss = float(np.sum(np.minimum(returns, 0.0)))\n\n    if gross_loss == 0.0 and gross_profit > 0.0:\n        profit_factor = None\n    elif gross_profit == 0.0:\n        profit_factor = 0.0\n    else:\n        profit_factor = float(gross_profit / abs(gross_loss))\n\n    equity = np.cumsum(returns)\n    peaks = np.maximum.accumulate(\n        np.concatenate((np.array([0.0]), equity))\n    )[1:]\n    max_drawdown = float(np.max(peaks - equity))\n\n    return {\n        \"trade_count\": int(count),\n        \"mean_net_bps\": float(np.mean(returns)),\n        \"median_net_bps\": float(np.median(returns)),\n        \"win_rate\": float(np.mean(returns > 0.0)),\n        \"profit_factor\": profit_factor,\n        \"max_drawdown_bps\": max_drawdown,\n    }\n\n\ndef run_strategy(data, fee_bps_rt=23.0):\n    arrays, n = _arrays(data)\n    if not np.isfinite(fee_bps_rt) or fee_bps_rt < 0.0:\n        raise ValueError(\"fee_bps_rt must be a finite non-negative number\")\n\n    signal = entry_signal(data)\n    bid1 = np.asarray(arrays[\"bid_price\"], dtype=float)[:, 0]\n    ask1 = np.asarray(arrays[\"ask_price\"], dtype=float)[:, 0]\n\n    trades = []\n    entry_tick = -1\n    entry_price = 0.0\n    peak_net_bps = -np.inf\n    last_exit_tick = -10**18\n\n    for tick in range(n):\n        if entry_tick < 0:\n            if tick - last_exit_tick < _COOLDOWN:\n                continue\n            if not signal[tick]:\n                continue\n\n            # Taker orders are immediate-or-cancel. A valid current ask fills\n            # immediately; otherwise the attempt ends before ENTRY_TIMEOUT.\n            if not _valid_ask(ask1[tick]):\n                continue\n\n            entry_tick = tick\n            entry_price = float(ask1[tick])\n            if _valid_bid(bid1[tick]):\n                peak_net_bps = _net_bps(\n                    entry_price, bid1[tick], fee_bps_rt\n                )\n            else:\n                peak_net_bps = -np.inf\n            continue\n\n        if not _valid_bid(bid1[tick]):\n            continue\n\n        exit_price = float(bid1[tick])\n        current_net_bps = _net_bps(\n            entry_price, exit_price, fee_bps_rt\n        )\n        peak_net_bps = max(peak_net_bps, current_net_bps)\n        hold_ticks = tick - entry_tick\n\n        exit_reason = None\n        if current_net_bps >= _TARGET_BPS:\n            exit_reason = \"target\"\n        elif current_net_bps <= -_STOP_BPS:\n            exit_reason = \"stop\"\n        elif peak_net_bps - current_net_bps >= _TRAIL_BPS:\n            exit_reason = \"trailing_stop\"\n        elif (\n            hold_ticks >= _TIME_STOP_TICKS\n            and current_net_bps <= _TIME_STOP_MIN_NET_BPS\n        ):\n            exit_reason = \"time_stop\"\n        elif hold_ticks >= _MAX_HOLD:\n            exit_reason = \"max_hold\"\n\n        if exit_reason is None:\n            continue\n\n        # Taker exits fill the executable current bid immediately. Thus their\n        # IOC lifecycle completes before the configured EXIT_TIMEOUT.\n        trades.append(\n            {\n                \"entry_tick\": int(entry_tick),\n                \"exit_tick\": int(tick),\n                \"entry_price\": float(entry_price),\n                \"exit_price\": float(exit_price),\n                \"net_bps\": float(current_net_bps),\n                \"exit_reason\": exit_reason,\n            }\n        )\n\n        last_exit_tick = tick\n        entry_tick = -1\n        entry_price = 0.0\n        peak_net_bps = -np.inf\n\n    return {\n        \"trades\": trades,\n        \"statistics\": _statistics(trades),\n    }\n",
+          "authority_boundary": {
+            "discovery_hypothesis": true,
+            "synthetic_validation_only": true,
+            "backtested": false,
+            "oos_evidence": false
+          }
+        }
+      },
+      {
+        "proposal_id": "mk05_fee_feasible_replenishment_capture_v1",
+        "hypothesis": "The profile's elevated ask-arrival count, lower recent sell ratio, and shorter bid queue motivate a distinct replenishment test, but no trade-segment evidence establishes profitable sideways spread capture. Therefore this maker round trip is restricted to spreads large enough to challenge the 23 bps fee hurdle and must be rejected unless executed sideways segments are non-negative after fees.",
+        "lob_hypothesis_id": "replenishment_after_sweep",
+        "tradingview_family": "liquidity-provision/spread-capture",
+        "family_prior": "post-sweep liquidity replenishment and passive spread capture, used only as a hypothesis prior",
+        "lob_hypothesis": "After bid-sweep pressure subsides, high liquidity arrivals, low two-sided taker toxicity, and a feasible bid queue may permit a maker bid-to-ask round trip, but only when the displayed spread can cover fees and adverse selection.",
+        "expected_failure_modes": [
+          "the observed spread is usually far below the 23 bps round-trip fee hurdle, producing few or no eligible signals",
+          "maker bids fill only when sell pressure resumes",
+          "maker exits time out and convert to costly taker exits",
+          "ask arrivals are directional overhead supply rather than stable two-sided replenishment",
+          "sideways trade segments are absent or negative after fees"
+        ],
+        "validator_plan": [
+          "first report eligible-signal coverage under the fee-feasible spread floor",
+          "separate entry miss, maker entry fill, maker exit fill, and timeout-taker outcomes",
+          "measure realized spread net after fees by executed sideways, up, and down trade segments",
+          "record queue-model sensitivity because realized_spread_bps and fill_probability_proxy are missing catalog primitives"
+        ],
+        "profitability_requirements": [
+          "require sideways entry_fill-to-exit_fill net bps to be non-negative before treating spread capture as credible",
+          "verify that displayed spread minus fees remains positive after adverse selection and timeout conversions",
+          "show queue-model robustness rather than relying on maker-optimistic fills",
+          "reject the hypothesis if fee-feasible windows have inadequate coverage or cluster in toxic down segments"
+        ],
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": {
+            "min": 25.0,
+            "max": 90.0,
+            "default": 50.0
+          },
+          "exit_timeout": {
+            "min": 15.0,
+            "max": 60.0,
+            "default": 35.0
+          }
+        },
+        "regime": [
+          {
+            "feature": "raw:spread_bps",
+            "op": ">",
+            "threshold": {
+              "min": 24.0,
+              "max": 32.0,
+              "default": 27.0
+            }
+          },
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": {
+              "min": 45.0,
+              "max": 80.0,
+              "default": 60.0
+            }
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.5
+          }
+        ],
+        "steps": [
+          [
+            {
+              "feature": "raw:ask_queue_arrival_count_5s",
+              "op": ">",
+              "threshold": {
+                "min": 8.0,
+                "max": 16.0,
+                "default": 11.0
+              }
+            },
+            {
+              "feature": "raw:recent_taker_sell_ratio",
+              "op": "<",
+              "threshold": {
+                "min": 0.1,
+                "max": 0.4,
+                "default": 0.25
+              }
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": {
+                "min": 2.0,
+                "max": 8.0,
+                "default": 5.0
+              }
+            }
+          ]
+        ],
+        "step_lags": [],
+        "exit": {
+          "target_bps": {
+            "min": 5.0,
+            "max": 30.0,
+            "default": 12.0
+          },
+          "stop_bps": {
+            "min": 35.0,
+            "max": 80.0,
+            "default": 50.0
+          },
+          "trail_bps": {
+            "min": 18.0,
+            "max": 45.0,
+            "default": 28.0
+          },
+          "max_hold": {
+            "min": 60.0,
+            "max": 180.0,
+            "default": 120.0
+          },
+          "cooldown": {
+            "min": 20.0,
+            "max": 160.0,
+            "default": 60.0
+          },
+          "time_stop_ticks": {
+            "min": 60.0,
+            "max": 140.0,
+            "default": 100.0
+          },
+          "time_stop_min_net_bps": {
+            "min": -5.0,
+            "max": 5.0,
+            "default": 0.0
+          }
+        },
+        "code": {
+          "status": "completed",
+          "model": "gpt-5.6-sol",
+          "reasoning_effort": "high",
+          "iterations": [
+            {
+              "iteration": 1,
+              "status": "accepted",
+              "source": "iteration-01.py",
+              "feedback": "iteration-01.feedback.json",
+              "source_sha256": "f2477b6805e45edf04f2de61d998c07511b96bc9540f344fe695d66fb174e417"
+            }
+          ],
+          "feedback": [
+            {
+              "name": "iteration-01.feedback.json",
+              "payload": {
+                "schema": "catalog_grounded_code_combined_feedback.v1",
+                "valid": true,
+                "static": {
+                  "schema": "catalog_grounded_code_feedback.v1",
+                  "valid": true,
+                  "issues": [],
+                  "required_functions": [
+                    "build_features",
+                    "entry_signal",
+                    "run_strategy"
+                  ],
+                  "used_features": [
+                    "raw:spread_bps",
+                    "raw:is_lunch_lull",
+                    "raw:ask_queue_arrival_count_5s",
+                    "raw:recent_taker_sell_ratio",
+                    "raw:bid_queue_depletion_5s_bps"
+                  ]
+                },
+                "runtime": {
+                  "schema": "catalog_grounded_code_runtime_feedback.v1",
+                  "valid": true,
+                  "issues": []
+                }
+              }
+            }
+          ],
+          "final_source_name": "final.py",
+          "final_source_sha256": "f2477b6805e45edf04f2de61d998c07511b96bc9540f344fe695d66fb174e417",
+          "source": "\"\"\"Discovery-only KRX strategy implementation.\n\nHypothesis: The profile's elevated ask-arrival count, lower recent sell ratio,\nand shorter bid queue motivate a distinct replenishment test, but no\ntrade-segment evidence establishes profitable sideways spread capture.\nTherefore this maker round trip is restricted to spreads large enough to\nchallenge the 23 bps fee hurdle and must be rejected unless executed sideways\nsegments are non-negative after fees.\n\nDiscovery-only warning: This code is a research proxy, not evidence of live\nprofitability. Maker fills use only a transparent quote/trade-touch proxy and\nmake no queue-priority, fill-probability, or production-execution claim.\nTimeouts, holds, and cooldowns are measured in ticks.\n\"\"\"\n\nimport numpy as np\n\n\n_EPS = 1.0e-12\n\nENTRY_TIMEOUT_TICKS = 50\nEXIT_TIMEOUT_TICKS = 35\n\nSPREAD_MIN_BPS = 27.0\nSPREAD_MAX_BPS = 60.0\nASK_ARRIVAL_MIN = 11.0\nTAKER_SELL_RATIO_MAX = 0.25\nBID_DEPLETION_MAX = 5.0\n\nTARGET_BPS = 12.0\nSTOP_BPS = 50.0\nTRAIL_BPS = 28.0\nMAX_HOLD_TICKS = 120\nCOOLDOWN_TICKS = 60\nTIME_STOP_TICKS = 100\nTIME_STOP_MIN_NET_BPS = 0.0\n\n\ndef _rolling_sum(values, window):\n    values = np.asarray(values, dtype=float)\n    n = values.size\n    if n == 0:\n        return np.empty(0, dtype=float)\n\n    cumulative = np.empty(n + 1, dtype=float)\n    cumulative[0] = 0.0\n    cumulative[1:] = np.cumsum(values)\n    indices = np.arange(n)\n    starts = np.maximum(0, indices + 1 - int(window))\n    return cumulative[indices + 1] - cumulative[starts]\n\n\ndef _top_of_book(data):\n    bid = np.asarray(data[\"bid_price\"], dtype=float)\n    ask = np.asarray(data[\"ask_price\"], dtype=float)\n    time_s = np.asarray(data[\"time_s\"], dtype=float)\n\n    if bid.ndim != 2 or ask.ndim != 2:\n        raise ValueError(\"bid_price and ask_price must be two-dimensional\")\n    if bid.shape[1] < 1 or ask.shape[1] < 1:\n        raise ValueError(\"bid_price and ask_price must contain at least one level\")\n\n    n = time_s.size\n    if bid.shape[0] != n or ask.shape[0] != n:\n        raise ValueError(\"all data arrays must have the same first dimension\")\n\n    return bid[:, 0], ask[:, 0], time_s\n\n\ndef build_features(data):\n    bid, ask, time_s = _top_of_book(data)\n    trade_side = np.asarray(data[\"trade_side\"])\n    n = time_s.size\n\n    if trade_side.ndim != 1 or trade_side.size != n:\n        raise ValueError(\"trade_side must be a one-dimensional array of length n\")\n\n    mid = (ask + bid) * 0.5\n    spread_bps = np.full(n, np.nan, dtype=float)\n    valid_spread = (\n        np.isfinite(bid)\n        & np.isfinite(ask)\n        & np.isfinite(mid)\n        & (bid > 0.0)\n        & (ask > 0.0)\n    )\n    spread_bps[valid_spread] = (\n        (ask[valid_spread] - bid[valid_spread])\n        / (mid[valid_spread] + _EPS)\n        * 10000.0\n    )\n\n    minute_of_session = np.floor(time_s / 60.0)\n    is_lunch_lull = (\n        np.isfinite(minute_of_session)\n        & (minute_of_session >= 150.0)\n        & (minute_of_session < 240.0)\n    ).astype(float)\n\n    ask_arrival_event = np.zeros(n, dtype=float)\n    bid_depletion_event = np.zeros(n, dtype=float)\n    if n > 1:\n        valid_ask_pair = (\n            np.isfinite(ask[1:])\n            & np.isfinite(ask[:-1])\n            & (ask[:-1] > 0.0)\n        )\n        ask_arrival_event[1:] = (\n            valid_ask_pair & (ask[1:] < ask[:-1])\n        ).astype(float)\n\n        valid_bid_pair = (\n            np.isfinite(bid[1:])\n            & np.isfinite(bid[:-1])\n            & (bid[:-1] > 0.0)\n        )\n        bid_depletion_event[1:] = (\n            valid_bid_pair & (bid[1:] < bid[:-1])\n        ).astype(float)\n\n    ask_arrival_count = _rolling_sum(ask_arrival_event, 50)\n    bid_depletion_count = _rolling_sum(bid_depletion_event, 50)\n\n    valid_trade_event = np.isfinite(trade_side) & (trade_side != 0)\n    sell_trade_event = valid_trade_event & (trade_side == 2)\n    trade_count = _rolling_sum(valid_trade_event.astype(float), 50)\n    sell_count = _rolling_sum(sell_trade_event.astype(float), 50)\n\n    recent_taker_sell_ratio = np.zeros(n, dtype=float)\n    np.divide(\n        sell_count,\n        np.maximum(trade_count, _EPS),\n        out=recent_taker_sell_ratio,\n        where=trade_count > 0.0,\n    )\n\n    return {\n        \"raw:spread_bps\": spread_bps,\n        \"raw:is_lunch_lull\": is_lunch_lull,\n        \"raw:ask_queue_arrival_count_5s\": ask_arrival_count,\n        \"raw:recent_taker_sell_ratio\": recent_taker_sell_ratio,\n        \"raw:bid_queue_depletion_5s_bps\": bid_depletion_count,\n    }\n\n\ndef entry_signal(data):\n    features = build_features(data)\n\n    regime = (\n        (features[\"raw:spread_bps\"] > SPREAD_MIN_BPS)\n        & (features[\"raw:spread_bps\"] < SPREAD_MAX_BPS)\n        & (features[\"raw:is_lunch_lull\"] < 0.5)\n    )\n\n    step_1 = (\n        (features[\"raw:ask_queue_arrival_count_5s\"] > ASK_ARRIVAL_MIN)\n        & (features[\"raw:recent_taker_sell_ratio\"] < TAKER_SELL_RATIO_MAX)\n        & (features[\"raw:bid_queue_depletion_5s_bps\"] < BID_DEPLETION_MAX)\n    )\n\n    return np.asarray(regime & step_1, dtype=bool)\n\n\ndef _marked_net_bps(entry_price, executable_exit_price, fee_bps_rt):\n    if (\n        not np.isfinite(entry_price)\n        or not np.isfinite(executable_exit_price)\n        or entry_price <= 0.0\n        or executable_exit_price <= 0.0\n    ):\n        return np.nan\n    return (\n        (executable_exit_price / entry_price - 1.0) * 10000.0\n        - fee_bps_rt\n    )\n\n\ndef _maker_buy_touched(\n    limit_price,\n    best_ask,\n    trade_price,\n    trade_volume,\n    trade_side,\n):\n    quote_touch = (\n        np.isfinite(best_ask)\n        and best_ask > 0.0\n        and best_ask <= limit_price\n    )\n    sell_trade_touch = (\n        np.isfinite(trade_price)\n        and np.isfinite(trade_volume)\n        and trade_volume > 0.0\n        and trade_side == 2\n        and trade_price <= limit_price\n    )\n    return bool(quote_touch or sell_trade_touch)\n\n\ndef _maker_sell_touched(\n    limit_price,\n    best_bid,\n    trade_price,\n    trade_volume,\n    trade_side,\n):\n    quote_touch = (\n        np.isfinite(best_bid)\n        and best_bid > 0.0\n        and best_bid >= limit_price\n    )\n    buy_trade_touch = (\n        np.isfinite(trade_price)\n        and np.isfinite(trade_volume)\n        and trade_volume > 0.0\n        and trade_side == 1\n        and trade_price >= limit_price\n    )\n    return bool(quote_touch or buy_trade_touch)\n\n\ndef _statistics(trades):\n    if not trades:\n        return {\n            \"trade_count\": 0,\n            \"mean_net_bps\": 0.0,\n            \"median_net_bps\": 0.0,\n            \"win_rate\": 0.0,\n            \"profit_factor\": 0.0,\n            \"max_drawdown_bps\": 0.0,\n        }\n\n    returns = np.asarray([trade[\"net_bps\"] for trade in trades], dtype=float)\n    gross_profit = float(np.maximum(returns, 0.0).sum())\n    gross_loss = float(np.minimum(returns, 0.0).sum())\n\n    if gross_profit <= 0.0:\n        profit_factor = 0.0\n    elif gross_loss == 0.0:\n        profit_factor = None\n    else:\n        profit_factor = gross_profit / abs(gross_loss)\n\n    equity = np.cumsum(returns)\n    prefix_peak = np.maximum.accumulate(np.maximum(equity, 0.0))\n    max_drawdown = float(np.max(prefix_peak - equity))\n\n    return {\n        \"trade_count\": int(returns.size),\n        \"mean_net_bps\": float(np.mean(returns)),\n        \"median_net_bps\": float(np.median(returns)),\n        \"win_rate\": float(np.mean(returns > 0.0)),\n        \"profit_factor\": profit_factor,\n        \"max_drawdown_bps\": max_drawdown,\n    }\n\n\ndef run_strategy(data, fee_bps_rt=23.0):\n    bid, ask, time_s = _top_of_book(data)\n    trade_price = np.asarray(data[\"trade_price\"], dtype=float)\n    trade_volume = np.asarray(data[\"trade_volume\"], dtype=float)\n    trade_side = np.asarray(data[\"trade_side\"])\n    signals = entry_signal(data)\n    n = time_s.size\n\n    for name, values in (\n        (\"trade_price\", trade_price),\n        (\"trade_volume\", trade_volume),\n        (\"trade_side\", trade_side),\n    ):\n        if values.ndim != 1 or values.size != n:\n            raise ValueError(\n                \"%s must be a one-dimensional array of length n\" % name\n            )\n\n    fee_bps_rt = float(fee_bps_rt)\n    if not np.isfinite(fee_bps_rt) or fee_bps_rt < 0.0:\n        raise ValueError(\"fee_bps_rt must be a finite non-negative number\")\n\n    trades = []\n    entry_order = None\n    position = None\n    exit_order = None\n    next_entry_tick = 0\n\n    def complete_trade(exit_tick, exit_price, exit_reason):\n        nonlocal position, exit_order, next_entry_tick\n\n        net_bps = _marked_net_bps(\n            position[\"entry_price\"],\n            exit_price,\n            fee_bps_rt,\n        )\n        trades.append(\n            {\n                \"entry_tick\": int(position[\"entry_tick\"]),\n                \"exit_tick\": int(exit_tick),\n                \"entry_price\": float(position[\"entry_price\"]),\n                \"exit_price\": float(exit_price),\n                \"net_bps\": float(net_bps),\n                \"exit_reason\": str(exit_reason),\n            }\n        )\n        position = None\n        exit_order = None\n        next_entry_tick = int(exit_tick) + COOLDOWN_TICKS\n\n    for tick in range(n):\n        best_bid = bid[tick]\n        best_ask = ask[tick]\n        last_trade = trade_price[tick]\n        last_volume = trade_volume[tick]\n        last_side = trade_side[tick]\n\n        if exit_order is not None:\n            order_age = tick - exit_order[\"order_tick\"]\n\n            if (\n                tick > exit_order[\"order_tick\"]\n                and _maker_sell_touched(\n                    exit_order[\"limit_price\"],\n                    best_bid,\n                    last_trade,\n                    last_volume,\n                    last_side,\n                )\n            ):\n                complete_trade(\n                    tick,\n                    exit_order[\"limit_price\"],\n                    exit_order[\"trigger_reason\"] + \"_maker\",\n                )\n                continue\n\n            if order_age >= EXIT_TIMEOUT_TICKS:\n                if np.isfinite(best_bid) and best_bid > 0.0:\n                    complete_trade(\n                        tick,\n                        best_bid,\n                        exit_order[\"trigger_reason\"] + \"_timeout_taker\",\n                    )\n                continue\n\n            continue\n\n        if entry_order is not None:\n            order_age = tick - entry_order[\"order_tick\"]\n\n            if (\n                tick > entry_order[\"order_tick\"]\n                and _maker_buy_touched(\n                    entry_order[\"limit_price\"],\n                    best_ask,\n                    last_trade,\n                    last_volume,\n                    last_side,\n                )\n            ):\n                fill_price = float(entry_order[\"limit_price\"])\n                initial_net = _marked_net_bps(\n                    fill_price,\n                    best_bid,\n                    fee_bps_rt,\n                )\n                if not np.isfinite(initial_net):\n                    initial_net = -fee_bps_rt\n\n                position = {\n                    \"entry_tick\": int(tick),\n                    \"entry_price\": fill_price,\n                    \"peak_net_bps\": float(initial_net),\n                }\n                entry_order = None\n                continue\n\n            if order_age >= ENTRY_TIMEOUT_TICKS:\n                entry_order = None\n\n            continue\n\n        if position is not None:\n            current_net = _marked_net_bps(\n                position[\"entry_price\"],\n                best_bid,\n                fee_bps_rt,\n            )\n            if not np.isfinite(current_net):\n                continue\n\n            position[\"peak_net_bps\"] = max(\n                position[\"peak_net_bps\"],\n                current_net,\n            )\n            hold_ticks = tick - position[\"entry_tick\"]\n\n            trigger_reason = None\n            if current_net <= -STOP_BPS:\n                trigger_reason = \"stop\"\n            elif current_net >= TARGET_BPS:\n                trigger_reason = \"target\"\n            elif (\n                position[\"peak_net_bps\"] - current_net\n                >= TRAIL_BPS\n            ):\n                trigger_reason = \"trailing_stop\"\n            elif (\n                hold_ticks >= TIME_STOP_TICKS\n                and current_net < TIME_STOP_MIN_NET_BPS\n            ):\n                trigger_reason = \"time_stop\"\n            elif hold_ticks >= MAX_HOLD_TICKS:\n                trigger_reason = \"max_hold\"\n\n            if (\n                trigger_reason is not None\n                and np.isfinite(best_ask)\n                and best_ask > 0.0\n            ):\n                exit_order = {\n                    \"order_tick\": int(tick),\n                    \"limit_price\": float(best_ask),\n                    \"trigger_reason\": trigger_reason,\n                }\n\n            continue\n\n        if (\n            tick >= next_entry_tick\n            and signals[tick]\n            and np.isfinite(best_bid)\n            and best_bid > 0.0\n        ):\n            entry_order = {\n                \"order_tick\": int(tick),\n                \"limit_price\": float(best_bid),\n            }\n\n    return {\n        \"trades\": trades,\n        \"statistics\": _statistics(trades),\n    }\n",
+          "authority_boundary": {
+            "discovery_hypothesis": true,
+            "synthetic_validation_only": true,
+            "backtested": false,
+            "oos_evidence": false
+          }
+        }
+      }
+    ],
+    "retry_history": [],
+    "code_count": 3
+  },
+  "artifacts": [
+    {
+      "name": "batch_config.json",
+      "relative_source": "batch_config.json",
+      "bytes": 1674,
+      "sha256": "bf7e52b4238b2287be288ca64a8dc5ddff402c7feb05d653320f8944248edc18"
+    },
+    {
+      "name": "symbol_ledger.jsonl",
+      "relative_source": "symbol_ledger.jsonl",
+      "bytes": 234374,
+      "sha256": "3aed552920df5d9571a85428d263aec64b8a0dfa35a4e3fe2210f3f9293d7a93"
+    },
+    {
+      "name": "symbol_ledger_summary.json",
+      "relative_source": "symbol_ledger_summary.json",
+      "bytes": 1493,
+      "sha256": "fee673a721330d9a5dc9a5bc2b889cd366d4373a0390f378b10a16bd00c0a48f"
+    },
+    {
+      "name": "run_config.json",
+      "relative_source": "clusters/MK05/profile/run_config.json",
+      "bytes": 658,
+      "sha256": "1325e019df64e619e8c8f1feb33f16b42074fb3970efac6cd75a7e0d46cfef64"
+    },
+    {
+      "name": "profile_manifest.json",
+      "relative_source": "clusters/MK05/profile/profile_manifest.json",
+      "bytes": 2047,
+      "sha256": "af0ff63f65b1e42ece3be968d9bc5ea9ce5775b62eb3144461a5c73e2b03141e"
+    },
+    {
+      "name": "symbol_sources.json",
+      "relative_source": "clusters/MK05/profile/symbol_sources.json",
+      "bytes": 34325,
+      "sha256": "3dd2f17df97104db76f5eed162a74160e2a35b65d13bcbda10312e24dbaa6879"
+    },
+    {
+      "name": "profit_entries.csv",
+      "relative_source": "clusters/MK05/profile/profit_entries.csv",
+      "bytes": 6966198,
+      "sha256": "792e33e3fc98d9b617ab0cbd456c2101b2c4a23cacc3fd6e12a17410a510f99a"
+    },
+    {
+      "name": "feature_summary.csv",
+      "relative_source": "clusters/MK05/profile/feature_summary.csv",
+      "bytes": 30837,
+      "sha256": "14981eeedbbb9bf99f4ad92592e9045d93a3948fc8943c2dbae13f56030df29c"
+    },
+    {
+      "name": "summary.md",
+      "relative_source": "clusters/MK05/profile/summary.md",
+      "bytes": 3115,
+      "sha256": "445cfd7827a7dd30f39342f4871144fe5e5ab2b78a7a2da86110ba936d90dc7d"
+    },
+    {
+      "name": "run_config.json",
+      "relative_source": "clusters/MK05/generation/run_config.json",
+      "bytes": 488,
+      "sha256": "2c30d43f9994681dfe95bf21a386945bec0aef0fd56adeb5185378a86bfc3a31"
+    },
+    {
+      "name": "manifest.json",
+      "relative_source": "clusters/MK05/generation/manifest.json",
+      "bytes": 2567,
+      "sha256": "faeb0073384309bf99476fbfe73efd021b1610526684337618fb5fd32a550534"
+    },
+    {
+      "name": "profile_provenance.json",
+      "relative_source": "clusters/MK05/generation/profile_provenance.json",
+      "bytes": 1750,
+      "sha256": "e42d49b7523edb166b7c8486345b039edba72a9bbdfd506c6a9caee9f83be5f6"
+    },
+    {
+      "name": "developer_prompt.txt",
+      "relative_source": "clusters/MK05/generation/developer_prompt.txt",
+      "bytes": 873,
+      "sha256": "3ce1640b50667121c701586a49dbb63b2af0a7ceb7ed3d3e13c0bcc73d2d3683"
+    },
+    {
+      "name": "user_prompt.txt",
+      "relative_source": "clusters/MK05/generation/user_prompt.txt",
+      "bytes": 60792,
+      "sha256": "be776a65ed44c4374c04a57fb60e117c0eb0a79423a4db8bb00320ddfa075b70"
+    },
+    {
+      "name": "output_schema.json",
+      "relative_source": "clusters/MK05/generation/output_schema.json",
+      "bytes": 7513,
+      "sha256": "cd5d423b3270c60fff027c0b2401c593cf547bc24efc4f58ecad8dbc9045bc5c"
+    },
+    {
+      "name": "agent_response.raw.json",
+      "relative_source": "clusters/MK05/generation/agent_response.raw.json",
+      "bytes": 9967,
+      "sha256": "65249a020d93fce4e012ca517eb38c1729ac599817a86def0387dc5bad17974e"
+    },
+    {
+      "name": "strategy_proposals.json",
+      "relative_source": "clusters/MK05/generation/strategy_proposals.json",
+      "bytes": 15441,
+      "sha256": "30148145a6b8d399e88d8517ffc18397001f25ad899c0764017d80e1ade84df4"
+    },
+    {
+      "name": "proposal_audit.json",
+      "relative_source": "clusters/MK05/generation/proposal_audit.json",
+      "bytes": 198,
+      "sha256": "f1690f0a03859b5e574d907490fffc15947d62ad406a715a4e6c46dc0e1208a5"
+    },
+    {
+      "name": "turn_items.json",
+      "relative_source": "clusters/MK05/generation/turn_items.json",
+      "bytes": 73605,
+      "sha256": "41ed757550d7e4340e3199a993ef82f562889692f1bf58a70c52a5555d938b62"
+    },
+    {
+      "name": "usage.json",
+      "relative_source": "clusters/MK05/generation/usage.json",
+      "bytes": 350,
+      "sha256": "c2523cedcff82972d51b84cd193e0f11dd8670a52139f6d3e9132dc0c2dc9c6a"
+    },
+    {
+      "name": "final.cpython-310.pyc",
+      "relative_source": "clusters/MK05/generation/code/mk05_confirmed_rebound_taker_v1/__pycache__/final.cpython-310.pyc",
+      "bytes": 9902,
+      "sha256": "6fc4b83bc126d76245072a9ad2a73728390e05c37456f31ff1cffb960dd1fa18"
+    },
+    {
+      "name": "iteration-01.cpython-310.pyc",
+      "relative_source": "clusters/MK05/generation/code/mk05_confirmed_rebound_taker_v1/__pycache__/iteration-01.cpython-310.pyc",
+      "bytes": 9949,
+      "sha256": "ce56d5e650410b7e31da73bac6963a35f04440ab09547f81d7cbe9231466e186"
+    },
+    {
+      "name": "catalog_slice.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_confirmed_rebound_taker_v1/catalog_slice.json",
+      "bytes": 31026,
+      "sha256": "0bd06c7d5bd57ec4fa56d80064d31c6ab8aba28fc4f5ac2374b562c8f781613d"
+    },
+    {
+      "name": "final.py",
+      "relative_source": "clusters/MK05/generation/code/mk05_confirmed_rebound_taker_v1/final.py",
+      "bytes": 14507,
+      "sha256": "e9e5b4558029e3ee4e9977bc4508a4913c834144c24ceff787ff55e579131304"
+    },
+    {
+      "name": "hypothesis.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_confirmed_rebound_taker_v1/hypothesis.json",
+      "bytes": 4728,
+      "sha256": "4339a33ae7c9fd15b9ee71a5b710e13818c35a48a0002c86d40756c49e845fe3"
+    },
+    {
+      "name": "iteration-01.feedback.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_confirmed_rebound_taker_v1/iteration-01.feedback.json",
+      "bytes": 710,
+      "sha256": "425048b12cc08e357449c064a89c89c6e909c30bc59490d483029c933782bc02"
+    },
+    {
+      "name": "iteration-01.prompt.txt",
+      "relative_source": "clusters/MK05/generation/code/mk05_confirmed_rebound_taker_v1/iteration-01.prompt.txt",
+      "bytes": 35894,
+      "sha256": "e9155c836801ca0e74ceabf45b42a55f3c02b8fab0d13f3e0b7b8eb40235b037"
+    },
+    {
+      "name": "iteration-01.py",
+      "relative_source": "clusters/MK05/generation/code/mk05_confirmed_rebound_taker_v1/iteration-01.py",
+      "bytes": 14507,
+      "sha256": "e9e5b4558029e3ee4e9977bc4508a4913c834144c24ceff787ff55e579131304"
+    },
+    {
+      "name": "iteration-01.raw.txt",
+      "relative_source": "clusters/MK05/generation/code/mk05_confirmed_rebound_taker_v1/iteration-01.raw.txt",
+      "bytes": 14507,
+      "sha256": "e9e5b4558029e3ee4e9977bc4508a4913c834144c24ceff787ff55e579131304"
+    },
+    {
+      "name": "manifest.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_confirmed_rebound_taker_v1/manifest.json",
+      "bytes": 837,
+      "sha256": "dc44233383927e6f356f0519a151fe56c4412306e2a34a6249e3090efd3fd4de"
+    },
+    {
+      "name": "final.cpython-310.pyc",
+      "relative_source": "clusters/MK05/generation/code/mk05_fee_feasible_replenishment_capture_v1/__pycache__/final.cpython-310.pyc",
+      "bytes": 8210,
+      "sha256": "f29f00697677f830d88e6ef7ebbe293e485c97d65c4f352afb25b77de5b37a51"
+    },
+    {
+      "name": "iteration-01.cpython-310.pyc",
+      "relative_source": "clusters/MK05/generation/code/mk05_fee_feasible_replenishment_capture_v1/__pycache__/iteration-01.cpython-310.pyc",
+      "bytes": 8257,
+      "sha256": "05939e8dc438d2a4e0f66dd67a7b4d548a7c50faca6922c61d2ceb31d68f80cc"
+    },
+    {
+      "name": "catalog_slice.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_fee_feasible_replenishment_capture_v1/catalog_slice.json",
+      "bytes": 22756,
+      "sha256": "1b735ce1efa66754eda24ab7de27c1cfd2a491884077a095bba41fe59b05ade9"
+    },
+    {
+      "name": "final.py",
+      "relative_source": "clusters/MK05/generation/code/mk05_fee_feasible_replenishment_capture_v1/final.py",
+      "bytes": 13129,
+      "sha256": "f2477b6805e45edf04f2de61d998c07511b96bc9540f344fe695d66fb174e417"
+    },
+    {
+      "name": "hypothesis.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_fee_feasible_replenishment_capture_v1/hypothesis.json",
+      "bytes": 4229,
+      "sha256": "0d2cf307e7731eef6ba6d208ed36592c97d90a4fd8b718367e48a14e0c703094"
+    },
+    {
+      "name": "iteration-01.feedback.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_fee_feasible_replenishment_capture_v1/iteration-01.feedback.json",
+      "bytes": 598,
+      "sha256": "f653d0d0759bb3f009928854d4296f8be775576404f74485f631039f7d18ca9e"
+    },
+    {
+      "name": "iteration-01.prompt.txt",
+      "relative_source": "clusters/MK05/generation/code/mk05_fee_feasible_replenishment_capture_v1/iteration-01.prompt.txt",
+      "bytes": 27125,
+      "sha256": "977bd60c3d94fe15b084465633df720b30b06b392454c9ed81decf6176da4a3d"
+    },
+    {
+      "name": "iteration-01.py",
+      "relative_source": "clusters/MK05/generation/code/mk05_fee_feasible_replenishment_capture_v1/iteration-01.py",
+      "bytes": 13129,
+      "sha256": "f2477b6805e45edf04f2de61d998c07511b96bc9540f344fe695d66fb174e417"
+    },
+    {
+      "name": "iteration-01.raw.txt",
+      "relative_source": "clusters/MK05/generation/code/mk05_fee_feasible_replenishment_capture_v1/iteration-01.raw.txt",
+      "bytes": 13129,
+      "sha256": "f2477b6805e45edf04f2de61d998c07511b96bc9540f344fe695d66fb174e417"
+    },
+    {
+      "name": "manifest.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_fee_feasible_replenishment_capture_v1/manifest.json",
+      "bytes": 848,
+      "sha256": "87e923ebd2eebd3286afbceb661b004fefd5497826ae3ac4c35461bd7ea6d528"
+    },
+    {
+      "name": "final.cpython-310.pyc",
+      "relative_source": "clusters/MK05/generation/code/mk05_sell_shock_passive_absorption_v1/__pycache__/final.cpython-310.pyc",
+      "bytes": 9651,
+      "sha256": "0790fbb3889f8e09b2478ce509552c6aca35153dc79ff35a732924528196ee4a"
+    },
+    {
+      "name": "iteration-01.cpython-310.pyc",
+      "relative_source": "clusters/MK05/generation/code/mk05_sell_shock_passive_absorption_v1/__pycache__/iteration-01.cpython-310.pyc",
+      "bytes": 9698,
+      "sha256": "4c1939afd6aea4d530e8c7b4449df392f0f6b1b596b9fe3450ad06beb11f357e"
+    },
+    {
+      "name": "catalog_slice.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_sell_shock_passive_absorption_v1/catalog_slice.json",
+      "bytes": 30454,
+      "sha256": "34f594dc2010d6bf98c1ba16b183313990692db41eccf973fe6745ba9106b0c5"
+    },
+    {
+      "name": "final.py",
+      "relative_source": "clusters/MK05/generation/code/mk05_sell_shock_passive_absorption_v1/final.py",
+      "bytes": 16654,
+      "sha256": "c6a82b7c3778ec11d788712737162aa9f7eb019bb689dd27ef2b7f61a5441679"
+    },
+    {
+      "name": "hypothesis.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_sell_shock_passive_absorption_v1/hypothesis.json",
+      "bytes": 4572,
+      "sha256": "04f3a1642f1515c1e7c32914b5b879f0b574de1d0653637f8e99b7f0ab77bd06"
+    },
+    {
+      "name": "iteration-01.feedback.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_sell_shock_passive_absorption_v1/iteration-01.feedback.json",
+      "bytes": 665,
+      "sha256": "4fb050016b183552e5bd57dd5e0354b7540d5b6a7e019ace7a162d8a8c08efc0"
+    },
+    {
+      "name": "iteration-01.prompt.txt",
+      "relative_source": "clusters/MK05/generation/code/mk05_sell_shock_passive_absorption_v1/iteration-01.prompt.txt",
+      "bytes": 35166,
+      "sha256": "33e9979eece795566def845bc71e0af5ab296ec235805fe381b30198645a1400"
+    },
+    {
+      "name": "iteration-01.py",
+      "relative_source": "clusters/MK05/generation/code/mk05_sell_shock_passive_absorption_v1/iteration-01.py",
+      "bytes": 16654,
+      "sha256": "c6a82b7c3778ec11d788712737162aa9f7eb019bb689dd27ef2b7f61a5441679"
+    },
+    {
+      "name": "iteration-01.raw.txt",
+      "relative_source": "clusters/MK05/generation/code/mk05_sell_shock_passive_absorption_v1/iteration-01.raw.txt",
+      "bytes": 16654,
+      "sha256": "c6a82b7c3778ec11d788712737162aa9f7eb019bb689dd27ef2b7f61a5441679"
+    },
+    {
+      "name": "manifest.json",
+      "relative_source": "clusters/MK05/generation/code/mk05_sell_shock_passive_absorption_v1/manifest.json",
+      "bytes": 843,
+      "sha256": "aec4bd751bf79779eed215e7629097c58593585f3151dbaef98d7b9b572d1202"
+    },
+    {
+      "name": "summary.json",
+      "relative_source": "clusters/MK05/generation/code/summary.json",
+      "bytes": 3063,
+      "sha256": "f283d8aa282d53b76cc808d0c41ce861f1605b0c8f51866e07d2a058641aef3c"
+    }
+  ],
+  "limitations": [
+    "profit regions use future outcomes and are discovery labels",
+    "the pooled profile is balanced by a per-symbol cap but is not an OOS test",
+    "symbols with NO_PROFILE or FAILED status remain in the ledger and do not contribute rows",
+    "generated StrategySpecs were schema and feature-name audited but not backtested",
+    "generated Python sources passed only static, synthetic, and prefix-invariance checks; they are not performance evidence",
+    "one Agent response per cluster is stochastic; freeze the stored JSON before evaluation"
+  ]
+}

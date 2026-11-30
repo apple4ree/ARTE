@@ -1,0 +1,66 @@
+{
+  "schema": "canonical_portfolio.v1",
+  "state": "COMPLETE",
+  "contract_id": "KS002__D2__V7e1ffea4ae5d",
+  "dates": [
+    "20260817",
+    "20260818"
+  ],
+  "initial_cash_krw": 1000000.0,
+  "notional_krw": 100000.0,
+  "equity_fraction": null,
+  "ending_equity_krw": 997360.7103240022,
+  "ending_cash_krw": 997360.7103240022,
+  "net_pnl_krw": -2639.289675997803,
+  "total_return": -0.0026392896759978024,
+  "max_drawdown": 0.0033689145984164837,
+  "sharpe": -89.99181081409311,
+  "sharpe_observations": 2,
+  "sharpe_unavailable_reason": null,
+  "fills": 336,
+  "entry_filled_orders": 336,
+  "partial_entries": 290,
+  "skipped_insufficient_cash": 0,
+  "skipped_below_one_share": 0,
+  "open_positions": {},
+  "max_concurrent_positions": 2,
+  "max_reserved_krw": 199898.237825,
+  "mean_net_pnl_krw": -7.855028797618388,
+  "median_net_pnl_krw": -9.02915,
+  "win_rate": 0.36904761904761907,
+  "daily_returns": [
+    {
+      "date": "20260817",
+      "equity_krw": 998844.2075270003,
+      "return": -0.0011557924729996838
+    },
+    {
+      "date": "20260818",
+      "equity_krw": 997360.7103240022,
+      "return": -0.0014852138019312289
+    }
+  ],
+  "accounting_identity_ok": true,
+  "objective": {
+    "metric": "net_pnl_krw",
+    "direction": "maximize",
+    "value": -2639.289675997803
+  },
+  "assumptions": {
+    "fractional_shares": false,
+    "quantity_rounding": "floor",
+    "cost_timing": "round_trip_at_entry_fill",
+    "valuation": "BID1",
+    "annual_trading_days": 252,
+    "risk_free_rate": 0,
+    "same_time_order": "observed_quotes_then_sells_then_buys_then_expiry_then_symbol_code_entries",
+    "market_remainder": "retry_on_next_quote_and_mark_open_if_unliquidated",
+    "queue_unexplained_fill_fraction": 1.0,
+    "market_impact": "historical_snapshots_unchanged"
+  },
+  "artifacts": {
+    "orders": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/us/02_discovery/units/KS002__D2/batches/0008_0011/portfolio/250709ebb564df92/orders.parquet",
+    "equity": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/us/02_discovery/units/KS002__D2/batches/0008_0011/portfolio/250709ebb564df92/equity.parquet",
+    "ledger": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/us/02_discovery/units/KS002__D2/batches/0008_0011/portfolio/250709ebb564df92/ledger.parquet"
+  }
+}

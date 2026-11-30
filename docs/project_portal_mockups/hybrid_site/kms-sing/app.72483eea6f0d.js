@@ -1,0 +1,41 @@
+'use strict';
+const topics=window.KMS_TOPICS;
+const maps={...window.KMS_ARCHITECTURE,...window.KMS_STAGE4};
+// A diagram can refer to the shared change-management topic under its original source id.
+topics['material-change']={...topics.classify,title:'핵심 근거 변경과 단순 수정',detail:topics.classify.detail};
+let mode='overall',selected='step1',view='summary',zoom=1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function graphSVG(g){let out=`<svg viewBox="0 0 ${g.width} ${g.height}" role="group" aria-label="${esc(g.title)}"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#73948f"/></marker></defs>`;
+ if(g.frame){const f=g.frame;out+=`<rect class="harness-frame" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="12"/><text class="harness-label" x="${f.x+14}" y="${f.y+18}">${esc(f.label)}</text>`;}
+ if(g.boundary)out+=`<line class="boundary-line" x1="20" y1="${g.boundary}" x2="${g.width-20}" y2="${g.boundary}"/>`;
+ for(const [x,y,t]of g.labels||[])out+=`<text class="lane-label" x="${x}" y="${y}">${esc(t)}</text>`;
+ for(const [d,label,x,y,back]of g.edges){out+=`<path class="edge ${back?'return':''}" d="${d}" marker-end="url(#arrow)"/>`;if(label)out+=`<text class="edge-label" x="${x}" y="${y}">${esc(label)}</text>`;}
+ for(const n of g.nodes){out+=`<a href="#${mode}/${n.id}" data-topic="${n.id}" class="graph-node ${n.kind} ${n.id===selected?'selected':''}" aria-label="${esc([n.title,...(n.lines||[n.sub])].join(' — '))}" ${n.id===selected?'aria-current="true"':''}><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10"/>`;
+ if(n.lines){out+=`<text class="node-title" x="${n.x+n.w/2}" y="${n.y+27}">${esc(n.title)}</text>`;n.lines.forEach((line,i)=>{out+=`<text class="card-line" x="${n.x+14}" y="${n.y+53+i*24}">${esc(line)}</text>`;});}
+ else{out+=`${n.tag?`<text class="node-tag" x="${n.x+n.w/2}" y="${n.y+17}">${esc(n.tag)}</text>`:''}<text class="node-title" x="${n.x+n.w/2}" y="${n.y+(n.tag?41:32)}">${esc(n.title)}</text><text class="node-sub" x="${n.x+n.w/2}" y="${n.y+(n.tag?64:59)}">${esc(n.sub)}</text>`;}
+ out+='</a>';}
+
+ return out+'</svg>';}
+function renderGraph(){const g=maps[mode];document.querySelector('.workspace').classList.toggle('stage4-mode',mode!=='overall');$('stage4-tabs').hidden=mode==='overall';document.querySelectorAll('[data-main]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.main==='overall'?mode==='overall':mode!=='overall')));$('map-title').textContent=g.title;$('map-caption').textContent=g.caption;$('map-canvas').innerHTML=graphSVG(g);document.querySelectorAll('[data-map]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.map===mode)));applyZoom();}
+function list(items){return '<ul>'+items.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>';}
+function executionSummary(x){return '<section class="execution-summary"><p class="execution-note">이 단계의 실행 구조 · 기술 배치는 초안</p>'+[['Agent / AI 역할',x.role],['사용 기술',x.tech],['Harness 통제',x.harness],['담당자 개입',x.human]].map(([label,text])=>'<div><h3>'+label+'</h3><p>'+esc(text)+'</p></div>').join('')+(selected==='summary'?'<a class="drill-link" href="#loop/a-select">4단계 조사 흐름 펼치기 →</a>':'')+'</section>';}
+function renderDetail(){const t=topics[selected]||topics.summary;$('topic-owner').textContent=t.owner;$('topic-status').textContent=t.status;$('topic-title').textContent=t.title;$('topic-lead').textContent=t.lead;
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+ if(view==='summary'){$('detail-content').innerHTML=`${t.execution?executionSummary(t.execution):''}${t.agreed.length?`<section class="summary-block"><h3>합의된 방향</h3>${list(t.agreed)}</section>`:''}${t.draft.length?`<section class="summary-block draft"><h3>세부 설계 초안 · 검토 필요</h3>${list(t.draft)}</section>`:''}<div class="output-card"><strong>다음 단계로 전달할 결과</strong>${esc(t.output)}</div><p class="context-note">왼쪽 색상은 담당 역할과 단계의 경계입니다. 합의 여부는 이 패널에서 별도로 표시합니다. 상세 기록은 ‘세부 설계’에서 확인할 수 있습니다.</p>`;}
+ else{$('detail-content').innerHTML='<div class="source-content">'+(view==='decisions'?topics.agreements.detail:t.detail)+'</div>';$('detail-content').querySelectorAll('details.step,details.reference').forEach(d=>d.open=true);}
+ $('detail-scroll').scrollTop=0;}
+function applyZoom(){const g=maps[mode],vp=$('map-viewport');vp.classList.toggle('zoomed',zoom>1);if(zoom>1){const factor=Math.min((vp.clientWidth-24)/g.width,(vp.clientHeight-24)/g.height)*zoom;vp.style.setProperty('--zoom-w',Math.max(vp.clientWidth-24,g.width*factor)+'px');vp.style.setProperty('--zoom-h',Math.max(vp.clientHeight-24,g.height*factor)+'px');}else{vp.scrollTop=0;vp.scrollLeft=0;}}
+const legacy={'step4-flow':'summary','design-summary':'summary','discussion':'agreements','agreement-record':'agreements','overview':'summary','research-period':'period','sibling-triggers':'scope','identification-budget':'budget','resume-brief':'resume','human-feedback':'human','phone-evidence':'human','resolution-criteria':'written','resolution-approval':'resolve','classification-handoff':'classify','followup-rules':'step5','research-rules':'scope','step4':'summary'};
+function readHash(){const parts=decodeURIComponent(location.hash.slice(1)).split('/');if(parts[0]==='loop')parts[0]='research';if(!parts[0]){mode='overall';selected='step1';renderGraph();renderDetail();return;}if(['placement','harness'].includes(parts[0])){const stage=({'a-policy':'step1','a-ingest':'step2','a-downstream':'step5'})[parts[1]]||'summary';mode='overall';selected=stage;renderGraph();renderDetail();return;}if(maps[parts[0]]){mode=parts[0];selected=topics[parts[1]]?parts[1]:'summary';}else{selected=legacy[parts[0]]||(topics[parts[0]]?parts[0]:'summary');mode=parts[0]==='overview'?'overall':'research';}renderGraph();renderDetail();}
+function navigate(newMode,key){view='summary';zoom=1;const hash='#'+newMode+'/'+key;if(location.hash===hash){mode=newMode;selected=key;renderGraph();renderDetail();}else location.hash=hash;}
+document.querySelectorAll('[data-main]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.main,b.dataset.main==='overall'?'step1':'summary')));
+document.querySelectorAll('[data-map]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.map,({overall:'step1',human:'period',handoff:'s4-output',placement:'a-agent',loop:'a-select',harness:'a-gate'})[b.dataset.map]||'summary')));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;renderDetail();}));
+$('map-canvas').addEventListener('click',e=>{const a=e.target.closest('[data-topic]');if(!a)return;e.preventDefault();navigate(mode,a.dataset.topic);if(innerWidth<=1100)$('topic-title').focus({preventScroll:false});});
+$('detail-content').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const href=a.getAttribute('href');if(href?.startsWith('#')){const id=href.slice(1);if(id.includes('/')){const [target,key]=id.split('/');if(maps[target]&&topics[key]){e.preventDefault();navigate(target,key);}return;}const key=legacy[id]||(topics[id]?id:null);if(key){e.preventDefault();navigate(mode,key);}}});
+$('show-agreements').addEventListener('click',()=>{view='decisions';renderDetail();});
+$('zoom-in').addEventListener('click',()=>{zoom=Math.min(4,zoom+.5);applyZoom();});$('zoom-out').addEventListener('click',()=>{zoom=Math.max(1,zoom-.5);applyZoom();});$('zoom-fit').addEventListener('click',()=>{zoom=1;applyZoom();});
+$('expand-map').addEventListener('click',()=>{const expanded=document.querySelector('.workspace').classList.toggle('map-expanded');$('expand-map').setAttribute('aria-pressed',String(expanded));$('expand-map').textContent=expanded?'좌우 설계 함께 보기 ↙':'도식 넓게 보기 ↗';zoom=1;applyZoom();});
+$('copy-link').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);$('notice').textContent='현재 설계 링크를 복사했습니다.';}catch{$('notice').textContent='주소창의 링크를 복사해 주세요.';}});
+window.addEventListener('hashchange',readHash);window.addEventListener('resize',applyZoom);readHash();$('version-label').textContent='2026.10.21 · '+window.KMS_VERSION;

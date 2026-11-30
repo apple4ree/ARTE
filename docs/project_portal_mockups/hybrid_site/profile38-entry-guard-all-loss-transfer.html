@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · 전체 손실 guard 전이성 검증</title>
+  <link rel="stylesheet" href="profile38-entry-guard-transfer.css?v=20260729-v1">
+</head>
+<body data-report-url="profile38-entry-guard-all-loss-transfer.json?v=20260729-v1">
+<main class="report">
+  <div class="toplinks">
+    <a href="index.html">KRX Portal 홈</a>
+    <a href="profile38-entry-guard-transfer.html">최고 BID 음수 손실 실험</a>
+    <a href="profile38-entry-guard-research-journey.html">연구 흐름 전체</a>
+    <a href="profile38-two-cluster-positive-algorithms.html#algorithms">전체 알고리즘</a>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="eyebrow">All-loss transfer test · 4 locked algorithms</span>
+      <h1>전체 손실로 고른 guard는<br><em>다음 기간에도 통했나</em></h1>
+      <p>직전 실험에서 손실군 정의만 바꿨습니다. 최고 BID 음수 손실과 나머지 손실을 나누지 않고 모든 실현 손실을 수익 거래와 비교했습니다. 패키지, 실행, 비용, q sweep, 표본 유지조건과 forward 날짜는 그대로입니다.</p>
+    </div>
+    <div id="heroMetrics" class="hero-metrics"></div>
+  </header>
+
+  <aside class="headline-answer">
+    <strong>먼저 답</strong>
+    <p id="headlineAnswer"></p>
+  </aside>
+
+  <nav class="section-nav">
+    <a href="#contract">01 실험 계약</a>
+    <a href="#reset">02 baseline</a>
+    <a href="#features">03 feature</a>
+    <a href="#sweeps">04 q sweep</a>
+    <a href="#forward">05 forward</a>
+    <a href="#method">06 방법 정리</a>
+  </nav>
+
+  <section class="section" id="contract">
+    <div class="section-heading">
+      <span>01 · One changed condition</span>
+      <h2>손실군 정의 하나만 변경</h2>
+    </div>
+    <div id="contractGrid" class="contract-grid"></div>
+  </section>
+
+  <section class="section dark" id="reset">
+    <div class="section-heading">
+      <span>02 · Same current-execution baseline</span>
+      <h2>비교 기준은 직전 실험과 동일</h2>
+      <p>현재 maker-entry/maker-exit 실행으로 계산한 OOS-1~3 baseline을 그대로 사용합니다.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>패키지</th><th>출처 분류</th><th>기존 OOS-1</th><th>현재 OOS-1~3</th><th>시도 / 체결</th><th>양수 날짜</th></tr></thead>
+      <tbody id="resetRows"></tbody>
+    </table></div>
+    <aside id="screeningNote" class="screening-note"></aside>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-heading">
+      <span>03 · All realized loss versus profit</span>
+      <h2>전체 손실과 수익을 구분하는 feature</h2>
+      <p>모든 실현 손실과 수익 거래의 진입 신호 시점 종목 내 백분위를 비교했습니다. 기존 entry rule을 제외하고 OOS-1·2·3에서 같은 방향인 feature 하나만 선택했습니다.</p>
+    </div>
+    <div id="featureCards" class="feature-grid"></div>
+  </section>
+
+  <section class="section tint" id="sweeps">
+    <div class="section-heading">
+      <span>04 · Same symmetric tail-removal sweep</span>
+      <h2>하위·상위 10%부터 50%까지</h2>
+      <p>낮은 값이 손실 쪽이면 <code>&gt;</code>, 높은 값이 손실 쪽이면 <code>&lt;</code> guard를 붙였습니다. 다음 5일은 선택에 사용하지 않았습니다.</p>
+    </div>
+    <div id="sweepCards" class="sweep-grid"></div>
+  </section>
+
+  <section class="section" id="forward">
+    <div class="section-heading">
+      <span>05 · Locked five-day forward comparison</span>
+      <h2>다음 실데이터에서 baseline과 직접 비교</h2>
+      <p>2026-04-20~24의 동일 날짜·종목 범위·비용·실행에서 guard 유무만 다릅니다.</p>
+    </div>
+    <div class="table-wrap"><table class="forward-table">
+      <thead><tr><th>패키지</th><th>판정</th><th>baseline net</th><th>guard net</th><th>net 차이</th><th>시도당 차이</th><th>양수 날짜</th><th>PF</th></tr></thead>
+      <tbody id="forwardRows"></tbody>
+    </table></div>
+    <div id="forwardCards" class="forward-grid"></div>
+  </section>
+
+  <section class="section method-section" id="method">
+    <div class="section-heading">
+      <span>06 · All-loss improvement protocol</span>
+      <h2>한 조건만 바꾼 결과와 적용 경계</h2>
+    </div>
+    <div id="methodSteps" class="method-steps"></div>
+    <div class="method-conclusion">
+      <article><span>확인되지 않은 것</span><p id="methodNo"></p></article>
+      <article><span>수행한 절차</span><p id="methodYes"></p></article>
+      <article><span>관측된 결과</span><p id="methodBoundary"></p></article>
+    </div>
+  </section>
+
+  <section class="section" id="reproduce">
+    <div class="section-heading">
+      <span>07 · Reproduction ledger</span>
+      <h2>실행 코드와 패키지별 근거</h2>
+    </div>
+    <div class="repro-grid">
+      <article><b>실행 스크립트</b><div id="scriptList" class="path-list"></div></article>
+      <article><b>패키지별 산출물</b><div id="artifactList" class="path-list"></div></article>
+    </div>
+  </section>
+
+  <footer>
+    <a href="profile38-entry-guard-transfer.html">최고 BID 음수 손실 실험</a>
+    <a href="index.html">KRX Portal 홈</a>
+  </footer>
+</main>
+<script src="profile38-entry-guard-transfer.js?v=20260729-v2"></script>
+</body>
+</html>

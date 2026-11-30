@@ -1,0 +1,4656 @@
+{
+  "meta": {
+    "run_id": "allstocks_2x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat100_ind_20261023T163600Z",
+    "record_date": "2026-10-23",
+    "source_checked_at": "2026-10-31T05:25:10.744866+00:00",
+    "scope": "One saved parent and its first refinement proposal; historical record, not a profitability claim.",
+    "source_files": [
+      {
+        "path": "framework/__main__.py",
+        "sha256": "43370aaa7f78387a643e3787d190745704077c568b2fe1886bd43a45f3d709c4"
+      },
+      {
+        "path": "framework/workflows/free_research.py",
+        "sha256": "22407df45f769229edc5e620bf72ce0372c57327911ecc31f29f04844c99b7c3"
+      },
+      {
+        "path": "framework/agents/refinement.py",
+        "sha256": "f2b23ec5460ece4726491c0e2751a8dd2c9185fe32ee9b58b91c7799428e9f98"
+      },
+      {
+        "path": "framework/memory.py",
+        "sha256": "260a0f3ef1266e22fa1ecc8f79ecb79fc648aeb610ccefcf7020ef3d175573d9"
+      },
+      {
+        "path": "framework/agents/strategy.py",
+        "sha256": "7a19293c27daeba5f46bc441e8a7568a89ae8e5bd8c27f3241fe71450402c4ca"
+      },
+      {
+        "path": "framework/diagnose.py",
+        "sha256": "308218a7e5ac0704a13302b0a42834d10047eea8e2bdfa364cc172a67942b015"
+      },
+      {
+        "path": "framework/exits.py",
+        "sha256": "7dec6cb8dbe3814d107aa96fad4120993308495e98f729324363bb22228d07f3"
+      },
+      {
+        "path": "framework/catalog/__init__.py",
+        "sha256": "db0381805bbe29dd1ef6a1fdd5fd9cb157a1696b8ee6abcea77ab189a7a0fb91"
+      },
+      {
+        "path": "framework/catalog/audit.py",
+        "sha256": "6d821697044acd1be110a48979d5ec23301b3ce9081ce0010a35a75609eef32f"
+      },
+      {
+        "path": "framework/catalog/book.py",
+        "sha256": "e149405a5a15e0c3fadc30841bd3af72b6751d5eed9f15e8d961623d2671a8bf"
+      },
+      {
+        "path": "framework/catalog/data.py",
+        "sha256": "094ae739e7b869ed9683ba7661b67ae07f46a8cd8e2268fc07fe53b716b79bd4"
+      },
+      {
+        "path": "framework/catalog/families/__init__.py",
+        "sha256": "1aadcd8fb87e74356fd1440d6b1a82f3c75b90d3ca5372aaac7ddcdf238f0d75"
+      },
+      {
+        "path": "framework/catalog/families/day_context.py",
+        "sha256": "c113acf946958ae8104e017523f0bcf32f35f14c69fe830ec3aefe02c2d2f3db"
+      },
+      {
+        "path": "framework/catalog/families/depth.py",
+        "sha256": "409ffb60ba872392df84cd1a63804825fbd84455c9e8706421ededa670c0bddc"
+      },
+      {
+        "path": "framework/catalog/families/dynamics.py",
+        "sha256": "584f763a2469e8a17285f800bc8c14a184d540b87a079d9a8937e1db090e8284"
+      },
+      {
+        "path": "framework/catalog/families/flow.py",
+        "sha256": "2bf4d7825328869054f79c367622d4b4a9e5c15ad0c1f494ce6abe25cdf2084c"
+      },
+      {
+        "path": "framework/catalog/families/market_wide.py",
+        "sha256": "0b3093a42979f1a1207a8eb542e8892c2faaee24d3cef6574004ab30c473a009"
+      },
+      {
+        "path": "framework/catalog/families/price_spread.py",
+        "sha256": "1d028c4fd58267d39f66d4bd049d3edf3026e9524fa2b7958a5cf5c8260e79a0"
+      },
+      {
+        "path": "framework/catalog/features.py",
+        "sha256": "74bc42d6215a5660d8de79b1e485aa9578cace2c64a5cfe3b494081bcb3d9c1e"
+      },
+      {
+        "path": "framework/catalog/operators.py",
+        "sha256": "bcd81f9e12a22c6289ec3c0c4fce1212845a2c4947b4097f0ae589d40d040ea7"
+      },
+      {
+        "path": "framework/catalog/profile.py",
+        "sha256": "23b0ffded42e14b81a86341f89565be8b99e8b1fe8d8163b5b94619e5e7be6bf"
+      },
+      {
+        "path": "framework/catalog/vocabulary.py",
+        "sha256": "46ef484a5704e51315b82e6c66d20943900879fedc8745fe4386e175fb075b15"
+      }
+    ],
+    "artifacts": [
+      {
+        "path": "00_research_context.json",
+        "sha256": "20196c8420b1a59840414d7d8c27c98b62448f75071766af6dbfad717409898d"
+      },
+      {
+        "path": "01_knowledge_strategies.json",
+        "sha256": "40aab47a6244dbdc01ad62ee36eca1eeaffe9cd69fd9e0843afb5b2e9ef281c7"
+      },
+      {
+        "path": "02_discovery/discovery_artifact.json",
+        "sha256": "30fb04229641935656dd1863f9f7b18abb8dbd7ac71c02def50aba7d0667b906"
+      },
+      {
+        "path": "04_frozen_strategies.json",
+        "sha256": "6774af4bee94888790429ea58420418f0c3f769ad345cc71a5162994a75eba8b"
+      },
+      {
+        "path": "03_refinement/rounds/01/FILLED_ONLY/KS001__L1/agent_result.json",
+        "sha256": "119ccca6c58a13d229feff2d54f1cc6f7a5a52455c3fb0dea5002b077232dc5f"
+      },
+      {
+        "path": "03_refinement/rounds/01/FILLED_ONLY/KS001__L1/candidates/KS001__L1__R01__FO01/optimization.json",
+        "sha256": "350ce52b52d5ba96ae7fe29b4024cd4f754d2b2d6ff9f6031f45fbc3b05ac5b8"
+      },
+      {
+        "path": "02_discovery/exit_search/KS001__L1/batches/001/portfolio/d318be9ce0908b52/ledger.parquet",
+        "sha256": "87408e59681829c64b55ca85490cf766a77897e85cb76a0aef68e1cf79bb80b1"
+      }
+    ]
+  },
+  "record": {
+    "dates": {
+      "discovery": [
+        "20260417",
+        "20260420"
+      ],
+      "validation": [
+        "20260421",
+        "20260422"
+      ],
+      "final": [
+        "20260423",
+        "20260424"
+      ]
+    },
+    "agent": {
+      "model": "gpt-5.6-luna",
+      "effort": "medium",
+      "timeout_seconds": 900
+    },
+    "generation_source": "AGENT_OWN_KNOWLEDGE",
+    "hypotheses": 2,
+    "initial_candidates": 6,
+    "frozen_count": 42,
+    "refined_count": 36,
+    "parent_trials": 24,
+    "child_trials": 18,
+    "exit_search": {
+      "enabled": true,
+      "catalog_schema": "framework_exit_catalog.v3",
+      "cells": 217,
+      "dates": "DISCOVERY",
+      "objective": "DISCOVERY_NET_PNL_KRW",
+      "children": "INHERIT_PARENT_EXIT"
+    },
+    "validation_used_during_refinement": true,
+    "frozen_before_final": true,
+    "stage_states": {
+      "05_validation": {
+        "BACKTEST_COMPLETE": 42
+      },
+      "06_final": {
+        "BACKTEST_COMPLETE": 42
+      }
+    },
+    "counts": {
+      "scorable": 9178,
+      "orders": 7995,
+      "rejected_orders": 1183,
+      "fills": 863,
+      "partial_entries": 349
+    }
+  },
+  "catalog": {
+    "schema": "framework_catalog.v3",
+    "observation_profile_id": "universe250_20260326.v1",
+    "families": [
+      {
+        "family": "price_spread",
+        "observes": "가격·스프레드 — 어디서 사고팔 수 있고 그 비용이 얼마인가. 호가 가격, 마이크로프라이스, 스프레드, 실제 체결이 치른 유효 스프레드, 호가 한 칸 크기",
+        "scope": [
+          "symbol"
+        ],
+        "features": [
+          "ask_1",
+          "bid_1",
+          "effective_spread_20tr_bps",
+          "microprice_dev_bps",
+          "mid_price",
+          "spread_bps",
+          "spread_ticks",
+          "spread_ticks_session_mean",
+          "spread_to_round_trip_cost_ratio",
+          "tick_size_bps",
+          "vamp_10",
+          "vamp_5",
+          "vamp_bbo"
+        ]
+      },
+      {
+        "family": "depth",
+        "observes": "깊이·불균형 — 1~10호가에 쌓인 잔량이 어느 쪽에 얼마나, 어떤 모양으로 있는가",
+        "scope": [
+          "symbol"
+        ],
+        "features": [
+          "ask_depth_concentration",
+          "ask_depth_total_10",
+          "ask_depth_total_5",
+          "bid_depth_concentration",
+          "bid_depth_total_10",
+          "bid_depth_total_5",
+          "bid_queue_depth_at_l1",
+          "book_imbalance",
+          "book_imbalance_velocity",
+          "book_slope_ask",
+          "book_slope_bid",
+          "deep_depth_imbalance_6_10",
+          "queue_imbalance_best"
+        ]
+      },
+      {
+        "family": "flow",
+        "observes": "주문흐름 — 누가 어느 쪽으로 주문을 내고 체결시키는가. OFI, 체결 방향, 최우선 호가의 신규·취소, 체결 크기, 독성(VPIN), 가격 충격, 마지막 사건 뒤 지난 시간, 체결강도",
+        "scope": [
+          "symbol"
+        ],
+        "features": [
+          "ask_best_price_drop_count_50t",
+          "ask_l1_cancel_share_50t",
+          "ask_l1_net_add_50t",
+          "bid_best_price_drop_count_50t",
+          "bid_l1_cancel_share_50t",
+          "bid_l1_net_add_50t",
+          "large_trade_imbalance_100tr",
+          "ofi_cks_1",
+          "ofi_depth_10",
+          "ofi_depth_5",
+          "price_impact_bps_per_100m_100t",
+          "seconds_since_last_trade",
+          "seconds_since_mid_change",
+          "signed_aggr_flow_100",
+          "signed_aggr_flow_20",
+          "trade_event_indicator",
+          "trade_rate_session",
+          "trade_size_vs_median_20tr",
+          "transaction_power_session",
+          "vol_flow",
+          "vpin_50b"
+        ]
+      },
+      {
+        "family": "dynamics",
+        "observes": "가격 움직임·지표 — 최근 가격이 어떻게 움직였나. 수익률, 이동평균·EMA 차이, VWAP 차이, 장중 위치, 실현 변동성",
+        "scope": [
+          "symbol"
+        ],
+        "features": [
+          "microprice_velocity",
+          "mid_ema_gap_60s_600s_bps",
+          "mid_high_gap_900s_bps",
+          "mid_ma_gap_300s_bps",
+          "mid_range_session_bps",
+          "mid_return_100t_bps",
+          "mid_return_20t_bps",
+          "mid_return_20t_ticks",
+          "mid_return_5t_bps",
+          "mid_return_5t_ticks",
+          "realized_vol_300s_bps",
+          "session_range_position",
+          "up_move_share_300s",
+          "vwap_gap_session_bps"
+        ]
+      },
+      {
+        "family": "day_context",
+        "observes": "하루 맥락 (한국장) — 오늘 장 안에서 지금이 어떤 자리인가. 시각, 전일 대비 등락률, 갭, 상·하한가와 정적 변동성완화장치까지 거리, 시가 단일가 비중, 호가 단위 경계",
+        "scope": [
+          "symbol"
+        ],
+        "features": [
+          "day_return_pct",
+          "limit_down_distance_pct",
+          "limit_up_distance_pct",
+          "minute_of_session",
+          "next_tick_band_distance_pct",
+          "open_gap_pct",
+          "opening_volume_share",
+          "return_since_open_pct",
+          "static_vi_down_distance_pct",
+          "static_vi_up_distance_pct"
+        ]
+      },
+      {
+        "family": "market_wide",
+        "observes": "시장 전체 — 이 종목 밖에서 무슨 일이 일어나나. 지수 ETF 수익률, 시장 폭, 시장 전체 주문흐름, 시장 대비 순위. 업종은 원본에 없다",
+        "scope": [
+          "market"
+        ],
+        "features": [
+          "market_signed_flow_60s",
+          "market_up_share_300s",
+          "own_index_return_300s_bps",
+          "own_index_return_60s_bps",
+          "return_rank_300s"
+        ]
+      }
+    ],
+    "features": [
+      {
+        "name": "ask_1",
+        "family": "price_spread",
+        "definition_id": "ask_1.v1",
+        "value_type": "numeric",
+        "dimension": "price",
+        "unit": "KRW",
+        "observable_description": "최우선 매도호가",
+        "economic_interpretation": "taker 매수 진입의 체결가",
+        "invalid_policy": "ASK1 이 유한하고 ASK1>BID1 인 틱만 원본에 들어온다 — NaN 없음",
+        "dependencies": [
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "not_comparable",
+        "tags": [
+          "order_book",
+          "price",
+          "price_level",
+          "execution"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "execution_only"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "진입 체결가/표시가"
+        },
+        "observed": {
+          "min": 183.0,
+          "max": 3075000.0,
+          "p1": 1483.0,
+          "p99": 1224000.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "bid_1",
+        "family": "price_spread",
+        "definition_id": "bid_1.v1",
+        "value_type": "numeric",
+        "dimension": "price",
+        "unit": "KRW",
+        "observable_description": "최우선 매수호가",
+        "economic_interpretation": "지정가 매수 진입의 게시가",
+        "invalid_policy": "BID1 이 유한하고 양수인 틱만 원본에 들어온다 — NaN 없음",
+        "dependencies": [
+          "bid_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "not_comparable",
+        "tags": [
+          "order_book",
+          "price",
+          "price_level",
+          "execution"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "execution_only"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "진입 게시가/표시가"
+        },
+        "observed": {
+          "min": 182.0,
+          "max": 3074000.0,
+          "p1": 1479.0,
+          "p99": 1222000.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "effective_spread_20tr_bps",
+        "family": "price_spread",
+        "definition_id": "effective_spread_20tr_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "최근 20건 체결의 2×|체결가 − 직전 중간가|/직전 중간가, bps 평균",
+        "economic_interpretation": "실제로 체결된 가격이 치른 비용. 호가 스프레드보다 크면 큰 주문이 여러 단을 먹고 있다",
+        "invalid_policy": "첫 체결 전, 직전 호가가 없는 체결은 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "trade_offsets",
+          "trade_prices"
+        ],
+        "time_basis": "event",
+        "lookback": 20,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "trade",
+          "liquidity",
+          "cost"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "bps 라 원값이 종목끼리 같은 뜻. 직전 100 tick q 도 쓸 수 있다"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 868.7615526802219,
+          "p1": 4.892633867869153,
+          "p99": 57.559873876633354,
+          "observations": 9897132,
+          "cases": 249
+        }
+      },
+      {
+        "name": "microprice_dev_bps",
+        "family": "price_spread",
+        "definition_id": "microprice_dev_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "잔량가중 중간가와 mid 의 차, mid 대비 bps",
+        "economic_interpretation": "다음 체결가가 어느 쪽으로 치우쳐 있는지의 대용치",
+        "invalid_policy": "mid <= 0 이면 NaN. L1 잔량 합이 0 이면 microprice 를 mid 로 둔다",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "microprice"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "derived_duplicate"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": "book_imbalance",
+          "note": "microprice_dev_bps / spread_bps = book_imbalance / 2라 별도 축으로 쓰지 않음"
+        },
+        "observed": {
+          "min": -164.95898368923287,
+          "max": 642.8862180040205,
+          "p1": -16.00510567857213,
+          "p99": 15.978964401294498,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "mid_price",
+        "family": "price_spread",
+        "definition_id": "mid_price.v1",
+        "value_type": "numeric",
+        "dimension": "price",
+        "unit": "KRW",
+        "observable_description": "(BID1+ASK1)/2",
+        "economic_interpretation": "체결 가능한 가격의 중심. 가격 수준 자체라 종목 간 비교는 뜻이 없다",
+        "invalid_policy": "BID1·ASK1 이 유한하고 양수인 틱만 원본에 들어온다 (`data.load` 가 거른다) — NaN 없음",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "not_comparable",
+        "tags": [
+          "order_book",
+          "price",
+          "price_level"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "execution_only"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "가격 수준은 execution 전용"
+        },
+        "observed": {
+          "min": 182.5,
+          "max": 3074500.0,
+          "p1": 1481.0,
+          "p99": 1223000.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "spread_bps",
+        "family": "price_spread",
+        "definition_id": "spread_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "(ASK1-BID1)/mid, bps",
+        "economic_interpretation": "taker 로 왕복할 때 즉시 지불하는 비용의 하한",
+        "invalid_policy": "mid <= 0 이면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "derived_input_only"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "절대 q/원값 조건 금지. spread_to_round_trip_cost_ratio의 입력값"
+        },
+        "observed": {
+          "min": 3.252561392096276,
+          "max": 1407.7025232403719,
+          "p1": 5.121638924455826,
+          "p99": 54.794520547945204,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "spread_ticks",
+        "family": "price_spread",
+        "definition_id": "spread_ticks.v1",
+        "value_type": "numeric",
+        "dimension": "count",
+        "unit": "ticks",
+        "observable_description": "(ASK1 − BID1) ÷ 호가 한 칸. 호가 한 칸은 인접 호가단 간격의 최솟값",
+        "economic_interpretation": "스프레드가 호가 몇 칸인가. bps 와 달리 가격대가 달라도 같은 칸 수는 같은 뜻이다",
+        "invalid_policy": "호가 한 칸을 못 재면(양쪽 다 빈 단) NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "liquidity",
+          "tick"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            1.0,
+            2.0,
+            3.0
+          ],
+          "duplicate_of": null,
+          "note": "호가 칸 수 절대값. 가격대가 달라도 같은 칸 수는 같은 뜻이다"
+        },
+        "observed": {
+          "min": 0.25,
+          "max": 106.0,
+          "p1": 1.0,
+          "p99": 6.0,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "spread_ticks_session_mean",
+        "family": "price_spread",
+        "definition_id": "spread_ticks_session_mean.v1",
+        "value_type": "numeric",
+        "dimension": "count",
+        "unit": "ticks",
+        "observable_description": "세션 시작부터 지금까지 spread_ticks 의 평균",
+        "economic_interpretation": "넓은 종목인가. 순간 스프레드(spread_ticks)와 달리 종목-일의 성격. bps 와 달리 가격대와 섞이지 않는다",
+        "invalid_policy": "spread_ticks 가 비유한 틱은 평균에서 뺀다. 유효 틱이 없으면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "clock",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "order_book"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "호가 칸 수 절대값. 세션 누적이라 rolling q 는 안 된다"
+        },
+        "observed": {
+          "min": 1.0,
+          "max": 22.333333333333332,
+          "p1": 1.002312736512,
+          "p99": 4.701478754222658,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "spread_to_round_trip_cost_ratio",
+        "family": "price_spread",
+        "definition_id": "spread_to_round_trip_cost_ratio.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "spread_bps / 왕복비용_bps",
+        "economic_interpretation": "현재 한 번의 호가 스프레드가 고정 왕복비용 대비 얼마나 큰지",
+        "invalid_policy": "mid <= 0 이면 NaN. 왕복비용은 config.FEE_BPS 의 고정값",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "liquidity",
+          "normalized"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "고정 왕복비용 대비 비율만 원값 조건으로 허용"
+        },
+        "observed": {
+          "min": 0.14141571269983808,
+          "max": 61.204457532190084,
+          "p1": 0.22267995323720982,
+          "p99": 2.3823704586063132,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "tick_size_bps",
+        "family": "price_spread",
+        "definition_id": "tick_size_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "호가 단위 ÷ mid, bps",
+        "economic_interpretation": "같은 bps 규칙이 몇 틱인지 정한다. 저가주는 한 틱이 수십 bps",
+        "invalid_policy": "인접 호가단 간격의 최솟값. 양쪽 다 빈 단이면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "price"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "bps 절대값. 가격대의 대리값"
+        },
+        "observed": {
+          "min": 3.252561392096276,
+          "max": 54.794520547945204,
+          "p1": 4.932182490752158,
+          "p99": 24.067388688327316,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "vamp_10",
+        "family": "price_spread",
+        "definition_id": "vamp_10.v1",
+        "value_type": "numeric",
+        "dimension": "price",
+        "unit": "KRW",
+        "observable_description": "1~10호가에서 BID가격×ASK잔량과 ASK가격×BID잔량의 합을 양측 잔량 합으로 나눈 값",
+        "economic_interpretation": "10단계 호가의 반대편 잔량 가중 가격",
+        "invalid_policy": "1~10호가 중 가격이 비유한·0 이하이거나 양측 잔량 합이 0 이면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "not_comparable",
+        "tags": [
+          "order_book",
+          "microprice",
+          "price_level"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "execution_only"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "raw VAMP는 execution 전용"
+        },
+        "observed": {
+          "min": 182.9616376481957,
+          "max": 3078285.714285714,
+          "p1": 1478.542927865306,
+          "p99": 1225420.9381740713,
+          "observations": 9880437,
+          "cases": 249
+        }
+      },
+      {
+        "name": "vamp_5",
+        "family": "price_spread",
+        "definition_id": "vamp_5.v1",
+        "value_type": "numeric",
+        "dimension": "price",
+        "unit": "KRW",
+        "observable_description": "1~5호가에서 BID가격×ASK잔량과 ASK가격×BID잔량의 합을 양측 잔량 합으로 나눈 값",
+        "economic_interpretation": "5단계 호가의 반대편 잔량 가중 가격",
+        "invalid_policy": "1~5호가 중 가격이 비유한·0 이하이거나 양측 잔량 합이 0 이면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "not_comparable",
+        "tags": [
+          "order_book",
+          "microprice",
+          "price_level"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "execution_only"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "raw VAMP는 execution 전용"
+        },
+        "observed": {
+          "min": 183.33147982091148,
+          "max": 3074353.982300885,
+          "p1": 1478.1433217435488,
+          "p99": 1224497.4859190984,
+          "observations": 9881016,
+          "cases": 249
+        }
+      },
+      {
+        "name": "vamp_bbo",
+        "family": "price_spread",
+        "definition_id": "vamp_bbo.v1",
+        "value_type": "numeric",
+        "dimension": "price",
+        "unit": "KRW",
+        "observable_description": "(BID1가격×ASK1잔량 + ASK1가격×BID1잔량) / 양측 잔량 합",
+        "economic_interpretation": "최우선호가 잔량으로 가중한 가격. microprice 와 같은 값",
+        "invalid_policy": "L1 양측 잔량 합이 0 이면 mid 로 둔다",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "not_comparable",
+        "tags": [
+          "order_book",
+          "microprice",
+          "price_level"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "execution_only"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "raw VAMP는 execution 전용"
+        },
+        "observed": {
+          "min": 182.43445546839408,
+          "max": 3074312.5,
+          "p1": 1480.897426046869,
+          "p99": 1222893.391902217,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "ask_depth_concentration",
+        "family": "depth",
+        "definition_id": "ask_depth_concentration.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "ASK1 잔량 / 1~10호가 매도 잔량 합. [0, 1]",
+        "economic_interpretation": "매도측 유동성이 최우선호가에 얼마나 몰렸는지",
+        "invalid_policy": "1~10호가 매도 잔량 합이 0 이면 NaN. 음수·비유한 잔량은 `Book` 이 0 으로 정리한다",
+        "dependencies": [
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile",
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "원값 보존. 자동 탐색은 종목별 직전 100 tick q만 사용"
+        },
+        "observed": {
+          "min": 6.092130064540026e-07,
+          "max": 1.0,
+          "p1": 0.00033178500331785003,
+          "p99": 0.6557377049180327,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "ask_depth_total_10",
+        "family": "depth",
+        "definition_id": "ask_depth_total_10.v1",
+        "value_type": "numeric",
+        "dimension": "quantity",
+        "unit": "quantity",
+        "observable_description": "1~10호가 매도 잔량의 합",
+        "economic_interpretation": "호가창 전체 매도측에 게시된 유동성의 총량",
+        "invalid_policy": "음수·비유한 잔량은 `Book` 이 0 으로 정리한다 — NaN 없음",
+        "dependencies": [
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": 3.0,
+          "max": 1799828.0,
+          "p1": 236.0,
+          "p99": 408101.7700000033,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "ask_depth_total_5",
+        "family": "depth",
+        "definition_id": "ask_depth_total_5.v1",
+        "value_type": "numeric",
+        "dimension": "quantity",
+        "unit": "quantity",
+        "observable_description": "1~5호가 매도 잔량의 합",
+        "economic_interpretation": "가까운 매도측에 게시된 유동성의 총량",
+        "invalid_policy": "음수·비유한 잔량은 `Book` 이 0 으로 정리한다 — NaN 없음",
+        "dependencies": [
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": 3.0,
+          "max": 1332522.0,
+          "p1": 103.0,
+          "p99": 202317.2800000012,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "bid_depth_concentration",
+        "family": "depth",
+        "definition_id": "bid_depth_concentration.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "BID1 잔량 / 1~10호가 매수 잔량 합. [0, 1]",
+        "economic_interpretation": "매수측 유동성이 최우선호가에 얼마나 몰렸는지",
+        "invalid_policy": "1~10호가 매수 잔량 합이 0 이면 NaN. 음수·비유한 잔량은 `Book` 이 0 으로 정리한다",
+        "dependencies": [
+          "bid_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile",
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "원값 보존. 자동 탐색은 종목별 직전 100 tick q만 사용"
+        },
+        "observed": {
+          "min": 3.804443971002528e-07,
+          "max": 0.9997182304874612,
+          "p1": 0.0001438021282714984,
+          "p99": 0.5426829268292683,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "bid_depth_total_10",
+        "family": "depth",
+        "definition_id": "bid_depth_total_10.v1",
+        "value_type": "numeric",
+        "dimension": "quantity",
+        "unit": "quantity",
+        "observable_description": "1~10호가 매수 잔량의 합",
+        "economic_interpretation": "호가창 전체 매수측에 게시된 유동성의 총량",
+        "invalid_policy": "음수·비유한 잔량은 `Book` 이 0 으로 정리한다 — NaN 없음",
+        "dependencies": [
+          "bid_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": 3.0,
+          "max": 2823725.0,
+          "p1": 316.0,
+          "p99": 1105837.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "bid_depth_total_5",
+        "family": "depth",
+        "definition_id": "bid_depth_total_5.v1",
+        "value_type": "numeric",
+        "dimension": "quantity",
+        "unit": "quantity",
+        "observable_description": "1~5호가 매수 잔량의 합",
+        "economic_interpretation": "가까운 매수측에 게시된 유동성의 총량",
+        "invalid_policy": "음수·비유한 잔량은 `Book` 이 0 으로 정리한다 — NaN 없음",
+        "dependencies": [
+          "bid_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": 3.0,
+          "max": 2005282.0,
+          "p1": 125.0,
+          "p99": 491539.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "bid_queue_depth_at_l1",
+        "family": "depth",
+        "definition_id": "bid_queue_depth_at_l1.v1",
+        "value_type": "numeric",
+        "dimension": "quantity",
+        "unit": "quantity",
+        "observable_description": "최우선 매수 게시 잔량",
+        "economic_interpretation": "지정가 매수 큐의 길이. 내 앞에 몇 주가 있는지의 상한",
+        "invalid_policy": "음수·비유한 잔량은 `Book` 이 0 으로 정리한다 — NaN 없음",
+        "dependencies": [
+          "bid_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": 1.0,
+          "max": 576598.0,
+          "p1": 1.0,
+          "p99": 58426.0700000003,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "book_imbalance",
+        "family": "depth",
+        "definition_id": "book_imbalance.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "(BID1잔량-ASK1잔량)/(합). [-1, 1]",
+        "economic_interpretation": "게시된 매수·매도 유동성의 비대칭. 미게시 주문은 보이지 않는다",
+        "invalid_policy": "L1 잔량 합이 0 이면 NaN. 음수·비유한 잔량은 `Book` 이 0 으로 정리한다",
+        "dependencies": [
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile",
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "원값 보존. 자동 탐색은 종목별 직전 100 tick q만 사용"
+        },
+        "observed": {
+          "min": -0.9999921757942547,
+          "max": 0.9999957555268346,
+          "p1": -0.993514915693904,
+          "p99": 0.9932203389830508,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "book_imbalance_velocity",
+        "family": "depth",
+        "definition_id": "book_imbalance_velocity.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "book_imbalance 의 직전 틱 대비 차. 첫 틱은 NaN",
+        "economic_interpretation": "유동성 비대칭이 어느 쪽으로 움직이는 중인지를 볼 수 있다",
+        "invalid_policy": "직전 틱이 없거나 양쪽 중 하나가 NaN 이면 NaN",
+        "dependencies": [
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 1,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "liquidity",
+          "derived"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": -1.999973955953494,
+          "max": 1.9998860062122448,
+          "p1": -1.3234439369759265,
+          "p99": 1.3123463165088847,
+          "observations": 10138645,
+          "cases": 249
+        }
+      },
+      {
+        "name": "book_slope_ask",
+        "family": "depth",
+        "definition_id": "book_slope_ask.v1",
+        "value_type": "numeric",
+        "dimension": "price_per_quantity",
+        "unit": "KRW/quantity",
+        "observable_description": "(ASK5가격-ASK1가격) / 1~5호가 매도잔량 합",
+        "economic_interpretation": "매도측 호가창의 가파름",
+        "invalid_policy": "ASK5 가격이 0 이하이거나 1~5호가 매도잔량 합이 0 이면 NaN",
+        "dependencies": [
+          "ask_price",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": 4.562012577468676e-06,
+          "max": 4800.0,
+          "p1": 0.00010026726245087534,
+          "p99": 23.391812865497077,
+          "observations": 9881016,
+          "cases": 249
+        }
+      },
+      {
+        "name": "book_slope_bid",
+        "family": "depth",
+        "definition_id": "book_slope_bid.v1",
+        "value_type": "numeric",
+        "dimension": "price_per_quantity",
+        "unit": "KRW/quantity",
+        "observable_description": "(BID1가격-BID5가격) / 1~5호가 매수잔량 합",
+        "economic_interpretation": "매수측 호가창의 가파름. 큰 주문이 가격을 얼마나 밀지의 대용치",
+        "invalid_policy": "BID5 가격이 0 이하이거나 1~5호가 매수잔량 합이 0 이면 NaN",
+        "dependencies": [
+          "bid_price",
+          "bid_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": 1.99473191301772e-06,
+          "max": 2333.3333333333335,
+          "p1": 4.4497450796676136e-05,
+          "p99": 15.810276679841897,
+          "observations": 9882306,
+          "cases": 249
+        }
+      },
+      {
+        "name": "deep_depth_imbalance_6_10",
+        "family": "depth",
+        "definition_id": "deep_depth_imbalance_6_10.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "6~10호가의 (매수 잔량 합-매도 잔량 합)/(양측 합). [-1, 1]",
+        "economic_interpretation": "최우선호가보다 깊게 게시된 유동성의 방향 비대칭",
+        "invalid_policy": "6~10호가 양측 잔량 합이 0 이면 NaN. 음수·비유한 잔량은 `Book` 이 0 으로 정리한다",
+        "dependencies": [
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile",
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "원값 보존. 자동 탐색은 종목별 직전 100 tick q만 사용"
+        },
+        "observed": {
+          "min": -0.9990913496486552,
+          "max": 1.0,
+          "p1": -0.8776875298614429,
+          "p99": 0.9465648854961832,
+          "observations": 9882306,
+          "cases": 249
+        }
+      },
+      {
+        "name": "queue_imbalance_best",
+        "family": "depth",
+        "definition_id": "queue_imbalance_best.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "BID1잔량 / (BID1+ASK1잔량). [0, 1]",
+        "economic_interpretation": "book_imbalance 의 단조 변환(2q-1)이라 같은 정보를 담는다",
+        "invalid_policy": "L1 잔량 합이 0 이면 NaN",
+        "dependencies": [
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "liquidity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "derived_duplicate"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": "book_imbalance",
+          "note": "book_imbalance의 단조 변환이라 별도 축으로 쓰지 않음"
+        },
+        "observed": {
+          "min": 3.91210287265714e-06,
+          "max": 0.9999978777634173,
+          "p1": 0.00324254215304799,
+          "p99": 0.9966101694915255,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "ask_best_price_drop_count_50t",
+        "family": "flow",
+        "definition_id": "ask_best_price_drop_count_50t.v1",
+        "value_type": "numeric",
+        "dimension": "count",
+        "unit": "event count",
+        "observable_description": "최근 50틱 중 ASK1 이 직전 틱보다 내려온 횟수",
+        "economic_interpretation": "매도측 재호가나 게시 매도 유동성 변화를 반영할 수 있다. 신규 매도 주문의 도착을 유일하게 식별하지는 않는다",
+        "invalid_policy": "직전 값이 0 이하이면 세지 않는다. 앞 50틱은 있는 만큼만 더한다",
+        "dependencies": [
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 50,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "event"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "정수 count 원값만 허용. q는 고정된 유동성·시간대 맥락 안에서만 가능"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 30.0,
+          "p1": 0.0,
+          "p99": 8.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "ask_l1_cancel_share_50t",
+        "family": "flow",
+        "definition_id": "ask_l1_cancel_share_50t.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "최근 50틱 최우선 매도호가에서 줄어든 잔량 중 취소 몫 = 취소/(취소+매수 주도 체결). 스냅샷 사이 순흐름 기준. [0, 1]",
+        "economic_interpretation": "최우선 매도 대기 물량이 체결되기 전에 빠지고 있나. 높으면 그 가격을 지키던 쪽이 물러서는 중일 수 있다",
+        "invalid_policy": "창 안에 취소도 체결도 없으면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty",
+          "trade_offsets",
+          "trade_prices",
+          "trade_volumes",
+          "trade_sides"
+        ],
+        "time_basis": "tick",
+        "lookback": 50,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "flow",
+          "cancel"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [
+            0.5
+          ],
+          "duplicate_of": null,
+          "note": "[0, 1] 비율이라 원값 그대로 쓸 수 있다. 직전 100 tick q 도 된다"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 1.0,
+          "p1": 0.0,
+          "p99": 1.0,
+          "observations": 9835689,
+          "cases": 249
+        }
+      },
+      {
+        "name": "ask_l1_net_add_50t",
+        "family": "flow",
+        "definition_id": "ask_l1_net_add_50t.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "queue_multiple",
+        "observable_description": "최근 50틱 최우선 매도호가의 (신규 − 취소) ÷ 그 창의 평균 최우선 잔량",
+        "economic_interpretation": "최우선 매도 줄에 물량이 새로 붙고 있나(양수) 빠지고 있나(음수). 체결은 뺀 순수 주문 흐름",
+        "invalid_policy": "창 평균 최우선 잔량이 0 이면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty",
+          "trade_offsets",
+          "trade_prices",
+          "trade_volumes",
+          "trade_sides"
+        ],
+        "time_basis": "tick",
+        "lookback": 50,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "flow",
+          "cancel"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile",
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "평균 잔량의 배수라 원값도 쓸 수 있다"
+        },
+        "observed": {
+          "min": -381.35989228575954,
+          "max": 288.5416666666667,
+          "p1": -1.2179456176181451,
+          "p99": 9.440918800289134,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "bid_best_price_drop_count_50t",
+        "family": "flow",
+        "definition_id": "bid_best_price_drop_count_50t.v1",
+        "value_type": "numeric",
+        "dimension": "count",
+        "unit": "event count",
+        "observable_description": "최근 50틱 중 BID1 이 직전 틱보다 내려간 횟수",
+        "economic_interpretation": "매수측 재호가나 큐 소진을 반영할 수 있다. 큐 소진을 유일하게 식별하지는 않는다",
+        "invalid_policy": "직전 값이 0 이하이면 세지 않는다. 앞 50틱은 있는 만큼만 더한다",
+        "dependencies": [
+          "bid_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 50,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "event"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "정수 count 원값만 허용. q는 고정된 유동성·시간대 맥락 안에서만 가능"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 34.0,
+          "p1": 0.0,
+          "p99": 8.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "bid_l1_cancel_share_50t",
+        "family": "flow",
+        "definition_id": "bid_l1_cancel_share_50t.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "최근 50틱 최우선 매수호가에서 줄어든 잔량 중 취소 몫 = 취소/(취소+매도 주도 체결). 스냅샷 사이 순흐름 기준. [0, 1]",
+        "economic_interpretation": "최우선 매수 대기 물량이 체결되기 전에 빠지고 있나. 높으면 그 가격을 지키던 쪽이 물러서는 중일 수 있다",
+        "invalid_policy": "창 안에 취소도 체결도 없으면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty",
+          "trade_offsets",
+          "trade_prices",
+          "trade_volumes",
+          "trade_sides"
+        ],
+        "time_basis": "tick",
+        "lookback": 50,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "flow",
+          "cancel"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [
+            0.5
+          ],
+          "duplicate_of": null,
+          "note": "[0, 1] 비율이라 원값 그대로 쓸 수 있다. 직전 100 tick q 도 된다"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 1.0,
+          "p1": 0.0,
+          "p99": 1.0,
+          "observations": 9843968,
+          "cases": 249
+        }
+      },
+      {
+        "name": "bid_l1_net_add_50t",
+        "family": "flow",
+        "definition_id": "bid_l1_net_add_50t.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "queue_multiple",
+        "observable_description": "최근 50틱 최우선 매수호가의 (신규 − 취소) ÷ 그 창의 평균 최우선 잔량",
+        "economic_interpretation": "최우선 매수 줄에 물량이 새로 붙고 있나(양수) 빠지고 있나(음수). 체결은 뺀 순수 주문 흐름",
+        "invalid_policy": "창 평균 최우선 잔량이 0 이면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty",
+          "trade_offsets",
+          "trade_prices",
+          "trade_volumes",
+          "trade_sides"
+        ],
+        "time_basis": "tick",
+        "lookback": 50,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "flow",
+          "cancel"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile",
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "평균 잔량의 배수라 원값도 쓸 수 있다"
+        },
+        "observed": {
+          "min": -306.87852937642674,
+          "max": 89.58066990539504,
+          "p1": -1.0918286841036422,
+          "p99": 9.645232815964524,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "large_trade_imbalance_100tr",
+        "family": "flow",
+        "definition_id": "large_trade_imbalance_100tr.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "최근 100건 중 큰 체결(그 전 500건 중앙값의 5배 이상)의 (매수 주도 − 매도 주도) 수량 ÷ 100건 전체 수량. [-1, 1]",
+        "economic_interpretation": "큰손이 어느 쪽으로 치고 있나",
+        "invalid_policy": "그 전 체결이 50건 미만이면 NaN. 큰 체결이 없으면 0",
+        "dependencies": [
+          "trade_offsets",
+          "trade_prices",
+          "trade_volumes",
+          "trade_sides"
+        ],
+        "time_basis": "event",
+        "lookback": 600,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "trade",
+          "size",
+          "flow"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "[-1, 1] 비율"
+        },
+        "observed": {
+          "min": -1.0,
+          "max": 1.0,
+          "p1": -0.8830645657619144,
+          "p99": 0.803030303030303,
+          "observations": 9891689,
+          "cases": 249
+        }
+      },
+      {
+        "name": "ofi_cks_1",
+        "family": "flow",
+        "definition_id": "ofi_cks_1.v1",
+        "value_type": "numeric",
+        "dimension": "quantity",
+        "unit": "quantity",
+        "observable_description": "최우선호가 잔량·가격 변화의 부호합 (CKS 규약)",
+        "economic_interpretation": "매수측 순주문흐름일 수 있으나, 취소와 신규를 구분하지는 못한다",
+        "invalid_policy": "레벨의 가격이 비유한이거나 0 이하이면 그 레벨 기여는 0. 첫 틱은 0",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 1,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "flow"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": -480104.0,
+          "max": 469262.0,
+          "p1": -1078.0,
+          "p99": 1000.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "ofi_depth_10",
+        "family": "flow",
+        "definition_id": "ofi_depth_10.v1",
+        "value_type": "numeric",
+        "dimension": "quantity",
+        "unit": "quantity",
+        "observable_description": "1~10호가 각 레벨의 CKS OFI 합",
+        "economic_interpretation": "호가창 전체의 순주문흐름일 수 있다",
+        "invalid_policy": "레벨의 가격이 비유한이거나 0 이하이면 그 레벨 기여는 0. 첫 틱은 0",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 1,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "flow"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": -3959997.0,
+          "max": 3846655.0,
+          "p1": -23271.0,
+          "p99": 22845.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "ofi_depth_5",
+        "family": "flow",
+        "definition_id": "ofi_depth_5.v1",
+        "value_type": "numeric",
+        "dimension": "quantity",
+        "unit": "quantity",
+        "observable_description": "1~5호가 각 레벨의 CKS OFI 합",
+        "economic_interpretation": "더 깊은 구간까지의 순주문흐름일 수 있다",
+        "invalid_policy": "레벨의 가격이 비유한이거나 0 이하이면 그 레벨 기여는 0. 첫 틱은 0",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 1,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "order_book",
+          "flow"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": -2304733.0,
+          "max": 2256914.0,
+          "p1": -9563.0,
+          "p99": 9170.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "price_impact_bps_per_100m_100t",
+        "family": "flow",
+        "definition_id": "price_impact_bps_per_100m_100t.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps_per_100m_krw",
+        "observable_description": "최근 100틱 |중간가 변화| (bps) ÷ 그 사이 거래대금 (억원)",
+        "economic_interpretation": "1억원이 거래될 때 가격이 얼마나 밀리나 (Kyle 람다 비슷한 것). 크면 얇은 시장",
+        "invalid_policy": "창 안 거래대금이 0 이면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "buy_volume",
+          "sell_volume"
+        ],
+        "time_basis": "tick",
+        "lookback": 100,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "trade",
+          "liquidity",
+          "impact"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile",
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "거래대금 기준이라 원값도 쓸 수 있지만 종목마다 크게 다르다"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 947559.0371581892,
+          "p1": 0.0,
+          "p99": 225.26015399367552,
+          "observations": 9866303,
+          "cases": 249
+        }
+      },
+      {
+        "name": "seconds_since_last_trade",
+        "family": "flow",
+        "definition_id": "seconds_since_last_trade.v1",
+        "value_type": "numeric",
+        "dimension": "count",
+        "unit": "seconds",
+        "observable_description": "마지막 체결이 있었던 틱 뒤 지난 초",
+        "economic_interpretation": "거래가 멎었나. 길면 한산하거나 거래가 멈춘 상태(변동성완화장치 단일가 등)일 수 있다",
+        "invalid_policy": "첫 체결 전은 NaN",
+        "dependencies": [
+          "buy_volume",
+          "sell_volume",
+          "time_s"
+        ],
+        "time_basis": "clock",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "trade",
+          "event_time"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "초 단위 절대값"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 487.026758,
+          "p1": 0.0,
+          "p99": 16.546061740000635,
+          "observations": 9897132,
+          "cases": 249
+        }
+      },
+      {
+        "name": "seconds_since_mid_change",
+        "family": "flow",
+        "definition_id": "seconds_since_mid_change.v1",
+        "value_type": "numeric",
+        "dimension": "count",
+        "unit": "seconds",
+        "observable_description": "중간가가 마지막으로 바뀐 뒤 지난 초",
+        "economic_interpretation": "가격이 한 자리에 얼마나 머물러 있었나",
+        "invalid_policy": "NaN 없음 (첫 틱을 변화로 센다)",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "time_s"
+        ],
+        "time_basis": "clock",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "event_time"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "초 단위 절대값"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 1725.0030939999997,
+          "p1": 0.0,
+          "p99": 348.1936641999959,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "signed_aggr_flow_100",
+        "family": "flow",
+        "definition_id": "signed_aggr_flow_100.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "최근 100틱 (매수주도-매도주도)/(합) 체결량. [-1, 1]",
+        "economic_interpretation": "더 긴 구간의 공격적 주문 방향 편향. 구 `trade_imbalance_signed` 와 계산이 같아 그 이름은 삭제했다",
+        "invalid_policy": "구간에 체결이 없으면 분모의 EPS 때문에 0 을 낸다 — '균형' 이 아니라 '관측 없음' 인데 0 으로 나온다는 뜻이다",
+        "dependencies": [
+          "buy_volume",
+          "sell_volume"
+        ],
+        "time_basis": "tick",
+        "lookback": 100,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "trade_flow"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile",
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "원값 보존. 자동 탐색은 종목별 직전 100 tick q만 사용"
+        },
+        "observed": {
+          "min": -1.0,
+          "max": 1.0,
+          "p1": -0.9716349541930938,
+          "p99": 0.9441668477080163,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "signed_aggr_flow_20",
+        "family": "flow",
+        "definition_id": "signed_aggr_flow_20.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "최근 20틱 (매수주도-매도주도)/(합) 체결량. [-1, 1]",
+        "economic_interpretation": "공격적 주문의 방향 편향",
+        "invalid_policy": "구간에 체결이 없으면 분모의 EPS 때문에 0 을 낸다 — '균형' 이 아니라 '관측 없음' 인데 0 으로 나온다는 뜻이다",
+        "dependencies": [
+          "buy_volume",
+          "sell_volume"
+        ],
+        "time_basis": "tick",
+        "lookback": 20,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "trade_flow"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile",
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "원값 보존. 자동 탐색은 종목별 직전 100 tick q만 사용"
+        },
+        "observed": {
+          "min": -1.0,
+          "max": 1.0,
+          "p1": -0.9999999999999983,
+          "p99": 0.9999999999999984,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "trade_event_indicator",
+        "family": "flow",
+        "definition_id": "trade_event_indicator.v1",
+        "value_type": "boolean",
+        "dimension": "boolean",
+        "unit": "0/1",
+        "observable_description": "그 틱에 체결이 하나라도 있었는가",
+        "economic_interpretation": "상태가 아니라 표시다. 자를 축이 아니라 조건의 재료다",
+        "invalid_policy": "체결량 합이 0 이면 0",
+        "dependencies": [
+          "buy_volume",
+          "sell_volume"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "trade_flow",
+          "event",
+          "event_marker"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "boolean"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "True / False만 허용"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 1.0,
+          "p1": 0.0,
+          "p99": 1.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "trade_rate_session",
+        "family": "flow",
+        "definition_id": "trade_rate_session.v1",
+        "value_type": "numeric",
+        "dimension": "count",
+        "unit": "per_minute",
+        "observable_description": "세션 시작부터 지금까지 체결이 있었던 틱 수 ÷ 지난 분. 분당 체결 틱",
+        "economic_interpretation": "그 종목이 오늘 얼마나 활발한가. 같은 시각의 종목 간 비교가 뜻을 가진다",
+        "invalid_policy": "09:00 부터 1분이 지나기 전엔 분모를 1분으로 둔다. 체결 없는 틱은 0 으로 센다",
+        "dependencies": [
+          "buy_volume",
+          "sell_volume",
+          "time_s"
+        ],
+        "time_basis": "clock",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "trade_flow"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "분당 체결 틱 수의 절대값. 세션 누적이라 rolling q 는 안 된다"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 409.2665337851994,
+          "p1": 7.55204918975527,
+          "p99": 383.9482307305048,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "trade_size_vs_median_20tr",
+        "family": "flow",
+        "definition_id": "trade_size_vs_median_20tr.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "최근 20건 체결 크기 중앙값 ÷ 그 전 500건 체결 크기 중앙값",
+        "economic_interpretation": "평소보다 큰 주문이 들어오고 있나. 큰 체결은 정보를 가진 쪽일 수 있다",
+        "invalid_policy": "그 전 체결이 50건 미만이면 NaN",
+        "dependencies": [
+          "trade_offsets",
+          "trade_prices",
+          "trade_volumes",
+          "trade_sides"
+        ],
+        "time_basis": "event",
+        "lookback": 520,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "trade",
+          "size"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [
+            1.0
+          ],
+          "duplicate_of": null,
+          "note": "평소 대비 배수라 원값 그대로 쓸 수 있다"
+        },
+        "observed": {
+          "min": 0.005813953488372093,
+          "max": 1750.0,
+          "p1": 0.13333333333333333,
+          "p99": 7.833333333333333,
+          "observations": 9891689,
+          "cases": 249
+        }
+      },
+      {
+        "name": "transaction_power_session",
+        "family": "flow",
+        "definition_id": "transaction_power_session.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "index",
+        "observable_description": "장 시작부터 매수 주도 체결량 ÷ 매도 주도 체결량 × 100 (체결강도)",
+        "economic_interpretation": "오늘 하루 누가 더 적극적으로 샀나. 100 이 균형",
+        "invalid_policy": "매도 주도 체결이 아직 없으면 NaN",
+        "dependencies": [
+          "buy_volume",
+          "sell_volume"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "trade_flow",
+          "context",
+          "session"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            100.0
+          ],
+          "duplicate_of": null,
+          "note": "100 이 균형인 절대값. 세션 누적이라 rolling q 는 안 된다"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 383300.0,
+          "p1": 37.410393283411814,
+          "p99": 180.66973738784955,
+          "observations": 9896986,
+          "cases": 249
+        }
+      },
+      {
+        "name": "vol_flow",
+        "family": "flow",
+        "definition_id": "vol_flow.v1",
+        "value_type": "numeric",
+        "dimension": "quantity",
+        "unit": "quantity",
+        "observable_description": "최근 20틱 총 체결량",
+        "economic_interpretation": "거래 활동성",
+        "invalid_policy": "체결 없는 틱은 0. 앞 20틱은 있는 만큼만 더한다",
+        "dependencies": [
+          "buy_volume",
+          "sell_volume"
+        ],
+        "time_basis": "tick",
+        "lookback": 20,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "trade_flow"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 794280.0,
+          "p1": 0.0,
+          "p99": 21226.0,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "vpin_50b",
+        "family": "flow",
+        "definition_id": "vpin_50b.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "거래량 통(그때까지 평균 체결 크기 × 50) 마다 |매수 주도 − 매도 주도| ÷ 통 크기, 최근 50통 평균. [0, 1]. 통이 작아 하루 50통인 원래 VPIN 보다 값이 크다",
+        "economic_interpretation": "주문 흐름 독성(VPIN). 높으면 한쪽으로 몰린 거래가 이어져 지정가 주문이 불리하게 체결되기 쉽다",
+        "invalid_policy": "거래량 통이 10개 차기 전은 NaN",
+        "dependencies": [
+          "trade_offsets",
+          "trade_prices",
+          "trade_volumes",
+          "trade_sides"
+        ],
+        "time_basis": "event",
+        "lookback": 1000,
+        "current_included": true,
+        "normalization_scope": "symbol",
+        "tags": [
+          "trade",
+          "flow",
+          "toxicity"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "[0, 1] 비율"
+        },
+        "observed": {
+          "min": 0.1853927284764136,
+          "max": 0.9989357192283589,
+          "p1": 0.2829576114906665,
+          "p99": 0.7875235250401489,
+          "observations": 9764288,
+          "cases": 249
+        }
+      },
+      {
+        "name": "microprice_velocity",
+        "family": "dynamics",
+        "definition_id": "microprice_velocity.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "microprice 의 직전 틱 대비 차, mid 대비 bps. 첫 틱은 NaN",
+        "economic_interpretation": "잔량가중 가격의 단기 표류",
+        "invalid_policy": "mid <= 0 이거나 직전 틱이 없으면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "bid_qty",
+          "ask_qty"
+        ],
+        "time_basis": "tick",
+        "lookback": 1,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "microprice",
+          "derived"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": -1306.855549762555,
+          "max": 1751.7315206558235,
+          "p1": -11.079104619044045,
+          "p99": 10.89211299965646,
+          "observations": 10138645,
+          "cases": 249
+        }
+      },
+      {
+        "name": "mid_ema_gap_60s_600s_bps",
+        "family": "dynamics",
+        "definition_id": "mid_ema_gap_60s_600s_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "시간 상수 60초 EMA 와 600초 EMA 의 차이, bps",
+        "economic_interpretation": "짧은 평균이 긴 평균 위인가. MACD 의 부호와 크기",
+        "invalid_policy": "장 시작 뒤 600초 전에는 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "time_s"
+        ],
+        "time_basis": "clock",
+        "lookback": 600,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "indicator",
+          "price",
+          "trend"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "bps 나 0~1 이라 원값이 종목끼리 같은 뜻. 원값도, 직전 100 tick q 도 쓸 수 있다"
+        },
+        "observed": {
+          "min": -973.5490348827947,
+          "max": 671.9617323817229,
+          "p1": -174.3684798450116,
+          "p99": 228.24893904939665,
+          "observations": 9617634,
+          "cases": 249
+        }
+      },
+      {
+        "name": "mid_high_gap_900s_bps",
+        "family": "dynamics",
+        "definition_id": "mid_high_gap_900s_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "mid 와 최근 900초 mid 최고의 차이, bps",
+        "economic_interpretation": "15분 고가에서 얼마나 내려와 있나. 0 이면 돌파 중",
+        "invalid_policy": "장 시작 뒤 900초 전에는 NaN. 0 이하이며 0 이면 최근 900초 최고가",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "time_s"
+        ],
+        "time_basis": "clock",
+        "lookback": 900,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "indicator",
+          "price",
+          "breakout"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "bps 나 0~1 이라 원값이 종목끼리 같은 뜻. 원값도, 직전 100 tick q 도 쓸 수 있다"
+        },
+        "observed": {
+          "min": -2637.6146788990827,
+          "max": 0.0,
+          "p1": -435.28064146620807,
+          "p99": 0.0,
+          "observations": 9462530,
+          "cases": 249
+        }
+      },
+      {
+        "name": "mid_ma_gap_300s_bps",
+        "family": "dynamics",
+        "definition_id": "mid_ma_gap_300s_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "mid 와 최근 300초 mid 단순 평균의 차이, bps",
+        "economic_interpretation": "5분 이동평균 위인가 아래인가. 추세 추종·평균 회귀 둘 다의 재료",
+        "invalid_policy": "장 시작 뒤 300초 전에는 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "time_s"
+        ],
+        "time_basis": "clock",
+        "lookback": 300,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "indicator",
+          "price",
+          "trend"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "bps 나 0~1 이라 원값이 종목끼리 같은 뜻. 원값도, 직전 100 tick q 도 쓸 수 있다"
+        },
+        "observed": {
+          "min": -2258.5760826328374,
+          "max": 581.5221896188727,
+          "p1": -111.87903546574395,
+          "p99": 133.4929287071107,
+          "observations": 9768201,
+          "cases": 249
+        }
+      },
+      {
+        "name": "mid_range_session_bps",
+        "family": "dynamics",
+        "definition_id": "mid_range_session_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "세션 시작부터 지금까지 mid 의 (최고 − 최저) ÷ 첫 mid, bps",
+        "economic_interpretation": "오늘 얼마나 움직인 종목인가",
+        "invalid_policy": "첫 유효 mid 를 기준으로 한다. 유효 mid 가 없으면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "clock",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "price"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "bps 절대값. 세션 누적이라 rolling q 는 안 된다"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 3547.773125237914,
+          "p1": 116.56143759106362,
+          "p99": 2550.4377617053674,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "mid_return_100t_bps",
+        "family": "dynamics",
+        "definition_id": "mid_return_100t_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "100틱 전 mid 대비 수익률(bps). 앞 100틱은 첫 값 기준",
+        "economic_interpretation": "더 긴 구간의 가격 표류",
+        "invalid_policy": "100틱 전 mid 가 0 이하이거나 비유한이면 NaN. 앞 100틱은 첫 값 기준으로 채운다",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 100,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "price"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "종목별 직전 100 tick q만 허용"
+        },
+        "observed": {
+          "min": -1636.363636363637,
+          "max": 2188.473520249221,
+          "p1": -72.37635705669487,
+          "p99": 75.68886214507602,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "mid_return_20t_bps",
+        "family": "dynamics",
+        "definition_id": "mid_return_20t_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "20틱 전 mid 대비 수익률(bps). 앞 20틱은 첫 값 기준",
+        "economic_interpretation": "짧은 구간의 가격 표류",
+        "invalid_policy": "20틱 전 mid 가 0 이하이거나 비유한이면 NaN. 앞 20틱은 첫 값 기준으로 채운다",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 20,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "price"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "derived_input_only"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "임계 조건 금지. 틱에 걸려 q 가 계단이 된다. 조건은 mid_return_20t_ticks 로"
+        },
+        "observed": {
+          "min": -1486.9176770899805,
+          "max": 1728.9719626168232,
+          "p1": -33.395176252318805,
+          "p99": 34.27592116538092,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "mid_return_20t_ticks",
+        "family": "dynamics",
+        "definition_id": "mid_return_20t_ticks.v1",
+        "value_type": "numeric",
+        "dimension": "count",
+        "unit": "ticks",
+        "observable_description": "(mid − 20틱 전 mid) ÷ 지금 호가 한 칸. 반 칸 단위로 끊긴다. 앞 20틱은 첫 값 기준",
+        "economic_interpretation": "짧은 구간에 가격이 호가 몇 칸 움직였나",
+        "invalid_policy": "20틱 전 mid 가 0 이하·비유한이거나 호가 한 칸을 못 재면 NaN. 앞 20틱은 첫 값 기준으로 채운다",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 20,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "price",
+          "tick"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "호가 칸 수 절대값(반 칸 단위)"
+        },
+        "observed": {
+          "min": -116.5,
+          "max": 111.0,
+          "p1": -3.0,
+          "p99": 3.5,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "mid_return_5t_bps",
+        "family": "dynamics",
+        "definition_id": "mid_return_5t_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "5틱 전 mid 대비 수익률(bps). 앞 5틱은 첫 값 기준",
+        "economic_interpretation": "아주 짧은 구간의 가격 표류",
+        "invalid_policy": "5틱 전 mid 가 0 이하이거나 비유한이면 NaN. 앞 5틱은 첫 값 기준으로 채운다",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 5,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "price"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "derived_input_only"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "임계 조건 금지. 틱에 걸려 q 가 계단이 된다. 조건은 mid_return_5t_ticks 로"
+        },
+        "observed": {
+          "min": -1233.2268370607026,
+          "max": 1728.9719626168232,
+          "p1": -20.470829068577334,
+          "p99": 20.24291497975783,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "mid_return_5t_ticks",
+        "family": "dynamics",
+        "definition_id": "mid_return_5t_ticks.v1",
+        "value_type": "numeric",
+        "dimension": "count",
+        "unit": "ticks",
+        "observable_description": "(mid − 5틱 전 mid) ÷ 지금 호가 한 칸. 반 칸 단위로 끊긴다. 앞 5틱은 첫 값 기준",
+        "economic_interpretation": "아주 짧은 구간에 가격이 호가 몇 칸 움직였나",
+        "invalid_policy": "5틱 전 mid 가 0 이하·비유한이거나 호가 한 칸을 못 재면 NaN. 앞 5틱은 첫 값 기준으로 채운다",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 5,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "order_book",
+          "price",
+          "tick"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "호가 칸 수 절대값(반 칸 단위)"
+        },
+        "observed": {
+          "min": -96.5,
+          "max": 111.0,
+          "p1": -2.0,
+          "p99": 2.0,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "realized_vol_300s_bps",
+        "family": "dynamics",
+        "definition_id": "realized_vol_300s_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "√(최근 300초 틱별 mid 변화 제곱의 합) ÷ mid, bps. 틱 수와 무관한 5분 실현 변동성",
+        "economic_interpretation": "지금 얼마나 출렁이나. 같은 움직임이 큰지 작은지의 기준",
+        "invalid_policy": "장 시작 뒤 300초 전에는 NaN. 300초 동안 mid 가 안 움직였으면 0",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "time_s"
+        ],
+        "time_basis": "clock",
+        "lookback": 300,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "indicator",
+          "volatility"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "bps 나 0~1 이라 원값이 종목끼리 같은 뜻. 원값도, 직전 100 tick q 도 쓸 수 있다"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 2203.9136939672967,
+          "p1": 0.0,
+          "p99": 267.615461073514,
+          "observations": 9768201,
+          "cases": 249
+        }
+      },
+      {
+        "name": "session_range_position",
+        "family": "dynamics",
+        "definition_id": "session_range_position.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "(mid − 장 시작 후 mid 최저) ÷ (최고 − 최저). 0 이면 당일 최저, 1 이면 당일 최고",
+        "economic_interpretation": "오늘 범위의 어디쯤인가. 당일 고가 돌파·저가 반등의 재료",
+        "invalid_policy": "장 시작 후 mid 최고가가 최저가와 같으면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "clock",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "indicator",
+          "price",
+          "session"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.5
+          ],
+          "duplicate_of": null,
+          "note": "0~1 절대값. 세션 누적이라 rolling q 는 안 된다"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 1.0,
+          "p1": 0.0,
+          "p99": 1.0,
+          "observations": 9900907,
+          "cases": 249
+        }
+      },
+      {
+        "name": "up_move_share_300s",
+        "family": "dynamics",
+        "definition_id": "up_move_share_300s.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "최근 300초 mid 상승분 합 ÷ mid 움직임 절댓값 합. 0~1",
+        "economic_interpretation": "RSI 와 같은 뜻. 0.5 위면 오른 몫이 더 크다",
+        "invalid_policy": "장 시작 뒤 300초 전이거나 구간 안 mid 변화가 없으면 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "time_s"
+        ],
+        "time_basis": "clock",
+        "lookback": 300,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "indicator",
+          "price",
+          "momentum"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [
+            0.5
+          ],
+          "duplicate_of": null,
+          "note": "bps 나 0~1 이라 원값이 종목끼리 같은 뜻. 원값도, 직전 100 tick q 도 쓸 수 있다"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 1.0,
+          "p1": 0.0,
+          "p99": 0.8333333333333334,
+          "observations": 9634685,
+          "cases": 249
+        }
+      },
+      {
+        "name": "vwap_gap_session_bps",
+        "family": "dynamics",
+        "definition_id": "vwap_gap_session_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "mid 와 장 시작부터의 거래량 가중 평균가(VWAP 근사)의 차이, bps",
+        "economic_interpretation": "오늘 평균 매입가보다 비싼가 싼가",
+        "invalid_policy": "체결이 아직 없으면 NaN. 틱의 체결가는 매수 최고가·매도 최저가로 근사한다",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "buy_volume",
+          "sell_volume",
+          "buy_max_price",
+          "sell_min_price"
+        ],
+        "time_basis": "clock",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "indicator",
+          "price",
+          "volume",
+          "session"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "bps 나 0~1 이라 원값이 종목끼리 같은 뜻. 원값도, 직전 100 tick q 도 쓸 수 있다"
+        },
+        "observed": {
+          "min": -2756.9802943168866,
+          "max": 1287.4257491168084,
+          "p1": -557.9197160994447,
+          "p99": 541.5722669727874,
+          "observations": 9897132,
+          "cases": 249
+        }
+      },
+      {
+        "name": "day_return_pct",
+        "family": "day_context",
+        "definition_id": "day_return_pct.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "%",
+        "observable_description": "중간가의 전일 종가 대비 등락률, %",
+        "economic_interpretation": "오늘 이 종목이 얼마나 올랐나·내렸나. 상한가·하한가까지 얼마나 남았나와 이어진다",
+        "invalid_policy": "전일 종가를 못 구하면(그날 체결 없음) 이 feature 가 없다",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "prior_close"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "day",
+          "krx"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "% 라 원값이 종목끼리 같은 뜻. 원값을 쓴다"
+        },
+        "observed": {
+          "min": -28.666666666666664,
+          "max": 29.89652623798966,
+          "p1": -10.590823381521053,
+          "p99": 16.021126760563376,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "limit_down_distance_pct",
+        "family": "day_context",
+        "definition_id": "limit_down_distance_pct.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "%",
+        "observable_description": "하한가(전일 종가 −30%, 호가 단위로 올림)까지 남은 거리, 중간가 대비 %",
+        "economic_interpretation": "하한가에 가까우면 아래가 막혀 있고 투매가 몰리기도 한다",
+        "invalid_policy": "전일 종가가 없으면 이 feature 가 없다. 기준가를 전일 종가로 둔다",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "prior_close"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "day",
+          "krx",
+          "price_limit"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "% 라 원값이 종목끼리 같은 뜻. 원값을 쓴다"
+        },
+        "observed": {
+          "min": 1.869158878504673,
+          "max": 46.059743954480794,
+          "p1": 21.68717047451669,
+          "p99": 39.626288659793815,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "limit_up_distance_pct",
+        "family": "day_context",
+        "definition_id": "limit_up_distance_pct.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "%",
+        "observable_description": "상한가(전일 종가 +30%, 호가 단위로 자름)까지 남은 거리, 중간가 대비 %",
+        "economic_interpretation": "상한가에 가까우면 위가 막혀 있고, 상한가 따라붙기 매수가 몰리기도 한다",
+        "invalid_policy": "전일 종가가 없으면 이 feature 가 없다. 기준가를 전일 종가로 둔다(권리락 등으로 다른 날은 어긋난다)",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "prior_close"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "day",
+          "krx",
+          "price_limit"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "% 라 원값이 종목끼리 같은 뜻. 원값을 쓴다"
+        },
+        "observed": {
+          "min": 0.02844950213372055,
+          "max": 82.24299065420561,
+          "p1": 11.987860394537186,
+          "p99": 45.166959578207376,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "minute_of_session",
+        "family": "day_context",
+        "definition_id": "minute_of_session.v1",
+        "value_type": "numeric",
+        "dimension": "count",
+        "unit": "minute",
+        "observable_description": "09:00 KST부터 지난 분. 정규장은 대략 0~390",
+        "economic_interpretation": "장 초반·중반·마감처럼 시각에 따른 상태 차이를 나누는 기준",
+        "invalid_policy": "time_s 는 `data.load` 가 원본 시각에서 만든 초 단위 값이다 — 정규장 밖 값은 로더가 제외한다",
+        "dependencies": [
+          "time_s"
+        ],
+        "time_basis": "clock",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "clock"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal_time_range"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "신호가 아닌 거래 가능 시간 필터. 고정된 시작·끝 시각 범위만 허용"
+        },
+        "observed": {
+          "min": 0.0001294666666581179,
+          "max": 389.9999754500001,
+          "p1": 3.7499623333333147,
+          "p99": 385.42763641666664,
+          "observations": 10138894,
+          "cases": 249
+        }
+      },
+      {
+        "name": "next_tick_band_distance_pct",
+        "family": "day_context",
+        "definition_id": "next_tick_band_distance_pct.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "%",
+        "observable_description": "다음 호가 단위 경계(2천·5천·2만·5만·20만·50만원)까지 남은 거리, 중간가 대비 %",
+        "economic_interpretation": "경계를 넘으면 호가 한 칸이 커져 스프레드·체결 방식이 바뀐다. 경계 바로 아래는 매물이 쌓이기 쉽다",
+        "invalid_policy": "50만원 이상은 위 경계가 없어 NaN",
+        "dependencies": [
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "day",
+          "krx",
+          "tick_band"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "% 라 원값이 종목끼리 같은 뜻. 원값을 쓴다"
+        },
+        "observed": {
+          "min": 0.02500625156289793,
+          "max": 995.890410958904,
+          "p1": 0.6542526421741357,
+          "p99": 294.8667324777888,
+          "observations": 9246712,
+          "cases": 249
+        }
+      },
+      {
+        "name": "open_gap_pct",
+        "family": "day_context",
+        "definition_id": "open_gap_pct.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "%",
+        "observable_description": "시가의 전일 종가 대비 갭, %",
+        "economic_interpretation": "장 시작부터 크게 뜨거나 빠진 날인가",
+        "invalid_policy": "시가나 전일 종가가 없으면 이 feature 가 없다. 하루 내내 같은 값",
+        "dependencies": [
+          "open_price",
+          "prior_close"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "day",
+          "krx"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "% 라 원값이 종목끼리 같은 뜻. 원값을 쓴다"
+        },
+        "observed": {
+          "min": -4.668674698795183,
+          "max": 19.17659804983749,
+          "p1": -3.578336557059958,
+          "p99": 15.436241610738266,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "opening_volume_share",
+        "family": "day_context",
+        "definition_id": "opening_volume_share.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "시가 단일가 거래량 ÷ (그것 + 장 시작 뒤 지금까지 체결량). [0, 1]",
+        "economic_interpretation": "오늘 거래가 시가에 몰렸나, 장중에 붙고 있나",
+        "invalid_policy": "시가 단일가 거래량이 없으면 이 feature 가 없다",
+        "dependencies": [
+          "opening_volume",
+          "buy_volume",
+          "sell_volume"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "day",
+          "krx",
+          "session"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "[0, 1] 비율. 세션 누적이라 rolling q 는 안 된다"
+        },
+        "observed": {
+          "min": 0.0002791060473593056,
+          "max": 1.0,
+          "p1": 0.0013214450012579595,
+          "p99": 0.21784368783884936,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "return_since_open_pct",
+        "family": "day_context",
+        "definition_id": "return_since_open_pct.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "%",
+        "observable_description": "중간가의 시가 대비 수익률, %",
+        "economic_interpretation": "갭을 뺀 장중 움직임. 갭 메우기·갭 이어가기를 가른다",
+        "invalid_policy": "시가가 없으면 이 feature 가 없다",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "open_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "day",
+          "krx"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "% 라 원값이 종목끼리 같은 뜻. 원값을 쓴다"
+        },
+        "observed": {
+          "min": -28.982300884955748,
+          "max": 33.751902587519034,
+          "p1": -10.22727272727273,
+          "p99": 15.487062404870633,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "static_vi_down_distance_pct",
+        "family": "day_context",
+        "definition_id": "static_vi_down_distance_pct.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "%",
+        "observable_description": "정적 변동성완화장치 하단(시가 −10%)까지 남은 거리, 중간가 대비 %",
+        "economic_interpretation": "닿으면 2분 단일가 매매로 바뀐다",
+        "invalid_policy": "시가가 없으면 이 feature 가 없다. 기준가를 시가로 둔다 (위와 같은 한계)",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "open_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "day",
+          "krx",
+          "vi"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "% 라 원값이 종목끼리 같은 뜻. 원값을 쓴다"
+        },
+        "observed": {
+          "min": -26.728971962616832,
+          "max": 32.71123755334282,
+          "p1": -0.25316455696202667,
+          "p99": 22.06919275123559,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "static_vi_up_distance_pct",
+        "family": "day_context",
+        "definition_id": "static_vi_up_distance_pct.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "%",
+        "observable_description": "정적 변동성완화장치 상단(시가 +10%)까지 남은 거리, 중간가 대비 %",
+        "economic_interpretation": "닿으면 2분 단일가 매매로 바뀐다. 가까우면 체결 방식이 곧 달라질 수 있다",
+        "invalid_policy": "시가가 없으면 이 feature 가 없다. 기준가를 시가로 둔다 — 장중에 VI 가 이미 걸렸으면 실제 기준가는 그 단일가로 바뀌어 어긋난다 (원본에 VI 표시가 없다)",
+        "dependencies": [
+          "bid_price",
+          "ask_price",
+          "open_price"
+        ],
+        "time_basis": "tick",
+        "lookback": 0,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "context",
+          "day",
+          "krx",
+          "vi"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [],
+          "duplicate_of": null,
+          "note": "% 라 원값이 종목끼리 같은 뜻. 원값을 쓴다"
+        },
+        "observed": {
+          "min": -17.758179231863437,
+          "max": 54.89096573208725,
+          "p1": -4.751235584843483,
+          "p99": 22.531645569620263,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "market_signed_flow_60s",
+        "family": "market_wide",
+        "definition_id": "market_signed_flow_60s.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "전 보통주 (매수 주도 − 매도 주도) 체결대금 ÷ 합, 최근 60초. [-1, 1]",
+        "economic_interpretation": "시장 전체에서 지금 누가 더 적극적으로 치고 있나",
+        "invalid_policy": "60초 안에 체결이 없으면 NaN",
+        "dependencies": [
+          "session_date",
+          "time_s"
+        ],
+        "time_basis": "clock",
+        "lookback": 60,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "market",
+          "flow"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal",
+            "rolling_prior_100_ticks_quantile"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "[-1, 1] 비율"
+        },
+        "observed": {
+          "min": -0.6896935695329464,
+          "max": 0.5014006544375897,
+          "p1": -0.5184454493233611,
+          "p99": 0.34186720925986364,
+          "observations": 9904097,
+          "cases": 249
+        }
+      },
+      {
+        "name": "market_up_share_300s",
+        "family": "market_wide",
+        "definition_id": "market_up_share_300s.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "전 보통주 중 중간가가 300초 전보다 오른 종목 비율 (시장 폭). [0, 1]",
+        "economic_interpretation": "오르는 종목이 많은 장인가. 지수와 달리 대형주 몇 개에 끌려가지 않는다",
+        "invalid_policy": "장 시작 300초 전은 NaN",
+        "dependencies": [
+          "session_date",
+          "time_s"
+        ],
+        "time_basis": "clock",
+        "lookback": 300,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "market",
+          "breadth"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.5
+          ],
+          "duplicate_of": null,
+          "note": "[0, 1] 비율"
+        },
+        "observed": {
+          "min": 0.0815450643776824,
+          "max": 0.7143971907920406,
+          "p1": 0.11705033164260632,
+          "p99": 0.667577058134998,
+          "observations": 9768367,
+          "cases": 249
+        }
+      },
+      {
+        "name": "own_index_return_300s_bps",
+        "family": "market_wide",
+        "definition_id": "own_index_return_300s_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "이 종목 시장 지수 ETF 중간가의 최근 300초 수익률, bps",
+        "economic_interpretation": "몇 분 단위 시장 방향",
+        "invalid_policy": "장 시작 300초 전, 지수 ETF 호가가 없으면 NaN",
+        "dependencies": [
+          "session_date",
+          "time_s",
+          "market_kosdaq"
+        ],
+        "time_basis": "clock",
+        "lookback": 300,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "market",
+          "index"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "bps 라 원값이 종목끼리 같은 뜻"
+        },
+        "observed": {
+          "min": -96.79732313575526,
+          "max": 72.02284862784056,
+          "p1": -55.02063273727648,
+          "p99": 50.049748243736246,
+          "observations": 9768367,
+          "cases": 249
+        }
+      },
+      {
+        "name": "own_index_return_60s_bps",
+        "family": "market_wide",
+        "definition_id": "own_index_return_60s_bps.v1",
+        "value_type": "numeric",
+        "dimension": "return",
+        "unit": "bps",
+        "observable_description": "이 종목 시장 지수 ETF(코스피 → KODEX 200, 코스닥 → KODEX 코스닥150) 중간가의 최근 60초 수익률, bps",
+        "economic_interpretation": "지금 시장 전체가 오르나 내리나. 지수가 개별 종목보다 먼저 움직이는 일이 잦다",
+        "invalid_policy": "장 시작 60초 전, 지수 ETF 호가가 없으면 NaN",
+        "dependencies": [
+          "session_date",
+          "time_s",
+          "market_kosdaq"
+        ],
+        "time_basis": "clock",
+        "lookback": 60,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "market",
+          "index"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.0
+          ],
+          "duplicate_of": null,
+          "note": "bps 라 원값이 종목끼리 같은 뜻"
+        },
+        "observed": {
+          "min": -49.20934977645753,
+          "max": 56.962025316455694,
+          "p1": -24.86016159105034,
+          "p99": 23.91441157960982,
+          "observations": 9877007,
+          "cases": 249
+        }
+      },
+      {
+        "name": "return_rank_300s",
+        "family": "market_wide",
+        "definition_id": "return_rank_300s.v1",
+        "value_type": "numeric",
+        "dimension": "dimensionless",
+        "unit": "ratio",
+        "observable_description": "이 종목 300초 수익률이 같은 시각 전 보통주 300초 수익률 분포에서 어디인가. 0 = 가장 낮음, 1 = 가장 높음",
+        "economic_interpretation": "시장 대비 강한 종목인가 약한 종목인가 (상대 강도)",
+        "invalid_policy": "300초 전 중간가가 없거나 시장 분위가 없으면 NaN. 시장 분위는 10초 격자",
+        "dependencies": [
+          "session_date",
+          "time_s",
+          "bid_price",
+          "ask_price"
+        ],
+        "time_basis": "clock",
+        "lookback": 300,
+        "current_included": true,
+        "normalization_scope": "global",
+        "tags": [
+          "market",
+          "cross_section"
+        ],
+        "threshold_policy": {
+          "allowed": [
+            "literal"
+          ],
+          "natural_thresholds": [
+            0.5
+          ],
+          "duplicate_of": null,
+          "note": "[0, 1] 순위"
+        },
+        "observed": {
+          "min": 0.0,
+          "max": 1.0,
+          "p1": 0.007519476023822945,
+          "p99": 0.9929766390533776,
+          "observations": 9768201,
+          "cases": 249
+        }
+      }
+    ],
+    "operators": [
+      {
+        "op": "absolute",
+        "required": [
+          "input"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "numeric",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "절댓값"
+      },
+      {
+        "op": "add",
+        "required": [
+          "left",
+          "right"
+        ],
+        "inputs": {
+          "left": "numeric",
+          "right": "numeric"
+        },
+        "output": "numeric",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "덧셈"
+      },
+      {
+        "op": "all",
+        "required": [
+          "args"
+        ],
+        "inputs": {
+          "args": "boolean_list"
+        },
+        "output": "boolean",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "전부 참"
+      },
+      {
+        "op": "any",
+        "required": [
+          "args"
+        ],
+        "inputs": {
+          "args": "boolean_list"
+        },
+        "output": "boolean",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "하나라도 참"
+      },
+      {
+        "op": "compare",
+        "required": [
+          "input",
+          "comparator",
+          "value"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "boolean",
+        "domains": {
+          "comparator": [
+            "<",
+            "<=",
+            "==",
+            ">",
+            ">="
+          ]
+        },
+        "thresholds": [
+          "value"
+        ],
+        "temporal": false,
+        "doc": "값을 임계와 비교해 bool 로. `value` 만이 임계다"
+      },
+      {
+        "op": "compare_values",
+        "required": [
+          "left",
+          "right",
+          "comparator"
+        ],
+        "inputs": {
+          "left": "numeric",
+          "right": "numeric"
+        },
+        "output": "boolean",
+        "domains": {
+          "comparator": [
+            "<",
+            "<=",
+            "==",
+            ">",
+            ">="
+          ]
+        },
+        "thresholds": [],
+        "temporal": false,
+        "doc": "두 인과적 표현식 값을 직접 비교"
+      },
+      {
+        "op": "crossover",
+        "required": [
+          "input",
+          "threshold",
+          "direction",
+          "equality"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "event (그 틱에만 참)",
+        "domains": {
+          "direction": [
+            "above",
+            "below"
+          ],
+          "equality": [
+            "from_equal",
+            "strict"
+          ]
+        },
+        "thresholds": [
+          "threshold"
+        ],
+        "temporal": true,
+        "doc": "임계를 넘는 순간. up/down은 above/below 별칭. inclusive 또는 true는 from_equal, false는 strict. from_equal은 이전 값의 경계 일치만 허용하며 현재 값은 반드시 넘어야 한다"
+      },
+      {
+        "op": "cumulative",
+        "required": [
+          "input",
+          "reducer"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "입력과 같은 차원",
+        "domains": {
+          "reducer": [
+            "sum",
+            "max",
+            "min"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "장 시작(그 종목-일 첫 틱)부터 지금까지의 합·최댓값·최솟값. 비유한 값은 건너뛴다"
+      },
+      {
+        "op": "difference",
+        "required": [
+          "input",
+          "lag",
+          "time_basis"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "입력과 같은 차원",
+        "domains": {
+          "time_basis": [
+            "tick",
+            "clock"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "`lag` 만큼 전과의 차"
+      },
+      {
+        "op": "divide",
+        "required": [
+          "left",
+          "right"
+        ],
+        "inputs": {
+          "left": "numeric",
+          "right": "numeric"
+        },
+        "output": "numeric",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "안전 나눗셈"
+      },
+      {
+        "op": "ema",
+        "required": [
+          "input",
+          "window",
+          "time_basis"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "입력과 같은 차원",
+        "domains": {
+          "time_basis": [
+            "tick",
+            "clock"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "지수 이동평균. tick 이면 α=2/(window+1), clock 이면 시간 상수 window 초. tick 은 관측 window 개, clock 은 장 시작 뒤 window 초가 지나야 값이 나온다"
+      },
+      {
+        "op": "hysteresis",
+        "required": [
+          "on",
+          "off"
+        ],
+        "inputs": {
+          "on": "boolean",
+          "off": "boolean"
+        },
+        "output": "boolean",
+        "domains": {},
+        "thresholds": [],
+        "temporal": true,
+        "doc": "on 이 참이 되면 켜지고 off 가 참이 될 때까지 켜져 있다. 같은 틱에 둘 다 참이면 꺼진다"
+      },
+      {
+        "op": "level_aggregate",
+        "required": [
+          "side",
+          "field",
+          "levels",
+          "reducer",
+          "missing_policy"
+        ],
+        "inputs": {},
+        "output": "field 가 price 면 price, quantity 면 quantity",
+        "domains": {
+          "side": [
+            "ask",
+            "bid",
+            "both"
+          ],
+          "field": [
+            "price",
+            "quantity"
+          ],
+          "reducer": [
+            "first",
+            "last",
+            "mean",
+            "sum"
+          ],
+          "missing_policy": [
+            "mask",
+            "reject",
+            "zero"
+          ]
+        },
+        "thresholds": [],
+        "temporal": false,
+        "doc": "여러 호가 레벨을 하나로"
+      },
+      {
+        "op": "literal",
+        "required": [
+          "value"
+        ],
+        "inputs": {},
+        "output": "numeric / dimensionless",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "모든 tick에 같은 유한한 숫자 상수. 예: {op: literal, value: 1}. 임계 파라미터가 아니다"
+      },
+      {
+        "op": "log1p",
+        "required": [
+          "input"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "numeric",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "log(1+x)"
+      },
+      {
+        "op": "multiply",
+        "required": [
+          "left",
+          "right"
+        ],
+        "inputs": {
+          "left": "numeric",
+          "right": "numeric"
+        },
+        "output": "numeric",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "곱셈"
+      },
+      {
+        "op": "negate",
+        "required": [
+          "input"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "numeric",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "부호 반전"
+      },
+      {
+        "op": "persistence",
+        "required": [
+          "condition",
+          "window",
+          "min_true",
+          "time_basis"
+        ],
+        "inputs": {
+          "condition": "boolean"
+        },
+        "output": "boolean",
+        "domains": {
+          "time_basis": [
+            "tick",
+            "clock",
+            "volume"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "구간 안에서 조건이 몇 번 이상 참. clock 이면 window 는 초이고 구간은 (t−window, t] 다. 장 시작 뒤 window 초가 지나야 값이 나온다. tick 창은 종목마다 다른 시간이 된다 (100틱 = 1분~36분)"
+      },
+      {
+        "op": "positive_part",
+        "required": [
+          "input"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "입력과 같은 차원",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "max(x, 0). 0 아래는 0 으로. 하락분만 남기려면 negate 를 먼저 씌운다"
+      },
+      {
+        "op": "primitive",
+        "required": [
+          "primitive_id"
+        ],
+        "inputs": {},
+        "output": "그 feature 의 타입",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "feature 값 하나"
+      },
+      {
+        "op": "ratio",
+        "required": [
+          "numerator",
+          "denominator",
+          "zero_policy"
+        ],
+        "inputs": {
+          "numerator": "numeric",
+          "denominator": "numeric"
+        },
+        "output": "차원이 같으면 dimensionless, 다르면 a_per_b",
+        "domains": {
+          "zero_policy": [
+            "nan",
+            "reject",
+            "zero"
+          ]
+        },
+        "thresholds": [],
+        "temporal": false,
+        "doc": "나눗셈"
+      },
+      {
+        "op": "raw",
+        "required": [
+          "field"
+        ],
+        "inputs": {},
+        "output": "원본 field 타입",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "현재 tick의 raw 호가·체결 입력"
+      },
+      {
+        "op": "rolling_max",
+        "required": [
+          "input",
+          "window",
+          "time_basis"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "입력과 같은 차원",
+        "domains": {
+          "time_basis": [
+            "tick",
+            "clock",
+            "volume"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "인과적 구간 최댓값. clock 이면 window 는 초이고 구간은 (t−window, t] 다. 장 시작 뒤 window 초가 지나야 값이 나온다. tick 창은 종목마다 다른 시간이 된다 (100틱 = 1분~36분)"
+      },
+      {
+        "op": "rolling_mean",
+        "required": [
+          "input",
+          "window",
+          "time_basis"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "입력과 같은 차원",
+        "domains": {
+          "time_basis": [
+            "tick",
+            "clock",
+            "volume"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "인과적 구간 평균 (단순 이동평균). clock 이면 window 는 초이고 구간은 (t−window, t] 다. 장 시작 뒤 window 초가 지나야 값이 나온다. tick 창은 종목마다 다른 시간이 된다 (100틱 = 1분~36분)"
+      },
+      {
+        "op": "rolling_min",
+        "required": [
+          "input",
+          "window",
+          "time_basis"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "입력과 같은 차원",
+        "domains": {
+          "time_basis": [
+            "tick",
+            "clock",
+            "volume"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "인과적 구간 최솟값. clock 이면 window 는 초이고 구간은 (t−window, t] 다. 장 시작 뒤 window 초가 지나야 값이 나온다. tick 창은 종목마다 다른 시간이 된다 (100틱 = 1분~36분)"
+      },
+      {
+        "op": "rolling_std",
+        "required": [
+          "input",
+          "window",
+          "time_basis"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "입력과 같은 차원",
+        "domains": {
+          "time_basis": [
+            "tick",
+            "clock",
+            "volume"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "인과적 구간 표준편차. clock 이면 window 는 초이고 구간은 (t−window, t] 다. 장 시작 뒤 window 초가 지나야 값이 나온다. tick 창은 종목마다 다른 시간이 된다 (100틱 = 1분~36분)"
+      },
+      {
+        "op": "rolling_sum",
+        "required": [
+          "input",
+          "window",
+          "time_basis"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "입력과 같은 차원",
+        "domains": {
+          "time_basis": [
+            "tick",
+            "clock",
+            "volume"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "구간 합. clock 이면 window 는 초이고 구간은 (t−window, t] 다. 장 시작 뒤 window 초가 지나야 값이 나온다. tick 창은 종목마다 다른 시간이 된다 (100틱 = 1분~36분)"
+      },
+      {
+        "op": "rolling_zscore",
+        "required": [
+          "input",
+          "window",
+          "min_observations",
+          "time_basis"
+        ],
+        "inputs": {
+          "input": "numeric"
+        },
+        "output": "dimensionless (sigma)",
+        "domains": {
+          "time_basis": [
+            "tick",
+            "clock",
+            "volume"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "인과적 z-score. 구 `zscore(x, n)` feature 3개를 대체한다. clock 이면 window 는 초이고 구간은 (t−window, t] 다. 장 시작 뒤 window 초가 지나야 값이 나온다. tick 창은 종목마다 다른 시간이 된다 (100틱 = 1분~36분)"
+      },
+      {
+        "op": "sequence",
+        "required": [
+          "setup",
+          "trigger",
+          "min_lag",
+          "max_lag",
+          "time_basis"
+        ],
+        "inputs": {
+          "setup": "boolean",
+          "trigger": "boolean"
+        },
+        "output": "event (그 틱에만 참)",
+        "domains": {
+          "time_basis": [
+            "tick",
+            "clock"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "A 다음 B 가 그 간격 안에"
+      },
+      {
+        "op": "sequence_once",
+        "required": [
+          "setup",
+          "trigger",
+          "min_lag",
+          "max_lag",
+          "time_basis"
+        ],
+        "inputs": {
+          "setup": "boolean",
+          "trigger": "boolean"
+        },
+        "output": "event (그 틱에만 참)",
+        "domains": {
+          "time_basis": [
+            "tick",
+            "clock"
+          ]
+        },
+        "thresholds": [],
+        "temporal": true,
+        "doc": "한 setup 연속 구간에서 A 다음 B 를 한 번만"
+      },
+      {
+        "op": "subtract",
+        "required": [
+          "left",
+          "right"
+        ],
+        "inputs": {
+          "left": "numeric",
+          "right": "numeric"
+        },
+        "output": "numeric",
+        "domains": {},
+        "thresholds": [],
+        "temporal": false,
+        "doc": "뺄셈"
+      },
+      {
+        "op": "time_since",
+        "required": [
+          "condition"
+        ],
+        "inputs": {
+          "condition": "boolean"
+        },
+        "output": "초 (조건이 지금 참이면 0, 아직 한 번도 참이 아니었으면 NaN)",
+        "domains": {},
+        "thresholds": [],
+        "temporal": true,
+        "doc": "조건이 마지막으로 참이었던 뒤 지난 초. 사건 기준 시간 (예: 마지막 체결 뒤, 매수호가가 마지막으로 내려간 뒤)"
+      }
+    ],
+    "rules": {
+      "threshold_placeholder": "UNRESOLVED:<NAME>",
+      "threshold_arguments": [
+        "compare.value",
+        "crossover.threshold"
+      ],
+      "structural_params_are_literal_integers": [
+        "ddof",
+        "lag",
+        "levels",
+        "max_lag",
+        "min_lag",
+        "min_observations",
+        "min_true",
+        "window"
+      ],
+      "output_units_are_inferred": true,
+      "economic_interpretation_is_not_identity": "`economic_interpretation` 은 해석이지 관측의 정체가 아니다. 가설이 뜻하는 관측량은 `observable_description` 으로 고른다",
+      "free_form_python": false
+    },
+    "profile": {
+      "id": "universe250_20260326.v1",
+      "date_range": [
+        "20260326",
+        "20260326"
+      ]
+    },
+    "entry_prices": [
+      "BID1-2",
+      "BID1-1",
+      "BID1",
+      "BID1+1",
+      "ASK1"
+    ],
+    "exit_catalog": {
+      "schema": "framework_exit_catalog.v3",
+      "upper": {
+        "TRAILING": {
+          "parameter": "trailing_ticks",
+          "values": [
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.0,
+            3.0
+          ],
+          "unit": "%",
+          "axis": "pct",
+          "time_stop_seconds": [
+            180.0,
+            900.0,
+            1800.0,
+            3600.0,
+            7200.0,
+            10800.0,
+            23400.0
+          ],
+          "rest_parameter": "trailing_rest_seconds",
+          "rest_seconds": [
+            60.0,
+            900.0
+          ],
+          "action": "최고 ASK1 에서 n% 내려오면 ASK1 지정가, ASK1 이 바뀌면 재게시, R초 안에 못 팔면 하한 실행. 값 이름은 trailing_ticks 그대로지만 단위는 unit 칸을 따른다"
+        },
+        "TARGET": {
+          "parameter": "target_pct",
+          "values": [
+            1.0,
+            1.5,
+            2.0,
+            3.0,
+            5.0
+          ],
+          "unit": "%",
+          "action": "진입가×(1+p%) 를 호가 눈금으로 올린 가격에 매도 지정가 고정 게시 (gross)",
+          "executable": true
+        }
+      },
+      "lower": {
+        "PRICE_STOP": {
+          "parameter": "price_stop_spread",
+          "values": [
+            null,
+            3.0,
+            5.0
+          ],
+          "unit": "진입 순간 스프레드의 배수",
+          "min_ticks": 2.0,
+          "min_distance_pct": 0.5,
+          "action": "BID1 이 진입가 − max(m×스프레드, 2틱) 이하이면 하한 실행. 없음이면 가격 손절을 걸지 않는다"
+        },
+        "TIME_STOP": {
+          "parameter": "time_stop_seconds",
+          "values": [
+            30.0,
+            60.0,
+            180.0,
+            900.0,
+            1800.0,
+            3600.0,
+            7200.0,
+            10800.0,
+            23400.0
+          ],
+          "action": "보유 N초를 넘기면 하한 실행"
+        },
+        "EXECUTION": {
+          "MARKET": {
+            "parameter": null,
+            "action": "BID1 부터 시장가"
+          },
+          "ASK1_FOLLOW": {
+            "parameter": "follow_seconds",
+            "values": [
+              300.0
+            ],
+            "emergency_stop_multiple": 2.0,
+            "action": "그 순간 ASK1 에 매도 지정가, ASK1 이 바뀌면 새 ASK1 로 다시 게시, W초 안에 못 팔면 시장가. 따라가는 동안 진입가 − 2×(손절 폭) 에 닿으면 비상 손절. 손절이 없으면 비상 손절도 없다"
+          }
+        }
+      },
+      "always_on": [
+        "TIME_STOP"
+      ],
+      "max_holding": "MARKET 은 TIME_STOP, ASK1_FOLLOW 는 TIME_STOP + W",
+      "grid_size": 774,
+      "not_in_catalog": [
+        "따라 올리기",
+        "호가 손절",
+        "흐름 손절",
+        "부분 청산"
+      ]
+    }
+  },
+  "parent": {
+    "id": "KS001__L1",
+    "title": "Persistent buy-flow continuation",
+    "rationale": "A long entry is favored when recent aggressive buying is unusually one-sided and the displayed best-level imbalance is strengthening. The persistence and sequence forms test whether continuation requires duration or ordering rather than a single transient tick.",
+    "expression": {
+      "op": "all",
+      "args": [
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "signed_aggr_flow_20"
+              },
+              "comparator": ">",
+              "value": "UNRESOLVED:c1_level",
+              "claim_ids": [
+                "C1"
+              ]
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "book_imbalance_velocity"
+              },
+              "comparator": ">",
+              "value": "UNRESOLVED:c2_level",
+              "claim_ids": [
+                "C2"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "input": {
+            "op": "primitive",
+            "primitive_id": "spread_to_round_trip_cost_ratio"
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:spread_floor",
+          "claim_ids": [
+            "CS"
+          ]
+        },
+        {
+          "op": "compare",
+          "input": {
+            "op": "primitive",
+            "primitive_id": "spread_ticks"
+          },
+          "comparator": ">=",
+          "value": "UNRESOLVED:spread_floor_ticks",
+          "claim_ids": [
+            "CT"
+          ]
+        }
+      ]
+    },
+    "parameter_specs": [
+      {
+        "name": "c1_level",
+        "kind": "rolling_quantile",
+        "values": [
+          0.7,
+          0.85
+        ]
+      },
+      {
+        "name": "c2_level",
+        "kind": "rolling_quantile",
+        "values": [
+          0.7,
+          0.85
+        ]
+      },
+      {
+        "name": "spread_floor",
+        "kind": "literal",
+        "values": [
+          2.6087
+        ]
+      },
+      {
+        "name": "spread_floor_ticks",
+        "kind": "literal",
+        "values": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    ],
+    "parameters": {
+      "c1_level": 0.85,
+      "c2_level": 0.85,
+      "spread_floor": 2.6087,
+      "spread_floor_ticks": 8
+    },
+    "contract_hash": "04a2f1a37ec0ffc55ea01ee1af87054eb799e2a34f487066f16172fa1fe215f3",
+    "frozen_hash": "8bdff985e18943196d225079214881d93cea1143fee7946c1ac1a1bb2ba737dc",
+    "lineage": null
+  },
+  "child": {
+    "id": "KS001__L1__R01__FO01",
+    "title": "최근 5틱 수익률이 중간 구간에 있고 최상위 급등 구간은 피할 때 LONG 진입의 순손익이 개선된다.",
+    "rationale": "중간 정도의 단기 상승은 추세 확인을 제공하지만, 과도한 상승은 이미 소진된 공격적 매수와 trailing_ask_queue 손실 위험을 반영할 수 있다.",
+    "expression": {
+      "op": "all",
+      "args": [
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "mid_return_5t_ticks"
+              },
+              "comparator": ">=",
+              "value": "UNRESOLVED:mid5_lower"
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "mid_return_5t_ticks"
+              },
+              "comparator": "<=",
+              "value": "UNRESOLVED:mid5_upper"
+            }
+          ]
+        },
+        {
+          "op": "compare",
+          "input": {
+            "op": "primitive",
+            "primitive_id": "spread_to_round_trip_cost_ratio"
+          },
+          "comparator": ">",
+          "value": "UNRESOLVED:spread_floor",
+          "claim_ids": [
+            "CS"
+          ]
+        },
+        {
+          "op": "compare",
+          "input": {
+            "op": "primitive",
+            "primitive_id": "spread_ticks"
+          },
+          "comparator": ">=",
+          "value": "UNRESOLVED:spread_floor_ticks",
+          "claim_ids": [
+            "CT"
+          ]
+        }
+      ]
+    },
+    "parameter_specs": [
+      {
+        "name": "mid5_lower",
+        "kind": "rolling_quantile",
+        "values": [
+          0.4,
+          0.5,
+          0.6
+        ]
+      },
+      {
+        "name": "mid5_upper",
+        "kind": "rolling_quantile",
+        "values": [
+          0.75,
+          0.8,
+          0.85
+        ]
+      },
+      {
+        "name": "parent__c1_level",
+        "kind": "rolling_quantile",
+        "values": [
+          0.85
+        ]
+      },
+      {
+        "name": "parent__c2_level",
+        "kind": "rolling_quantile",
+        "values": [
+          0.85
+        ]
+      },
+      {
+        "name": "parent__spread_floor",
+        "kind": "literal",
+        "values": [
+          2.6087
+        ]
+      },
+      {
+        "name": "parent__spread_floor_ticks",
+        "kind": "literal",
+        "values": [
+          8
+        ]
+      },
+      {
+        "name": "spread_floor",
+        "kind": "literal",
+        "values": [
+          2.6087
+        ]
+      },
+      {
+        "name": "spread_floor_ticks",
+        "kind": "literal",
+        "values": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    ],
+    "parameters": {
+      "mid5_lower": 0.5,
+      "mid5_upper": 0.85,
+      "parent__c1_level": 0.85,
+      "parent__c2_level": 0.85,
+      "parent__spread_floor": 2.6087,
+      "parent__spread_floor_ticks": 8,
+      "spread_floor": 2.6087,
+      "spread_floor_ticks": 8
+    },
+    "contract_hash": "e461b8e8687c0cace5471b910f1c2d7a503c7252393b4b735aa5acc416e27b99",
+    "frozen_hash": "8520487670ad1f91f2dab6dc02ffeb83879c18cb87553bb74104a869eb280663",
+    "lineage": {
+      "root_strategy_id": "KS001__L1",
+      "parent_strategy_id": "KS001__L1",
+      "round": 1,
+      "population": "FILLED_ONLY",
+      "proposal_rank": 1,
+      "parent_overlap": {
+        "parent_fills": 863,
+        "child_fills": 228,
+        "kept": {
+          "fills": 0,
+          "net_pnl_krw": 0.0
+        },
+        "dropped": {
+          "fills": 863,
+          "net_pnl_krw": -730014.6614
+        },
+        "new": {
+          "fills": 228,
+          "net_pnl_krw": 71346.6658
+        }
+      }
+    }
+  },
+  "feedback": {
+    "state": "FEEDBACK_READY",
+    "observation": "부모의 유리한 방향 예측은 bid_move_bps에서 빗나갔고, fill_slippage_bps만 예측과 일치했다. 체결률은 낮았지만 fill_spread_selection은 예상보다 적었으며 loss_kind도 ROSE_THEN_LOST가 아니라 MIXED였다. 체결 후 손실은 주로 trailing_ask_queue에서 발생했고, 진입 시 mid_return_5t_ticks는 중간 구간까지 높을수록 순손익이 개선되었으나 최상위 구간에서는 다시 악화되었다. realized_vol_300s_bps와 ask_best_price_drop_count_50t는 높을수록 순손익이 전반적으로 나빴다.",
+    "loss_mechanism": "100ms 지연 뒤 중앙호가가 불리하게 움직이는 환경에서 공격적 매수 흐름과 호가 불균형의 지속성만으로 진입하면 신호가 이미 소진되었거나 매도측 재호가·유동성 악화를 맞을 수 있다. 짧은 가격 확인을 거치고 변동성과 매도호가 하락 이벤트가 덜한 상태를 선호하면 trailing_ask_queue로 이어지는 지속적 불리한 경로를 일부 회피할 수 있다.",
+    "rival_explanation": "손실이 줄어도 단순히 조건이 더 엄격해져 결정과 체결이 감소한 결과일 수 있다. 특히 현재도 fill_rate가 낮으므로, 거래 수 감소만으로 개선을 주장할 수 없다. 같은 체결 기회에 대한 bid_move_bps와 fill_slippage_bps가 개선되는지 확인해야 한다.",
+    "prediction": "다음 재생에서 짧은 가격 확인과 낮은 realized_vol_300s_bps 및 낮은 ask_best_price_drop_count_50t를 선호한 변형은 단순 체결 감소를 넘어, 체결 후 bid_move_bps의 하락 빈도와 fill_slippage_bps의 불리한 크기가 줄고 trailing_ask_queue 손실의 순손실이 개선되어야 한다. signed_aggr_flow_20만 강화한 변형은 단조로운 개선을 보이지 않을 가능성이 높다.",
+    "evidence_features": [
+      "mid_return_5t_ticks",
+      "realized_vol_300s_bps",
+      "ask_best_price_drop_count_50t",
+      "signed_aggr_flow_20"
+    ]
+  },
+  "proposals": [
+    {
+      "hypothesis": "최근 5틱 수익률이 중간 구간에 있고 최상위 급등 구간은 피할 때 LONG 진입의 순손익이 개선된다.",
+      "mechanism": "중간 정도의 단기 상승은 추세 확인을 제공하지만, 과도한 상승은 이미 소진된 공격적 매수와 trailing_ask_queue 손실 위험을 반영할 수 있다.",
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "mid_return_5t_ticks"
+            },
+            "comparator": ">=",
+            "value": "UNRESOLVED:mid5_lower"
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "mid_return_5t_ticks"
+            },
+            "comparator": "<=",
+            "value": "UNRESOLVED:mid5_upper"
+          }
+        ]
+      }
+    },
+    {
+      "hypothesis": "5분 실현변동성과 최근 매도호가 하락 이벤트가 모두 낮은 상태에서만 LONG 진입하면 지속적인 매도측 유동성 악화 손실이 줄어든다.",
+      "mechanism": "낮은 변동성은 100ms 지연 이후의 불리한 가격 이동을 줄이고, 낮은 ask_best_price_drop_count_50t는 매도 재호가와 trailing_ask_queue 경로가 덜한 상태를 선택한다.",
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "realized_vol_300s_bps"
+            },
+            "comparator": "<=",
+            "value": "UNRESOLVED:vol300_upper"
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "ask_best_price_drop_count_50t"
+            },
+            "comparator": "<=",
+            "value": "UNRESOLVED:askdrop_upper"
+          }
+        ]
+      }
+    },
+    {
+      "hypothesis": "짧은 상승 확인 이후에도 5분 변동성이 낮은 경우에만 LONG 진입하면 이미 소진된 공격적 매수 신호를 걸러낼 수 있다.",
+      "mechanism": "mid_return_5t_ticks의 상승 이벤트를 먼저 확인하고 낮은 realized_vol_300s_bps를 요구해, 급등 직후의 불안정한 상태와 trailing_ask_queue 손실을 회피한다.",
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "sequence",
+            "setup": {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "mid_return_5t_ticks"
+              },
+              "comparator": ">=",
+              "value": "UNRESOLVED:mid5_confirm"
+            },
+            "trigger": {
+              "op": "primitive",
+              "primitive_id": "trade_event_indicator"
+            },
+            "min_lag": 1,
+            "max_lag": 5,
+            "time_basis": "tick"
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "realized_vol_300s_bps"
+            },
+            "comparator": "<=",
+            "value": "UNRESOLVED:vol300_confirm_upper"
+          }
+        ]
+      }
+    }
+  ],
+  "ledger_rows": [
+    {
+      "contract_id": "KS001__L1__VTRAILING2T__R900__SNONE__T900__F300",
+      "symbol": "042660",
+      "date": "20260417",
+      "entry_tick": 122,
+      "fill_tick": 125,
+      "exit_tick": 128,
+      "status": "FILLED",
+      "entry_price": 128700.0,
+      "exit_price": 128428.57142857143,
+      "executed_quantity": 7,
+      "net_pnl_krw": -3972.07,
+      "exit_reason": "trailing_ask_queue"
+    },
+    {
+      "contract_id": "KS001__L1__VTRAILING2T__R900__SNONE__T900__F300",
+      "symbol": "004980",
+      "date": "20260417",
+      "entry_tick": 129,
+      "fill_tick": 136,
+      "exit_tick": 197,
+      "status": "FILLED",
+      "entry_price": 12170.0,
+      "exit_price": 12180.0,
+      "executed_quantity": 82,
+      "net_pnl_krw": -1475.262,
+      "exit_reason": "trailing_ask_queue"
+    },
+    {
+      "contract_id": "KS001__L1__VTRAILING2T__R900__SNONE__T900__F300",
+      "symbol": "014160",
+      "date": "20260417",
+      "entry_tick": 124,
+      "fill_tick": 131,
+      "exit_tick": 260,
+      "status": "FILLED",
+      "entry_price": 1300.0,
+      "exit_price": 1289.743823146944,
+      "executed_quantity": 769,
+      "net_pnl_krw": -10186.31,
+      "exit_reason": "trailing_ask_queue"
+    },
+    {
+      "contract_id": "KS001__L1__VTRAILING2T__R900__SNONE__T900__F300",
+      "symbol": "011000",
+      "date": "20260417",
+      "entry_tick": 161,
+      "fill_tick": 163,
+      "exit_tick": 204,
+      "status": "FILLED",
+      "entry_price": 825.0,
+      "exit_price": 847.0,
+      "executed_quantity": 206,
+      "net_pnl_krw": 4141.115,
+      "exit_reason": "trailing_ask_queue"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "schema": "framework_market.v1",
+  "market_id": "XNAS",
+  "fee_bps": 0.59375,
+  "data_root": "data",
+  "observation_profile": "configs/us_observation_profile.json",
+  "session": {
+    "open": "09:30:00",
+    "close": "16:00:00",
+    "timezone": "America/New_York"
+  },
+  "close_guard": {
+    "entry_cutoff": "15:55:00",
+    "flatten_start": "15:57:00",
+    "flatten_market": "15:59:00"
+  },
+  "why": "With a fixed $0.01 tick size, absolute tick counts have different meanings across stocks.",
+  "feature_policies": {
+    "spread_ticks": {
+      "threshold_kinds": [
+        "literal",
+        "rolling_prior_100_ticks_quantile"
+      ],
+      "natural_thresholds": [
+        1.0,
+        2.0
+      ],
+      "note": "With a fixed $0.01 tick size, the same tick count represents different bps across stocks. Quantiles of the preceding 100 ticks for the same stock are recommended."
+    },
+    "spread_to_round_trip_cost_ratio": {
+      "threshold_kinds": [
+        "literal",
+        "rolling_prior_100_ticks_quantile"
+      ],
+      "note": "Spread divided by round-trip cost. Small US costs produce large raw ratios, so quantile thresholds are also used."
+    },
+    "mid_return_5t_ticks": {
+      "threshold_kinds": [
+        "literal",
+        "rolling_prior_100_ticks_quantile"
+      ],
+      "natural_thresholds": [
+        0.0
+      ],
+      "note": "Absolute price movement in half-tick increments. With penny ticks, the same tick count differs across stocks, so quantile thresholds are also used."
+    },
+    "mid_return_20t_ticks": {
+      "threshold_kinds": [
+        "literal",
+        "rolling_prior_100_ticks_quantile"
+      ],
+      "natural_thresholds": [
+        0.0
+      ],
+      "note": "Absolute price movement in half-tick increments. With penny ticks, the same tick count differs across stocks, so quantile thresholds are also used."
+    },
+    "mid_return_5t_bps": {
+      "threshold_kinds": [
+        "rolling_prior_100_ticks_quantile"
+      ],
+      "note": "Price movement in bps. Small US ticks keep the quantile distribution from forming a coarse staircase."
+    },
+    "mid_return_20t_bps": {
+      "threshold_kinds": [
+        "rolling_prior_100_ticks_quantile"
+      ],
+      "note": "Price movement in bps. Small US ticks keep the quantile distribution from forming a coarse staircase."
+    }
+  },
+  "feature_text": {
+    "minute_of_session": {
+      "observable_description": "Minutes elapsed since 09:30 ET, approximately 0-390 during the regular session."
+    },
+    "tick_size_bps": {
+      "economic_interpretation": "Determines how many ticks correspond to the same bps rule. With a fixed $0.01 US tick size, one tick is larger in relative terms for lower-priced stocks."
+    },
+    "trade_rate_session": {
+      "invalid_policy": "Use a one-minute denominator before one minute has elapsed since 09:30."
+    }
+  },
+  "unit_rename": {
+    "KRW": "USD"
+  },
+  "fee_bps_by_symbol": {
+    "AAPL": 0.5115,
+    "AMD": 0.4165,
+    "AMZN": 0.5476,
+    "ASML": 0.3489,
+    "AVGO": 0.4584,
+    "BMNR": 4.2219,
+    "GFI": 2.0144,
+    "GOOG": 0.4852,
+    "GOOGL": 0.4839,
+    "INTC": 0.9627,
+    "IONQ": 1.8121,
+    "IREN": 1.8536,
+    "KLAC": 0.6248,
+    "MRVL": 0.5931,
+    "MSFT": 0.4237,
+    "MSTR": 1.0408,
+    "MU": 0.3497,
+    "NVDA": 0.5944,
+    "PLTR": 0.692,
+    "SAP": 0.6237,
+    "SMCI": 2.0799,
+    "SNDK": 0.349,
+    "STM": 1.5533,
+    "TSLA": 0.4873
+  },
+  "fee_bps_by_symbol_why": "Fixed per-share fees converted to bps for a $100,000 order. IBKR Pro: $0.0035 per share round trip, plus SEC sell fees of 0.278 bp and FINRA TAF of $0.000166 per share. Prices use medians from 2026-08-17. Account-level fee_bps uses the median of this schedule.",
+  "trailing_axis": "pct",
+  "trailing_axis_why": "A fixed $0.01 tick represents 0.0005% for ASML and 0.055% for BMNR, a roughly 100-fold difference. A 1-4-tick trailing distance is much smaller than short-term movements in high-priced stocks and can cause immediate exits. In the recorded example, a 2-tick NVDA setting gave a 1.9-second holding time and net profit of -$54,934. Percentage distances give the two markets comparable interpretations.",
+  "exit_upper_kinds": [
+    "TRAILING"
+  ],
+  "exit_upper_kinds_why": "ASK1_FIXED fixes the target to the spread at entry. US spreads often remain at $0.01, making this effectively a one-tick target. TARGET at 1-3% is rarely reached with a median holding time of 54 seconds. Removing both reduces the grid from 216 to 96 cells and permits finer evaluation of trailing distance, stop loss, and holding time.",
+  "exit_price_stop_multiples": [
+    null
+  ],
+  "exit_lower_executions": [
+    "ASK1_FOLLOW"
+  ],
+  "exit_axes_why": "In the Korean exit search, all 24 frozen candidates selected no stop loss and ASK1_FOLLOW. Opening both axes expands the grid to 96 cells: 1 hour 54 minutes per batch times 13 batches, approximately 25 hours per parent. Close those resolved axes and evaluate only 16 cells for trailing distance, wait time, and holding time.",
+  "currency": "USD",
+  "exit_trailing_pct": [
+    0.05,
+    0.075,
+    0.1,
+    0.15,
+    0.2,
+    0.3
+  ],
+  "exit_trailing_pct_why": "In the 9/29 exit search over 10 stocks and five Discovery days, all four parents selected the grid minimum of 0.1%. Performance declined monotonically as the distance increased: 0.1% +$55,737, 0.2% +$10,690, 0.3% -$10,694, and 0.5% -$9,443. A selected grid minimum suggests the optimum may lie outside the grid, so extend downward to 0.075 and 0.05. Remove 0.5 because it was worst for all four parents.",
+  "exit_trailing_rest_seconds": [
+    900
+  ],
+  "exit_trailing_time_stop_seconds": [
+    900
+  ],
+  "exit_trailing_axes_why": "In the 9/29 search, changing wait time between 60 and 900 seconds produced net-profit differences below 0.1% for all four parents. Changing the holding limit between 180 and 900 seconds produced differences below 1.5% at the joined trailing distance. Opening both axes expands the grid from 6 to 24 cells and quadruples runtime without benefit. Fix both at 900 seconds, matching the reference exit, and evaluate only trailing distance."
+}

@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ABM-04 · Public Profile</title><link rel="stylesheet" href="../shared/core.css"><link rel="stylesheet" href="./public-profile.css"></head>
+<body>
+  <header class="pp-header"><a href="../index.html" class="pp-mark">ABM<span>/04</span></a><nav><a href="#about">프레임워크</a><a class="active" href="#performance">알고리즘</a><a href="#trades">거래 장부</a></nav><span><i></i>RESEARCH VALIDATED</span></header>
+  <main>
+    <section class="pp-hero" id="about">
+      <div class="pp-hero-tag"><span>PUBLIC ALGORITHM PROFILE</span><b>BACKTEST · SYNTHETIC DATA</b></div>
+      <h1>Adaptive Breadth<br>Momentum <sup>v2.4.1</sup></h1>
+      <div class="pp-hero-bottom"><p id="pp-description"></p><dl><div><dt>Market</dt><dd>US Index ETF</dd></div><div><dt>Timeframe</dt><dd>5 minute</dd></div><div><dt>Direction</dt><dd>Long / Short</dd></div><div><dt>Period</dt><dd>Jan 2024—Aug 2026</dd></div></dl></div>
+    </section>
+
+    <section class="pp-performance" id="performance">
+      <div class="pp-main-number"><span>NET PROFIT</span><strong>$648,320</strong><p>+64.83% cumulative after modeled fees and slippage</p></div>
+      <div class="pp-core-metrics"><article><span>Annual return</span><strong>21.1%</strong><p>CAGR · 252거래일 연율화</p></article><article><span>Return quality</span><strong>1.77</strong><p>Sharpe · 무위험 4.1%</p></article><article><span>Largest decline</span><strong>−11.86%</strong><p>Maximum drawdown · 수중 55거래일</p></article></div>
+      <figure><figcaption><div><b>Growth of $100</b><span>성과의 크기와 이동 경로를 함께 보세요.</span></div><div class="pp-legend"><span>ABM-04 NET</span><span>SPY TOTAL RETURN</span></div></figcaption><div id="pp-equity"></div></figure>
+      <div class="pp-costs"><div><span>GROSS PNL</span><b>$713,540</b></div><i>−</i><div><span>FEES</span><b>$38,210</b></div><i>−</i><div><span>SLIPPAGE</span><b>$27,010</b></div><i>=</i><div><span>NET PNL</span><b>$648,320</b></div></div>
+    </section>
+
+    <section class="pp-how">
+      <header><span>HOW IT WORKS</span><h2>가격이 아니라<br>시장의 폭에서 시작합니다.</h2></header>
+      <blockquote id="pp-hypothesis"></blockquote>
+      <ol id="pp-rules"></ol>
+      <details open><summary>핵심 파라미터 전체 보기 <span>+</span></summary><dl id="pp-params"></dl></details>
+    </section>
+
+    <section class="pp-trades" id="trades">
+      <header><div><span>TRADE NOTEBOOK</span><h2>진입과 청산 사이를<br>숨기지 않습니다.</h2></div><div class="pp-trade-filter" id="pp-trade-filter"><button class="selected" data-index="0">대표</button><button data-index="1">일반</button><button data-index="2">최악</button></div></header>
+      <article class="pp-featured-trade"><div class="pp-trade-heading"><div><span id="pp-trade-id">T-0241 · 14 AUG 2026</span><h3 id="pp-trade-title">SPY <em>LONG</em></h3></div><div><strong id="pp-trade-pnl">+$11,840</strong><span id="pp-trade-return">+2.01% · 3h 25m</span></div></div><div id="pp-candles"></div><div class="pp-trade-story"><article><span>BEFORE</span><b>신호 후보를 관찰</b><p>breadth가 가격보다 먼저 회복했지만 VWAP 확인 전까지 기다립니다.</p></article><article><span>ENTRY / ADD</span><b>합의 후 분할 진입</b><p>두 신호와 유동성 조건이 통과되며 목표 수량을 두 번에 나눕니다.</p></article><article><span>HOLD / PARTIAL</span><b>위험을 먼저 축소</b><p>+0.65R에서 40%를 줄이고 잔여 포지션의 손절 기준을 올립니다.</p></article><article><span>EXIT / AFTER</span><b>신호 반전에서 종료</b><p>모멘텀이 둔화돼 전량 청산하며 청산 후 고점 하락을 확인합니다.</p></article></div><aside><span>THE ALGORITHM SAW</span><p id="pp-trade-note"></p><dl><div><dt>Breadth</dt><dd>0.82</dd></div><div><dt>Momentum</dt><dd>0.68</dd></div><div><dt>Initial risk</dt><dd>0.28% NAV</dd></div><div><dt>Fees + slip</dt><dd>$184.20</dd></div></dl></aside></article>
+    </section>
+
+    <section class="pp-evidence">
+      <header><span>FULL EVIDENCE</span><h2>핵심 숫자 뒤의<br>전체 통계.</h2></header>
+      <div class="pp-risk-charts"><figure><figcaption><b>Drawdown</b><span>이전 고점 아래에 머문 시간</span></figcaption><div id="pp-drawdown"></div></figure><figure><figcaption><b>Monthly return</b><span>32개월 중 23개월 양수</span></figcaption><div id="pp-heatmap"></div></figure></div>
+      <div class="pp-stat-grid" id="pp-stats"></div>
+      <div class="pp-method"><article><span>VALIDATION</span><b>36개월 walk-forward<br>6개월 out-of-sample</b></article><article><span>EXECUTION COST</span><b>$0.0035/share<br>spread + market impact</b></article><article><span>BENCHMARK</span><b>SPY Total Return<br>Correlation 0.41</b></article></div>
+    </section>
+    <aside class="pp-disclosure"><div><span>PLEASE NOTE</span><h2>이 페이지는 실제 투자 성과가 아닙니다.</h2></div><p id="pp-caveat"></p><p>백테스트·페이퍼·실거래 결과는 서로 대체할 수 없습니다. 시장충격, 유동성, 모델 변경과 데이터 편향은 실제 결과를 크게 달라지게 할 수 있습니다.</p></aside>
+  </main>
+  <footer><a href="../index.html">ALL DIRECTIONS ↗</a><span>ABM-04 · PUBLIC PROFILE</span><span>UPDATED 22 AUG 2026 · 21:10 KST</span></footer>
+  <script src="../shared/data.js"></script><script src="../shared/charts.js"></script><script src="./public-profile.js"></script>
+</body></html>

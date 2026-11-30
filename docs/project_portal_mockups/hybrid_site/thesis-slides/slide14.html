@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 거래 요약</title>
+<link rel="stylesheet" href="slides.css?v=74">
+</head>
+<body>
+<section class="slide page">
+  <img class="mark" src="logo.png" alt="DAMI Lab">
+  <div class="sec">03&nbsp; Method</div>
+  <h1>거래 요약</h1>
+  <div class="rule"></div>
+  <div class="body">
+<div class="tf" style="grid-template-columns: 1fr 34cqw;"><div class="col"><ul class="bl sm"><li><b>실행 장부</b><ul><li>의사결정 한 건을 한 행으로 기록. 진입 feature, 체결 여부·가격, 청산, 비용 차감 후 순손익을 연결하며 미체결 주문도 기록</li></ul></li><li><b>거래 요약</b><ul><li>장부 전체가 아니라 <em>수익 거래(순손익 &gt; 0)와 손실 거래(≤ 0)의 비교</em>를 LLM에 제공</li><li>진입 feature별 손익·건수·승률, 체결 후 feature 변화, 가격 경로, 청산 사유</li><li>라운드 간 완료 거래를 대응시켜 유지·제거·추가 거래를 비교</li></ul></li><li><b>예상 경로와 관측</b><ul><li>평가 전에 예상 경로(대기 중 호가, 체결 후 매수호가 방향, 손실 경로)를 범주로 예측. 장부의 관측값과 비교하여 <em>불일치를 Feedback에 반영</em></li></ul></li></ul><div class="sub">실행 장부 예시 (그림 5의 두 거래)</div><div class="led ex6">
+          <div class="h">알고리즘</div><div class="h">주문 제출</div><div class="h">체결</div><div class="h">청산 주문</div><div class="h">청산</div><div class="h">순손익</div>
+          <div>기준 알고리즘</div><div class="v">11:05:05.345</div><div class="v">11:05:05.885</div><div class="v">11:05:06.392</div><div class="v">11:05:12.648</div><div class="v neg">−0.0486%</div>
+          <div>개선안 A</div><div class="v">11:05:06.394</div><div class="v">11:05:06.475</div><div class="v">11:05:07.783</div><div class="v">11:05:12.648</div><div class="v pos">+0.0280%</div>
+        </div></div><figure><img src="fig2_summary.png" alt="거래 요약 예시. 수익·손실 거래의 진입 feature, 진입 상태별 손익과 승률, 체결 후 변화, 가격 경로."><figcaption>그림 2 중 Trade summaries</figcaption></figure></div>
+  </div>
+  <div class="foot"><span>동국대학교 컴퓨터·AI학과 DAMI Lab</span><span>14</span></div>
+</section>
+</body>
+</html>

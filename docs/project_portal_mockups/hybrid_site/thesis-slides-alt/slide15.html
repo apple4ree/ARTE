@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 Knowledge Agent: 출력 예시와 예상 경로</title>
+<link rel="stylesheet" href="slides.css?v=107">
+</head>
+<body>
+<section class="slide page">
+  <img class="mark" src="logo.png" alt="DAMI Lab">
+  <div class="sec">03&nbsp; Method</div>
+  <h1>Knowledge Agent: 출력 예시와 예상 경로</h1>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="lr" style="grid-template-columns: 1fr 25cqw;">
+      <div>
+        <div class="sub">Agent 출력 예시 <span class="note">[Persistent aggressive buying with improving book support]</span></div>
+        <div class="code">all[ signed_aggr_flow_20 &gt; q_flow,
+     book_imbalance &gt; q_book ]
+q_flow ∈ {0.6, 0.8}  q_book ∈ {0.6, 0.8}  <i>rolling quantile</i>
+<i>+ framework:</i> spread_to_round_trip_cost_ratio
+             &gt; {1, 1.25, 1.5, 2}
+<i>→ 2 × 2 × 4 = 16 파라미터 조합</i></div>
+        <div class="sub">같은 가설의 예상 경로와 Discovery 관측</div>
+        <div class="pv">
+          <span class="h">항목</span><span class="h">예측</span><span class="h">관측</span><span class="h"></span>
+          <span>대기 중 호가</span><span>NEGATIVE</span><span>NEUTRAL</span><span class="x">불일치</span>
+          <span>체결 후 매수호가</span><span>POSITIVE_UNDER_COST</span><span>NEUTRAL</span><span class="x">불일치</span>
+          <span>체결률</span><span>LOW</span><span>HIGH</span><span class="x">불일치</span>
+          <span>손실 경로</span><span>ROSE_THEN_LOST</span><span>ROSE_THEN_LOST</span><span class="o">일치</span>
+        </div>
+      </div>
+      <figure><img src="fig2_llm_output.png" alt="그림 2 중 LLM output. 진입 조건식, 후보 파라미터, 범주로 적은 예상 경로, 실행 가능한 진입 결정."><figcaption>그림 2 중 LLM output</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><span>동국대학교 컴퓨터·AI학과 DAMI Lab</span><span>15</span></div>
+</section>
+</body>
+</html>

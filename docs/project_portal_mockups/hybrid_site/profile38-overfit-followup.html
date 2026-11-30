@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · 과적합 축소 후속 실험 (rolling·feature 축소)</title>
+  <link rel="stylesheet" href="framework-stage-guide.css?v=20260721-three-stage-plan">
+  <link rel="stylesheet" href="three-stage-agentic-research-meeting.css?v=20260723-collapse">
+  <style>
+    .verdict-pass{display:inline-block;border-radius:999px;background:var(--good-soft);color:#05603a;font-size:11px;font-weight:950;padding:3px 10px}
+    .verdict-fail{display:inline-block;border-radius:999px;background:var(--warn-soft);color:#7a2e0e;font-size:11px;font-weight:950;padding:3px 10px}
+    .verdict-none{display:inline-block;border-radius:999px;background:var(--soft);color:#475467;font-size:11px;font-weight:900;padding:3px 10px}
+    .sample-good{display:inline-block;border-radius:6px;background:var(--good-soft);color:#05603a;font-size:10px;font-weight:950;padding:2px 7px}
+    .sample-mid{display:inline-block;border-radius:6px;background:var(--soft);color:#475467;font-size:10px;font-weight:900;padding:2px 7px}
+    .sample-thin{display:inline-block;border-radius:6px;background:var(--warn-soft);color:#7a2e0e;font-size:10px;font-weight:950;padding:2px 7px}
+    .funnel{display:grid;gap:7px;margin:12px 0}
+    .funnel-row{display:grid;grid-template-columns:170px minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:12px}
+    .funnel-row b{color:var(--ink)}
+    .funnel-bar{height:17px;border-radius:5px;background:linear-gradient(90deg,var(--good),#8fd6b6);min-width:3px}
+    .funnel-bar.step2{background:linear-gradient(90deg,var(--info,#175cd3),#8fbdf0)}
+    .funnel-bar.step3{background:linear-gradient(90deg,var(--warn),#f4c38f)}
+    .funnel-cnt{text-align:right;font-weight:900;color:#344054}
+    .row-repro{background:#eafaf1}
+    .row-fluke td{color:#7a2e0e}
+    .sc-tag{display:inline-block;border:1px solid #d0d5dd;border-radius:5px;background:#f9fafb;color:#475467;font-size:9px;font-weight:900;padding:1px 5px;margin-left:4px}
+    .status-audit-grid article.audit-good{border-top-color:var(--good);background:#f2fbf6}
+    .contract-table.t24{min-width:0}
+    .contract-table.t24 td,.contract-table.t24 th{padding:9px 10px}
+    .term-tip::after{white-space:pre-line;text-align:left}
+    .contract-table{min-width:0}
+    .contract-table-wrap{overflow:visible}
+    .costgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+    .costgrid div{border:1px solid var(--line);border-radius:9px;background:#fff;padding:11px 13px}
+    .costgrid span{display:block;color:var(--accent);font-size:9.5px;font-weight:950;text-transform:uppercase}
+    .costgrid strong{display:block;color:var(--ink);font-size:17px;margin:4px 0 2px}
+    .costgrid small{color:#667085;font-size:10.5px}
+  </style>
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body>
+<main>
+  <aside role="alert" style="margin:0 0 16px;padding:14px 16px;border:2px solid #b42318;border-radius:10px;background:#fff1f0;color:#7a271a;font-weight:800;line-height:1.55">폐기된 과거 실험: 이 페이지의 83종목·38군 계약은 2026-07-28 퇴역했습니다. 현재 정본은 전체 L10 적격 2,668종목을 전량 배정한 K-means 7군이며, 아래 결과를 현재 종목군 성과로 재사용하면 안 됩니다.</aside>
+  <div class="toplinks">
+    <a class="toplink" href="profile38-sweep-results.html">← 기저: 38군 스윕(68/75 feature)</a>
+    <a class="toplink" href="profile38-reduced-5d5d-results.html">feature 축소 5+5 결과 →</a>
+    진입→청산 프레임워크
+    <a class="toplink" href="index.html">KRX Portal 홈</a>
+  </div>
+
+  <header class="framework-hero">
+    <div class="hero-main">
+      <span class="eyebrow">Meeting Board · 2026-07-27 · 후속</span>
+      <span class="status warn">스냅샷 큐 근사 · 이 페이지는 과적합 축소 시도의 진행 기록(결론: 아직 안 풀림)</span>
+      <h1>과적합을 줄이려는 후속 실험<br>rolling 분위수 · feature 축소</h1>
+      <p class="lead"><a href="profile38-sweep-results.html">기저 스윕</a>의 핵심 문제 — <b>조합이 시기(창)를 넘으면 재현 안 됨(재현군 1)</b> = <span class="term-tip" tabindex="0" data-tip="67만 조합을 훑어 그 시기 데이터에 가장 맞는 걸 고르면 다중검정으로 우연 승자가 선택된다. '문턱 방식'이 아니라 '고르는 행위' 자체의 과적합.">선택(다중검정) 과적합</span> — 을 줄이려 두 가지를 시도했습니다. <b>결론부터: 둘 다 재현성을 못 깼습니다.</b></p>
+    </div>
+    <aside class="hero-contract">
+      <span>한 줄 결론</span>
+      <strong>rolling은 발굴은 열지만 held-out OOS 9/9 전멸,<br>feature 축소는 조합 재현 1→1로 안 움직임. 둘 다 "고르는 행위"를 안 건드림.</strong>
+      <dl>
+        <div><dt>시도 1</dt><dd>rolling 분위수(프로토타입) — None 24개 중 9개 후보 뜸 → OOS 9/9 전멸</dd></div>
+        <div><dt>시도 2</dt><dd>feature 축소 진입68→22·청산75→31(페어 ~10배↓) → 재실행</dd></div>
+        <div><dt>재현성</dt><dd>조합 재현군: 기저 1(M014) → 축소 1(M016). 변화 없음</dd></div>
+        <div><dt>진짜 레버</dt><dd>재현성 게이트(여러 창 반복 조합만 통과) — 후보/문턱과 다른 축</dd></div>
+      </dl>
+    </aside>
+  </header>
+
+  <nav class="framework-nav" aria-label="이 페이지 섹션">
+    <a href="#bg"><span>Part 1</span><b>배경 — 선택 과적합</b></a>
+    <a href="#rolling"><span>Part 2</span><b>시도 1 · rolling</b></a>
+    <a href="#reduce"><span>Part 3</span><b>시도 2 · feature 축소</b></a>
+    <a href="#next"><span>Part 4</span><b>시사점 · 다음</b></a>
+    <a href="profile38-reduced-5d5d-results.html"><span>재실행</span><b>같은 5+5 결과 →</b></a>
+  </nav>
+
+  <!-- ═══════════════ Part 1 · 배경 ═══════════════ -->
+  <section class="section" id="bg">
+    <div class="section-head"><h2>Part 1 · 배경 — 무엇이 문제였나</h2>
+      <p>기저 스윕에서 나온 수익 알고리즘은 <b>같은 종목군이라도 시기(날짜창)를 바꾸면 매번 다른 조합</b>이 최고로 뽑혔습니다. 정확히 같은 진입 조합이 여러 창에서 반복된 건 <b>딱 1군</b>뿐.</p>
+    </div>
+    <div class="framework-note"><b>원인 = 선택(다중검정) 과적합:</b> miner는 <b>약 67만 조합</b>(단일·페어·트리플)을 훑어 그 시기 데이터에서 제일 돈 번 걸 고릅니다. <span class="term-tip" tabindex="0" data-tip="동전 67만 개를 5번씩 던지면 약 2만 개가 우연히 5앞면. 그걸 고르면 다음엔 반반 회귀. 범인은 동전을 던지는 방식이 아니라 '우연 승자를 고른 것'.">67만 번 시험하면 순전히 운으로 돈 번 게 수두룩</span> → miner가 그걸 골라 → 다음 시기엔 재현 안 됨. <b>문턱 방식이나 후보 정의가 아니라 "고르는 행위" 자체의 과적합.</b></div>
+    <div class="data-split-grid">
+      <article><span>시도 1</span><strong>rolling 분위수</strong><p>고정 문턱의 레짐-드리프트를 적응형(직전 N틱 분위수)으로 보완하면 나아지나?</p></article>
+      <article><span>시도 2</span><strong>feature 축소</strong><p>후보 수(=검정 횟수)를 근거 있는 소수로 줄이면 우연 승자가 줄어드나?</p></article>
+    </div>
+  </section>
+
+  <!-- ═══════════════ Part 2 · rolling ═══════════════ -->
+  <section class="section" id="rolling">
+    <div class="section-head"><h2>Part 2 · 시도 1 — rolling 분위수</h2>
+      <p>고정 q80(발굴창에서 얼린 상수) 대신 <span class="term-tip" tabindex="0" data-tip="매 틱 직전 N틱의 q분위수를 문턱으로. 현재 틱 제외라 인과적, 적응형. 양자화 히스토그램 커널로 구현(빠름).">인과 rolling 분위수</span>(직전 N틱 상위 20%)로. 프레임워크는 <b>안 건드리고</b> 프로토타입(몽키패치)으로 신호만 확인.</p>
+    </div>
+    <div class="funnel">
+      <div class="funnel-row"><b>frozen None 재발굴</b><div class="funnel-bar" style="width:100%"></div><span class="funnel-cnt">24</span></div>
+      <div class="funnel-row"><b>rolling로 발굴 후보 뜸</b><div class="funnel-bar step2" style="width:37.5%"></div><span class="funnel-cnt">9</span></div>
+      <div class="funnel-row"><b>held-out OOS 생존</b><div class="funnel-bar step3" style="width:1%"></div><span class="funnel-cnt">0</span></div>
+    </div>
+    <div class="framework-note"><b>발굴은 열렸다:</b> frozen이 "후보 0"이던 None 24개를 rolling로 재발굴하니 <b>9개(M004·M005·M006·M007)에서 후보가 떴습니다</b>(30·21·20…). "rolling이 발굴 지형을 바꾼다"는 확인.</div>
+    <div class="framework-note"><b>그러나 held-out OOS에서 9/9 전멸:</b> 그 9개를 검증(OOS eval)으로 재생하니 <b>전부 0으로 생존 실패</b>. 즉 <b>발굴창 노이즈에 맞춘 in-sample 신기루</b>였습니다.</div>
+    <div class="framework-note good"><b>왜 rolling이 오히려 나빴나:</b> rolling은 <b>모든 feature에 항상 "최근 상위 20%"가 존재</b> → 모든 predicate가 언제나 ~20% 발동을 보장 → miner가 점수 매길 <b>노이즈 조합이 폭증</b> → 우연 승자가 더 많이 나옴. <b>문턱은 무죄, 범인은 선택 과적합.</b> 적응형은 "언제 극단인가(발동률)"를 잘 맞출 뿐, "그 극단이 미래에 돈 되나(alpha)"를 만들지 못합니다.</div>
+  </section>
+
+  <!-- ═══════════════ Part 3 · feature 축소 ═══════════════ -->
+  <section class="section" id="reduce">
+    <div class="section-head"><h2>Part 3 · 시도 2 — feature 축소</h2>
+      <p>후보 수(=검정 횟수)를 줄이려 채굴 feature를 <b>경제적 근거로 큐레이션</b>. 진입 <b>68→22</b>, 청산 <b>75→31</b>. 페어 조합 <b>~453k → ~47k (~10배↓)</b>. 이 축소 세팅으로 스윕 재실행.</p>
+    </div>
+
+    <div class="costgrid">
+      <div><span>진입 feature</span><strong>68 → 22</strong><small>spread·심도·OBI·microprice·모멘텀·흐름·vacuum·충격</small></div>
+      <div><span>청산 feature</span><strong>75 → 31</strong><small>+ 포지션관리(깊이변화·누적흐름·build)</small></div>
+      <div><span>페어 조합</span><strong>~453k → ~47k</strong><small>검정 횟수 ~10배 감소</small></div>
+      <div><span>창 구성</span><strong>5 + 2 + 2</strong><small>발굴5 · 검증2 · OOS2 · 9창 · 342 run</small></div>
+    </div>
+
+    <h3 style="margin:14px 0 6px">기저 vs 축소 — 한눈 비교</h3>
+    <div class="contract-table-wrap">
+      <table class="contract-table">
+        <thead><tr><th>세팅</th><th>PROFITABLE</th><th>2창+ 수익군</th><th>조합 재현군</th></tr></thead>
+        <tbody>
+          <tr><td>기저 · 68/75 feature (5발굴+5검증)</td><td>26</td><td>6</td><td><b>1</b> (M014)</td></tr>
+          <tr class="row-repro"><td>축소 · 22/31 feature (5+2+2)</td><td>45</td><td>13</td><td><b>1</b> (M016)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>판정 — 오른 숫자는 착시:</b> PROFITABLE 26→45·2창+ 6→13이 좋아 보이지만, 이번엔 feature뿐 아니라 <b>OOS를 5일→2일로 줄였습니다.</b> OOS 2일은 체결이 1~14개로 얇아 <span class="term-tip" tabindex="0" data-tip="표본이 얇으면 몇 거래 운으로 net>0이 쉽게 된다. 더 많은 군이 여러 창에서 '수익'으로 통과하지만 그 조합은 창마다 다르다.">우연히 net&gt;0 되기 훨씬 쉬움</span> → 통과가 부풀려진 것. 세 축(feature·발굴일·OOS일)을 동시에 바꿔 <b>깨끗한 비교도 아닙니다</b>.</div>
+
+    <h3 style="margin:16px 0 6px">2창+ 수익 13군 — 대부분 창마다 딴 조합</h3>
+    <div class="contract-table-wrap">
+      <table class="contract-table">
+        <thead><tr><th>군</th><th>수익 창</th><th>진입 조합</th><th>체결(창별)</th></tr></thead>
+        <tbody>
+          <tr class="row-repro"><td><b>M016</b></td><td>3창 (1·5·6)</td><td><b>2/3 동일</b> ★유일 재현</td><td>6·1·3 <span class="sample-thin">얇음</span></td></tr>
+          <tr><td><b>M026</b></td><td>5창 (2·4·6·7·8)</td><td>5개 전부 다름</td><td>5·4·166·136·101 <span class="sample-good">양호</span></td></tr>
+          <tr><td><b>M005</b></td><td>4창</td><td>4개 다름</td><td>2·1·7·3 <span class="sample-thin">얇음</span></td></tr>
+          <tr><td><b>M010</b></td><td>4창</td><td>4개 다름</td><td>10·6·9·3 <span class="sample-thin">얇음</span></td></tr>
+          <tr><td><b>M030</b></td><td>3창</td><td>3개 다름</td><td>14·22·5 <span class="sample-mid">보통</span></td></tr>
+          <tr><td>M029·M007·M013·M014·M018·M020·M021·M033</td><td>2~3창</td><td>전부 다름</td><td>대체로 얇음</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>핵심:</b> 2창+ 수익군은 6→13으로 늘었지만 <b>거의 다 창마다 다른 조합</b>으로 이겼습니다(조합 재현은 M016 하나, 그것도 체결 1~6개로 얇음). 반면 체결 두툼한 M026(166·136·101)은 5창 수익인데 <b>5개 다 다른 조합</b> — 재현이 아니라 여러 시기에 서로 다른 걸 골라낸 것. <b>과적합 패턴은 그대로.</b></div>
+  </section>
+
+  <!-- ═══════════════ Part 4 · 시사점 ═══════════════ -->
+  <section class="section" id="next">
+    <div class="section-head"><h2>Part 4 · 시사점 · 다음</h2></div>
+    <div class="framework-note good"><b>배운 것:</b> <b>rolling도 feature 축소도 재현성(창-넘는 같은 조합)을 못 깼습니다.</b> 둘 다 "후보/문턱"을 손댔지 <b>"고르는 행위"</b>를 안 건드렸기 때문. 진짜 레버는 <b>재현성 게이트 — "여러 창에서 반복되는 조합만 통과"</b>시키는 것(candidate 수 줄이기와 다른 메커니즘). 이걸 선택 지표로 넣으면 <b>우연 승자는 반복을 못 해 탈락</b>합니다.</div>
+    <div class="data-split-grid">
+      <article class="audit-good" style="border-top:4px solid var(--good)"><span>다음 ①</span><strong>재현성 게이트 구현</strong><p>여러 window에서 반복되는 계열/조합만 승격 — 우연 승자 자동 탈락 (진짜 레버)</p></article>
+      <article><span>다음 ②</span><strong>축소 효과 깨끗이 격리</strong><p>22/31 축소를 <b>같은 5+5 창</b>으로 재실행해 순수 feature 효과만 비교</p></article>
+      <article><span>다음 ③</span><strong>봉인 5일 검증</strong><p>04-21~27(미채굴)에서 최종 확인 — 순환·스누핑 배제</p></article>
+      <article class="is-sealed"><span>정직 병기</span><strong>여전히 스냅샷 근사</strong><p>OOS 2일은 표본 얇음 · PROFITABLE은 느슨한 기준 · 실거래 증거 아님</p></article>
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    <a href="profile38-sweep-results.html">← 기저 38군 스윕</a>
+    <a href="profile38-reduced-5d5d-results.html">feature 축소 5+5 결과 →</a>
+    진입→청산 프레임워크 →
+  </footer>
+</main>
+</body>
+</html>

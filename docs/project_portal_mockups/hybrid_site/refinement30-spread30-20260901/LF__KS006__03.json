@@ -1,0 +1,977 @@
+{
+  "schema": "refinement_30_candidate_three_stage_publication.v1",
+  "created_at": "2026-09-01T08:58:12.091965+00:00",
+  "scope": {
+    "dates": {
+      "discovery": "20260316",
+      "validation": "20260317",
+      "oos": "20260318"
+    },
+    "symbol_count": 2661,
+    "market": "KRX common stocks; ETFs and other financial products excluded",
+    "side": "LONG",
+    "execution": "CANONICAL_QUEUE_V9",
+    "explicit_cost_bps": 23.0,
+    "exit": "gross -120bp stop; -30bp trailing from highest ASK1; 900 second maximum"
+  },
+  "rank_by_discovery_net_bps_total": 30,
+  "contract_unchanged_across_stages": true,
+  "hypothesis": "네 가지 매수 참여 지표의 인과적 표준화 점수 합이 3시그마를 넘고 순주문흐름과 공격적 매수 흐름의 부호도 양수일 때만 진입하면 23bp 비용을 감당하지 못하는 약한 신호를 제거할 수 있다.",
+  "contract": {
+    "schema": "free_strategy_contract.v1",
+    "hypothesis_id": "LF__KS006__03",
+    "side": "LONG",
+    "entry_program": {
+      "signal": {
+        "op": "all",
+        "args": [
+          {
+            "op": "compare",
+            "input": {
+              "op": "add",
+              "left": {
+                "op": "add",
+                "left": {
+                  "op": "rolling_zscore",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "bid_depth_total_10"
+                  },
+                  "window": 100,
+                  "min_observations": 30,
+                  "time_basis": "tick"
+                },
+                "right": {
+                  "op": "rolling_zscore",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "ofi_depth_5"
+                  },
+                  "window": 100,
+                  "min_observations": 30,
+                  "time_basis": "tick"
+                }
+              },
+              "right": {
+                "op": "add",
+                "left": {
+                  "op": "rolling_zscore",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "signed_aggr_flow_20"
+                  },
+                  "window": 100,
+                  "min_observations": 30,
+                  "time_basis": "tick"
+                },
+                "right": {
+                  "op": "rolling_zscore",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "vol_flow"
+                  },
+                  "window": 100,
+                  "min_observations": 30,
+                  "time_basis": "tick"
+                }
+              }
+            },
+            "comparator": ">",
+            "value": 3
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "ofi_depth_5"
+            },
+            "comparator": ">",
+            "value": 0
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "signed_aggr_flow_20"
+            },
+            "comparator": ">",
+            "value": 0
+          }
+        ]
+      },
+      "warmup_ticks": 100
+    },
+    "entry_lifecycle": {
+      "mode": "HOLD_THROUGH",
+      "pending_observable_ids": []
+    },
+    "parameter_interface": {},
+    "profit_target": {
+      "schema": "profit_target.v1",
+      "population": "FILLED",
+      "outcome": "gross_bps_from_actual_fill_to_exit",
+      "fill_price_basis": "ACTUAL_BID1_ASK1",
+      "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+      "explicit_cost_bps_per_fill": 23.0,
+      "hurdle_bps": 23.0,
+      "primary_metric": "net_bps_total",
+      "selection_objective": "MAXIMIZE",
+      "eligibility_condition": {
+        "metric": "mean_gross_bps_per_fill",
+        "operator": ">",
+        "value": 23.0
+      },
+      "success_condition": {
+        "metric": "net_bps_total",
+        "operator": ">",
+        "value": 0.0
+      }
+    },
+    "provenance": {
+      "source": "AGENT_OWN_KNOWLEDGE",
+      "strategy_sha256": "186acafe7de316e74af0a1022abbd81af189e7e78296fcc3d00bf4fa1e888cd8"
+    },
+    "contract_sha256": "1223ddc42232b77b46002695581ab079562daecea3d280ab811008f58ae4447a"
+  },
+  "selected_parameters": {},
+  "stage_results": {
+    "discovery": {
+      "schema": "refinement_candidate_exact_replay.v1",
+      "created_at": "2026-09-01T07:54:19.469811+00:00",
+      "state": "BACKTEST_COMPLETE",
+      "population": "LOSS_FILLED_ONLY",
+      "strategy_id": "KS006",
+      "candidate_id": "feedback:907f34b3bd8b",
+      "contract_id": "LF__KS006__03",
+      "hypothesis": "네 가지 매수 참여 지표의 인과적 표준화 점수 합이 3시그마를 넘고 순주문흐름과 공격적 매수 흐름의 부호도 양수일 때만 진입하면 23bp 비용을 감당하지 못하는 약한 신호를 제거할 수 있다.",
+      "proposal": {
+        "hypothesis": "네 가지 매수 참여 지표의 인과적 표준화 점수 합이 3시그마를 넘고 순주문흐름과 공격적 매수 흐름의 부호도 양수일 때만 진입하면 23bp 비용을 감당하지 못하는 약한 신호를 제거할 수 있다.",
+        "mechanism": "각 지표의 절대 규모 대신 자체 최근 분포 대비 강도를 합산해 종목별 규모 차이를 완화하고, 여러 형태의 매수 지지가 결합된 이례적으로 강한 상태만 선택한다.",
+        "prediction": "고정 출구 재생에서 체결 수는 감소할 수 있지만, 23bp 포함 체결당 순손익의 개선 폭이 거래 감소 효과를 넘어 총 순이익도 부모 계약보다 개선될 것으로 예측한다.",
+        "rival_explanation": "극단적인 합산 점수는 특정 고변동 장세나 소수 종목만 선택할 수 있으며, 총손실 감소가 메커니즘 개선이 아니라 희소한 의사결정의 산물일 수 있다.",
+        "target_cohort": "COST_INSUFFICIENT",
+        "evidence_features": [
+          "bid_depth_total_10",
+          "ofi_depth_5",
+          "signed_aggr_flow_20",
+          "vol_flow"
+        ],
+        "entry_expression": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "input": {
+                "op": "add",
+                "left": {
+                  "op": "add",
+                  "left": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "bid_depth_total_10"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "ofi_depth_5"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  }
+                },
+                "right": {
+                  "op": "add",
+                  "left": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "signed_aggr_flow_20"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "vol_flow"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  }
+                }
+              },
+              "comparator": ">",
+              "value": 3
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "ofi_depth_5"
+              },
+              "comparator": ">",
+              "value": 0
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "signed_aggr_flow_20"
+              },
+              "comparator": ">",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "source_preview": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/07_refinement_loss_filled_preview/units/KS006/round_01_pre_replay.json",
+      "date": "20260316",
+      "symbol_count": 2661,
+      "side": "LONG",
+      "contract": {
+        "schema": "free_strategy_contract.v1",
+        "hypothesis_id": "LF__KS006__03",
+        "side": "LONG",
+        "entry_program": {
+          "signal": {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "add",
+                  "left": {
+                    "op": "add",
+                    "left": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "bid_depth_total_10"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    },
+                    "right": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "ofi_depth_5"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    }
+                  },
+                  "right": {
+                    "op": "add",
+                    "left": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "signed_aggr_flow_20"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    },
+                    "right": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "vol_flow"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    }
+                  }
+                },
+                "comparator": ">",
+                "value": 3
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "ofi_depth_5"
+                },
+                "comparator": ">",
+                "value": 0
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_20"
+                },
+                "comparator": ">",
+                "value": 0
+              }
+            ]
+          },
+          "warmup_ticks": 100
+        },
+        "entry_lifecycle": {
+          "mode": "HOLD_THROUGH",
+          "pending_observable_ids": []
+        },
+        "parameter_interface": {},
+        "profit_target": {
+          "schema": "profit_target.v1",
+          "population": "FILLED",
+          "outcome": "gross_bps_from_actual_fill_to_exit",
+          "fill_price_basis": "ACTUAL_BID1_ASK1",
+          "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+          "explicit_cost_bps_per_fill": 23.0,
+          "hurdle_bps": 23.0,
+          "primary_metric": "net_bps_total",
+          "selection_objective": "MAXIMIZE",
+          "eligibility_condition": {
+            "metric": "mean_gross_bps_per_fill",
+            "operator": ">",
+            "value": 23.0
+          },
+          "success_condition": {
+            "metric": "net_bps_total",
+            "operator": ">",
+            "value": 0.0
+          }
+        },
+        "provenance": {
+          "source": "AGENT_OWN_KNOWLEDGE",
+          "strategy_sha256": "186acafe7de316e74af0a1022abbd81af189e7e78296fcc3d00bf4fa1e888cd8"
+        },
+        "contract_sha256": "1223ddc42232b77b46002695581ab079562daecea3d280ab811008f58ae4447a"
+      },
+      "selected_parameters": {},
+      "ledger": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/08_refinement_30_exact_replay/units/LOSS_FILLED_ONLY/KS006/03/ledger.parquet",
+      "ledger_sha256": "d94f4c1084de99685f9df1c3a90de84fd3e5920dd66587b53b9605041fd204b5",
+      "metrics": {
+        "schema": "backtest_metrics.v1",
+        "created_at": "2026-09-01T07:54:19.469734+00:00",
+        "eligible_decisions": 187613,
+        "scorable": 186748,
+        "orders": 187613,
+        "fills": 13369,
+        "unfilled": 173379,
+        "censored": 865,
+        "blocked_ticks": 883902,
+        "signal_ticks": 1071515,
+        "fill_rate": 0.0712583882779978,
+        "net_bps_total": -304571.8307646378,
+        "gross_bps_total": 2915.169235362191,
+        "net_bps_per_decision": -1.630924190698898,
+        "net_bps_per_fill": -22.781945602860183,
+        "net_bps_per_day": -304571.8307646378,
+        "denominators": {
+          "bps_per_decision": "채점 가능한 결정 (scorable = FILLED + UNFILLED)",
+          "bps_per_fill": "실제 체결",
+          "bps_per_day": "거래일",
+          "fill_rate": "결정 대비 체결",
+          "signal_rate": "전체 틱 대비 신호 틱 (진단용)"
+        },
+        "note": "체결률이 후보마다 달라질 수 있다. 손익이 좋아졌을 때 신호가 좋아진 것인지 체결이 골라진 것인지 구분하려면 둘을 함께 봐야 한다"
+      },
+      "accounting": {
+        "schema": "backtest_accounting_audit.v1",
+        "created_at": "2026-09-01T07:54:19.594470+00:00",
+        "ok": true,
+        "problems": [],
+        "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+        "spread_deduction_bps": 0.0,
+        "explicit_cost_bps": 23.0,
+        "gross_minus_net_max_gap_bps": 0.0,
+        "checked_fills": 13369,
+        "why": "체결가격이 실제 BID/ASK 에서 나므로 스프레드는 이미 손익에 있다. 따로 빼는 것은 중복이다"
+      },
+      "profit_target_evaluation": {
+        "schema": "profit_target_evaluation.v1",
+        "profit_target_sha256": "6df15f253809f2a7",
+        "population_count": 13369,
+        "net_bps_total": -304571.8307646378,
+        "mean_gross_bps_per_fill": 0.21805439713981534,
+        "hurdle_bps": 23.0,
+        "eligibility_condition_passed": false,
+        "primary_condition_passed": false,
+        "accounting_identity_ok": true,
+        "success": false
+      }
+    },
+    "validation": {
+      "schema": "refinement_candidate_exact_replay.v1",
+      "created_at": "2026-09-01T08:38:09.486931+00:00",
+      "state": "BACKTEST_COMPLETE",
+      "stage": "VALIDATION",
+      "population": "LOSS_FILLED_ONLY",
+      "strategy_id": "KS006",
+      "candidate_id": "feedback:907f34b3bd8b",
+      "contract_id": "LF__KS006__03",
+      "hypothesis": "네 가지 매수 참여 지표의 인과적 표준화 점수 합이 3시그마를 넘고 순주문흐름과 공격적 매수 흐름의 부호도 양수일 때만 진입하면 23bp 비용을 감당하지 못하는 약한 신호를 제거할 수 있다.",
+      "proposal": {
+        "hypothesis": "네 가지 매수 참여 지표의 인과적 표준화 점수 합이 3시그마를 넘고 순주문흐름과 공격적 매수 흐름의 부호도 양수일 때만 진입하면 23bp 비용을 감당하지 못하는 약한 신호를 제거할 수 있다.",
+        "mechanism": "각 지표의 절대 규모 대신 자체 최근 분포 대비 강도를 합산해 종목별 규모 차이를 완화하고, 여러 형태의 매수 지지가 결합된 이례적으로 강한 상태만 선택한다.",
+        "prediction": "고정 출구 재생에서 체결 수는 감소할 수 있지만, 23bp 포함 체결당 순손익의 개선 폭이 거래 감소 효과를 넘어 총 순이익도 부모 계약보다 개선될 것으로 예측한다.",
+        "rival_explanation": "극단적인 합산 점수는 특정 고변동 장세나 소수 종목만 선택할 수 있으며, 총손실 감소가 메커니즘 개선이 아니라 희소한 의사결정의 산물일 수 있다.",
+        "target_cohort": "COST_INSUFFICIENT",
+        "evidence_features": [
+          "bid_depth_total_10",
+          "ofi_depth_5",
+          "signed_aggr_flow_20",
+          "vol_flow"
+        ],
+        "entry_expression": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "input": {
+                "op": "add",
+                "left": {
+                  "op": "add",
+                  "left": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "bid_depth_total_10"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "ofi_depth_5"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  }
+                },
+                "right": {
+                  "op": "add",
+                  "left": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "signed_aggr_flow_20"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "vol_flow"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  }
+                }
+              },
+              "comparator": ">",
+              "value": 3
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "ofi_depth_5"
+              },
+              "comparator": ">",
+              "value": 0
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "signed_aggr_flow_20"
+              },
+              "comparator": ">",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "source_preview": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/07_refinement_loss_filled_preview/units/KS006/round_01_pre_replay.json",
+      "date": "20260317",
+      "symbol_count": 2661,
+      "side": "LONG",
+      "contract": {
+        "schema": "free_strategy_contract.v1",
+        "hypothesis_id": "LF__KS006__03",
+        "side": "LONG",
+        "entry_program": {
+          "signal": {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "add",
+                  "left": {
+                    "op": "add",
+                    "left": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "bid_depth_total_10"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    },
+                    "right": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "ofi_depth_5"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    }
+                  },
+                  "right": {
+                    "op": "add",
+                    "left": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "signed_aggr_flow_20"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    },
+                    "right": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "vol_flow"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    }
+                  }
+                },
+                "comparator": ">",
+                "value": 3
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "ofi_depth_5"
+                },
+                "comparator": ">",
+                "value": 0
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_20"
+                },
+                "comparator": ">",
+                "value": 0
+              }
+            ]
+          },
+          "warmup_ticks": 100
+        },
+        "entry_lifecycle": {
+          "mode": "HOLD_THROUGH",
+          "pending_observable_ids": []
+        },
+        "parameter_interface": {},
+        "profit_target": {
+          "schema": "profit_target.v1",
+          "population": "FILLED",
+          "outcome": "gross_bps_from_actual_fill_to_exit",
+          "fill_price_basis": "ACTUAL_BID1_ASK1",
+          "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+          "explicit_cost_bps_per_fill": 23.0,
+          "hurdle_bps": 23.0,
+          "primary_metric": "net_bps_total",
+          "selection_objective": "MAXIMIZE",
+          "eligibility_condition": {
+            "metric": "mean_gross_bps_per_fill",
+            "operator": ">",
+            "value": 23.0
+          },
+          "success_condition": {
+            "metric": "net_bps_total",
+            "operator": ">",
+            "value": 0.0
+          }
+        },
+        "provenance": {
+          "source": "AGENT_OWN_KNOWLEDGE",
+          "strategy_sha256": "186acafe7de316e74af0a1022abbd81af189e7e78296fcc3d00bf4fa1e888cd8"
+        },
+        "contract_sha256": "1223ddc42232b77b46002695581ab079562daecea3d280ab811008f58ae4447a"
+      },
+      "selected_parameters": {},
+      "ledger": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/09_refinement_30_validation_replay/units/LOSS_FILLED_ONLY/KS006/03/ledger.parquet",
+      "ledger_sha256": "db9e5784881bc5512b0c1384fa827112521cd48a33187c0e8aa1dda03425e921",
+      "metrics": {
+        "schema": "backtest_metrics.v1",
+        "created_at": "2026-09-01T08:38:09.486853+00:00",
+        "eligible_decisions": 192962,
+        "scorable": 191681,
+        "orders": 192962,
+        "fills": 12696,
+        "unfilled": 178985,
+        "censored": 1281,
+        "blocked_ticks": 846485,
+        "signal_ticks": 1039447,
+        "fill_rate": 0.0657953379421855,
+        "net_bps_total": -290316.7706658624,
+        "gross_bps_total": 1691.2293341375557,
+        "net_bps_per_decision": -1.5145829303157978,
+        "net_bps_per_fill": -22.866790380108885,
+        "net_bps_per_day": -290316.7706658624,
+        "denominators": {
+          "bps_per_decision": "채점 가능한 결정 (scorable = FILLED + UNFILLED)",
+          "bps_per_fill": "실제 체결",
+          "bps_per_day": "거래일",
+          "fill_rate": "결정 대비 체결",
+          "signal_rate": "전체 틱 대비 신호 틱 (진단용)"
+        },
+        "note": "체결률이 후보마다 달라질 수 있다. 손익이 좋아졌을 때 신호가 좋아진 것인지 체결이 골라진 것인지 구분하려면 둘을 함께 봐야 한다"
+      },
+      "accounting": {
+        "schema": "backtest_accounting_audit.v1",
+        "created_at": "2026-09-01T08:38:09.616329+00:00",
+        "ok": true,
+        "problems": [],
+        "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+        "spread_deduction_bps": 0.0,
+        "explicit_cost_bps": 23.0,
+        "gross_minus_net_max_gap_bps": 0.0,
+        "checked_fills": 12696,
+        "why": "체결가격이 실제 BID/ASK 에서 나므로 스프레드는 이미 손익에 있다. 따로 빼는 것은 중복이다"
+      },
+      "profit_target_evaluation": {
+        "schema": "profit_target_evaluation.v1",
+        "profit_target_sha256": "6df15f253809f2a7",
+        "population_count": 12696,
+        "net_bps_total": -290316.7706658624,
+        "mean_gross_bps_per_fill": 0.13320961989111182,
+        "hurdle_bps": 23.0,
+        "eligibility_condition_passed": false,
+        "primary_condition_passed": false,
+        "accounting_identity_ok": true,
+        "success": false
+      }
+    },
+    "oos": {
+      "schema": "refinement_candidate_exact_replay.v1",
+      "created_at": "2026-09-01T08:54:42.204790+00:00",
+      "state": "BACKTEST_COMPLETE",
+      "stage": "FINAL",
+      "population": "LOSS_FILLED_ONLY",
+      "strategy_id": "KS006",
+      "candidate_id": "feedback:907f34b3bd8b",
+      "contract_id": "LF__KS006__03",
+      "hypothesis": "네 가지 매수 참여 지표의 인과적 표준화 점수 합이 3시그마를 넘고 순주문흐름과 공격적 매수 흐름의 부호도 양수일 때만 진입하면 23bp 비용을 감당하지 못하는 약한 신호를 제거할 수 있다.",
+      "proposal": {
+        "hypothesis": "네 가지 매수 참여 지표의 인과적 표준화 점수 합이 3시그마를 넘고 순주문흐름과 공격적 매수 흐름의 부호도 양수일 때만 진입하면 23bp 비용을 감당하지 못하는 약한 신호를 제거할 수 있다.",
+        "mechanism": "각 지표의 절대 규모 대신 자체 최근 분포 대비 강도를 합산해 종목별 규모 차이를 완화하고, 여러 형태의 매수 지지가 결합된 이례적으로 강한 상태만 선택한다.",
+        "prediction": "고정 출구 재생에서 체결 수는 감소할 수 있지만, 23bp 포함 체결당 순손익의 개선 폭이 거래 감소 효과를 넘어 총 순이익도 부모 계약보다 개선될 것으로 예측한다.",
+        "rival_explanation": "극단적인 합산 점수는 특정 고변동 장세나 소수 종목만 선택할 수 있으며, 총손실 감소가 메커니즘 개선이 아니라 희소한 의사결정의 산물일 수 있다.",
+        "target_cohort": "COST_INSUFFICIENT",
+        "evidence_features": [
+          "bid_depth_total_10",
+          "ofi_depth_5",
+          "signed_aggr_flow_20",
+          "vol_flow"
+        ],
+        "entry_expression": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "input": {
+                "op": "add",
+                "left": {
+                  "op": "add",
+                  "left": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "bid_depth_total_10"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "ofi_depth_5"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  }
+                },
+                "right": {
+                  "op": "add",
+                  "left": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "signed_aggr_flow_20"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_zscore",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "vol_flow"
+                    },
+                    "window": 100,
+                    "min_observations": 30,
+                    "time_basis": "tick"
+                  }
+                }
+              },
+              "comparator": ">",
+              "value": 3
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "ofi_depth_5"
+              },
+              "comparator": ">",
+              "value": 0
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "signed_aggr_flow_20"
+              },
+              "comparator": ">",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "source_preview": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/07_refinement_loss_filled_preview/units/KS006/round_01_pre_replay.json",
+      "date": "20260318",
+      "symbol_count": 2661,
+      "side": "LONG",
+      "contract": {
+        "schema": "free_strategy_contract.v1",
+        "hypothesis_id": "LF__KS006__03",
+        "side": "LONG",
+        "entry_program": {
+          "signal": {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "add",
+                  "left": {
+                    "op": "add",
+                    "left": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "bid_depth_total_10"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    },
+                    "right": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "ofi_depth_5"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    }
+                  },
+                  "right": {
+                    "op": "add",
+                    "left": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "signed_aggr_flow_20"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    },
+                    "right": {
+                      "op": "rolling_zscore",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "vol_flow"
+                      },
+                      "window": 100,
+                      "min_observations": 30,
+                      "time_basis": "tick"
+                    }
+                  }
+                },
+                "comparator": ">",
+                "value": 3
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "ofi_depth_5"
+                },
+                "comparator": ">",
+                "value": 0
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_20"
+                },
+                "comparator": ">",
+                "value": 0
+              }
+            ]
+          },
+          "warmup_ticks": 100
+        },
+        "entry_lifecycle": {
+          "mode": "HOLD_THROUGH",
+          "pending_observable_ids": []
+        },
+        "parameter_interface": {},
+        "profit_target": {
+          "schema": "profit_target.v1",
+          "population": "FILLED",
+          "outcome": "gross_bps_from_actual_fill_to_exit",
+          "fill_price_basis": "ACTUAL_BID1_ASK1",
+          "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+          "explicit_cost_bps_per_fill": 23.0,
+          "hurdle_bps": 23.0,
+          "primary_metric": "net_bps_total",
+          "selection_objective": "MAXIMIZE",
+          "eligibility_condition": {
+            "metric": "mean_gross_bps_per_fill",
+            "operator": ">",
+            "value": 23.0
+          },
+          "success_condition": {
+            "metric": "net_bps_total",
+            "operator": ">",
+            "value": 0.0
+          }
+        },
+        "provenance": {
+          "source": "AGENT_OWN_KNOWLEDGE",
+          "strategy_sha256": "186acafe7de316e74af0a1022abbd81af189e7e78296fcc3d00bf4fa1e888cd8"
+        },
+        "contract_sha256": "1223ddc42232b77b46002695581ab079562daecea3d280ab811008f58ae4447a"
+      },
+      "selected_parameters": {},
+      "ledger": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/10_refinement_30_final_replay/units/LOSS_FILLED_ONLY/KS006/03/ledger.parquet",
+      "ledger_sha256": "b85cf64b712aadfde8faf5c4e305becf57d9fadf59d20f976a7de925d3628d55",
+      "metrics": {
+        "schema": "backtest_metrics.v1",
+        "created_at": "2026-09-01T08:54:42.204689+00:00",
+        "eligible_decisions": 206376,
+        "scorable": 205478,
+        "orders": 206376,
+        "fills": 13063,
+        "unfilled": 192415,
+        "censored": 898,
+        "blocked_ticks": 961833,
+        "signal_ticks": 1168209,
+        "fill_rate": 0.06329708880877621,
+        "net_bps_total": -284433.73192268144,
+        "gross_bps_total": 16015.268077318577,
+        "net_bps_per_decision": -1.3842539440849213,
+        "net_bps_per_fill": -21.773997697518293,
+        "net_bps_per_day": -284433.73192268144,
+        "denominators": {
+          "bps_per_decision": "채점 가능한 결정 (scorable = FILLED + UNFILLED)",
+          "bps_per_fill": "실제 체결",
+          "bps_per_day": "거래일",
+          "fill_rate": "결정 대비 체결",
+          "signal_rate": "전체 틱 대비 신호 틱 (진단용)"
+        },
+        "note": "체결률이 후보마다 달라질 수 있다. 손익이 좋아졌을 때 신호가 좋아진 것인지 체결이 골라진 것인지 구분하려면 둘을 함께 봐야 한다"
+      },
+      "accounting": {
+        "schema": "backtest_accounting_audit.v1",
+        "created_at": "2026-09-01T08:54:42.339336+00:00",
+        "ok": true,
+        "problems": [],
+        "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+        "spread_deduction_bps": 0.0,
+        "explicit_cost_bps": 23.0,
+        "gross_minus_net_max_gap_bps": 0.0,
+        "checked_fills": 13063,
+        "why": "체결가격이 실제 BID/ASK 에서 나므로 스프레드는 이미 손익에 있다. 따로 빼는 것은 중복이다"
+      },
+      "profit_target_evaluation": {
+        "schema": "profit_target_evaluation.v1",
+        "profit_target_sha256": "6df15f253809f2a7",
+        "population_count": 13063,
+        "net_bps_total": -284433.73192268144,
+        "mean_gross_bps_per_fill": 1.22600230248171,
+        "hurdle_bps": 23.0,
+        "eligibility_condition_passed": false,
+        "primary_condition_passed": false,
+        "accounting_identity_ok": true,
+        "success": false
+      }
+    }
+  },
+  "public_files": {
+    "filled_ledger": {
+      "url": "../individual-ledgers/REFINEMENT30_20260901__LF__KS006__03.csv.gz",
+      "rows": 39128,
+      "sha256": "1694e8c7c4f323b334607f23ea3192f007981daae792d9d2ccab9571c4da0535"
+    },
+    "trade_catalog": {
+      "url": "../evaluation-trade-replay-catalogs/REFINEMENT30_20260901__LF__KS006__03.json",
+      "rows": 500,
+      "sha256": "9579e31f4da59d13d4a998e9f9e268b4df8a7688cd843415b3bfbbb6d2fefd48"
+    }
+  },
+  "evidence_boundary": {
+    "final_executed": true,
+    "independent_terminal_oos_executed": false,
+    "note": "Final 20260318까지 완료했지만 별도 독립 terminal OOS는 아직 실행하지 않았다."
+  }
+}

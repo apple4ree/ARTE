@@ -1,0 +1,700 @@
+{
+  "strategies": [
+    {
+      "strategy_id": "KS001",
+      "title": "Persistent Order-Flow Continuation",
+      "rationale": "Sustained positive order-flow imbalance accompanied by an upward-shifting microprice can represent repeated replenishment of buying interest rather than a single transient book update.",
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "persistence",
+            "condition": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "ofi_depth_5"
+                  },
+                  "comparator": ">",
+                  "value": "UNRESOLVED:ofi_depth_threshold"
+                },
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "microprice_dev_bps"
+                  },
+                  "comparator": ">",
+                  "value": "UNRESOLVED:microprice_deviation_threshold"
+                },
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "microprice_velocity"
+                  },
+                  "comparator": ">",
+                  "value": "UNRESOLVED:microprice_velocity_threshold"
+                }
+              ]
+            },
+            "window": "UNRESOLVED:continuation_window",
+            "min_true": "UNRESOLVED:continuation_min_true",
+            "time_basis": "tick"
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_bps"
+            },
+            "comparator": ">",
+            "value": 30
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "continuation_min_true",
+          "kind": "literal",
+          "values": [
+            3,
+            5,
+            8
+          ]
+        },
+        {
+          "name": "continuation_window",
+          "kind": "literal",
+          "values": [
+            10,
+            20,
+            40
+          ]
+        },
+        {
+          "name": "microprice_deviation_threshold",
+          "kind": "rolling_quantile",
+          "values": [
+            0.55,
+            0.7,
+            0.85
+          ]
+        },
+        {
+          "name": "microprice_velocity_threshold",
+          "kind": "rolling_quantile",
+          "values": [
+            0.55,
+            0.7,
+            0.85
+          ]
+        },
+        {
+          "name": "ofi_depth_threshold",
+          "kind": "rolling_quantile",
+          "values": [
+            0.6,
+            0.75,
+            0.9
+          ]
+        }
+      ]
+    },
+    {
+      "strategy_id": "KS002",
+      "title": "Sell-Flow Absorption",
+      "rationale": "A burst of aggressive selling accompanied by a bid-heavy book, a five-tick mid-price return that remains above a bounded decline floor, and a rising microprice is consistent with posted demand absorbing incoming supply.",
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "rolling_zscore",
+                  "input": {
+                    "op": "raw",
+                    "field": "sell_volume"
+                  },
+                  "window": "UNRESOLVED:sell_burst_window",
+                  "min_observations": "UNRESOLVED:sell_burst_min_observations",
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:sell_burst_zscore"
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "mid_return_5t_bps"
+                },
+                "comparator": ">=",
+                "value": "UNRESOLVED:resilience_floor_bps"
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "book_imbalance"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:absorbing_bid_threshold"
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "microprice_velocity"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:absorption_turn_threshold"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_bps"
+            },
+            "comparator": ">",
+            "value": 30
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "absorbing_bid_threshold",
+          "kind": "rolling_quantile",
+          "values": [
+            0.6,
+            0.75,
+            0.9
+          ]
+        },
+        {
+          "name": "absorption_turn_threshold",
+          "kind": "literal",
+          "values": [
+            0,
+            0.25,
+            0.75
+          ]
+        },
+        {
+          "name": "resilience_floor_bps",
+          "kind": "literal",
+          "values": [
+            -5,
+            -3,
+            0
+          ]
+        },
+        {
+          "name": "sell_burst_min_observations",
+          "kind": "literal",
+          "values": [
+            10,
+            15,
+            20
+          ]
+        },
+        {
+          "name": "sell_burst_window",
+          "kind": "literal",
+          "values": [
+            20,
+            50,
+            100
+          ]
+        },
+        {
+          "name": "sell_burst_zscore",
+          "kind": "literal",
+          "values": [
+            1,
+            1.75,
+            2.5
+          ]
+        }
+      ]
+    },
+    {
+      "strategy_id": "KS004",
+      "title": "Persistent Deep-Support Surface Recovery",
+      "rationale": "When deep bid-side imbalance is strong while near-touch imbalance is weak, and that deep support remains strong as near-touch imbalance recovers within a bounded lag, the joint state is consistent with demand extending toward executable prices.",
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "sequence",
+            "setup": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "deep_depth_imbalance_6_10"
+                  },
+                  "comparator": ">",
+                  "value": "UNRESOLVED:latent_bid_support_threshold"
+                },
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "book_imbalance"
+                  },
+                  "comparator": "<",
+                  "value": "UNRESOLVED:weak_surface_threshold"
+                }
+              ]
+            },
+            "trigger": {
+              "op": "all",
+              "args": [
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "deep_depth_imbalance_6_10"
+                  },
+                  "comparator": ">",
+                  "value": "UNRESOLVED:latent_bid_support_threshold"
+                },
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "book_imbalance_velocity"
+                  },
+                  "comparator": ">",
+                  "value": "UNRESOLVED:surface_recovery_velocity"
+                },
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "queue_imbalance_best"
+                  },
+                  "comparator": ">",
+                  "value": "UNRESOLVED:recovered_queue_threshold"
+                }
+              ]
+            },
+            "min_lag": "UNRESOLVED:surface_min_lag",
+            "max_lag": "UNRESOLVED:surface_max_lag",
+            "time_basis": "tick"
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_bps"
+            },
+            "comparator": ">",
+            "value": 30
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "latent_bid_support_threshold",
+          "kind": "rolling_quantile",
+          "values": [
+            0.65,
+            0.8,
+            0.9
+          ]
+        },
+        {
+          "name": "recovered_queue_threshold",
+          "kind": "literal",
+          "values": [
+            0.5,
+            0.6,
+            0.7
+          ]
+        },
+        {
+          "name": "surface_max_lag",
+          "kind": "literal",
+          "values": [
+            15,
+            30,
+            60
+          ]
+        },
+        {
+          "name": "surface_min_lag",
+          "kind": "literal",
+          "values": [
+            1,
+            3,
+            5
+          ]
+        },
+        {
+          "name": "surface_recovery_velocity",
+          "kind": "rolling_quantile",
+          "values": [
+            0.6,
+            0.75,
+            0.9
+          ]
+        },
+        {
+          "name": "weak_surface_threshold",
+          "kind": "rolling_quantile",
+          "values": [
+            0.15,
+            0.3,
+            0.45
+          ]
+        }
+      ]
+    },
+    {
+      "strategy_id": "KS005",
+      "title": "Spread-Compression Breakout",
+      "rationale": "Rapid spread compression can signal improving price competition; pairing it with aggressive buy flow and positive short-horizon drift distinguishes directional compression from an inactive narrow book.",
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "rolling_zscore",
+                  "input": {
+                    "op": "difference",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "spread_bps"
+                    },
+                    "lag": "UNRESOLVED:spread_change_lag",
+                    "time_basis": "tick"
+                  },
+                  "window": "UNRESOLVED:spread_normalization_window",
+                  "min_observations": "UNRESOLVED:spread_min_observations",
+                  "time_basis": "tick"
+                },
+                "comparator": "<",
+                "value": "UNRESOLVED:compression_zscore"
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_20"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:buy_flow_threshold"
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "mid_return_5t_bps"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:breakout_return_threshold"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_bps"
+            },
+            "comparator": ">",
+            "value": 30
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "breakout_return_threshold",
+          "kind": "literal",
+          "values": [
+            0,
+            2,
+            5
+          ]
+        },
+        {
+          "name": "buy_flow_threshold",
+          "kind": "literal",
+          "values": [
+            0.1,
+            0.3,
+            0.5
+          ]
+        },
+        {
+          "name": "compression_zscore",
+          "kind": "literal",
+          "values": [
+            -2.5,
+            -1.75,
+            -1
+          ]
+        },
+        {
+          "name": "spread_change_lag",
+          "kind": "literal",
+          "values": [
+            1,
+            3,
+            5
+          ]
+        },
+        {
+          "name": "spread_min_observations",
+          "kind": "literal",
+          "values": [
+            10,
+            20,
+            30
+          ]
+        },
+        {
+          "name": "spread_normalization_window",
+          "kind": "literal",
+          "values": [
+            30,
+            60,
+            120
+          ]
+        }
+      ]
+    },
+    {
+      "strategy_id": "KS006",
+      "title": "Thin-Ask Liquidity Vacuum",
+      "rationale": "Unusually sparse nearby ask liquidity combined with comparatively deep bids can leave less posted supply for incremental buying to consume.",
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "ask_depth_total_5"
+                },
+                "comparator": "<",
+                "value": "UNRESOLVED:thin_ask_threshold"
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "ratio",
+                  "numerator": {
+                    "op": "primitive",
+                    "primitive_id": "bid_depth_total_5"
+                  },
+                  "denominator": {
+                    "op": "primitive",
+                    "primitive_id": "ask_depth_total_5"
+                  },
+                  "zero_policy": "nan"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:near_depth_ratio_threshold"
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "book_slope_ask"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:ask_slope_threshold"
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "ofi_cks_1"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:touch_flow_threshold"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_bps"
+            },
+            "comparator": ">",
+            "value": 30
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "ask_slope_threshold",
+          "kind": "rolling_quantile",
+          "values": [
+            0.6,
+            0.75,
+            0.9
+          ]
+        },
+        {
+          "name": "near_depth_ratio_threshold",
+          "kind": "literal",
+          "values": [
+            1.25,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "thin_ask_threshold",
+          "kind": "rolling_quantile",
+          "values": [
+            0.1,
+            0.2,
+            0.35
+          ]
+        },
+        {
+          "name": "touch_flow_threshold",
+          "kind": "rolling_quantile",
+          "values": [
+            0.55,
+            0.7,
+            0.85
+          ]
+        }
+      ]
+    },
+    {
+      "strategy_id": "KS008",
+      "title": "Early-Session Activity Expansion",
+      "rationale": "During the early session, elevated trading activity combined with aligned short- and long-window aggressive buying can identify a coordinated directional expansion rather than an isolated trade burst.",
+      "entry_expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "minute_of_session"
+                },
+                "comparator": "<=",
+                "value": "UNRESOLVED:session_cutoff_minute"
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "vol_flow"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:activity_threshold"
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_20"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:fast_flow_threshold"
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_100"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:slow_flow_threshold"
+              },
+              {
+                "op": "compare_values",
+                "left": {
+                  "op": "primitive",
+                  "primitive_id": "vamp_10"
+                },
+                "right": {
+                  "op": "primitive",
+                  "primitive_id": "mid_price"
+                },
+                "comparator": ">"
+              }
+            ]
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "spread_bps"
+            },
+            "comparator": ">",
+            "value": 30
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "activity_threshold",
+          "kind": "rolling_quantile",
+          "values": [
+            0.7,
+            0.85,
+            0.95
+          ]
+        },
+        {
+          "name": "fast_flow_threshold",
+          "kind": "literal",
+          "values": [
+            0.15,
+            0.35,
+            0.55
+          ]
+        },
+        {
+          "name": "session_cutoff_minute",
+          "kind": "literal",
+          "values": [
+            15,
+            30,
+            60
+          ]
+        },
+        {
+          "name": "slow_flow_threshold",
+          "kind": "literal",
+          "values": [
+            0,
+            0.15,
+            0.3
+          ]
+        }
+      ]
+    }
+  ]
+}

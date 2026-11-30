@@ -1,0 +1,4248 @@
+{
+  "schema": "feature_profile_generation_historical_bundle.v1",
+  "bundle_id": "historical-postselected-53",
+  "title": "회수된 post-selection StrategySpec 53개",
+  "status": "PARTIAL_LINEAGE",
+  "source_commit": "00b93e4",
+  "selection_rule": "status == PROFIT in no_regime_all_candidates_universe/20260615_003845/symbol_results.csv",
+  "missing": [
+    "original_feature_profiles",
+    "profit_region_price_paths",
+    "full_proposal_and_result_ledger",
+    "independent_oos_contract"
+  ],
+  "proposals": [
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_breakout_compression_v1",
+      "profit_symbol_count": 105,
+      "selected_symbol_count": 176,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_breakout_compression_v1",
+        "hypothesis": "Breakout scalping prior becomes a compressed-spread expansion setup. A locally quiet/tight book is followed by aggressive buy flow and positive microprice displacement.",
+        "tradingview_family": "breakout + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 116,
+          "exit_timeout": 488
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": 2.1484001529251917
+            }
+          ],
+          [
+            {
+              "feature": "dz:microprice_dev_bps:5",
+              "op": ">",
+              "threshold": 2.473956939624705
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.6328939726195334
+            }
+          ]
+        ],
+        "step_lags": [
+          566
+        ],
+        "exit": {
+          "target_bps": 144.4093114258916,
+          "stop_bps": 87.01888633841408,
+          "trail_bps": 207.93733918799586,
+          "max_hold": 1664,
+          "cooldown": 498,
+          "time_stop_ticks": 1181,
+          "time_stop_min_net_bps": -99.03984799152427
+        },
+        "source_proposal_id": "tv_scalp_breakout_compression_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 20.486999010867876
+          },
+          {
+            "feature": "z:spread_bps:500",
+            "op": "<",
+            "threshold": -0.9058027158876704
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.5516852252946698
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_breakout_compression_v1_3",
+      "profit_symbol_count": 49,
+      "selected_symbol_count": 80,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_breakout_compression_v1_3",
+        "hypothesis": "Breakout scalping prior becomes a compressed-spread expansion setup. A locally quiet/tight book is followed by aggressive buy flow and positive microprice displacement.",
+        "tradingview_family": "breakout + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 103,
+          "exit_timeout": 85
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": 1.5962160544974242
+            }
+          ],
+          [
+            {
+              "feature": "dz:microprice_dev_bps:5",
+              "op": ">",
+              "threshold": 2.2721724140707
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.7275748740188248
+            }
+          ]
+        ],
+        "step_lags": [
+          255
+        ],
+        "exit": {
+          "target_bps": 103.32226769790708,
+          "stop_bps": 114.99889929563953,
+          "trail_bps": 176.3975946503101,
+          "max_hold": 1809,
+          "cooldown": 82,
+          "time_stop_ticks": 910,
+          "time_stop_min_net_bps": -10.958315415057692
+        },
+        "source_proposal_id": "tv_scalp_breakout_compression_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter03_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 24.60915907686337
+          },
+          {
+            "feature": "z:spread_bps:500",
+            "op": "<",
+            "threshold": -0.7916230603869076
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.47776234195608075
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_maker_burst_alignment_v1_3",
+      "profit_symbol_count": 49,
+      "selected_symbol_count": 97,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_maker_burst_alignment_v1_3",
+        "hypothesis": "TradingView 1m/3m scalping priors translate to tight-spread, short-burst order-flow alignment. Enter passively only when microprice velocity, signed aggressive flow, and book imbalance acceleration agree, then rely on high payoff ratio and a short time stop instead of frequent entries.",
+        "tradingview_family": "scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 98,
+          "exit_timeout": 105
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.6970558928252681
+            },
+            {
+              "feature": "z:signed_aggr_flow_20:500",
+              "op": ">",
+              "threshold": 0.9142013514000012
+            }
+          ],
+          [
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 1.0576444790449537
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.9083257222836686
+            }
+          ]
+        ],
+        "step_lags": [
+          58
+        ],
+        "exit": {
+          "target_bps": 106.3477785495771,
+          "stop_bps": 142.48492802196438,
+          "trail_bps": 130.71495851373925,
+          "max_hold": 1006,
+          "cooldown": 349,
+          "time_stop_ticks": 1363,
+          "time_stop_min_net_bps": -61.69278576715959
+        },
+        "source_proposal_id": "tv_scalp_maker_burst_alignment_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter03_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 25.84293869854778
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.4852896778369328
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_breakout_compression_v1_2",
+      "profit_symbol_count": 44,
+      "selected_symbol_count": 75,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_breakout_compression_v1_2",
+        "hypothesis": "Breakout scalping prior becomes a compressed-spread expansion setup. A locally quiet/tight book is followed by aggressive buy flow and positive microprice displacement.",
+        "tradingview_family": "breakout + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 107,
+          "exit_timeout": 425
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": 0.21341339075810695
+            }
+          ],
+          [
+            {
+              "feature": "dz:microprice_dev_bps:5",
+              "op": ">",
+              "threshold": 1.1676145502331625
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.9397030383370932
+            }
+          ]
+        ],
+        "step_lags": [
+          283
+        ],
+        "exit": {
+          "target_bps": 132.12291088940978,
+          "stop_bps": 114.30594186662572,
+          "trail_bps": 182.69863010702173,
+          "max_hold": 883,
+          "cooldown": 458,
+          "time_stop_ticks": 1075,
+          "time_stop_min_net_bps": -50.176530006197495
+        },
+        "source_proposal_id": "tv_scalp_breakout_compression_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter02_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 23.986534783587036
+          },
+          {
+            "feature": "z:spread_bps:500",
+            "op": "<",
+            "threshold": -0.6735397035986141
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.9639901939777704
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_breakout_compression_v1_2",
+      "profit_symbol_count": 42,
+      "selected_symbol_count": 133,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_breakout_compression_v1_2",
+        "hypothesis": "Breakout scalping prior becomes a compressed-spread expansion setup. A locally quiet/tight book is followed by aggressive buy flow and positive microprice displacement.",
+        "tradingview_family": "breakout + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 50,
+          "exit_timeout": 68
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": 2.1696486600612572
+            }
+          ],
+          [
+            {
+              "feature": "dz:microprice_dev_bps:5",
+              "op": ">",
+              "threshold": -1.0509912214458021
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.9363680649602877
+            }
+          ]
+        ],
+        "step_lags": [
+          162
+        ],
+        "exit": {
+          "target_bps": 149.08027982418267,
+          "stop_bps": 116.5687065470411,
+          "trail_bps": 88.91630116466169,
+          "max_hold": 1153,
+          "cooldown": 79,
+          "time_stop_ticks": 692,
+          "time_stop_min_net_bps": -6.454390089214044
+        },
+        "source_proposal_id": "tv_scalp_breakout_compression_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter02_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 25.041412059614387
+          },
+          {
+            "feature": "z:spread_bps:500",
+            "op": "<",
+            "threshold": -0.3966490138214538
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.5086164728134848
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_maker_burst_alignment_v1_4",
+      "profit_symbol_count": 38,
+      "selected_symbol_count": 213,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_maker_burst_alignment_v1_4",
+        "hypothesis": "TradingView 1m/3m scalping priors translate to tight-spread, short-burst order-flow alignment. Enter passively only when microprice velocity, signed aggressive flow, and book imbalance acceleration agree, then rely on high payoff ratio and a short time stop instead of frequent entries.",
+        "tradingview_family": "scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 366,
+          "exit_timeout": 353
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.3378838803723219
+            },
+            {
+              "feature": "z:signed_aggr_flow_20:500",
+              "op": ">",
+              "threshold": 1.721537217250587
+            }
+          ],
+          [
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 0.924178532961789
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.9176341642969826
+            }
+          ]
+        ],
+        "step_lags": [
+          183
+        ],
+        "exit": {
+          "target_bps": 184.3040580576342,
+          "stop_bps": 109.59397819974879,
+          "trail_bps": 134.22722669919827,
+          "max_hold": 400,
+          "cooldown": 112,
+          "time_stop_ticks": 904,
+          "time_stop_min_net_bps": -168.53731398808577
+        },
+        "source_proposal_id": "tv_scalp_maker_burst_alignment_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter04_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 27.960469205539425
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.23592222898053922
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_maker_burst_alignment_v1",
+      "profit_symbol_count": 35,
+      "selected_symbol_count": 228,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_maker_burst_alignment_v1",
+        "hypothesis": "TradingView 1m/3m scalping priors translate to tight-spread, short-burst order-flow alignment. Enter passively only when microprice velocity, signed aggressive flow, and book imbalance acceleration agree, then rely on high payoff ratio and a short time stop instead of frequent entries.",
+        "tradingview_family": "scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 200,
+          "exit_timeout": 233
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.7582372295533344
+            },
+            {
+              "feature": "z:signed_aggr_flow_20:500",
+              "op": ">",
+              "threshold": 1.7623488542125658
+            }
+          ],
+          [
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 1.2442492549133741
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.8564723622710733
+            }
+          ]
+        ],
+        "step_lags": [
+          61
+        ],
+        "exit": {
+          "target_bps": 202.87990969265408,
+          "stop_bps": 162.0209613652563,
+          "trail_bps": 118.83312819791142,
+          "max_hold": 251,
+          "cooldown": 102,
+          "time_stop_ticks": 736,
+          "time_stop_min_net_bps": -95.52518534734887
+        },
+        "source_proposal_id": "tv_scalp_maker_burst_alignment_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 35.02203177616984
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.6542907109806079
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_maker_burst_alignment_v1_2",
+      "profit_symbol_count": 34,
+      "selected_symbol_count": 188,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_maker_burst_alignment_v1_2",
+        "hypothesis": "TradingView 1m/3m scalping priors translate to tight-spread, short-burst order-flow alignment. Enter passively only when microprice velocity, signed aggressive flow, and book imbalance acceleration agree, then rely on high payoff ratio and a short time stop instead of frequent entries.",
+        "tradingview_family": "scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 169,
+          "exit_timeout": 180
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.0808088438936765
+            },
+            {
+              "feature": "z:signed_aggr_flow_20:500",
+              "op": ">",
+              "threshold": 1.5290345212801306
+            }
+          ],
+          [
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 1.8595861137774703
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.9393992122442721
+            }
+          ]
+        ],
+        "step_lags": [
+          115
+        ],
+        "exit": {
+          "target_bps": 190.9741165170316,
+          "stop_bps": 201.30994685802082,
+          "trail_bps": 159.71199930373484,
+          "max_hold": 248,
+          "cooldown": 88,
+          "time_stop_ticks": 840,
+          "time_stop_min_net_bps": -114.59052556824388
+        },
+        "source_proposal_id": "tv_scalp_maker_burst_alignment_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter02_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 34.28662303941355
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.3429750495929802
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_smoke_20260614_tv_scalp_liquidity_sweep_retest_v1",
+      "profit_symbol_count": 29,
+      "selected_symbol_count": 41,
+      "strategy": {
+        "proposal_id": "noreg_smoke_20260614_tv_scalp_liquidity_sweep_retest_v1",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 253,
+          "exit_timeout": 48
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -1.7376882970413863
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 0.502980576866638
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 0.9867430371836834
+            }
+          ]
+        ],
+        "step_lags": [
+          167
+        ],
+        "exit": {
+          "target_bps": 312.7121649298626,
+          "stop_bps": 125.81912918525684,
+          "trail_bps": 174.81107115248133,
+          "max_hold": 524,
+          "cooldown": 914,
+          "time_stop_ticks": 492,
+          "time_stop_min_net_bps": -40.300730878205826
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/smoke_20260614/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 16.505780833681797
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.6753660982280685
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_breakout_compression_v1_3",
+      "profit_symbol_count": 28,
+      "selected_symbol_count": 40,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_breakout_compression_v1_3",
+        "hypothesis": "Breakout scalping prior becomes a compressed-spread expansion setup. A locally quiet/tight book is followed by aggressive buy flow and positive microprice displacement.",
+        "tradingview_family": "breakout + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 187,
+          "exit_timeout": 590
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": -0.7523002894738094
+            }
+          ],
+          [
+            {
+              "feature": "dz:microprice_dev_bps:5",
+              "op": ">",
+              "threshold": 2.2755306870457233
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.7190507956456292
+            }
+          ]
+        ],
+        "step_lags": [
+          454
+        ],
+        "exit": {
+          "target_bps": 133.07732000879042,
+          "stop_bps": 120.84562230621084,
+          "trail_bps": 120.23133004040021,
+          "max_hold": 1545,
+          "cooldown": 443,
+          "time_stop_ticks": 1166,
+          "time_stop_min_net_bps": -59.86750830086307
+        },
+        "source_proposal_id": "tv_scalp_breakout_compression_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter03_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 37.656484995963005
+          },
+          {
+            "feature": "z:spread_bps:500",
+            "op": "<",
+            "threshold": -0.9472977112458616
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.6291823244110595
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_breakout_compression_v1_5",
+      "profit_symbol_count": 28,
+      "selected_symbol_count": 42,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_breakout_compression_v1_5",
+        "hypothesis": "Breakout scalping prior becomes a compressed-spread expansion setup. A locally quiet/tight book is followed by aggressive buy flow and positive microprice displacement.",
+        "tradingview_family": "breakout + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 164,
+          "exit_timeout": 293
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": 1.943799447721585
+            }
+          ],
+          [
+            {
+              "feature": "dz:microprice_dev_bps:5",
+              "op": ">",
+              "threshold": 2.1409667994796053
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.5723352161308428
+            }
+          ]
+        ],
+        "step_lags": [
+          373
+        ],
+        "exit": {
+          "target_bps": 113.67346639257863,
+          "stop_bps": 68.19292644655005,
+          "trail_bps": 212.30104197151752,
+          "max_hold": 1343,
+          "cooldown": 203,
+          "time_stop_ticks": 1604,
+          "time_stop_min_net_bps": -21.83934581774447
+        },
+        "source_proposal_id": "tv_scalp_breakout_compression_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter05_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 27.717518640082236
+          },
+          {
+            "feature": "z:spread_bps:500",
+            "op": "<",
+            "threshold": -0.6445088230616741
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.5452007700204939
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_discount_reclaim_v1_3",
+      "profit_symbol_count": 27,
+      "selected_symbol_count": 37,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_discount_reclaim_v1_3",
+        "hypothesis": "EMA/RSI/Keltner reversal scalping prior becomes a causal discount-reclaim setup: price/microprice are stretched below fair value, but depth OFI and microprice velocity recover before entry.",
+        "tradingview_family": "mean-reversion/reversal + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 237,
+          "exit_timeout": 18
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:trade_price_dev_bps",
+              "op": "<",
+              "threshold": -14.47587298983148
+            },
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.8162955843419214
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": -0.21469329756410382
+            },
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.677867448928815
+            }
+          ]
+        ],
+        "step_lags": [
+          96
+        ],
+        "exit": {
+          "target_bps": 190.58870433654607,
+          "stop_bps": 131.31395199552122,
+          "trail_bps": 146.04265630965526,
+          "max_hold": 1647,
+          "cooldown": 649,
+          "time_stop_ticks": 1576,
+          "time_stop_min_net_bps": -18.488186101645255
+        },
+        "source_proposal_id": "tv_scalp_discount_reclaim_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter03_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 14.883848698243863
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": "<",
+            "threshold": 0.8066068756891319
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.4718018535292222
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_breakout_compression_v1_4",
+      "profit_symbol_count": 26,
+      "selected_symbol_count": 41,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_breakout_compression_v1_4",
+        "hypothesis": "Breakout scalping prior becomes a compressed-spread expansion setup. A locally quiet/tight book is followed by aggressive buy flow and positive microprice displacement.",
+        "tradingview_family": "breakout + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 293,
+          "exit_timeout": 371
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": -1.1528245911591082
+            }
+          ],
+          [
+            {
+              "feature": "dz:microprice_dev_bps:5",
+              "op": ">",
+              "threshold": 1.0899518528578893
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.9384102844333814
+            }
+          ]
+        ],
+        "step_lags": [
+          230
+        ],
+        "exit": {
+          "target_bps": 133.66253855540737,
+          "stop_bps": 87.07895447154105,
+          "trail_bps": 151.30561898258068,
+          "max_hold": 1704,
+          "cooldown": 521,
+          "time_stop_ticks": 526,
+          "time_stop_min_net_bps": -8.984643193779242
+        },
+        "source_proposal_id": "tv_scalp_breakout_compression_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter04_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 25.915092973625907
+          },
+          {
+            "feature": "z:spread_bps:500",
+            "op": "<",
+            "threshold": -0.7065145443991468
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.9250310485196915
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_liquidity_sweep_retest_v1",
+      "profit_symbol_count": 22,
+      "selected_symbol_count": 31,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_liquidity_sweep_retest_v1",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 220,
+          "exit_timeout": 80
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.5271660010424551
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": -0.011790066791132897
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 1.7404745477297048
+            }
+          ]
+        ],
+        "step_lags": [
+          50
+        ],
+        "exit": {
+          "target_bps": 184.11104145414615,
+          "stop_bps": 62.33778687266071,
+          "trail_bps": 121.77524684564297,
+          "max_hold": 1248,
+          "cooldown": 1521,
+          "time_stop_ticks": 115,
+          "time_stop_min_net_bps": -49.396206963341406
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 11.683253925486891
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.5302729651940251
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_maker_burst_alignment_v1_4",
+      "profit_symbol_count": 21,
+      "selected_symbol_count": 44,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_maker_burst_alignment_v1_4",
+        "hypothesis": "TradingView 1m/3m scalping priors translate to tight-spread, short-burst order-flow alignment. Enter passively only when microprice velocity, signed aggressive flow, and book imbalance acceleration agree, then rely on high payoff ratio and a short time stop instead of frequent entries.",
+        "tradingview_family": "scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 159,
+          "exit_timeout": 136
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.7855269888512453
+            },
+            {
+              "feature": "z:signed_aggr_flow_20:500",
+              "op": ">",
+              "threshold": 0.8642483252256585
+            }
+          ],
+          [
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 0.9641229751725264
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.9180840149330901
+            }
+          ]
+        ],
+        "step_lags": [
+          96
+        ],
+        "exit": {
+          "target_bps": 152.29505706923317,
+          "stop_bps": 107.16617337368706,
+          "trail_bps": 133.41212998474154,
+          "max_hold": 344,
+          "cooldown": 931,
+          "time_stop_ticks": 1009,
+          "time_stop_min_net_bps": -90.12356541682591
+        },
+        "source_proposal_id": "tv_scalp_maker_burst_alignment_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter04_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 31.576992753402312
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.38670964233680244
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_maker_burst_alignment_v1_5",
+      "profit_symbol_count": 20,
+      "selected_symbol_count": 39,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_maker_burst_alignment_v1_5",
+        "hypothesis": "TradingView 1m/3m scalping priors translate to tight-spread, short-burst order-flow alignment. Enter passively only when microprice velocity, signed aggressive flow, and book imbalance acceleration agree, then rely on high payoff ratio and a short time stop instead of frequent entries.",
+        "tradingview_family": "scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 398,
+          "exit_timeout": 256
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.79699321873808
+            },
+            {
+              "feature": "z:signed_aggr_flow_20:500",
+              "op": ">",
+              "threshold": 0.7414769873002371
+            }
+          ],
+          [
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 1.7292431129416652
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.9394348259291929
+            }
+          ]
+        ],
+        "step_lags": [
+          312
+        ],
+        "exit": {
+          "target_bps": 186.56807464145527,
+          "stop_bps": 161.5923036416111,
+          "trail_bps": 201.0684548873276,
+          "max_hold": 307,
+          "cooldown": 301,
+          "time_stop_ticks": 101,
+          "time_stop_min_net_bps": -152.5402744048949
+        },
+        "source_proposal_id": "tv_scalp_maker_burst_alignment_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter05_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 35.57849121511541
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.23355186669311603
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_feedback_loop_runs_079550_maker_sell_shock_absorption_queue_v1",
+      "profit_symbol_count": 20,
+      "selected_symbol_count": 44,
+      "strategy": {
+        "proposal_id": "noreg_feedback_loop_runs_079550_maker_sell_shock_absorption_queue_v1",
+        "hypothesis": "Profit entries show lower bid queue depth, lower microprice/OBI state, higher ask-side queue arrivals, and modestly higher OFI depth z-scores; this tests whether passive bid entries after a sell-pressure markdown can earn a rebound when bid fill toxicity is capped and the exit is given the 200-300 tick holding window implied by oracle hold shape.",
+        "lob_hypothesis_id": "sell_shock_absorption_rebound",
+        "tradingview_family": "structure/liquidity",
+        "family_prior": "sell-pressure shock followed by absorption/retest, used only as a hypothesis prior",
+        "lob_hypothesis": "negative microprice/OBI stretch with positive depth OFI and feasible maker-bid queue can create a net-positive long rebound if recent sell toxicity is not extreme and spread is controlled",
+        "expected_failure_modes": [
+          "sell toxicity persists after the maker bid fills",
+          "negative microprice state reflects a real breakdown rather than temporary markdown",
+          "maker exit waits into adverse buy toxicity or times out after the rebound"
+        ],
+        "validator_plan": [
+          "bucket entries by raw bid_queue_depth_at_l1 and recent_taker_sell_ratio to separate fill feasibility from toxic sweep fills",
+          "condition on positive z:ofi_depth_5:500 and z:ofi_depth_10:500 after negative microprice stretch",
+          "measure 100t/300t/500t forward net return and maker entry miss rate"
+        ],
+        "profitability_requirements": [
+          "preserve the profile's low bid-queue and negative microprice clauses",
+          "require positive depth OFI as absorption confirmation before posting the bid",
+          "keep stop materially above fee level and use maker-exit timeout to avoid stale passive sells"
+        ],
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 134,
+          "exit_timeout": 25
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -1.0790852569918974
+            },
+            {
+              "feature": "z:obi_1:500",
+              "op": "<",
+              "threshold": -0.6338033666131927
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": 0.5893362418429479
+            },
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 0.7228986089376891
+            },
+            {
+              "feature": "raw:bid_queue_depth_at_l1",
+              "op": "<",
+              "threshold": 90.82168107690813
+            }
+          ],
+          [
+            {
+              "feature": "raw:recent_taker_sell_ratio",
+              "op": "<",
+              "threshold": 0.6110812095729299
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 0.054890902712372736
+            }
+          ]
+        ],
+        "step_lags": [
+          49,
+          13
+        ],
+        "exit": {
+          "target_bps": 86.66095011870851,
+          "stop_bps": 59.867606403428894,
+          "trail_bps": 59.57554155501305,
+          "max_hold": 293,
+          "cooldown": 80,
+          "time_stop_ticks": 191,
+          "time_stop_min_net_bps": -31.530103736996622
+        },
+        "source_proposal_id": "079550_maker_sell_shock_absorption_queue_v1",
+        "source_file": "iterations/strategy_search/feedback_loop_runs/079550_latest_tuned_specs.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 11.93705880206107
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.7715729111825502
+          },
+          {
+            "feature": "raw:recent_taker_buy_ratio",
+            "op": "<",
+            "threshold": 0.7434043040031482
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_discount_reclaim_v1_4",
+      "profit_symbol_count": 20,
+      "selected_symbol_count": 29,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_discount_reclaim_v1_4",
+        "hypothesis": "EMA/RSI/Keltner reversal scalping prior becomes a causal discount-reclaim setup: price/microprice are stretched below fair value, but depth OFI and microprice velocity recover before entry.",
+        "tradingview_family": "mean-reversion/reversal + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 380,
+          "exit_timeout": 24
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:trade_price_dev_bps",
+              "op": "<",
+              "threshold": -13.352697048730755
+            },
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.8260962710106996
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": -0.5509076625669577
+            },
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 0.23990529913553615
+            }
+          ]
+        ],
+        "step_lags": [
+          125
+        ],
+        "exit": {
+          "target_bps": 141.92615322921355,
+          "stop_bps": 112.03582224116417,
+          "trail_bps": 131.67235340539705,
+          "max_hold": 1600,
+          "cooldown": 828,
+          "time_stop_ticks": 1469,
+          "time_stop_min_net_bps": -51.03499864311285
+        },
+        "source_proposal_id": "tv_scalp_discount_reclaim_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter04_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 28.42698682852204
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": "<",
+            "threshold": 0.21333929804644225
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.7786323367294499
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_maker_burst_alignment_v1_3",
+      "profit_symbol_count": 19,
+      "selected_symbol_count": 175,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_maker_burst_alignment_v1_3",
+        "hypothesis": "TradingView 1m/3m scalping priors translate to tight-spread, short-burst order-flow alignment. Enter passively only when microprice velocity, signed aggressive flow, and book imbalance acceleration agree, then rely on high payoff ratio and a short time stop instead of frequent entries.",
+        "tradingview_family": "scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 278,
+          "exit_timeout": 269
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.1154343674337248
+            },
+            {
+              "feature": "z:signed_aggr_flow_20:500",
+              "op": ">",
+              "threshold": 1.8235606630536163
+            }
+          ],
+          [
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 0.8948752170710431
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.9153051681035209
+            }
+          ]
+        ],
+        "step_lags": [
+          124
+        ],
+        "exit": {
+          "target_bps": 170.01412415074617,
+          "stop_bps": 100.65689314154257,
+          "trail_bps": 163.47392843974225,
+          "max_hold": 261,
+          "cooldown": 305,
+          "time_stop_ticks": 1435,
+          "time_stop_min_net_bps": -145.58490155778972
+        },
+        "source_proposal_id": "tv_scalp_maker_burst_alignment_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter03_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 20.326590714187553
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.795791790123315
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_maker_burst_alignment_v1_2",
+      "profit_symbol_count": 17,
+      "selected_symbol_count": 33,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_maker_burst_alignment_v1_2",
+        "hypothesis": "TradingView 1m/3m scalping priors translate to tight-spread, short-burst order-flow alignment. Enter passively only when microprice velocity, signed aggressive flow, and book imbalance acceleration agree, then rely on high payoff ratio and a short time stop instead of frequent entries.",
+        "tradingview_family": "scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 159,
+          "exit_timeout": 54
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": -0.549279670964386
+            },
+            {
+              "feature": "z:signed_aggr_flow_20:500",
+              "op": ">",
+              "threshold": -0.37216384083520737
+            }
+          ],
+          [
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 1.875510419723818
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.9366247274786245
+            }
+          ]
+        ],
+        "step_lags": [
+          83
+        ],
+        "exit": {
+          "target_bps": 212.0972189546338,
+          "stop_bps": 145.4776755858896,
+          "trail_bps": 113.4823275616514,
+          "max_hold": 1498,
+          "cooldown": 219,
+          "time_stop_ticks": 688,
+          "time_stop_min_net_bps": -11.380516382216413
+        },
+        "source_proposal_id": "tv_scalp_maker_burst_alignment_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter02_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 13.917165037370312
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.04992926737929932
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_feedback_loop_runs_079550_maker_sell_absorption_flow_band_v2",
+      "profit_symbol_count": 17,
+      "selected_symbol_count": 81,
+      "strategy": {
+        "proposal_id": "noreg_feedback_loop_runs_079550_maker_sell_absorption_flow_band_v2",
+        "hypothesis": "Profit entries show lower bid queue depth, lower microprice/OBI state, higher ask-side queue arrivals, and modestly higher OFI depth z-scores; this tests whether passive bid entries after a sell-pressure markdown can earn a rebound when bid fill toxicity is capped and the exit is given the 200-300 tick holding window implied by oracle hold shape. Refinement: Use recent-taker-flow contrast: keep low toxicity cap but require enough sell-pressure signal and positive queue imbalance at the final observable step.",
+        "lob_hypothesis_id": "sell_shock_absorption_rebound",
+        "tradingview_family": "structure/liquidity",
+        "family_prior": "sell-pressure shock followed by absorption/retest, used only as a hypothesis prior",
+        "lob_hypothesis": "negative microprice/OBI stretch with positive depth OFI and feasible maker-bid queue can create a net-positive long rebound if recent sell toxicity is not extreme and spread is controlled",
+        "expected_failure_modes": [
+          "sell toxicity persists after the maker bid fills",
+          "negative microprice state reflects a real breakdown rather than temporary markdown",
+          "maker exit waits into adverse buy toxicity or times out after the rebound"
+        ],
+        "validator_plan": [
+          "bucket entries by raw bid_queue_depth_at_l1 and recent_taker_sell_ratio to separate fill feasibility from toxic sweep fills",
+          "condition on positive z:ofi_depth_5:500 and z:ofi_depth_10:500 after negative microprice stretch",
+          "measure 100t/300t/500t forward net return and maker entry miss rate"
+        ],
+        "profitability_requirements": [
+          "preserve the profile's low bid-queue and negative microprice clauses",
+          "require positive depth OFI as absorption confirmation before posting the bid",
+          "keep stop materially above fee level and use maker-exit timeout to avoid stale passive sells"
+        ],
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 226,
+          "exit_timeout": 26
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": 0.7010513949369961
+            },
+            {
+              "feature": "z:obi_1:500",
+              "op": "<",
+              "threshold": -2.047112083596023
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": 0.2609930066427011
+            },
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": -0.8201002088834042
+            },
+            {
+              "feature": "raw:bid_queue_depth_at_l1",
+              "op": "<",
+              "threshold": 68.31797795976358
+            }
+          ],
+          [
+            {
+              "feature": "raw:recent_taker_sell_ratio",
+              "op": "<",
+              "threshold": 0.8289815323932742
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 2.5330308366181704
+            },
+            {
+              "feature": "raw:recent_taker_sell_ratio",
+              "op": ">",
+              "threshold": 0.10424074752704728
+            },
+            {
+              "feature": "raw:queue_imbalance_best",
+              "op": ">",
+              "threshold": 0.5059630836543916
+            }
+          ]
+        ],
+        "step_lags": [
+          70,
+          6
+        ],
+        "exit": {
+          "target_bps": 124.19373269553942,
+          "stop_bps": 81.62220698918213,
+          "trail_bps": 129.39591851209804,
+          "max_hold": 388,
+          "cooldown": 213,
+          "time_stop_ticks": 105,
+          "time_stop_min_net_bps": -18.64262955582096
+        },
+        "refinement_source": "079550_feedback_taxonomy_20260614_035002",
+        "source_proposal_id": "079550_maker_sell_absorption_flow_band_v2",
+        "source_file": "iterations/strategy_search/feedback_loop_runs/079550_false_entry_gate_v2_latest_tuned_specs.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 22.68529836825235
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.22169953630205275
+          },
+          {
+            "feature": "raw:recent_taker_buy_ratio",
+            "op": "<",
+            "threshold": 0.5608998344753892
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_134505_tv_scalp_liquidity_sweep_retest_v1",
+      "profit_symbol_count": 17,
+      "selected_symbol_count": 27,
+      "strategy": {
+        "proposal_id": "noreg_20260614_134505_tv_scalp_liquidity_sweep_retest_v1",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 223,
+          "exit_timeout": 62
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.4581561384325904
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 0.06454747454047662
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 1.419518997079546
+            }
+          ]
+        ],
+        "step_lags": [
+          73
+        ],
+        "exit": {
+          "target_bps": 203.80444354735616,
+          "stop_bps": 59.39069782944811,
+          "trail_bps": 87.27343059725541,
+          "max_hold": 1264,
+          "cooldown": 1926,
+          "time_stop_ticks": 160,
+          "time_stop_min_net_bps": -21.961950793910198
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_134505/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 12.791558723384433
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.6933088644540418
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_liquidity_sweep_retest_v1_3",
+      "profit_symbol_count": 16,
+      "selected_symbol_count": 29,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_liquidity_sweep_retest_v1_3",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 454,
+          "exit_timeout": 227
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.7223173602311088
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 0.8308188669403951
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 0.27383083477446046
+            }
+          ]
+        ],
+        "step_lags": [
+          52
+        ],
+        "exit": {
+          "target_bps": 137.92214712567247,
+          "stop_bps": 79.24222034253015,
+          "trail_bps": 94.57224877247626,
+          "max_hold": 1944,
+          "cooldown": 196,
+          "time_stop_ticks": 108,
+          "time_stop_min_net_bps": -87.40561210829978
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter03_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 32.75132799510263
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.4284647322673017
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_134505_tv_scalp_breakout_compression_v1",
+      "profit_symbol_count": 15,
+      "selected_symbol_count": 19,
+      "strategy": {
+        "proposal_id": "noreg_20260614_134505_tv_scalp_breakout_compression_v1",
+        "hypothesis": "Breakout scalping prior becomes a compressed-spread expansion setup. A locally quiet/tight book is followed by aggressive buy flow and positive microprice displacement.",
+        "tradingview_family": "breakout + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 41,
+          "exit_timeout": 55
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": 0.3735158849289927
+            }
+          ],
+          [
+            {
+              "feature": "dz:microprice_dev_bps:5",
+              "op": ">",
+              "threshold": 1.5881242571376624
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.5879005298401001
+            }
+          ]
+        ],
+        "step_lags": [
+          117
+        ],
+        "exit": {
+          "target_bps": 277.4425038079312,
+          "stop_bps": 90.94864812982541,
+          "trail_bps": 180.04935509736657,
+          "max_hold": 824,
+          "cooldown": 958,
+          "time_stop_ticks": 350,
+          "time_stop_min_net_bps": -19.43068990147515
+        },
+        "source_proposal_id": "tv_scalp_breakout_compression_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_134505/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 12.980790361049479
+          },
+          {
+            "feature": "z:spread_bps:500",
+            "op": "<",
+            "threshold": 0.02750109896599584
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.7030037684622471
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_maker_burst_alignment_v1_5",
+      "profit_symbol_count": 14,
+      "selected_symbol_count": 39,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_maker_burst_alignment_v1_5",
+        "hypothesis": "TradingView 1m/3m scalping priors translate to tight-spread, short-burst order-flow alignment. Enter passively only when microprice velocity, signed aggressive flow, and book imbalance acceleration agree, then rely on high payoff ratio and a short time stop instead of frequent entries.",
+        "tradingview_family": "scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 133,
+          "exit_timeout": 268
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.575321821791254
+            },
+            {
+              "feature": "z:signed_aggr_flow_20:500",
+              "op": ">",
+              "threshold": 0.19080468961166458
+            }
+          ],
+          [
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 0.42622544679251295
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.9168632804162371
+            }
+          ]
+        ],
+        "step_lags": [
+          80
+        ],
+        "exit": {
+          "target_bps": 150.55616810875162,
+          "stop_bps": 200.42060417951384,
+          "trail_bps": 98.05538828849667,
+          "max_hold": 628,
+          "cooldown": 256,
+          "time_stop_ticks": 439,
+          "time_stop_min_net_bps": -99.23263593397043
+        },
+        "source_proposal_id": "tv_scalp_maker_burst_alignment_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter05_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 24.003014344931486
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.5074519530848055
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_liquidity_sweep_retest_v1",
+      "profit_symbol_count": 14,
+      "selected_symbol_count": 25,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_liquidity_sweep_retest_v1",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 375,
+          "exit_timeout": 358
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -2.1290162130302055
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 0.8121772901962917
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 1.9923308509326725
+            }
+          ]
+        ],
+        "step_lags": [
+          148
+        ],
+        "exit": {
+          "target_bps": 167.48233130909523,
+          "stop_bps": 48.415625448708575,
+          "trail_bps": 61.90523232986918,
+          "max_hold": 2185,
+          "cooldown": 533,
+          "time_stop_ticks": 309,
+          "time_stop_min_net_bps": -12.492434266230493
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 28.61509089011604
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.4895359399670616
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_liquidity_sweep_retest_v1_2",
+      "profit_symbol_count": 12,
+      "selected_symbol_count": 27,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_liquidity_sweep_retest_v1_2",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 249,
+          "exit_timeout": 114
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -1.7885790392987277
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 1.2729544946428595
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 1.3670038779003422
+            }
+          ]
+        ],
+        "step_lags": [
+          32
+        ],
+        "exit": {
+          "target_bps": 185.25052574827697,
+          "stop_bps": 44.39021775892573,
+          "trail_bps": 120.90795170370546,
+          "max_hold": 2316,
+          "cooldown": 127,
+          "time_stop_ticks": 169,
+          "time_stop_min_net_bps": -47.00224692226236
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter02_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 22.710478088481484
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.39051367137473925
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_feedback_loop_runs_079550_maker_sell_absorption_early_thinbook_v2",
+      "profit_symbol_count": 12,
+      "selected_symbol_count": 28,
+      "strategy": {
+        "proposal_id": "noreg_feedback_loop_runs_079550_maker_sell_absorption_early_thinbook_v2",
+        "hypothesis": "Profit entries show lower bid queue depth, lower microprice/OBI state, higher ask-side queue arrivals, and modestly higher OFI depth z-scores; this tests whether passive bid entries after a sell-pressure markdown can earn a rebound when bid fill toxicity is capped and the exit is given the 200-300 tick holding window implied by oracle hold shape. Refinement: Use eval trade-ledger contrast: favorable entries are earlier and thinner-book; add only observable minute/book-thickness gates to reduce sideways/down false entries.",
+        "lob_hypothesis_id": "sell_shock_absorption_rebound",
+        "tradingview_family": "structure/liquidity",
+        "family_prior": "sell-pressure shock followed by absorption/retest, used only as a hypothesis prior",
+        "lob_hypothesis": "negative microprice/OBI stretch with positive depth OFI and feasible maker-bid queue can create a net-positive long rebound if recent sell toxicity is not extreme and spread is controlled",
+        "expected_failure_modes": [
+          "sell toxicity persists after the maker bid fills",
+          "negative microprice state reflects a real breakdown rather than temporary markdown",
+          "maker exit waits into adverse buy toxicity or times out after the rebound"
+        ],
+        "validator_plan": [
+          "bucket entries by raw bid_queue_depth_at_l1 and recent_taker_sell_ratio to separate fill feasibility from toxic sweep fills",
+          "condition on positive z:ofi_depth_5:500 and z:ofi_depth_10:500 after negative microprice stretch",
+          "measure 100t/300t/500t forward net return and maker entry miss rate"
+        ],
+        "profitability_requirements": [
+          "preserve the profile's low bid-queue and negative microprice clauses",
+          "require positive depth OFI as absorption confirmation before posting the bid",
+          "keep stop materially above fee level and use maker-exit timeout to avoid stale passive sells"
+        ],
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 235,
+          "exit_timeout": 37
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": 0.7987577686902836
+            },
+            {
+              "feature": "z:obi_1:500",
+              "op": "<",
+              "threshold": 1.458252065990743
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": -1.0518642324603666
+            },
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": -0.05907034154406143
+            },
+            {
+              "feature": "raw:bid_queue_depth_at_l1",
+              "op": "<",
+              "threshold": 41.87966133353436
+            }
+          ],
+          [
+            {
+              "feature": "raw:recent_taker_sell_ratio",
+              "op": "<",
+              "threshold": 0.1472414211330645
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 0.7487928104512623
+            }
+          ]
+        ],
+        "step_lags": [
+          57,
+          7
+        ],
+        "exit": {
+          "target_bps": 111.184145969752,
+          "stop_bps": 42.16594376561327,
+          "trail_bps": 111.25726519336627,
+          "max_hold": 569,
+          "cooldown": 177,
+          "time_stop_ticks": 115,
+          "time_stop_min_net_bps": -3.776949917135795
+        },
+        "refinement_source": "079550_feedback_taxonomy_20260614_035002",
+        "source_proposal_id": "079550_maker_sell_absorption_early_thinbook_v2",
+        "source_file": "iterations/strategy_search/feedback_loop_runs/079550_false_entry_gate_v2_latest_tuned_specs.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 19.283697936191015
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.9537383159870733
+          },
+          {
+            "feature": "raw:recent_taker_buy_ratio",
+            "op": "<",
+            "threshold": 0.21956223819756412
+          },
+          {
+            "feature": "raw:minute_of_session",
+            "op": "<",
+            "threshold": 83.13430878572396
+          },
+          {
+            "feature": "raw:book_thickness",
+            "op": "<",
+            "threshold": 7479.754923406314
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_breakout_compression_v1_4",
+      "profit_symbol_count": 11,
+      "selected_symbol_count": 19,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_breakout_compression_v1_4",
+        "hypothesis": "Breakout scalping prior becomes a compressed-spread expansion setup. A locally quiet/tight book is followed by aggressive buy flow and positive microprice displacement.",
+        "tradingview_family": "breakout + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 78,
+          "exit_timeout": 148
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": -0.39948804885824474
+            }
+          ],
+          [
+            {
+              "feature": "dz:microprice_dev_bps:5",
+              "op": ">",
+              "threshold": 1.8277215152295505
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.7532144626178408
+            }
+          ]
+        ],
+        "step_lags": [
+          412
+        ],
+        "exit": {
+          "target_bps": 185.58324850403588,
+          "stop_bps": 80.35476422814983,
+          "trail_bps": 194.55241671487175,
+          "max_hold": 1080,
+          "cooldown": 156,
+          "time_stop_ticks": 792,
+          "time_stop_min_net_bps": 19.335068497479355
+        },
+        "source_proposal_id": "tv_scalp_breakout_compression_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter04_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 21.182669853611607
+          },
+          {
+            "feature": "z:spread_bps:500",
+            "op": "<",
+            "threshold": -0.6870998285678729
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.9059797642009073
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_smoke_20260614_tv_scalp_breakout_compression_v1",
+      "profit_symbol_count": 10,
+      "selected_symbol_count": 12,
+      "strategy": {
+        "proposal_id": "noreg_smoke_20260614_tv_scalp_breakout_compression_v1",
+        "hypothesis": "Breakout scalping prior becomes a compressed-spread expansion setup. A locally quiet/tight book is followed by aggressive buy flow and positive microprice displacement.",
+        "tradingview_family": "breakout + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 78,
+          "exit_timeout": 42
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": 0.2240771037370585
+            }
+          ],
+          [
+            {
+              "feature": "dz:microprice_dev_bps:5",
+              "op": ">",
+              "threshold": 1.7834064846357325
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.5322830702910523
+            }
+          ]
+        ],
+        "step_lags": [
+          60
+        ],
+        "exit": {
+          "target_bps": 403.3197570542477,
+          "stop_bps": 115.0552975174598,
+          "trail_bps": 115.72485707493328,
+          "max_hold": 845,
+          "cooldown": 1116,
+          "time_stop_ticks": 60,
+          "time_stop_min_net_bps": -28.132058898393666
+        },
+        "source_proposal_id": "tv_scalp_breakout_compression_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/smoke_20260614/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 13.149018262376575
+          },
+          {
+            "feature": "z:spread_bps:500",
+            "op": "<",
+            "threshold": -0.7845674482056837
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.2412894872547503
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_breakout_compression_v1_5",
+      "profit_symbol_count": 10,
+      "selected_symbol_count": 24,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_breakout_compression_v1_5",
+        "hypothesis": "Breakout scalping prior becomes a compressed-spread expansion setup. A locally quiet/tight book is followed by aggressive buy flow and positive microprice displacement.",
+        "tradingview_family": "breakout + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 390,
+          "exit_timeout": 587
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": 1.5145078475908398
+            }
+          ],
+          [
+            {
+              "feature": "dz:microprice_dev_bps:5",
+              "op": ">",
+              "threshold": 0.720278079392679
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.7860106170839826
+            }
+          ]
+        ],
+        "step_lags": [
+          128
+        ],
+        "exit": {
+          "target_bps": 92.8140826668112,
+          "stop_bps": 112.73710637022805,
+          "trail_bps": 93.45934389869558,
+          "max_hold": 1675,
+          "cooldown": 578,
+          "time_stop_ticks": 173,
+          "time_stop_min_net_bps": -31.18232538659345
+        },
+        "source_proposal_id": "tv_scalp_breakout_compression_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter05_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 33.90708873756811
+          },
+          {
+            "feature": "z:spread_bps:500",
+            "op": "<",
+            "threshold": -0.85514081607627
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.6695057621437286
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_134505_tv_scalp_maker_burst_alignment_v1",
+      "profit_symbol_count": 9,
+      "selected_symbol_count": 15,
+      "strategy": {
+        "proposal_id": "noreg_20260614_134505_tv_scalp_maker_burst_alignment_v1",
+        "hypothesis": "TradingView 1m/3m scalping priors translate to tight-spread, short-burst order-flow alignment. Enter passively only when microprice velocity, signed aggressive flow, and book imbalance acceleration agree, then rely on high payoff ratio and a short time stop instead of frequent entries.",
+        "tradingview_family": "scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 133,
+          "exit_timeout": 46
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 0.9734242682152343
+            },
+            {
+              "feature": "z:signed_aggr_flow_20:500",
+              "op": ">",
+              "threshold": 0.48131826339422656
+            }
+          ],
+          [
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 0.5390047095787022
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.7667526101631169
+            }
+          ]
+        ],
+        "step_lags": [
+          78
+        ],
+        "exit": {
+          "target_bps": 278.82688146510986,
+          "stop_bps": 102.97986009656088,
+          "trail_bps": 141.76260995357936,
+          "max_hold": 866,
+          "cooldown": 732,
+          "time_stop_ticks": 397,
+          "time_stop_min_net_bps": -29.967590353064928
+        },
+        "source_proposal_id": "tv_scalp_maker_burst_alignment_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_134505/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 13.026193492166842
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.10001069418951897
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_smoke_20260614_tv_scalp_maker_burst_alignment_v1",
+      "profit_symbol_count": 9,
+      "selected_symbol_count": 12,
+      "strategy": {
+        "proposal_id": "noreg_smoke_20260614_tv_scalp_maker_burst_alignment_v1",
+        "hypothesis": "TradingView 1m/3m scalping priors translate to tight-spread, short-burst order-flow alignment. Enter passively only when microprice velocity, signed aggressive flow, and book imbalance acceleration agree, then rely on high payoff ratio and a short time stop instead of frequent entries.",
+        "tradingview_family": "scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 45,
+          "exit_timeout": 74
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.0757099403890102
+            },
+            {
+              "feature": "z:signed_aggr_flow_20:500",
+              "op": ">",
+              "threshold": 0.15383333694152482
+            }
+          ],
+          [
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 0.17055797579129942
+            },
+            {
+              "feature": "raw:recent_taker_buy_ratio",
+              "op": ">",
+              "threshold": 0.7679841421262134
+            }
+          ]
+        ],
+        "step_lags": [
+          89
+        ],
+        "exit": {
+          "target_bps": 144.88616604488294,
+          "stop_bps": 51.70311464340256,
+          "trail_bps": 110.56956195244675,
+          "max_hold": 403,
+          "cooldown": 1381,
+          "time_stop_ticks": 275,
+          "time_stop_min_net_bps": -3.7098199848360736
+        },
+        "source_proposal_id": "tv_scalp_maker_burst_alignment_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/smoke_20260614/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 10.379570526929104
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.6206557164130848
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_liquidity_sweep_retest_v1_2",
+      "profit_symbol_count": 8,
+      "selected_symbol_count": 14,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_liquidity_sweep_retest_v1_2",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 444,
+          "exit_timeout": 223
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -2.2033026799102835
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 0.09752679833943195
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 1.397312451786763
+            }
+          ]
+        ],
+        "step_lags": [
+          245
+        ],
+        "exit": {
+          "target_bps": 106.09211754321254,
+          "stop_bps": 44.33082871009802,
+          "trail_bps": 67.74630043442332,
+          "max_hold": 1808,
+          "cooldown": 279,
+          "time_stop_ticks": 566,
+          "time_stop_min_net_bps": -15.362730438121488
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter02_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 15.940128457211989
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.041796601428579286
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_liquidity_sweep_retest_v1_4",
+      "profit_symbol_count": 7,
+      "selected_symbol_count": 14,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_liquidity_sweep_retest_v1_4",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 325,
+          "exit_timeout": 294
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -2.196953272609487
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 0.7984906723146172
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 1.706213164195141
+            }
+          ]
+        ],
+        "step_lags": [
+          157
+        ],
+        "exit": {
+          "target_bps": 86.51327897936439,
+          "stop_bps": 54.98339802230534,
+          "trail_bps": 107.3700334119126,
+          "max_hold": 2249,
+          "cooldown": 335,
+          "time_stop_ticks": 641,
+          "time_stop_min_net_bps": 12.464754730324524
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter04_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 19.5991942080976
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.05911193050872775
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_discount_reclaim_v1_2",
+      "profit_symbol_count": 6,
+      "selected_symbol_count": 6,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_discount_reclaim_v1_2",
+        "hypothesis": "EMA/RSI/Keltner reversal scalping prior becomes a causal discount-reclaim setup: price/microprice are stretched below fair value, but depth OFI and microprice velocity recover before entry.",
+        "tradingview_family": "mean-reversion/reversal + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 321,
+          "exit_timeout": 16
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:trade_price_dev_bps",
+              "op": "<",
+              "threshold": -8.862919008152218
+            },
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.44604436141523995
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": -0.6595740089313568
+            },
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.0960591938101294
+            }
+          ]
+        ],
+        "step_lags": [
+          71
+        ],
+        "exit": {
+          "target_bps": 193.5047519241096,
+          "stop_bps": 90.26063817532793,
+          "trail_bps": 162.15377712834973,
+          "max_hold": 1775,
+          "cooldown": 453,
+          "time_stop_ticks": 981,
+          "time_stop_min_net_bps": -22.730976989845974
+        },
+        "source_proposal_id": "tv_scalp_discount_reclaim_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter02_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 14.1791391856507
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": "<",
+            "threshold": 0.7032486810140579
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.8591675322126769
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_liquidity_sweep_retest_v1_5",
+      "profit_symbol_count": 6,
+      "selected_symbol_count": 10,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_liquidity_sweep_retest_v1_5",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 398,
+          "exit_timeout": 293
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.0885320332010747
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 1.6989530899230494
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 1.1240098353265293
+            }
+          ]
+        ],
+        "step_lags": [
+          84
+        ],
+        "exit": {
+          "target_bps": 137.69564459957985,
+          "stop_bps": 67.9341698295548,
+          "trail_bps": 128.90698976839147,
+          "max_hold": 2135,
+          "cooldown": 299,
+          "time_stop_ticks": 157,
+          "time_stop_min_net_bps": -40.68794379562826
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter05_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 35.534591698735476
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.18878153937166536
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_liquidity_sweep_retest_v1_3",
+      "profit_symbol_count": 5,
+      "selected_symbol_count": 8,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_liquidity_sweep_retest_v1_3",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 575,
+          "exit_timeout": 453
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -2.142425552593413
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 1.5592115286972117
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 2.9442435085249903
+            }
+          ]
+        ],
+        "step_lags": [
+          193
+        ],
+        "exit": {
+          "target_bps": 161.27708289038375,
+          "stop_bps": 46.99249685777002,
+          "trail_bps": 118.2739494448412,
+          "max_hold": 1811,
+          "cooldown": 99,
+          "time_stop_ticks": 347,
+          "time_stop_min_net_bps": -2.379425611346754
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter03_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 14.782940988858202
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.002269518376588224
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_discount_reclaim_v1_4",
+      "profit_symbol_count": 4,
+      "selected_symbol_count": 8,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_discount_reclaim_v1_4",
+        "hypothesis": "EMA/RSI/Keltner reversal scalping prior becomes a causal discount-reclaim setup: price/microprice are stretched below fair value, but depth OFI and microprice velocity recover before entry.",
+        "tradingview_family": "mean-reversion/reversal + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 351,
+          "exit_timeout": 411
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:trade_price_dev_bps",
+              "op": "<",
+              "threshold": -6.398653390750984
+            },
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": 1.150823367216456
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": -0.5385616290515405
+            },
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.6294580120649573
+            }
+          ]
+        ],
+        "step_lags": [
+          265
+        ],
+        "exit": {
+          "target_bps": 136.53349893431965,
+          "stop_bps": 116.58464765277373,
+          "trail_bps": 131.69694573959663,
+          "max_hold": 1693,
+          "cooldown": 259,
+          "time_stop_ticks": 88,
+          "time_stop_min_net_bps": -40.58241996172326
+        },
+        "source_proposal_id": "tv_scalp_discount_reclaim_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter04_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 22.201124987623594
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": "<",
+            "threshold": 0.7393081958164658
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.6885742084045854
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_smoke_20260614_tv_scalp_discount_reclaim_v1",
+      "profit_symbol_count": 3,
+      "selected_symbol_count": 7,
+      "strategy": {
+        "proposal_id": "noreg_smoke_20260614_tv_scalp_discount_reclaim_v1",
+        "hypothesis": "EMA/RSI/Keltner reversal scalping prior becomes a causal discount-reclaim setup: price/microprice are stretched below fair value, but depth OFI and microprice velocity recover before entry.",
+        "tradingview_family": "mean-reversion/reversal + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 114,
+          "exit_timeout": 15
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:trade_price_dev_bps",
+              "op": "<",
+              "threshold": -3.0302795935992055
+            },
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.5726582821193693
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": 0.418943595524818
+            },
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 0.8441384893450287
+            }
+          ]
+        ],
+        "step_lags": [
+          39
+        ],
+        "exit": {
+          "target_bps": 226.67772583097914,
+          "stop_bps": 77.19332053929652,
+          "trail_bps": 157.59068727260853,
+          "max_hold": 365,
+          "cooldown": 895,
+          "time_stop_ticks": 133,
+          "time_stop_min_net_bps": -29.665882710916566
+        },
+        "source_proposal_id": "tv_scalp_discount_reclaim_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/smoke_20260614/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 10.520707650914186
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": "<",
+            "threshold": 0.9409937222519605
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.8788868973874848
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_discount_reclaim_v1_5",
+      "profit_symbol_count": 3,
+      "selected_symbol_count": 7,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_discount_reclaim_v1_5",
+        "hypothesis": "EMA/RSI/Keltner reversal scalping prior becomes a causal discount-reclaim setup: price/microprice are stretched below fair value, but depth OFI and microprice velocity recover before entry.",
+        "tradingview_family": "mean-reversion/reversal + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 308,
+          "exit_timeout": 347
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:trade_price_dev_bps",
+              "op": "<",
+              "threshold": -0.5793866463495729
+            },
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": 0.9601186196391948
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": 0.0032738462888728392
+            },
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.3997904843346414
+            }
+          ]
+        ],
+        "step_lags": [
+          441
+        ],
+        "exit": {
+          "target_bps": 182.48525475308355,
+          "stop_bps": 184.800352846495,
+          "trail_bps": 196.9718177834342,
+          "max_hold": 1714,
+          "cooldown": 421,
+          "time_stop_ticks": 103,
+          "time_stop_min_net_bps": -35.97560109742528
+        },
+        "source_proposal_id": "tv_scalp_discount_reclaim_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter05_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 22.75609955013847
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": "<",
+            "threshold": 0.7470062891361144
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.7158259061533646
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_feedback_loop_runs_079550_taker_pullback_supported_continuation_v1",
+      "profit_symbol_count": 3,
+      "selected_symbol_count": 40,
+      "strategy": {
+        "proposal_id": "noreg_feedback_loop_runs_079550_taker_pullback_supported_continuation_v1",
+        "hypothesis": "Although the profile is dominated by rebound-like negative microprice evidence, some winners also show positive broad OFI; this proposal tests a distinct long pullback-continuation thesis where a mild short pullback is bought only if 100-tick context, depth OFI, and bid build remain supportive.",
+        "lob_hypothesis_id": "pullback_continuation_with_book_support",
+        "tradingview_family": "trend-following/momentum",
+        "family_prior": "trend pullback with book support, used only as a hypothesis prior",
+        "lob_hypothesis": "a temporary short-horizon markdown can continue upward when broader signed/order-flow context and bid-side book support remain aligned, avoiding pure mean-reversion entries in real down segments",
+        "expected_failure_modes": [
+          "the pullback is actually a reversal into a down_segment",
+          "longer-window return is stale and entry occurs after continuation edge has decayed",
+          "taker spread overwhelms mild continuation when flow confirmation is weak"
+        ],
+        "validator_plan": [
+          "bucket raw:mid_return_100t_bps positive context versus raw:mid_return_5t_bps pullback strength",
+          "condition on z:ofi_depth_10:500 and z:bid_build_100:500 to verify book-supported pullbacks",
+          "inspect trade segment diagnostics to ensure losses are reduced in sideways/down segments versus rebound-only entries"
+        ],
+        "profitability_requirements": [
+          "require broad OFI and bid build rather than relying on recent return alone",
+          "keep the pullback shallow enough to avoid catching breakdowns",
+          "use a time stop for stalled continuation instead of waiting full max_hold"
+        ],
+        "side": "long",
+        "execution": {
+          "entry_mode": "taker",
+          "exit_mode": "taker",
+          "entry_timeout": 4,
+          "exit_timeout": 9
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:mid_return_100t_bps",
+              "op": ">",
+              "threshold": 24.358079502022115
+            },
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 0.3188336166296937
+            },
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": 0.4980550822111482
+            }
+          ],
+          [
+            {
+              "feature": "raw:mid_return_5t_bps",
+              "op": "<",
+              "threshold": -6.452901895877828
+            },
+            {
+              "feature": "z:bid_build_100:500",
+              "op": ">",
+              "threshold": 2.473654142189902
+            },
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 1.2961431780497294
+            }
+          ]
+        ],
+        "step_lags": [
+          20
+        ],
+        "exit": {
+          "target_bps": 90.62916419976406,
+          "stop_bps": 69.50867463615589,
+          "trail_bps": 35.865721746633824,
+          "max_hold": 149,
+          "cooldown": 32,
+          "time_stop_ticks": 136,
+          "time_stop_min_net_bps": -1.503552482907157
+        },
+        "source_proposal_id": "079550_taker_pullback_supported_continuation_v1",
+        "source_file": "iterations/strategy_search/feedback_loop_runs/079550_latest_tuned_specs.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 13.182090800118488
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.7291739889660256
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_discount_reclaim_v1_2",
+      "profit_symbol_count": 3,
+      "selected_symbol_count": 5,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_discount_reclaim_v1_2",
+        "hypothesis": "EMA/RSI/Keltner reversal scalping prior becomes a causal discount-reclaim setup: price/microprice are stretched below fair value, but depth OFI and microprice velocity recover before entry.",
+        "tradingview_family": "mean-reversion/reversal + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 466,
+          "exit_timeout": 133
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:trade_price_dev_bps",
+              "op": "<",
+              "threshold": 6.503421170939106
+            },
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -1.5529386454280754
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": -0.4681457957744216
+            },
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.7912904371045197
+            }
+          ]
+        ],
+        "step_lags": [
+          236
+        ],
+        "exit": {
+          "target_bps": 154.66465526799314,
+          "stop_bps": 110.62042531729732,
+          "trail_bps": 193.83302847729158,
+          "max_hold": 1528,
+          "cooldown": 17,
+          "time_stop_ticks": 26,
+          "time_stop_min_net_bps": -42.04362360858802
+        },
+        "source_proposal_id": "tv_scalp_discount_reclaim_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter02_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 20.63711442417912
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": "<",
+            "threshold": 0.5154279951344224
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.5741728209151955
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_conditions_079550_taker_pullback_supported_continuation_v1",
+      "profit_symbol_count": 2,
+      "selected_symbol_count": 10,
+      "strategy": {
+        "proposal_id": "noreg_conditions_079550_taker_pullback_supported_continuation_v1",
+        "hypothesis": "Although the profile is dominated by rebound-like negative microprice evidence, some winners also show positive broad OFI; this proposal tests a distinct long pullback-continuation thesis where a mild short pullback is bought only if 100-tick context, depth OFI, and bid build remain supportive.",
+        "lob_hypothesis_id": "pullback_continuation_with_book_support",
+        "tradingview_family": "trend-following/momentum",
+        "family_prior": "trend pullback with book support, used only as a hypothesis prior",
+        "lob_hypothesis": "a temporary short-horizon markdown can continue upward when broader signed/order-flow context and bid-side book support remain aligned, avoiding pure mean-reversion entries in real down segments",
+        "expected_failure_modes": [
+          "the pullback is actually a reversal into a down_segment",
+          "longer-window return is stale and entry occurs after continuation edge has decayed",
+          "taker spread overwhelms mild continuation when flow confirmation is weak"
+        ],
+        "validator_plan": [
+          "bucket raw:mid_return_100t_bps positive context versus raw:mid_return_5t_bps pullback strength",
+          "condition on z:ofi_depth_10:500 and z:bid_build_100:500 to verify book-supported pullbacks",
+          "inspect trade segment diagnostics to ensure losses are reduced in sideways/down segments versus rebound-only entries"
+        ],
+        "profitability_requirements": [
+          "require broad OFI and bid build rather than relying on recent return alone",
+          "keep the pullback shallow enough to avoid catching breakdowns",
+          "use a time stop for stalled continuation instead of waiting full max_hold"
+        ],
+        "side": "long",
+        "execution": {
+          "entry_mode": "taker",
+          "exit_mode": "taker",
+          "entry_timeout": 0,
+          "exit_timeout": 0
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:mid_return_100t_bps",
+              "op": ">",
+              "threshold": {
+                "min": 4.0,
+                "max": 35.0,
+                "default": 14.0
+              }
+            },
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": {
+                "min": 0.3,
+                "max": 2.4,
+                "default": 1.0
+              }
+            },
+            {
+              "feature": "z:signed_aggr_flow_100:500",
+              "op": ">",
+              "threshold": {
+                "min": 0.0,
+                "max": 1.8,
+                "default": 0.55
+              }
+            }
+          ],
+          [
+            {
+              "feature": "raw:mid_return_5t_bps",
+              "op": "<",
+              "threshold": {
+                "min": -8.0,
+                "max": 2.0,
+                "default": 0.0
+              }
+            },
+            {
+              "feature": "z:bid_build_100:500",
+              "op": ">",
+              "threshold": {
+                "min": 0.2,
+                "max": 2.5,
+                "default": 0.9
+              }
+            },
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": {
+                "min": 0.0,
+                "max": 1.8,
+                "default": 0.5
+              }
+            }
+          ]
+        ],
+        "step_lags": [
+          {
+            "min": 5.0,
+            "max": 70.0,
+            "default": 25.0
+          }
+        ],
+        "exit": {
+          "target_bps": {
+            "min": 45.0,
+            "max": 130.0,
+            "default": 78.0
+          },
+          "stop_bps": {
+            "min": 38.0,
+            "max": 105.0,
+            "default": 64.0
+          },
+          "trail_bps": {
+            "min": 32.0,
+            "max": 95.0,
+            "default": 55.0
+          },
+          "max_hold": {
+            "min": 140.0,
+            "max": 360.0,
+            "default": 260.0
+          },
+          "cooldown": {
+            "min": 20.0,
+            "max": 180.0,
+            "default": 60.0
+          },
+          "time_stop_ticks": {
+            "min": 90.0,
+            "max": 240.0,
+            "default": 165.0
+          },
+          "time_stop_min_net_bps": {
+            "min": -32.0,
+            "max": 10.0,
+            "default": -8.0
+          }
+        },
+        "source_proposal_id": "079550_taker_pullback_supported_continuation_v1",
+        "source_file": "iterations/strategy_search/conditions/079550_strategy_specs.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": {
+              "min": 8.0,
+              "max": 14.5,
+              "default": 11.5
+            }
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": {
+              "min": 0.4,
+              "max": 0.78,
+              "default": 0.6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_134505_tv_scalp_discount_reclaim_v1",
+      "profit_symbol_count": 2,
+      "selected_symbol_count": 3,
+      "strategy": {
+        "proposal_id": "noreg_20260614_134505_tv_scalp_discount_reclaim_v1",
+        "hypothesis": "EMA/RSI/Keltner reversal scalping prior becomes a causal discount-reclaim setup: price/microprice are stretched below fair value, but depth OFI and microprice velocity recover before entry.",
+        "tradingview_family": "mean-reversion/reversal + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 173,
+          "exit_timeout": 13
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:trade_price_dev_bps",
+              "op": "<",
+              "threshold": -2.541790025984282
+            },
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.4797911017901144
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": -0.15357202405622097
+            },
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 0.11889599904935327
+            }
+          ]
+        ],
+        "step_lags": [
+          60
+        ],
+        "exit": {
+          "target_bps": 154.35718755355472,
+          "stop_bps": 102.05521337430991,
+          "trail_bps": 93.2423648388858,
+          "max_hold": 972,
+          "cooldown": 572,
+          "time_stop_ticks": 518,
+          "time_stop_min_net_bps": 0.6627121161053611
+        },
+        "source_proposal_id": "tv_scalp_discount_reclaim_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_134505/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 12.681521394290963
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": "<",
+            "threshold": 0.3015238735780523
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.8493711795222747
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_liquidity_sweep_retest_v1_4",
+      "profit_symbol_count": 2,
+      "selected_symbol_count": 5,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_liquidity_sweep_retest_v1_4",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 499,
+          "exit_timeout": 430
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.6849805257586788
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 0.338742865845234
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 1.2501836608388839
+            }
+          ]
+        ],
+        "step_lags": [
+          46
+        ],
+        "exit": {
+          "target_bps": 88.36678594283367,
+          "stop_bps": 40.55618588109974,
+          "trail_bps": 97.19892210168122,
+          "max_hold": 2359,
+          "cooldown": 552,
+          "time_stop_ticks": 73,
+          "time_stop_min_net_bps": -68.6998823641244
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter04_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 37.363019462495906
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.33233727099764554
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_conditions_long_251270_bid_queue_absorption_maker_v1",
+      "profit_symbol_count": 2,
+      "selected_symbol_count": 4,
+      "strategy": {
+        "proposal_id": "noreg_conditions_long_251270_bid_queue_absorption_maker_v1",
+        "hypothesis": "Profit entries show low bid_queue_depth_at_l1, positive depth OFI, and lower book thickness, which can make maker-bid entry feasible when absorption is visible and toxic bid sweeps are filtered.",
+        "lob_hypothesis_id": "sell_shock_absorption_rebound",
+        "tradingview_family": "structure/liquidity",
+        "family_prior": "sell-pressure shock followed by bid absorption and retest, used only as a hypothesis prior",
+        "lob_hypothesis": "after a short sell-pressure event, positive ofi_depth and manageable bid queue can allow passive long entry before a rebound if bid depletion and sell toxicity are controlled",
+        "expected_failure_modes": [
+          "maker bid fills only when sell pressure continues through the queue",
+          "entry misses the profitable rebound when the queue is too conservative",
+          "sideways spread capture is not enough after fees if no directional rebound develops"
+        ],
+        "validator_plan": [
+          "compare maker entry_fill trades by bid_queue_depth_at_l1 buckets",
+          "bucket bid_queue_depletion_5s_bps and recent_taker_sell_ratio to detect toxic passive fills",
+          "inspect executed_by_segment to ensure sideways_segment is non-negative before calling this spread capture"
+        ],
+        "profitability_requirements": [
+          "require short queue feasibility without allowing high bid depletion",
+          "preserve positive raw ofi_depth_5/ofi_depth_10 clauses from winner profile",
+          "use maker exit timeout so stale ask posting does not become uncontrolled max_hold exposure"
+        ],
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": {
+            "min": 40.0,
+            "max": 220.0,
+            "default": 120.0
+          },
+          "exit_timeout": {
+            "min": 20.0,
+            "max": 120.0,
+            "default": 60.0
+          }
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:mid_return_5t_bps",
+              "op": "<",
+              "threshold": {
+                "min": -20.0,
+                "max": 2.0,
+                "default": -4.0
+              }
+            },
+            {
+              "feature": "raw:bid_queue_depth_at_l1",
+              "op": "<",
+              "threshold": {
+                "min": 70.0,
+                "max": 380.0,
+                "default": 180.0
+              }
+            }
+          ],
+          [
+            {
+              "feature": "raw:ofi_depth_5",
+              "op": ">",
+              "threshold": {
+                "min": 0.0,
+                "max": 75.0,
+                "default": 24.0
+              }
+            },
+            {
+              "feature": "raw:ofi_depth_10",
+              "op": ">",
+              "threshold": {
+                "min": 0.0,
+                "max": 110.0,
+                "default": 30.0
+              }
+            }
+          ],
+          [
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": {
+                "min": 1.0,
+                "max": 10.0,
+                "default": 4.0
+              }
+            },
+            {
+              "feature": "raw:recent_taker_sell_ratio",
+              "op": "<",
+              "threshold": {
+                "min": 0.25,
+                "max": 0.58,
+                "default": 0.42
+              }
+            }
+          ]
+        ],
+        "step_lags": [
+          {
+            "min": 3.0,
+            "max": 40.0,
+            "default": 12.0
+          },
+          {
+            "min": 5.0,
+            "max": 70.0,
+            "default": 25.0
+          }
+        ],
+        "exit": {
+          "target_bps": {
+            "min": 30.0,
+            "max": 75.0,
+            "default": 42.0
+          },
+          "stop_bps": {
+            "min": 40.0,
+            "max": 100.0,
+            "default": 60.0
+          },
+          "trail_bps": {
+            "min": 25.0,
+            "max": 80.0,
+            "default": 45.0
+          },
+          "max_hold": {
+            "min": 140.0,
+            "max": 340.0,
+            "default": 270.0
+          },
+          "cooldown": {
+            "min": 20.0,
+            "max": 200.0,
+            "default": 80.0
+          },
+          "time_stop_ticks": {
+            "min": 100.0,
+            "max": 260.0,
+            "default": 180.0
+          },
+          "time_stop_min_net_bps": {
+            "min": -30.0,
+            "max": 6.0,
+            "default": -10.0
+          }
+        },
+        "source_proposal_id": "long_251270_bid_queue_absorption_maker_v1",
+        "source_file": "iterations/strategy_search/conditions/251270_strategy_specs.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": {
+              "min": 16.0,
+              "max": 38.0,
+              "default": 24.0
+            }
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": ">",
+            "threshold": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_conditions_079550_maker_sell_shock_absorption_queue_v1",
+      "profit_symbol_count": 1,
+      "selected_symbol_count": 108,
+      "strategy": {
+        "proposal_id": "noreg_conditions_079550_maker_sell_shock_absorption_queue_v1",
+        "hypothesis": "Profit entries show lower bid queue depth, lower microprice/OBI state, higher ask-side queue arrivals, and modestly higher OFI depth z-scores; this tests whether passive bid entries after a sell-pressure markdown can earn a rebound when bid fill toxicity is capped and the exit is given the 200-300 tick holding window implied by oracle hold shape.",
+        "lob_hypothesis_id": "sell_shock_absorption_rebound",
+        "tradingview_family": "structure/liquidity",
+        "family_prior": "sell-pressure shock followed by absorption/retest, used only as a hypothesis prior",
+        "lob_hypothesis": "negative microprice/OBI stretch with positive depth OFI and feasible maker-bid queue can create a net-positive long rebound if recent sell toxicity is not extreme and spread is controlled",
+        "expected_failure_modes": [
+          "sell toxicity persists after the maker bid fills",
+          "negative microprice state reflects a real breakdown rather than temporary markdown",
+          "maker exit waits into adverse buy toxicity or times out after the rebound"
+        ],
+        "validator_plan": [
+          "bucket entries by raw bid_queue_depth_at_l1 and recent_taker_sell_ratio to separate fill feasibility from toxic sweep fills",
+          "condition on positive z:ofi_depth_5:500 and z:ofi_depth_10:500 after negative microprice stretch",
+          "measure 100t/300t/500t forward net return and maker entry miss rate"
+        ],
+        "profitability_requirements": [
+          "preserve the profile's low bid-queue and negative microprice clauses",
+          "require positive depth OFI as absorption confirmation before posting the bid",
+          "keep stop materially above fee level and use maker-exit timeout to avoid stale passive sells"
+        ],
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": {
+            "min": 40.0,
+            "max": 180.0,
+            "default": 90.0
+          },
+          "exit_timeout": {
+            "min": 20.0,
+            "max": 90.0,
+            "default": 45.0
+          }
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": {
+                "min": -1.4,
+                "max": -0.25,
+                "default": -0.7
+              }
+            },
+            {
+              "feature": "z:obi_1:500",
+              "op": "<",
+              "threshold": {
+                "min": -1.5,
+                "max": -0.2,
+                "default": -0.65
+              }
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": {
+                "min": 0.0,
+                "max": 1.4,
+                "default": 0.35
+              }
+            },
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": {
+                "min": 0.0,
+                "max": 1.6,
+                "default": 0.4
+              }
+            },
+            {
+              "feature": "raw:bid_queue_depth_at_l1",
+              "op": "<",
+              "threshold": {
+                "min": 30.0,
+                "max": 130.0,
+                "default": 80.0
+              }
+            }
+          ],
+          [
+            {
+              "feature": "raw:recent_taker_sell_ratio",
+              "op": "<",
+              "threshold": {
+                "min": 0.45,
+                "max": 0.85,
+                "default": 0.68
+              }
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": {
+                "min": 0.0,
+                "max": 3.0,
+                "default": 1.5
+              }
+            }
+          ]
+        ],
+        "step_lags": [
+          {
+            "min": 5.0,
+            "max": 70.0,
+            "default": 25.0
+          },
+          {
+            "min": 5.0,
+            "max": 60.0,
+            "default": 20.0
+          }
+        ],
+        "exit": {
+          "target_bps": {
+            "min": 38.0,
+            "max": 95.0,
+            "default": 58.0
+          },
+          "stop_bps": {
+            "min": 35.0,
+            "max": 85.0,
+            "default": 52.0
+          },
+          "trail_bps": {
+            "min": 35.0,
+            "max": 110.0,
+            "default": 70.0
+          },
+          "max_hold": {
+            "min": 150.0,
+            "max": 360.0,
+            "default": 270.0
+          },
+          "cooldown": {
+            "min": 20.0,
+            "max": 180.0,
+            "default": 60.0
+          },
+          "time_stop_ticks": {
+            "min": 120.0,
+            "max": 260.0,
+            "default": 190.0
+          },
+          "time_stop_min_net_bps": {
+            "min": -35.0,
+            "max": 5.0,
+            "default": -12.0
+          }
+        },
+        "source_proposal_id": "079550_maker_sell_shock_absorption_queue_v1",
+        "source_file": "iterations/strategy_search/conditions/079550_strategy_specs.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": {
+              "min": 10.0,
+              "max": 18.0,
+              "default": 14.0
+            }
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.5
+          },
+          {
+            "feature": "raw:recent_taker_buy_ratio",
+            "op": "<",
+            "threshold": {
+              "min": 0.55,
+              "max": 0.9,
+              "default": 0.75
+            }
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_discount_reclaim_v1_3",
+      "profit_symbol_count": 1,
+      "selected_symbol_count": 9,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_discount_reclaim_v1_3",
+        "hypothesis": "EMA/RSI/Keltner reversal scalping prior becomes a causal discount-reclaim setup: price/microprice are stretched below fair value, but depth OFI and microprice velocity recover before entry.",
+        "tradingview_family": "mean-reversion/reversal + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 402,
+          "exit_timeout": 210
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:trade_price_dev_bps",
+              "op": "<",
+              "threshold": -9.267844420255871
+            },
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.19955224545560216
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": -0.9634050518813428
+            },
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.0604939719899018
+            }
+          ]
+        ],
+        "step_lags": [
+          343
+        ],
+        "exit": {
+          "target_bps": 160.16458868218245,
+          "stop_bps": 224.6865550634482,
+          "trail_bps": 157.7438536101304,
+          "max_hold": 2029,
+          "cooldown": 98,
+          "time_stop_ticks": 24,
+          "time_stop_min_net_bps": -40.25496561949209
+        },
+        "source_proposal_id": "tv_scalp_discount_reclaim_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter03_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 29.969536173382647
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": "<",
+            "threshold": 0.9390784092377471
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.6920399970728641
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_discount_reclaim_v1",
+      "profit_symbol_count": 1,
+      "selected_symbol_count": 2,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_discount_reclaim_v1",
+        "hypothesis": "EMA/RSI/Keltner reversal scalping prior becomes a causal discount-reclaim setup: price/microprice are stretched below fair value, but depth OFI and microprice velocity recover before entry.",
+        "tradingview_family": "mean-reversion/reversal + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 391,
+          "exit_timeout": 108
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:trade_price_dev_bps",
+              "op": "<",
+              "threshold": -6.694527167278126
+            },
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.7247070214016503
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": 0.04725816210834308
+            },
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.8136950017422415
+            }
+          ]
+        ],
+        "step_lags": [
+          121
+        ],
+        "exit": {
+          "target_bps": 111.34051092707381,
+          "stop_bps": 105.8611015231782,
+          "trail_bps": 144.97284342914827,
+          "max_hold": 1894,
+          "cooldown": 192,
+          "time_stop_ticks": 117,
+          "time_stop_min_net_bps": -34.15026787386344
+        },
+        "source_proposal_id": "tv_scalp_discount_reclaim_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter01_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 23.609193278861305
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": "<",
+            "threshold": 0.19468157014286122
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.9997401732353931
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_feedback_loop_runs_079550_maker_queue_scalp_obi_spread_v2",
+      "profit_symbol_count": 1,
+      "selected_symbol_count": 15,
+      "strategy": {
+        "proposal_id": "noreg_feedback_loop_runs_079550_maker_queue_scalp_obi_spread_v2",
+        "hypothesis": "Profit entries have materially lower raw bid_queue_depth_at_l1 and higher ask_queue_arrival_count_5s, so this tests a maker-entry spread/queue capture variant that only posts when queue position is short, sell toxicity is low, and book velocity is turning favorable. Refinement: Use maker_queue eval contrast: winners had tighter spread, higher OBI/queue imbalance, and lower bid depth. Add those as entry-observable false-entry vetoes.",
+        "lob_hypothesis_id": "tight_spread_execution_scalp",
+        "tradingview_family": "scalping",
+        "family_prior": "tight-spread queue-feasible scalp, used only as a hypothesis prior",
+        "lob_hypothesis": "short passive-bid queue plus low bid depletion can allow a maker long fill without severe adverse selection when microprice and book imbalance velocity confirm a small upward burst",
+        "expected_failure_modes": [
+          "maker bid fill comes from adverse bid depletion rather than benign queue turnover",
+          "sideways trade segments fail to cover fees despite maker entry",
+          "the setup misses too often because queue and toxicity gates are too strict"
+        ],
+        "validator_plan": [
+          "separate entry_miss from filled trades by raw bid_queue_depth_at_l1 bucket",
+          "compare low bid_queue_depletion_5s_bps entries against all short-queue entries",
+          "measure sideways_segment net after fees before treating this as spread capture"
+        ],
+        "profitability_requirements": [
+          "require both short queue and low bid depletion for maker fill quality",
+          "keep spread feasible and avoid lunch lull where queue movement can be non-informative",
+          "use shorter max_hold than holding-window rebound but stop remains wider than fee churn"
+        ],
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "taker",
+          "entry_timeout": 229,
+          "exit_timeout": 13
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:bid_queue_depth_at_l1",
+              "op": "<",
+              "threshold": 91.36233881513851
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 1.6504589148285547
+            }
+          ],
+          [
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 0.4721505893018054
+            },
+            {
+              "feature": "z:book_imbalance_velocity:500",
+              "op": ">",
+              "threshold": 0.21435432591000736
+            },
+            {
+              "feature": "raw:recent_taker_sell_ratio",
+              "op": "<",
+              "threshold": 0.9091855147205296
+            },
+            {
+              "feature": "z:obi_1:500",
+              "op": ">",
+              "threshold": 1.4555958541783025
+            },
+            {
+              "feature": "raw:bid_depth_total_10",
+              "op": "<",
+              "threshold": 5625.529629599637
+            }
+          ]
+        ],
+        "step_lags": [
+          1
+        ],
+        "exit": {
+          "target_bps": 49.857303293989915,
+          "stop_bps": 50.00203063610378,
+          "trail_bps": 76.35438210244412,
+          "max_hold": 370,
+          "cooldown": 54,
+          "time_stop_ticks": 27,
+          "time_stop_min_net_bps": -20.125918798984635
+        },
+        "refinement_source": "079550_feedback_taxonomy_20260614_035002",
+        "source_proposal_id": "079550_maker_queue_scalp_obi_spread_v2",
+        "source_file": "iterations/strategy_search/feedback_loop_runs/079550_false_entry_gate_v2_latest_tuned_specs.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 11.87954604453856
+          },
+          {
+            "feature": "raw:is_lunch_lull",
+            "op": "<",
+            "threshold": 0.9911207104029393
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_165239_tv_scalp_liquidity_sweep_retest_v1_5",
+      "profit_symbol_count": 1,
+      "selected_symbol_count": 4,
+      "strategy": {
+        "proposal_id": "noreg_20260614_165239_tv_scalp_liquidity_sweep_retest_v1_5",
+        "hypothesis": "Smart-money scalping prior becomes a liquidity-sweep/retest setup: a markdown below local fair value is accepted only if sell toxicity fades and bid/depth recovery appears before posting the maker bid.",
+        "tradingview_family": "structure/liquidity + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 162,
+          "exit_timeout": 547
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.8764064362551807
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_10:500",
+              "op": ">",
+              "threshold": 1.1799024377451353
+            },
+            {
+              "feature": "raw:bid_queue_depletion_5s_bps",
+              "op": "<",
+              "threshold": 2.886818996209781
+            }
+          ]
+        ],
+        "step_lags": [
+          221
+        ],
+        "exit": {
+          "target_bps": 129.7127021449485,
+          "stop_bps": 43.043305908911364,
+          "trail_bps": 123.75385206280646,
+          "max_hold": 2078,
+          "cooldown": 165,
+          "time_stop_ticks": 726,
+          "time_stop_min_net_bps": -56.739712444803395
+        },
+        "source_proposal_id": "tv_scalp_liquidity_sweep_retest_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_165239/proposals/iter05_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 24.74665598728197
+          },
+          {
+            "feature": "raw:recent_taker_sell_ratio",
+            "op": "<",
+            "threshold": 0.16121939187312515
+          }
+        ]
+      }
+    },
+    {
+      "proposal_id": "noreg_20260614_144048_tv_scalp_discount_reclaim_v1_5",
+      "profit_symbol_count": 1,
+      "selected_symbol_count": 2,
+      "strategy": {
+        "proposal_id": "noreg_20260614_144048_tv_scalp_discount_reclaim_v1_5",
+        "hypothesis": "EMA/RSI/Keltner reversal scalping prior becomes a causal discount-reclaim setup: price/microprice are stretched below fair value, but depth OFI and microprice velocity recover before entry.",
+        "tradingview_family": "mean-reversion/reversal + scalping",
+        "side": "long",
+        "execution": {
+          "entry_mode": "maker",
+          "exit_mode": "maker",
+          "entry_timeout": 542,
+          "exit_timeout": 50
+        },
+        "regime": [],
+        "steps": [
+          [
+            {
+              "feature": "raw:trade_price_dev_bps",
+              "op": "<",
+              "threshold": -2.7213792530290837
+            },
+            {
+              "feature": "z:microprice_dev_bps:500",
+              "op": "<",
+              "threshold": -0.22175945240298736
+            }
+          ],
+          [
+            {
+              "feature": "z:ofi_depth_5:500",
+              "op": ">",
+              "threshold": -1.4811922267832207
+            },
+            {
+              "feature": "z:microprice_velocity:500",
+              "op": ">",
+              "threshold": 1.3046855769727572
+            }
+          ]
+        ],
+        "step_lags": [
+          163
+        ],
+        "exit": {
+          "target_bps": 134.08221766450524,
+          "stop_bps": 100.99500855525287,
+          "trail_bps": 85.37237095661878,
+          "max_hold": 2284,
+          "cooldown": 659,
+          "time_stop_ticks": 351,
+          "time_stop_min_net_bps": -44.2731270901055
+        },
+        "source_proposal_id": "tv_scalp_discount_reclaim_v1",
+        "source_file": "iterations/strategy_search/scalping_research_runs/20260614_144048/proposals/iter05_tuned.json",
+        "regime_removed_for_experiment": [
+          {
+            "feature": "raw:spread_bps",
+            "op": "<",
+            "threshold": 14.47128410186042
+          },
+          {
+            "feature": "raw:is_opening_burst",
+            "op": "<",
+            "threshold": 0.49411793697206463
+          },
+          {
+            "feature": "raw:is_closing_burst",
+            "op": "<",
+            "threshold": 0.9174762690903352
+          }
+        ]
+      }
+    }
+  ],
+  "source_artifact": {
+    "name": "generated_strategy_specs_53.json",
+    "sha256": "4a67576c58d67a9d796989762e3c1df5e25c0aad77bbc9ff831d4ea22ca45c6b"
+  }
+}

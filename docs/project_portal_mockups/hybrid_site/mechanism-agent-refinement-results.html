@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · MechanismAuditAndRewriteAgent 코드 재작성 실험</title>
+  <link rel="stylesheet" href="framework-stage-guide.css?v=20260721-three-stage-plan">
+  <link rel="stylesheet" href="three-stage-agentic-research-meeting.css?v=20260723-collapse">
+  <style>
+    .pill{display:inline-block;border-radius:999px;font-size:11px;font-weight:950;padding:3px 10px}
+    .pill.good{background:var(--good-soft);color:#05603a}.pill.bad{background:var(--warn-soft);color:#7a2e0e}.pill.neutral{background:var(--soft);color:#475467}
+    .scope{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.scope div,.cost div{border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px 13px}.scope span,.cost span{display:block;color:var(--accent);font-size:9.5px;font-weight:950;text-transform:uppercase}.scope strong,.cost strong{display:block;color:var(--ink);font-size:17px;margin:4px 0 2px}.scope small,.cost small{display:block;color:#667085;font-size:10.5px;line-height:1.45}
+    .flow{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:18px;margin:14px 0;overflow-x:auto;padding:2px}.flow article{position:relative;border:1px solid var(--line);border-top:4px solid #6941c6;border-radius:10px;background:#fff;padding:12px;min-height:116px}.flow article:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:44px;color:#98a2b3;font-weight:950}.flow span{display:block;color:#667085;font-size:9px;font-weight:900;text-transform:uppercase}.flow b{display:block;color:var(--ink);font-size:12px;margin:5px 0}.flow p{color:#667085;font-size:10.5px;line-height:1.45;margin:0}
+    .cost{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px;margin:10px 0}.table-wrap{overflow-x:auto}.table-wrap table{min-width:780px}.table-wrap td,.table-wrap th{padding:9px 10px;vertical-align:top}.num td:nth-child(n+2),.num th:nth-child(n+2){text-align:right}.bad{color:#b42318;font-weight:900}.good{color:#067647;font-weight:900}
+    .algo{border:1px solid #e4e7ec;border-radius:11px;padding:12px 14px;background:#fff;margin:9px 0}.algo.reject{background:#fff6ed}.algo.ok{background:#ecfdf3}.algo-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.algo-head b{font-size:13px;color:var(--ink)}.algo-head .who{font-size:10.5px;color:#667085;font-weight:700;margin-left:auto}.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.7;color:#1f2937;white-space:pre-wrap}.lab{display:inline-block;min-width:54px;color:#6941c6;font-weight:900}
+    .formula-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}.formula-compare .algo{margin:0}.algo.before{border-top:5px solid #667085;background:#f9fafb}.algo.after{border-top:5px solid #12b76a;background:#ecfdf3}.formula-tag{display:inline-block;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:950;letter-spacing:.05em}.formula-tag.before{background:#e4e7ec;color:#344054}.formula-tag.after{background:#d1fadf;color:#05603a}.formula-explain{border-top:1px solid #e4e7ec;margin-top:9px;padding-top:8px;color:#475467;font-size:10.5px;line-height:1.55}
+    .finding{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0}.finding article{border:1px solid var(--line);border-radius:10px;background:#fff;padding:13px}.finding span{color:#6941c6;font-size:9px;font-weight:950;text-transform:uppercase}.finding strong{display:block;color:var(--ink);font-size:13px;margin:4px 0}.finding p{color:#475467;font-size:11px;line-height:1.55;margin:0}
+    .trace{display:grid;grid-template-columns:repeat(5,minmax(155px,1fr));gap:10px;margin:10px 0;overflow-x:auto}.trace article{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px;min-height:128px}.trace span{display:block;color:#6941c6;font-size:9px;font-weight:950;text-transform:uppercase}.trace strong{display:block;color:var(--ink);font-size:12px;margin:5px 0}.trace p{color:#475467;font-size:10.5px;line-height:1.5;margin:0}.trace code{font-size:9.5px;overflow-wrap:anywhere}
+    details.algo summary{cursor:pointer;color:var(--ink);font-size:12px;font-weight:900}details.algo[open] summary{margin-bottom:10px}.artifact-list{display:grid;gap:6px;margin:10px 0}.artifact-list div{border-left:3px solid #b692f6;background:#f9f5ff;padding:8px 11px;font-size:10.5px;color:#475467}.artifact-list code{overflow-wrap:anywhere}
+    @media(max-width:800px){.scope{grid-template-columns:1fr 1fr}.flow{grid-template-columns:repeat(7,150px)}.trace{grid-template-columns:repeat(5,190px)}.formula-compare{grid-template-columns:1fr}}
+  </style>
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body>
+<main>
+  <aside role="alert" style="margin:0 0 16px;padding:14px 16px;border:2px solid #b42318;border-radius:10px;background:#fff1f0;color:#7a271a;font-weight:800;line-height:1.55">폐기된 과거 실험: 이 페이지가 이어받은 83종목·38군 parent 계약은 2026-07-28 퇴역했습니다. 아래 결과는 과거 분석 기록이며 현재 2,668종목 K-means 7군의 성과가 아닙니다.</aside>
+  <div class="toplinks">
+    <a class="toplink" href="profile38-sweep-results.html">← 38군 기저 스윕</a>
+    평가 Agent 팀
+    <a class="toplink" href="index.html">KRX Portal 홈</a>
+  </div>
+
+  <header class="framework-hero">
+    <div class="hero-main">
+      <span class="eyebrow">Mechanism Code Rewrite Experiment · 2026-07-27</span>
+      <span class="status warn">Parent 1 · Agent REWRITE 1 · 실제 local feature code 실행 · historical seed</span>
+      <h1>메커니즘 finding에 근거한<br>전략-local 코드 재작성 실험</h1>
+      <p class="lead">M030 w1 Parent의 수식·실제 feature 구현·discovery-only finding을 대조해, <b>MechanismAuditAndRewriteAgent가 계산 코드 한 건을 직접 작성</b>했다. Controller는 같은 코드를 discovery 기준분포와 replay 양쪽에 주입하고, 수익과 parameter neighborhood는 Agent 응답 뒤에만 평가했다.</p>
+    </div>
+    <aside class="hero-contract">
+      <span>한 줄 결론</span>
+      <strong>의도했던 “메커니즘 감사 → 실제 계산 코드 수정” 경로는 작동했다.<br>다만 이 Child는 수익과 주변 강건성이 악화되어 REJECTED.</strong>
+      <dl>
+        <div><dt>Agent 결정</dt><dd>REWRITE · finding 1개 인용</dd></div>
+        <div><dt>실제 수정</dt><dd>L1 alias → L1 vs L2–L3 depth contrast 계산</dd></div>
+        <div><dt>결과</dt><dd>+0.0816 → −1.8795 bps/attempt</dd></div>
+        <div><dt>경계</dt><dd>공용 체결 엔진·fee·queue·fallback 불변</dd></div>
+      </dl>
+    </aside>
+  </header>
+
+  <nav class="framework-nav" aria-label="이 페이지 섹션">
+    <a href="#experiment"><span>Part 1</span><b>실험·세팅·방법·비용</b></a>
+    <a href="#rewrite"><span>Part 2</span><b>Before / After 코드</b></a>
+    <a href="#results"><span>Part 3</span><b>실험 결과</b></a>
+    <a href="#audit"><span>Part 4</span><b>검증 경계·시사점</b></a>
+  </nav>
+
+  <section class="section" id="experiment">
+    <div class="section-head">
+      <h2>Part 1 · 실험 설명과 세팅</h2>
+      <p><b>질문:</b> Parent 경제 메커니즘의 family·방향·risk envelope를 고정하면서, 이름과 계산의 불일치를 Agent가 실제 전략 코드로 고칠 수 있는가?</p>
+    </div>
+
+    <div class="scope">
+      <div><span>탐색 단위</span><strong>1 Parent → 1 Child</strong><small>복수 후보 생성·수익 피드백·재시도 없음</small></div>
+      <div><span>Agent 결정</span><strong>REWRITE</strong><small>REWRITE / ABSTAIN 중 1회 선택</small></div>
+      <div><span>코드 Gate</span><strong class="good">ALIGNED</strong><small>local code preflight와 메커니즘 보존 통과</small></div>
+      <div><span>연구 판정</span><strong class="bad">REJECTED</strong><small>Child 수익·stress 모두 악화</small></div>
+    </div>
+
+    <h3>① Workflow</h3>
+    <div class="flow">
+      <article><span>Source</span><b>Parent 동결</b><p>M030 w1 수식·threshold·fallback·실행 계약.</p></article>
+      <article><span>Evidence</span><b>Discovery findings</b><p>틱 메커니즘·lifecycle 평가 결과. holdout 수익 제외.</p></article>
+      <article><span>Audit</span><b>수식 ↔ 구현 대조</b><p>rule 이름과 read-only feature source를 비교.</p></article>
+      <article><span>Decide</span><b>REWRITE / ABSTAIN</b><p>근거 finding ID가 있을 때만 코드를 출력.</p></article>
+      <article><span>Code</span><b>Local vector 작성</b><p>공용 엔진이 아닌 Child 전용 계산 함수.</p></article>
+      <article><span>Gate</span><b>정합성·결정론</b><p>AST, I/O, family, fallback, 합성 preflight.</p></article>
+      <article><span>Replay</span><b>Controller 평가</b><p>동일 기준분포·체결 엔진으로 Parent/Child 비교.</p></article>
+    </div>
+
+    <h3>② 종목군·기간</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>항목</th><th>세팅</th><th>역할</th></tr></thead>
+        <tbody>
+          <tr><td><b>Parent</b></td><td>M030 · w1 · package scope 487240, 091160</td><td>38군 deterministic sweep에서 나온 원본</td></tr>
+          <tr><td><b>평가 증거</b></td><td>03-18~24 discovery/freeze 자료 · lifecycle은 487240 90행</td><td>Agent의 메커니즘 해석 근거</td></tr>
+          <tr><td><b>기준분포 동결</b></td><td>2026-03-18, 19, 20, 23, 24</td><td>Parent와 Child feature percentile을 독립적으로 동결</td></tr>
+          <tr><td><b>Controller 비교</b></td><td>2026-03-25, 26, 27, 30, 31</td><td>Agent에게 숨긴 historical OOS replay</td></tr>
+          <tr><td><b>체결</b></td><td>corrected hold-through snapshot-queue 엔진</td><td>Parent와 Child에 완전히 동일</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>독립성 한계:</b> 비교 5일은 이미 과거 실험에서 관측된 historical OOS다. Agent 입력에서는 숨겼지만, 이번 결과는 workflow 검증이지 untouched holdout 증명이 아니다. 종목군 전체나 반복 seed 결과도 아직 없다.</div>
+
+    <h3>③ Agent 시스템 계약</h3>
+    <div class="finding">
+      <article><span>Decision</span><strong>REWRITE 또는 ABSTAIN</strong><p>구체적인 계산 수리 근거가 없으면 빈 코드와 함께 ABSTAIN한다.</p></article>
+      <article><span>Evidence</span><strong>finding ID 필수</strong><p>REWRITE는 적어도 하나의 guidance finding을 정확한 ID로 인용한다.</p></article>
+      <article><span>Autonomy</span><strong>전체 local Python 자율 작성</strong><p>helper·vector formula·timing·lookback·package wiring을 한 번에 작성한다.</p></article>
+      <article><span>Immutable</span><strong>경제 family와 실행 엔진 고정</strong><p>fee·queue·fill·data scope·fallback·verdict는 수정할 수 없다.</p></article>
+    </div>
+    <div class="algo">
+      <div class="algo-head"><b>최소 출력 스키마</b><span class="who">Controller가 내용 검증</span></div>
+      <div class="code">{
+  "decision": "REWRITE | ABSTAIN",
+  "alignment_id": "...",
+  "alignment_summary": "...",
+  "evidence_basis_finding_ids": ["..."],
+  "candidate_source_lines": ["..."]
+}</div>
+    </div>
+    <details class="algo">
+      <summary>실제 시스템 프롬프트의 핵심 제약 보기</summary>
+      <div class="code">You are MechanismAuditAndRewriteAgent.
+Audit the supplied implementation reference and decide once
+between REWRITE and ABSTAIN.
+
+For REWRITE, cite the exact guidance finding IDs that ground
+the economic interpretation used in your audit.
+
+The strategy-local vector API is the actual code-repair surface:
+build_local_features(features, market) must return every vector
+declared in LOCAL_FEATURES, and a rewritten package predicate
+must consume that local feature.
+
+Do not modify or emulate the shared fee, fill, queue, data,
+or exit-execution engine.
+
+Do not numerically search thresholds and do not infer OOS
+or sealed results. A REWRITE must execute a non-empty
+strategy-local calculation and preserve the mechanism_card.
+
+For ABSTAIN, candidate_source_lines must be an empty array.</div>
+    </details>
+
+    <h3>④ 구현 보정 실행 이력</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>실행</th><th>결과</th><th>무엇을 확인했나</th><th>연구 결과에 포함?</th></tr></thead>
+        <tbody>
+          <tr><td><code>_01</code></td><td>응답 schema 400</td><td>SDK JSON Schema가 <code>uniqueItems</code>를 지원하지 않음. Controller 중복 검사는 유지하고 schema 키만 제거.</td><td>아니오 · Agent 결과 없음</td></tr>
+          <tr><td><code>_02</code></td><td><span class="pill neutral">ABSTAIN</span></td><td>finding 자체가 mismatch까지 직접 진술해야 한다는 과도하게 엄격한 prompt에서 limitation 5개를 인용하고 Child를 만들지 않음.</td><td>계약 보정 근거만 사용</td></tr>
+          <tr><td><code>_03</code></td><td><span class="pill good">REWRITE</span> → <span class="pill bad">REJECTED</span></td><td>finding은 경제 해석의 근거, 실제 mismatch 판정은 Agent의 구현 대조 책임으로 분리. local code 생성·실행 성공.</td><td><b>이 페이지의 본 실험</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>재시도와 구분:</b> 동일 응답에 수익 결과를 돌려주며 개선한 것이 아니다. 각 실행은 계약 구현을 보정한 별도 one-shot 실행이고, 최종 <code>_03</code> Agent는 이전 Child 성적을 보지 않았다.</div>
+
+    <h3>⑤ 비용</h3>
+    <div class="cost">
+      <div><span>최종 실행 wall time</span><strong>약 8분</strong><small>17:54:37 → 18:02:37 UTC</small></div>
+      <div><span>Parent pre-replay</span><strong>약 1분 5초</strong><small>Agent 입력에는 수치 비공개</small></div>
+      <div><span>Code Agent</span><strong>약 4분 10초</strong><small>gpt-5.4-mini · high · one-shot</small></div>
+      <div><span>최종 replay</span><strong>약 2분 45초</strong><small>Parent + Child, 각 baseline + 4 stress</small></div>
+      <div><span>새 LLM 호출</span><strong>1회</strong><small>기존 평가 Agent finding bundle 재사용</small></div>
+      <div><span>토큰</span><strong>미기록</strong><small>Codex SDK artifact에 usage가 없어 추정하지 않음</small></div>
+    </div>
+  </section>
+
+  <section class="section" id="rewrite">
+    <div class="section-head">
+      <h2>Part 2 · 수익 알고리즘 Before / After</h2>
+      <p><b>왼쪽은 Agent 실행 전 Parent의 실제 계산식, 오른쪽은 Agent가 작성한 Child 계산식이다.</b> feature 이름만이 아니라 replay에서 실행된 vector formula를 같은 형식으로 비교한다.</p>
+    </div>
+
+    <h3>① finding → 코드 변경 추적</h3>
+    <div class="trace" aria-label="finding에서 replay까지의 근거 추적">
+      <article><span>Evidence</span><strong><code>tick_alpha_mechanism:f002:fa79d201bf</code></strong><p>진입 상태의 정의된 부분은 낮은 최근 거래량과 높은 L1 표시 매수 불균형을 결합한다고 관측.</p></article>
+      <article><span>Rule claim</span><strong>cross-level book shape</strong><p><code>book_skew_l1_vs_l2_3</code>라는 이름과 MechanismCard는 L1과 L2–L3의 형태 차이를 뜻한다고 해석.</p></article>
+      <article><span>Code audit</span><strong>실제 구현은 L1 imbalance</strong><p><code>(bidq − askq) / (bidq + askq)</code>만 계산해 L2–L3를 전혀 읽지 않음.</p></article>
+      <article><span>Agent repair</span><strong>L1 vs L2–L3 contrast</strong><p>각 구간 bid/ask 우위의 차이를 합계 depth로 정규화한 causal local vector를 작성.</p></article>
+      <article><span>Controller</span><strong>ALIGNED → REJECTED</strong><p>family·방향·fallback은 보존됐지만 실제 수익과 4개 stress가 악화되어 승격 차단.</p></article>
+    </div>
+    <div class="algo">
+      <div class="algo-head"><b>Agent가 남긴 판단</b><span class="pill good">REWRITE</span><span class="who">인용 finding 1개 · 수익 피드백 0</span></div>
+      <div class="code"><span class="lab">ID</span> 487240-2026-07-27T07:36:58Z
+<span class="lab">근거</span> tick_alpha_mechanism:f002:fa79d201bf
+<span class="lab">요약</span> entry book_shape predicate를 causal cross-level depth-contrast
+     local vector로 재작성하되 family/direction과 fallback은 보존한다.</div>
+    </div>
+
+    <h3>② 실제 계산식 Before / After</h3>
+    <div class="formula-compare">
+      <article class="algo before">
+        <div class="algo-head"><span class="formula-tag before">BEFORE · PARENT</span><b>book_skew_l1_vs_l2_3</b></div>
+        <div class="code">bid_l1 = depth_band(market, "bidq_levels", 0, 1)
+ask_l1 = depth_band(market, "askq_levels", 0, 1)
+
+parent_feature = safe_divide(
+  bid_l1 - ask_l1,
+  bid_l1 + ask_l1
+)</div>
+        <div class="formula-explain"><b>Agent 수정 이전.</b> 공용 <code>feature_stack.py</code>에서 실행된 L1 bid/ask imbalance다. 이름과 달리 L2·L3 잔량은 읽지 않는다.</div>
+      </article>
+      <article class="algo after">
+        <div class="algo-head"><span class="formula-tag after">AFTER · CHILD</span><b>local:book_shape:l1_vs_l23_depth_contrast</b></div>
+        <div class="code">bid_l1  = depth_band(market, "bidq_levels", 0, 1)
+ask_l1  = depth_band(market, "askq_levels", 0, 1)
+bid_l23 = depth_band(market, "bidq_levels", 1, 3)
+ask_l23 = depth_band(market, "askq_levels", 1, 3)
+
+lead  = (bid_l1 - ask_l1) - (bid_l23 - ask_l23)
+scale = bid_l1 + ask_l1 + bid_l23 + ask_l23
+child_feature = safe_divide(lead, scale)</div>
+        <div class="formula-explain"><b>Agent 수정 이후.</b> Agent가 Child에 새로 작성한 계산식이다. L1의 bid/ask 순잔량과 L2·L3의 bid/ask 순잔량 차이를 전체 잔량으로 정규화한다.</div>
+      </article>
+    </div>
+    <div class="framework-note"><b>혼동 방지:</b> 위 왼쪽 식이 Before이고 오른쪽 식이 After다. 오른쪽의 L2·L3 계산은 Parent에 존재하던 코드가 아니라 Agent 응답에서 처음 만들어진 Child 전용 코드다.</div>
+
+    <h3>③ 전체 전략에서 바뀐 위치</h3>
+    <div class="algo reject">
+      <div class="algo-head"><b>semantic change 1건</b><span class="pill good">MECHANISM ALIGNED</span><span class="pill bad">PERFORMANCE REJECTED</span><span class="who">parameter 변경 0</span></div>
+      <div class="code"><span class="lab">BEFORE</span> mid_px &lt; q30 ∧ vol_flow &lt; q20
+       ∧ book_skew_l1_vs_l2_3 &gt; q80
+
+<span class="lab">AFTER</span>  mid_px &lt; q30 ∧ vol_flow &lt; q20
+       ∧ local:book_shape:l1_vs_l23_depth_contrast &gt; q80
+
+<span class="lab">EXIT</span>   pre_exit100t:bid_build_100 &gt; q95
+       ∧ pre_exit100t:bid_depth_total_5 &gt; q95
+
+<span class="lab">불변</span>   q30 · q20 · q80 · exit q95 · 100t lag · fallback 전체</div>
+    </div>
+    <div class="framework-note"><b>중요:</b> 이것은 공용 <code>feature_stack.py</code>를 덮어쓴 것이 아니다. Agent source의 <code>build_local_features(features, market)</code>를 Child에만 실행하고, 동결 reference 생성과 OOS replay가 같은 hook을 공유한다. 따라서 다른 알고리즘에는 영향이 없다.</div>
+
+    <details class="algo">
+      <summary>④ Agent가 출력한 Child 실행 코드 원문 보기</summary>
+      <div class="code">LOCAL_FEATURES = {
+  'local:book_shape:l1_vs_l23_depth_contrast': {
+    'family': 'book_shape',
+    'description': 'Cross-level order-book shape that contrasts L1 bid-ask dominance with L2-L3 depth pressure.',
+    'causal': True
+  }
+}
+
+def _l1_vs_l23_depth_contrast(market):
+  bid_l1 = depth_band(market, 'bidq_levels', 0, 1)
+  ask_l1 = depth_band(market, 'askq_levels', 0, 1)
+  bid_l23 = depth_band(market, 'bidq_levels', 1, 3)
+  ask_l23 = depth_band(market, 'askq_levels', 1, 3)
+  lead = (bid_l1 - ask_l1) - (bid_l23 - ask_l23)
+  scale = bid_l1 + ask_l1 + bid_l23 + ask_l23
+  return safe_divide(lead, scale)
+
+def build_local_features(features, market):
+  return {
+    'local:book_shape:l1_vs_l23_depth_contrast':
+      _l1_vs_l23_depth_contrast(market)
+  }
+
+def build_child(parent):
+  child = deepcopy(parent)
+  entry = child.get('entry')
+  if isinstance(entry, dict):
+    structure = entry.get('structure')
+    if isinstance(structure, list) and len(structure) &gt; 2 and isinstance(structure[2], list) and structure[2]:
+      structure[2][0] = 'local:book_shape:l1_vs_l23_depth_contrast'
+  return child</div>
+    </details>
+  </section>
+
+  <section class="section" id="results">
+    <div class="section-head">
+      <h2>Part 3 · 실험 결과</h2>
+      <p>코드 정합성 수리는 실행됐지만, 경제적으로 더 좋은 알고리즘이라는 뜻은 아니었다.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="num">
+        <thead><tr><th>지표</th><th>Parent</th><th>Child</th><th>변화</th></tr></thead>
+        <tbody>
+          <tr><td>진입 시도</td><td>347</td><td>189</td><td>−158 · −45.53%</td></tr>
+          <tr><td>maker 체결</td><td>98</td><td>111</td><td>+13 · +13.27%</td></tr>
+          <tr><td>체결률</td><td>28.24%</td><td>58.73%</td><td>+30.49%p</td></tr>
+          <tr><td>합계 queue net</td><td class="good">+28.33 bps</td><td class="bad">−355.23 bps</td><td class="bad">−383.56 bps</td></tr>
+          <tr><td>mean bps / attempt</td><td class="good">+0.0816</td><td class="bad">−1.8795</td><td class="bad">−1.9612</td></tr>
+          <tr><td>mean bps / filled trade</td><td class="good">+0.2891</td><td class="bad">−3.2003</td><td class="bad">−3.4894</td></tr>
+          <tr><td>양수 날짜</td><td>2 / 5</td><td>2 / 5</td><td>개선 없음</td></tr>
+          <tr><td>양수 stress variants</td><td>1 / 4 · 25%</td><td class="bad">0 / 4 · 0%</td><td class="bad">−25%p</td></tr>
+          <tr><td>stress floor</td><td class="bad">−0.5099</td><td class="bad">−3.7311</td><td class="bad">−3.2212</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="finding">
+      <article><span>Selection shift</span><strong>신호는 절반 가까이 줄었지만 체결은 증가</strong><p>시도 −45.5%, 체결 +13.3%다. 새 feature가 더 드물지만 maker bid가 실제로 맞는 상태를 훨씬 많이 골랐다.</p></article>
+      <article><span>Filled-trade EV</span><strong>+0.2891 → −3.2003 bps</strong><p>per-attempt뿐 아니라 실제 체결 건당 손익도 반전했다. 미체결 증가만으로 생긴 악화가 아니다.</p></article>
+      <article><span>Interpretation</span><strong>adverse-selection 강화 가능성</strong><p>L1 우위 대비 L2–L3의 약세가 큰 상태가 “지지”보다 bid가 곧 맞는 불리한 경로를 포착했을 가능성이 있다. 이는 결과에 대한 추론이며 인과 증명은 아니다.</p></article>
+      <article><span>Controller decision</span><strong>코드 정합성과 수익성을 분리</strong><p>계산 이름과 구현을 맞춘 수리라도 baseline·filled EV·stress가 나쁘면 연구 후보로 승격하지 않는다.</p></article>
+    </div>
+
+    <h3>4개 공통 stress 축</h3>
+    <div class="table-wrap">
+      <table class="num">
+        <thead><tr><th>한 번에 바꾼 축</th><th>Parent mean</th><th>Child mean</th><th>Child − Parent</th></tr></thead>
+        <tbody>
+          <tr><td>mid_px q30 → q20</td><td>+0.1792</td><td class="bad">−1.4069</td><td class="bad">−1.5861</td></tr>
+          <tr><td>vol_flow q20 → q10</td><td>−0.4815</td><td class="bad">−2.5890</td><td class="bad">−2.1076</td></tr>
+          <tr><td>book_shape q80 → q70</td><td>−0.3307</td><td class="bad">−2.6848</td><td class="bad">−2.3541</td></tr>
+          <tr><td>exit bid_build q95 → q85</td><td>−0.5099</td><td class="bad">−3.7311</td><td class="bad">−3.2212</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>민감도 해석:</b> 이번 4축은 <code>max_variants=4</code>로 앞에서 잘린 one-at-a-time 하방 이웃만 포함한다. q의 상방 이웃, 나머지 exit/fallback 축, ablation과 pairwise 조합은 평가하지 않았다. Child는 baseline부터 음수이고 네 하방 이웃도 전부 음수라 이번 거절에는 충분하지만, 전체 neighborhood 강건성을 완전히 측정한 것은 아니다.</div>
+  </section>
+
+  <section class="section" id="audit">
+    <div class="section-head"><h2>Part 4 · 발굴/검증 점검과 시사점</h2></div>
+
+    <div class="finding">
+      <article><span>성공한 것</span><strong>진짜 계산 코드 수정 경로</strong><p>Agent가 finding → 구현 mismatch → local vector → package wiring을 한 번에 작성했다.</p></article>
+      <article><span>성공한 것</span><strong>수익 정보 격리</strong><p>Agent는 Parent/Child OOS mean과 neighborhood를 보지 않았고 수익 기반 재시도도 없었다.</p></article>
+      <article><span>성공한 것</span><strong>나쁜 정합성 수리 거절</strong><p>코드가 thesis와 더 문자적으로 맞아도 실제 replay가 나쁘면 승격되지 않았다.</p></article>
+      <article><span>확인되지 않은 것</span><strong>일반화·독립 수익성</strong><p>Parent 1개, Child 1개, historical OOS이므로 군별 반복 구조나 untouched holdout 증거가 없다.</p></article>
+    </div>
+
+    <h3>Controller Gate 상세</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>층</th><th>검사</th><th>결과</th><th>의미</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="7"><b>코드·메커니즘</b></td><td>응답 schema와 finding ID</td><td class="good">PASS</td><td>허용된 guidance finding <code>f002</code>를 정확히 인용</td></tr>
+          <tr><td>금지 Python·외부 I/O</td><td class="good">PASS</td><td>import·filesystem·network·randomness·reflection 없음</td></tr>
+          <tr><td>local feature 선언과 실제 사용</td><td class="good">PASS</td><td>선언만 한 dead code가 아니라 entry predicate가 실제 소비</td></tr>
+          <tr><td>32틱 결정론 preflight</td><td class="good">PASS</td><td>동일 입력 2회 출력 일치, 1차원 벡터 길이 일치</td></tr>
+          <tr><td>entry family·direction</td><td class="good">PASS</td><td><code>book_shape &gt;</code> 포함 모든 signature 보존</td></tr>
+          <tr><td>exit family·direction</td><td class="good">PASS</td><td><code>queue_dynamics &gt;</code>, <code>displayed_depth &gt;</code> 보존</td></tr>
+          <tr><td>fallback risk envelope</td><td class="good">PASS</td><td>1200틱·900초·target/stop/trailing 값 완전 동일</td></tr>
+          <tr><td rowspan="4"><b>연구 성과</b></td><td>Child baseline 양수</td><td class="bad">FAIL</td><td>−1.8795 bps/attempt</td></tr>
+          <tr><td>Child neighborhood 전부 양수</td><td class="bad">FAIL</td><td>0 / 4 양수</td></tr>
+          <tr><td>neighborhood floor 비악화</td><td class="bad">FAIL</td><td>−0.5099 → −3.7311</td></tr>
+          <tr><td>공통 variant 존재</td><td class="good">PASS</td><td>Parent와 Child에 동일한 4축 적용</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>실행 중 드러난 병목</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>병목</th><th>관측</th><th>다음 조치</th></tr></thead>
+        <tbody>
+          <tr><td>finding의 코드 구체성</td><td>첫 엄격 프롬프트에서는 직접 mismatch 문장이 없어 Agent가 ABSTAIN</td><td>finding은 메커니즘 근거, mismatch 판정은 Agent의 구현 대조 책임으로 분리</td></tr>
+          <tr><td>Family Gate 해상도</td><td><code>book_shape &gt;</code>는 보존됐지만 수식 의미는 크게 달라짐</td><td>향후 calculation signature와 monotonic expectation을 MechanismCard에 추가 검토</td></tr>
+          <tr><td>Parent 자체의 불완전성</td><td><code>mid_px</code> 경제 정의 부재, 5일 중 2일만 양수</td><td>더 좋은 seed와 row-level matched control/ablation 증거 필요</td></tr>
+          <tr><td>비용</td><td>Agent 전에 Parent replay를 중복 수행</td><td>수치는 계속 숨기되 cache 가능한 Controller artifact로 재사용</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>판정 경계</h3>
+    <div class="status-audit-grid">
+      <article class="audit-good"><span>Implementation</span><strong>Vertical slice 완료</strong><p>실제 전략-local 계산 코드가 동결과 replay에 연결됐다.</p></article>
+      <article class="audit-partial"><span>Research</span><strong>Child REJECTED</strong><p>baseline 음수, stress 0/4 양수, floor 악화.</p></article>
+      <article class="audit-partial"><span>Verification</span><strong>NOT USED</strong><p>독립 봉인 검증·승격·배포 권한 없음.</p></article>
+      <article class="is-sealed"><span>Next</span><strong>다른 Parent로 반복</strong><p>명시적 mismatch finding이 있는 seed에 동일 one-shot 계약 적용.</p></article>
+    </div>
+
+    <h3>재현 산출물과 식별자</h3>
+    <div class="artifact-list">
+      <div><b>실험 root</b> · <code>iterations/strategy_refinement/profile38_M030_w1_mechanism_code_rewrite_20260727_03/</code></div>
+      <div><b>Agent 응답</b> · <code>alignments/a0001/agent_response.json</code> · source SHA-256 <code>3aa36719dff68e3f…</code></div>
+      <div><b>실제 Child 코드</b> · <code>alignments/a0001/child/strategy.py</code> · preflight <code>local_feature_preflight.json</code></div>
+      <div><b>Parent / Child replay</b> · <code>parent/neighborhood.json</code> · <code>alignments/a0001/child/neighborhood.json</code></div>
+      <div><b>Lineage / 최종 결과</b> · <code>lineage.jsonl</code> · <code>output/refinement_result.json</code></div>
+      <div><b>결속 hash</b> · Parent <code>a3a1974231dda160</code> · Child <code>b0e51c842b1151fe</code> · evidence bundle <code>745d03b9ced019ec…</code></div>
+    </div>
+
+    <div class="framework-note"><b>최종 결론:</b> 이번에는 이전처럼 feature 이름만 바꾼 것이 아니다. Agent가 Parent 메커니즘을 해석하고, 실제 L1/L2–L3 잔량 계산 코드를 작성했으며, Controller가 그 코드를 KRX replay에서 실행했다. 따라서 원래 의도한 구현 방식은 확인됐다. 다만 그 수정은 수익 알고리즘을 개선하지 못했고, 오히려 체결 모집단과 손익 구조를 크게 악화시켰다.</div>
+  </section>
+
+  <footer class="page-footer">
+    <a href="profile38-sweep-results.html">← 38군 기저 스윕</a>
+    평가 Agent 팀 →
+  </footer>
+</main>
+</body>
+</html>

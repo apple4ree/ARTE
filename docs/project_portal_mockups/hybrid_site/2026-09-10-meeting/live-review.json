@@ -1,0 +1,171 @@
+{
+  "as_of": "2026-09-10",
+  "checked_at": "2026-09-09T16:05:44.176383+00:00",
+  "source_root": "/home/dgu/tick/open-trading-api",
+  "provenance": [
+    {
+      "path": "docs/ks002_d1_r01_fo03_live_design.md",
+      "sha256": "b753cf7df5385c8ac3498560065e13ccaa849d85659b8f6b43582ac98cb70dfb"
+    },
+    {
+      "path": "live_trading/kis.py",
+      "sha256": "7357de9ecda16c9e486a5ebbeed48fb0caa4875909b8c1c20ab03532b32a04d0"
+    },
+    {
+      "path": "live_trading/execution.py",
+      "sha256": "91321e2f4919b7132334f5c9c5c47a7be5de5d6e7689756589d7049d8273910b"
+    },
+    {
+      "path": "live_trading/session.py",
+      "sha256": "ee6dd4a01218f63b5ef70c2d4e0461ae880b5ca44a09f5ef3be3bc265fc0525c"
+    },
+    {
+      "path": "live_trading/runs/demo_quote_rate_20260909_fixed/measurement.json",
+      "sha256": "9367e1b2750d083ef35711196b6f40e3b21acd1c82618d8926f9dbc532e74f11"
+    },
+    {
+      "path": "live_trading/runs/all_stock_quote_rate_20260909/status.json",
+      "sha256": "13604e14582bddfd27a5fd55de6aa8385f558d26b5d80d4db232759580730f79"
+    },
+    {
+      "path": "live_trading/runs/demo_top40_20260909/session_001/status.json",
+      "sha256": "1691b42ec6f7f440a9d8d2fa4c7f40c63358a92686d2d67a54f0e35466991bb5"
+    },
+    {
+      "path": "live_trading/runs/demo_top40_20260909/session_002/status.json",
+      "sha256": "29ca37770b46c38b288df8d91dd7b5bcb0b4c4c647e1c7107e670b0eac1d29fe"
+    },
+    {
+      "path": "live_trading/runs/demo_top40_20260909/monitor_001/status.json",
+      "sha256": "7ff24b9cfe4bea2d3f1e9dda8bdc54641b288cfb99505fbae8507035e91f1c54"
+    }
+  ],
+  "events": [
+    {
+      "time_kst": "2026-09-09T14:22:26.481097+09:00",
+      "kind": "SESSION_READY",
+      "values": {}
+    },
+    {
+      "time_kst": "2026-09-09T14:28:32.330930+09:00",
+      "kind": "ORDER_SENT",
+      "values": {}
+    },
+    {
+      "time_kst": "2026-09-09T14:28:32.594043+09:00",
+      "kind": "FEED_DISCONNECTED",
+      "values": {
+        "error_type": "ValueError"
+      }
+    },
+    {
+      "time_kst": "2026-09-09T15:16:56.009267+09:00",
+      "kind": "FILL_RECOVERED_FROM_QUERY",
+      "values": {
+        "symbol": "393890",
+        "side": "BUY",
+        "quantity": 98
+      }
+    },
+    {
+      "time_kst": "2026-09-09T15:16:59.056380+09:00",
+      "kind": "RECOVERY_EXIT_ENABLED",
+      "values": {
+        "quantity": 98,
+        "symbol": "393890",
+        "reason": "original session ended and maximum holding period already elapsed"
+      }
+    },
+    {
+      "time_kst": "2026-09-09T15:16:59.984465+09:00",
+      "kind": "ORDER_SENT",
+      "values": {}
+    },
+    {
+      "time_kst": "2026-09-09T15:17:00.151009+09:00",
+      "kind": "NOTICE_FORMAT_OBSERVED",
+      "values": {
+        "field_count": 23
+      }
+    },
+    {
+      "time_kst": "2026-09-09T15:17:00.180817+09:00",
+      "kind": "FEED_DISCONNECTED",
+      "values": {
+        "error_type": "ValueError"
+      }
+    },
+    {
+      "time_kst": "2026-09-09T15:17:12.064022+09:00",
+      "kind": "FILL_RECOVERED_FROM_QUERY",
+      "values": {
+        "symbol": "393890",
+        "side": "SELL",
+        "quantity": 98
+      }
+    },
+    {
+      "time_kst": "2026-09-09T15:17:12.064894+09:00",
+      "kind": "POSITION_CLOSED",
+      "values": {
+        "symbol": "393890",
+        "net_23bp_comparison_pnl_krw": -11130.064000000013
+      }
+    },
+    {
+      "time_kst": "2026-09-09T15:17:12.164390+09:00",
+      "kind": "RECOVERY_FLAT_CONFIRMED",
+      "values": {
+        "active_orders": 0
+      }
+    }
+  ],
+  "notes": [
+    "Events are recorded event times, not reconstructed exchange fill times.",
+    "Subsequent recovery fixes were locally tested; live broker retest remains unverified."
+  ],
+  "recovery": {
+    "updated_at": "2026-09-09T06:35:00.878290+00:00",
+    "state": "COMPLETE",
+    "distributions": {
+      "api_http_roundtrip_ms": {
+        "n": 114,
+        "total_n": 114,
+        "p50": 1021.102592,
+        "p95": 5267.99352,
+        "p99": 6526.445595,
+        "max": 7468.394265
+      },
+      "order_ack_ms": {
+        "n": 1,
+        "total_n": 1,
+        "p50": 25.194118,
+        "p95": 25.194118,
+        "p99": 25.194118,
+        "max": 25.194118
+      }
+    }
+  },
+  "observation": {
+    "updated_at": "2026-09-09T06:35:00.700400+00:00",
+    "state": "COMPLETE",
+    "distributions": {
+      "api_http_roundtrip_ms": {
+        "n": 2,
+        "total_n": 2,
+        "p50": 10.993165,
+        "p95": 163.498923,
+        "p99": 163.498923,
+        "max": 163.498923
+      },
+      "receive_to_process_ms": {
+        "n": 10000,
+        "total_n": 21566,
+        "p50": 0.433551,
+        "p95": 0.95196,
+        "p99": 1.080689,
+        "max": 32.198198
+      }
+    }
+  }
+}

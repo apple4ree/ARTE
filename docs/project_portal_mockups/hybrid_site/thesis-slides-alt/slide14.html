@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 Knowledge Agent: 진입 조건식 생성</title>
+<link rel="stylesheet" href="slides.css?v=107">
+</head>
+<body>
+<section class="slide page">
+  <img class="mark" src="logo.png" alt="DAMI Lab">
+  <div class="sec">03&nbsp; Method</div>
+  <h1>Knowledge Agent: 진입 조건식 생성</h1>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="eq">
+      <div class="f"><i>a<sub>t</sub></i> = <i>f<sub>v</sub></i>(<i>X</i><sub>≤<i>t</i></sub>; <i>θ<sub>v</sub></i>) ∈ {0, 1}</div>
+      <dl><dt>X<sub>≤t</sub></dt><dd>시점 t까지의 시장 정보</dd><dt>θ<sub>v</sub></dt><dd>임계값·시간 파라미터</dd><dt>a<sub>t</sub> = 1</dt><dd>진입 조건 성립</dd></dl>
+    </div>
+    <div class="cols3 num">
+      <div>
+        <h3>입력: 제한된 행동 공간</h3>
+        <ul class="pts">
+          <li>카탈로그의 <b>feature 43개, 연산자 27개</b>만 사용</li>
+          <li>연산자: 비교, 산술, 호가 단계 집계, 이동 통계, 지속·순서 조건</li>
+          <li>시장 결과와 손익 라벨은 제공하지 않음</li>
+          <li>매매 방향과 청산 규칙은 출력에 포함할 수 없음</li>
+        </ul>
+      </div>
+      <div>
+        <h3>출력: 조건식, 파라미터 후보, 예상 경로</h3>
+        <ul class="pts">
+          <li>가설을 <b>주장(claim)</b> 단위로 적고, 주장마다 feature를 지정</li>
+          <li>가설당 서로 다른 표현 형태의 조건식 2개</li>
+          <li>임계값은 수치로 정하지 않고 <b>후보 집합</b>만 제시. 값은 Discovery 탐색이 결정</li>
+          <li>평가 전에 예상 경로를 <b>범주로 예측</b></li>
+        </ul>
+      </div>
+      <div>
+        <h3>실행 전 검사</h3>
+        <ul class="pts">
+          <li>카탈로그에 없는 feature, <b>미래 정보</b>를 쓰는 feature는 거부</li>
+          <li>인용하지 않은 주장의 feature를 쓰는 조건식은 거부</li>
+          <li>선언한 표현 형태와 실제 식이 일치해야 함</li>
+          <li>오류 시 수정 기회 2회, 이후 가설 폐기</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>동국대학교 컴퓨터·AI학과 DAMI Lab</span><span>14</span></div>
+</section>
+</body>
+</html>

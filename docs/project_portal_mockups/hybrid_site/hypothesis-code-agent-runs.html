@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MK별 선택 가설을 5개의 독립 Code Agent 구현으로 만들고 다음 주 OOS 장부와 중첩을 비교한 실행 결과">
+  <title>Hypothesis → Code Agent Runs · KRX Portal</title>
+  <link rel="stylesheet" href="style.css?v=20260805-current1">
+  <link rel="stylesheet" href="hypothesis-code-agent-runs.css?v=20260805-v3">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="siteNav" aria-label="포털 탐색">
+      <div class="brand"><a href="index.html">KRX Portal <small>w Damilab</small></a></div>
+      <div class="dday"><span>Current code experiment</span></div>
+      <div class="group"><span>홈</span></div>
+      <a class="leaf" href="index.html">홈</a>
+      <div class="group"><span>현재 연구</span></div>
+      <a class="leaf" href="feature-profile-profit-window-research.html">Profile × 수익경로 지도</a>
+      Multi-horizon 생성 Agent
+      <a class="leaf active" href="hypothesis-code-agent-runs.html" aria-current="page">가설 → Code Agent 실행</a>
+      가설 구현 규약 연구실
+      <a class="leaf" href="hypothesis-validation-runs.html">가설 검증 실행 원장</a>
+    </aside>
+    <button class="nav-scrim" type="button" aria-label="탐색 닫기"></button>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="menu" type="button" aria-controls="siteNav" aria-expanded="false">☰</button>
+        <a class="topbrand" href="index.html">KRX Portal</a>
+      </header>
+
+      <main class="content code-run-page">
+        <nav class="code-crumbs" aria-label="현재 위치">
+          <a href="index.html">KRX Portal</a><span>/</span>Generation Agent<span>/</span><span>Code Agent Runs</span>
+        </nav>
+
+        <header class="code-hero">
+          <div>
+    <span class="eyebrow">7 MK × 1 hypothesis × 5 same-prompt independent samples</span>
+            <h1>같은 가설을 다섯 코드로 만들면<br><em>같은 거래가 나올까?</em></h1>
+            <p>각 MK 안에서는 5개 Code Agent가 같은 프롬프트를 받습니다. 구현 관점도 미리 주지 않습니다. 매번 새 대화에서 Agent가 스스로 코드를 만든 뒤 봉인하고, 다음 거래주 실제 ASK·BID로 장부를 만들었습니다.</p>
+          </div>
+          <div class="hero-metrics">
+            <article><span>생성 코드</span><b id="codeCount">—</b><small>서로 다른 source hash</small></article>
+            <article><span>OOS 실행 성공</span><b id="executedCount">—</b><small>35개 중</small></article>
+            <article><span>OOS 양수</span><b id="positiveCount">—</b><small>성공 실행 중</small></article>
+            <article><span>거래 관측</span><b id="tradeCount">—</b><small>포트폴리오 합산 아님</small></article>
+          </div>
+        </header>
+
+        <section class="verdict-strip" aria-label="핵심 판정">
+          <b>먼저 결론</b>
+          <p id="verdictText">결과를 불러오는 중…</p>
+        </section>
+
+        <section class="code-section" id="rerunSection" aria-labelledby="rerunTitle">
+          <header class="section-head"><span>00 · RERUN</span><div><h2 id="rerunTitle">깨진 v1을 어떻게 다시 돌렸나</h2><p id="rerunReason">v2 비교 결과를 불러오는 중…</p></div></header>
+          <div class="boundary-grid" id="rerunComparison"></div>
+        </section>
+
+        <section class="code-section" aria-labelledby="contractTitle">
+          <header class="section-head"><span>01 · CONTRACT</span><div><h2 id="contractTitle">실험 경계</h2><p>코드를 먼저 고정하고, 다음 주 가격은 나중에 열었습니다.</p></div></header>
+          <div class="flow-row">
+            <article><span>1</span><b>가설 3개 중 1개</b><small>Catalog 완전 커버 우선</small></article><i>→</i>
+            <article><span>2</span><b>Code Agent × 5</b><small>같은 입력 · 새 대화 · 자율 구현</small></article><i>→</i>
+            <article><span>3</span><b>Python 봉인</b><small>정적·합성·발견일 실데이터 감사</small></article><i>→</i>
+            <article><span>4</span><b>다음 주 OOS</b><small>2026-03-23~27</small></article><i>→</i>
+            <article><span>5</span><b>장부 중첩</b><small>진입·보유구간 비교</small></article>
+          </div>
+          <div class="boundary-grid">
+            <article><b>Agent가 받은 것</b><p>선택 가설, horizon 해석, 관측 근거, Market·Execution 추론, 현재 Catalog 정의</p></article>
+            <article><b>Agent가 못 본 것</b><p>기존 StrategySpec, 공용 전략 코드, 다음 주 가격·성과·거래 장부</p></article>
+            <article><b>공통 실행 계약</b><p>KRX long-only, ASK1 taker 진입, BID1 taker 청산, 왕복 비용 23bps</p></article>
+          </div>
+        </section>
+
+        <section class="code-section" id="results" aria-labelledby="resultTitle">
+          <header class="section-head"><span>02 · RESULTS</span><div><h2 id="resultTitle">MK별 코드·장부·중첩</h2><p id="generatedAt">현재 결과 JSON을 불러오는 중…</p></div></header>
+          <div id="loadError" class="load-error" hidden></div>
+          <div id="clusterTabs" class="cluster-tabs" role="tablist" aria-label="MK 선택"></div>
+          <div id="clusterResult" class="cluster-result"><div class="loading-card">결과를 불러오는 중…</div></div>
+        </section>
+
+        <section class="code-section" aria-labelledby="overlapTitle">
+          <header class="section-head"><span>03 · READING RULE</span><div><h2 id="overlapTitle">중첩 수치 읽는 법</h2><p>같은 시점과 같은 상태 구간을 따로 봅니다.</p></div></header>
+          <div class="boundary-grid">
+            <article><b>Exact entry Jaccard</b><p>두 코드가 같은 종목·날짜·quote 시각에 진입한 교집합 ÷ 합집합. 0이면 정확히 같은 진입이 없다는 뜻.</p></article>
+            <article><b>Holding interval Jaccard</b><p>각 코드가 포지션을 보유한 시간 구간의 교집합 ÷ 합집합. 진입 tick이 달라도 같은 시장 구간을 거래하면 높아질 수 있음.</p></article>
+            <article><b>실패 코드</b><p>사전 감사를 통과해 봉인된 뒤 OOS에서 실패한 코드는 그대로 유지. 성공 pair 중앙값에서는 제외.</p></article>
+          </div>
+        </section>
+
+        <footer class="code-footer">
+          <span>Data</span><code>hypothesis-code-agent-runs.json</code>
+          <span>Run</span><code id="runRoot">결과를 불러오는 중…</code>
+          이전: 생성 가설 보기
+        </footer>
+      </main>
+    </div>
+  </div>
+  <script defer src="portal.js?v=20260805-current1"></script>
+  <script defer src="hypothesis-code-agent-runs.js?v=20260805-v3"></script>
+</body>
+</html>

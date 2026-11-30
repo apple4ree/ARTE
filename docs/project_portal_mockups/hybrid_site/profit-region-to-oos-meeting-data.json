@@ -1,0 +1,3880 @@
+{
+  "schema": "profit_region_to_oos_meeting.v7",
+  "generated_at": "2026-08-07T01:12:19.846172+00:00",
+  "sources": [
+    {
+      "path": "docs/project_portal_mockups/hybrid_site/microstructure-cluster-atlas.json",
+      "sha256": "b6f778ac39fc76a7a46d364f2fe4bbad5f166da1a83e1614d86a9e37b4cfcd1c"
+    },
+    {
+      "path": "docs/project_portal_mockups/hybrid_site/feature-profile-quality-profit-paths.json",
+      "sha256": "12a4a94ec283b94ce0e97f79ba53ab9f544906858b120268a35aca081857941c"
+    },
+    {
+      "path": "docs/project_portal_mockups/hybrid_site/feature-profile-quality-profit-generation.json",
+      "sha256": "ca35b27f2cc155f9b3df2e5d36e1764ce182ae380f32bd37a43eab219dcbe44d"
+    },
+    {
+      "path": "iterations/quality_profit_hypothesis_code_11_13_terra_medium_v2_20260806/stage_11_13_summary.json",
+      "sha256": "7062673a28e663cee0a10379980efbf200d29c9df8e8221f6cfb2f94a078e16e"
+    },
+    {
+      "path": "iterations/quality_profit_hypothesis_code_11_13_terra_medium_v3_20260806/stage_13_restored_summary.json",
+      "sha256": "a7df369aab7802322282cde9b4d3331b8ec2a972fc27684710d50e22cd6f8894"
+    },
+    {
+      "path": "iterations/quality_profit_hypothesis_code_11_13_terra_medium_v3_20260806/report.json",
+      "sha256": "d5dca4a71f8132ba32c2853e483fea8889e2918046ee65ef589076ee80611fd1"
+    },
+    {
+      "path": "iterations/quality_profit_hypothesis_code_net_exit_m60_a10_trail5_20260807/run_config.json",
+      "sha256": "edb5c3d0bcfe4e91ac291d9d9d35bcb5fbf04b7785c1f0fc17b583c4158fed0a"
+    },
+    {
+      "path": "iterations/quality_profit_hypothesis_code_net_exit_m60_a10_trail5_20260807/report.json",
+      "sha256": "45e3525c38606aafb83bb39f13dfb438b46db60a54de704c694cf8e3a8f58a9b"
+    }
+  ],
+  "universe": {
+    "symbols": 2668,
+    "groups": 7,
+    "core_symbols": 508,
+    "features": [
+      "실행 유동성",
+      "스프레드 비용",
+      "단기 변동성",
+      "거래 활동성",
+      "매도호가 취약성",
+      "호가 이동성"
+    ],
+    "clusters": [
+      {
+        "cluster_id": "MK01",
+        "label": "고활동·고유동성형",
+        "full_count": 411,
+        "core_count": 82,
+        "eligible_count": 282,
+        "boundary_count": 129
+      },
+      {
+        "cluster_id": "MK02",
+        "label": "매도호가취약·저유동성형",
+        "full_count": 378,
+        "core_count": 76,
+        "eligible_count": 268,
+        "boundary_count": 110
+      },
+      {
+        "cluster_id": "MK03",
+        "label": "초고변동성·초고비용형",
+        "full_count": 174,
+        "core_count": 50,
+        "eligible_count": 125,
+        "boundary_count": 49
+      },
+      {
+        "cluster_id": "MK04",
+        "label": "저호가이동·보통활동형",
+        "full_count": 846,
+        "core_count": 100,
+        "eligible_count": 623,
+        "boundary_count": 223
+      },
+      {
+        "cluster_id": "MK05",
+        "label": "초고호가이동·고활동형",
+        "full_count": 85,
+        "core_count": 50,
+        "eligible_count": 53,
+        "boundary_count": 32
+      },
+      {
+        "cluster_id": "MK06",
+        "label": "고비용·고변동성형",
+        "full_count": 610,
+        "core_count": 100,
+        "eligible_count": 436,
+        "boundary_count": 174
+      },
+      {
+        "cluster_id": "MK07",
+        "label": "고유동성·저호가이동형",
+        "full_count": 164,
+        "core_count": 50,
+        "eligible_count": 126,
+        "boundary_count": 38
+      }
+    ]
+  },
+  "quality_profile": {
+    "contract": {
+      "schema": "quality_profit_region_cache.v1",
+      "fee_bps_rt": 23.0,
+      "min_profit_bps": 10.0,
+      "min_profit_streak_ticks": 10,
+      "mae_floor_bps": -60.0,
+      "min_region_ticks": 5,
+      "max_gap_ticks": 2,
+      "profit_streak_rule": "consecutive quote ticks at net BID >= min_profit_bps",
+      "mae_rule": "minimum net mark-to-BID from entry+1 through confirmation",
+      "confirmation_rule": "last tick of first qualifying profit streak"
+    },
+    "scope": {
+      "horizon_region_observations": 262480,
+      "unique_start_events": 129280,
+      "partitions": 2540,
+      "features": 88,
+      "checkpoints": [
+        "entry",
+        "q25",
+        "q50",
+        "q75",
+        "streak_start",
+        "confirmation"
+      ],
+      "region_rows": [
+        {
+          "cluster_id": "ALL",
+          "horizon_key": "T100",
+          "valid_ticks": 40840668,
+          "best_net_ge_10_ticks": 1937944,
+          "quality_ticks": 980004,
+          "quality_regions": 32954,
+          "quality_tick_rate": 0.02399578772805577,
+          "streak_and_mae_pass_rate_given_best": 0.5056926309532164
+        },
+        {
+          "cluster_id": "ALL",
+          "horizon_key": "S30",
+          "valid_ticks": 40822018,
+          "best_net_ge_10_ticks": 1095654,
+          "quality_ticks": 620464,
+          "quality_regions": 17234,
+          "quality_tick_rate": 0.015199248601575748,
+          "streak_and_mae_pass_rate_given_best": 0.5662955641105678
+        },
+        {
+          "cluster_id": "ALL",
+          "horizon_key": "S60",
+          "valid_ticks": 40919702,
+          "best_net_ge_10_ticks": 2232213,
+          "quality_ticks": 1376722,
+          "quality_regions": 28435,
+          "quality_tick_rate": 0.03364447766506218,
+          "streak_and_mae_pass_rate_given_best": 0.6167520751827894
+        },
+        {
+          "cluster_id": "ALL",
+          "horizon_key": "S90",
+          "valid_ticks": 40910333,
+          "best_net_ge_10_ticks": 3240608,
+          "quality_ticks": 2057196,
+          "quality_regions": 36224,
+          "quality_tick_rate": 0.050285486554216025,
+          "streak_and_mae_pass_rate_given_best": 0.6348179107130514
+        },
+        {
+          "cluster_id": "ALL",
+          "horizon_key": "S120",
+          "valid_ticks": 40883060,
+          "best_net_ge_10_ticks": 4138277,
+          "quality_ticks": 2654906,
+          "quality_regions": 41911,
+          "quality_tick_rate": 0.06493902364451193,
+          "streak_and_mae_pass_rate_given_best": 0.6415486445204127
+        },
+        {
+          "cluster_id": "ALL",
+          "horizon_key": "S180",
+          "valid_ticks": 40818941,
+          "best_net_ge_10_ticks": 5675021,
+          "quality_ticks": 3673248,
+          "quality_regions": 50059,
+          "quality_tick_rate": 0.08998881181165382,
+          "streak_and_mae_pass_rate_given_best": 0.6472659748748066
+        },
+        {
+          "cluster_id": "ALL",
+          "horizon_key": "S240",
+          "valid_ticks": 40745513,
+          "best_net_ge_10_ticks": 6955444,
+          "quality_ticks": 4503438,
+          "quality_regions": 55663,
+          "quality_tick_rate": 0.11052598601470547,
+          "streak_and_mae_pass_rate_given_best": 0.6474695217156518
+        }
+      ]
+    },
+    "entry_analysis": {
+      "sample_rows": 156911,
+      "horizon_profit_events": 31619,
+      "unique_profit_ticks": 22480,
+      "cross_horizon_repeat_rate": 0.28903507384800275,
+      "selected_counts": {
+        "context_failure": 72,
+        "legacy_time_baseline": 256,
+        "mechanism_failure": 35,
+        "near_miss": 59,
+        "context_and_near": 51,
+        "all_strict": 23
+      },
+      "family_counts": [
+        {
+          "family": "OFI depth",
+          "count": 59
+        },
+        {
+          "family": "Microprice",
+          "count": 6
+        },
+        {
+          "family": "가격 수익률",
+          "count": 4
+        },
+        {
+          "family": "장부 불균형",
+          "count": 3
+        }
+      ],
+      "match_balance": [
+        {
+          "role": "context_failure",
+          "median_abs_standardized_difference": 0.017944138308994113
+        },
+        {
+          "role": "legacy_time_baseline",
+          "median_abs_standardized_difference": 0.19465721758474283
+        },
+        {
+          "role": "mechanism_failure",
+          "median_abs_standardized_difference": 0.020757853336107322
+        },
+        {
+          "role": "near_miss",
+          "median_abs_standardized_difference": 0.11425257539791545
+        }
+      ],
+      "horizon_effect": [
+        {
+          "horizon_key": "S120",
+          "candidate_count": 72,
+          "median_effect": 0.3336462209817473,
+          "median_auc_edge": 0.16086924921779205,
+          "median_symbol_day_consistency": 0.7201794624753743
+        },
+        {
+          "horizon_key": "S180",
+          "candidate_count": 72,
+          "median_effect": 0.39089845228448294,
+          "median_auc_edge": 0.1865419478538982,
+          "median_symbol_day_consistency": 0.7303921568627451
+        },
+        {
+          "horizon_key": "S240",
+          "candidate_count": 72,
+          "median_effect": 0.4148826708328903,
+          "median_auc_edge": 0.1983801861156136,
+          "median_symbol_day_consistency": 0.7628639499984529
+        },
+        {
+          "horizon_key": "S30",
+          "candidate_count": 72,
+          "median_effect": 0.07686438184454847,
+          "median_auc_edge": 0.08980587824264127,
+          "median_symbol_day_consistency": 0.6050420168067226
+        },
+        {
+          "horizon_key": "S60",
+          "candidate_count": 72,
+          "median_effect": 0.19095419141543482,
+          "median_auc_edge": 0.126524087349119,
+          "median_symbol_day_consistency": 0.6607142857142857
+        },
+        {
+          "horizon_key": "S90",
+          "candidate_count": 72,
+          "median_effect": 0.3293357442432718,
+          "median_auc_edge": 0.14912214909503527,
+          "median_symbol_day_consistency": 0.695453537369705
+        },
+        {
+          "horizon_key": "T100",
+          "candidate_count": 72,
+          "median_effect": 0.1758887952842628,
+          "median_auc_edge": 0.12759638938462556,
+          "median_symbol_day_consistency": 0.6713615023474179
+        }
+      ],
+      "clusters": [
+        {
+          "cluster_id": "MK01",
+          "context_candidates": 11,
+          "near_miss_candidates": 5,
+          "both_candidates": 5,
+          "top_candidates": [
+            {
+              "feature_form": "delta5",
+              "feature": "zscore(ofi_depth_5, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.35200505893916106
+            },
+            {
+              "feature_form": "delta20",
+              "feature": "pct_rank(ofi_depth_5, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.33304119193689746
+            },
+            {
+              "feature_form": "delta5",
+              "feature": "pct_rank(ofi_depth_5, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.32721202003338906
+            },
+            {
+              "feature_form": "delta20",
+              "feature": "pct_rank(ofi_depth_10, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.3201438848920865
+            }
+          ]
+        },
+        {
+          "cluster_id": "MK02",
+          "context_candidates": 8,
+          "near_miss_candidates": 3,
+          "both_candidates": 3,
+          "top_candidates": [
+            {
+              "feature_form": "delta5",
+              "feature": "zscore(ofi_depth_5, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.33905347501411787
+            },
+            {
+              "feature_form": "delta5",
+              "feature": "zscore(ofi_depth_10, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.302111318887039
+            },
+            {
+              "feature_form": "delta5",
+              "feature": "ofi_depth_5",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.29599456890699255
+            }
+          ]
+        },
+        {
+          "cluster_id": "MK03",
+          "context_candidates": 1,
+          "near_miss_candidates": 0,
+          "both_candidates": 0,
+          "top_candidates": []
+        },
+        {
+          "cluster_id": "MK04",
+          "context_candidates": 10,
+          "near_miss_candidates": 8,
+          "both_candidates": 7,
+          "top_candidates": [
+            {
+              "feature_form": "delta5",
+              "feature": "pct_rank(ofi_depth_10, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.3601593625498008
+            },
+            {
+              "feature_form": "delta5",
+              "feature": "zscore(ofi_depth_5, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.35826697458882
+            },
+            {
+              "feature_form": "delta5",
+              "feature": "pct_rank(ofi_depth_5, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.35294117647058815
+            },
+            {
+              "feature_form": "delta20",
+              "feature": "pct_rank(ofi_depth_10, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.3431719795356159
+            }
+          ]
+        },
+        {
+          "cluster_id": "MK05",
+          "context_candidates": 11,
+          "near_miss_candidates": 9,
+          "both_candidates": 8,
+          "top_candidates": [
+            {
+              "feature_form": "delta5",
+              "feature": "pct_rank(ofi_depth_5, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.3310344827586208
+            },
+            {
+              "feature_form": "entry",
+              "feature": "zscore(ofi_depth_10, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.3152636227300429
+            },
+            {
+              "feature_form": "entry",
+              "feature": "zscore(ofi_depth_5, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.30540162020453504
+            },
+            {
+              "feature_form": "delta20",
+              "feature": "zscore(ofi_depth_10, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.30081084346670584
+            }
+          ]
+        },
+        {
+          "cluster_id": "MK06",
+          "context_candidates": 4,
+          "near_miss_candidates": 1,
+          "both_candidates": 1,
+          "top_candidates": [
+            {
+              "feature_form": "delta5",
+              "feature": "zscore(ofi_depth_10, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.2763999780396289
+            }
+          ]
+        },
+        {
+          "cluster_id": "MK07",
+          "context_candidates": 27,
+          "near_miss_candidates": 33,
+          "both_candidates": 27,
+          "top_candidates": [
+            {
+              "feature_form": "delta5",
+              "feature": "zscore(ofi_depth_5, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.5258785086742787
+            },
+            {
+              "feature_form": "delta5",
+              "feature": "zscore(ofi_depth_10, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.5173908753052503
+            },
+            {
+              "feature_form": "entry",
+              "feature": "zscore(ofi_depth_5, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.517332390734719
+            },
+            {
+              "feature_form": "delta20",
+              "feature": "zscore(ofi_depth_5, 500)",
+              "family": "OFI depth",
+              "direction": -1,
+              "median_effect": 0.48090641871515066
+            }
+          ]
+        }
+      ],
+      "joint_highlights": [
+        {
+          "cluster_id": "MK07",
+          "left_form": "delta5",
+          "left_feature": "zscore(ofi_depth_10, 500)",
+          "left_direction": -1,
+          "right_form": "delta5",
+          "right_feature": "mid_return_5t_bps",
+          "right_direction": -1,
+          "paired_nonmissing": 377,
+          "profit_fraction": 0.5324675324675324,
+          "control_fraction": 0.1645021645021645,
+          "lift": 3.2368421052631575
+        },
+        {
+          "cluster_id": "MK07",
+          "left_form": "delta5",
+          "left_feature": "zscore(ofi_depth_10, 500)",
+          "left_direction": -1,
+          "right_form": "delta5",
+          "right_feature": "mid_return_20t_bps",
+          "right_direction": -1,
+          "paired_nonmissing": 377,
+          "profit_fraction": 0.5108225108225108,
+          "control_fraction": 0.16427104722792607,
+          "lift": 3.146666666666667
+        },
+        {
+          "cluster_id": "MK07",
+          "left_form": "delta5",
+          "left_feature": "zscore(ofi_depth_5, 500)",
+          "left_direction": -1,
+          "right_form": "delta5",
+          "right_feature": "mid_return_5t_bps",
+          "right_direction": -1,
+          "paired_nonmissing": 377,
+          "profit_fraction": 0.5303030303030303,
+          "control_fraction": 0.16883116883116883,
+          "lift": 3.141025641025641
+        },
+        {
+          "cluster_id": "MK07",
+          "left_form": "delta5",
+          "left_feature": "zscore(ofi_depth_5, 500)",
+          "left_direction": -1,
+          "right_form": "delta5",
+          "right_feature": "mid_return_20t_bps",
+          "right_direction": -1,
+          "paired_nonmissing": 377,
+          "profit_fraction": 0.5108225108225108,
+          "control_fraction": 0.17248459958932238,
+          "lift": 3.047619047619048
+        },
+        {
+          "cluster_id": "MK07",
+          "left_form": "delta5",
+          "left_feature": "mid_return_5t_bps",
+          "left_direction": -1,
+          "right_form": "delta20",
+          "right_feature": "pct_rank(microprice_velocity_1t, 500)",
+          "right_direction": -1,
+          "paired_nonmissing": 377,
+          "profit_fraction": 0.477124183006536,
+          "control_fraction": 0.16993464052287582,
+          "lift": 2.807692307692308
+        },
+        {
+          "cluster_id": "MK07",
+          "left_form": "delta5",
+          "left_feature": "zscore(ofi_depth_5, 500)",
+          "left_direction": -1,
+          "right_form": "entry",
+          "right_feature": "book_imbalance_velocity",
+          "right_direction": 1,
+          "paired_nonmissing": 377,
+          "profit_fraction": 0.5303030303030303,
+          "control_fraction": 0.1962864721485411,
+          "lift": 2.7972972972972974
+        },
+        {
+          "cluster_id": "MK07",
+          "left_form": "delta5",
+          "left_feature": "zscore(ofi_depth_10, 500)",
+          "left_direction": -1,
+          "right_form": "entry",
+          "right_feature": "book_imbalance_velocity",
+          "right_direction": 1,
+          "paired_nonmissing": 377,
+          "profit_fraction": 0.5346320346320347,
+          "control_fraction": 0.1989389920424403,
+          "lift": 2.775280898876405
+        },
+        {
+          "cluster_id": "MK07",
+          "left_form": "delta5",
+          "left_feature": "mid_return_20t_bps",
+          "left_direction": -1,
+          "right_form": "delta20",
+          "right_feature": "pct_rank(microprice_velocity_1t, 500)",
+          "right_direction": -1,
+          "paired_nonmissing": 377,
+          "profit_fraction": 0.46405228758169936,
+          "control_fraction": 0.16666666666666666,
+          "lift": 2.752136752136752
+        }
+      ],
+      "contract": {
+        "future_used_for_labels_only": true,
+        "entry_features": "current tick, current-minus-5-ticks, current-minus-20-ticks",
+        "primary_controls": [
+          "context_failure",
+          "near_miss"
+        ],
+        "same_sample_discovery": true,
+        "executable_thresholds": false,
+        "oos_evidence": false
+      }
+    },
+    "authority_boundary": {
+      "future_looking_discovery": true,
+      "generation_agent_modified": false,
+      "strategy_backtest": false,
+      "oos_evidence": false,
+      "execution_evidence": false
+    }
+  },
+  "generation": {
+    "counts": {
+      "clusters": 7,
+      "completed_clusters": 7,
+      "hypotheses": 21,
+      "valid_audits": 7,
+      "attempts": 9,
+      "failed_attempts": 2
+    },
+    "family_counts": {
+      "OFI 압력": 11,
+      "장부 회복": 2,
+      "최근 가격 하락": 6,
+      "큐 활동": 2
+    },
+    "clusters": [
+      {
+        "cluster_id": "MK01",
+        "label": "고활동·고유동성형",
+        "status": "COMPLETED",
+        "selected_feature_count": 12,
+        "candidate_rows": 42,
+        "evidence_rows": 294,
+        "hypotheses": [
+          {
+            "hypothesis_id": "MK01-H1",
+            "title": "넓은 범위의 음수 depth-flow 상태가 회복에 앞서 나타날 수 있음",
+            "family": "OFI 압력",
+            "easy_summary": "호가 5·10단계의 주문 흐름이 함께 매도 쪽으로 눌린 상태.",
+            "our_read": "얕은 장부와 깊은 장부가 같은 방향이라 압력이 넓게 퍼졌다는 단서다. 다만 반등 확인 feature는 없어서, 지금은 진입 신호보다 ‘매도 충격 상태’ 표시에 가깝다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "MK01-H2",
+            "title": "정규화 OFI depth의 악화가 일시적 압력을 나타낼 수 있음",
+            "family": "OFI 압력",
+            "easy_summary": "최근 5틱 동안 정규화된 OFI 순위가 더 나빠진 상태.",
+            "our_read": "z-score와 percentile rank가 동시에 보이지만 둘 다 같은 OFI 원천을 바꿔 표현한 값이다. 두 개의 독립 신호가 아니라 하나의 압력 변화를 두 눈금으로 본 결과다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "MK01-H3",
+            "title": "최근 가격 하락이 반등형 결과 집단의 특징일 수 있음",
+            "family": "최근 가격 하락",
+            "easy_summary": "진입 후보 시점 직전에 가격이 더 많이 내려와 있던 상태.",
+            "our_read": "가장 단순한 ‘하락 뒤 반등 후보’ 이야기다. 미래에 오른 표본을 먼저 골랐기 때문에 자연스럽게 생길 수 있는 모양이며, 흡수나 소진을 확인하는 장부 근거는 아직 없다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "MK01-H4",
+            "title": "활발한 ask 유동성과 bid 소진이 회복 가능한 압력과 함께 나타날 수 있음",
+            "family": "큐 활동",
+            "easy_summary": "ask 신규 물량과 bid 소진이 모두 활발했던 장부.",
+            "our_read": "활동성이 큰 장부라는 뜻은 분명하지만 회복 방향은 애매하다. ask 물량 증가와 bid 소진은 오히려 매도 압력 지속으로도 읽히므로, 네 가설 중 가장 조심해서 봐야 한다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK02",
+        "label": "매도호가취약·저유동성형",
+        "status": "COMPLETED",
+        "selected_feature_count": 12,
+        "candidate_rows": 34,
+        "evidence_rows": 238,
+        "hypotheses": [
+          {
+            "hypothesis_id": "mk02_ofi_depth_drawdown_recovery_v1",
+            "title": "미래 quality-Profit 라벨에 앞선 광범위한 주문흐름 depth 하락",
+            "family": "OFI 압력",
+            "easy_summary": "5틱 동안 5·10단계 OFI가 함께 급격히 약해진 상태.",
+            "our_read": "두 장부 깊이에서 같은 변화가 보여 국소 한 레벨의 잡음보다는 넓은 압력일 가능성이 있다. 그래도 ‘압력이 있었다’까지만 관측됐고 ‘끝났다’는 확인은 없다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "mk02_persistent_ranked_ofi_weakening_v1",
+            "title": "지속적인 순위형 OFI-depth 약화를 유동성 재설정 상태로 보는 가설",
+            "family": "OFI 압력",
+            "easy_summary": "20틱 동안 OFI의 최근 분포상 위치가 계속 낮아진 상태.",
+            "our_read": "짧은 충격보다 오래 이어진 압력 후보라는 점이 다르다. 하지만 percentile feature의 Catalog 설명이 비어 있어 계산 의미부터 다시 확인해야 한다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK03",
+        "label": "초고변동성·초고비용형",
+        "status": "COMPLETED",
+        "selected_feature_count": 9,
+        "candidate_rows": 14,
+        "evidence_rows": 98,
+        "hypotheses": [
+          {
+            "hypothesis_id": "MK03-HP-01",
+            "title": "광범위한 depth-flow 고갈이 반등에 앞서 나타날 수 있음",
+            "family": "OFI 압력",
+            "easy_summary": "짧은 변화와 20틱 변화에서 장부 OFI가 함께 약해진 상태.",
+            "our_read": "여러 시간 눈금과 두 장부 깊이가 같은 압력 방향을 가리킨다. MK03에서도 핵심은 반등 그 자체가 아니라 반등 전에 나타난 넓은 매도 압력이다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "MK03-HP-02",
+            "title": "장부 기준가에 가까운 국소 가격 하락이 일시적 괴리를 나타낼 수 있음",
+            "family": "최근 가격 하락",
+            "easy_summary": "최근 가격이 내려왔고 bid·ask 기준 가격 거리가 더 가까웠던 상태.",
+            "our_read": "가격 하락과 근접 장부 구조를 엮은 가설이다. 다만 distance feature는 가격대·틱 크기·종목 구성 차이를 강하게 받을 수 있어, 유동성 지지로 바로 해석하면 위험하다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK04",
+        "label": "저호가이동·보통활동형",
+        "status": "COMPLETED",
+        "selected_feature_count": 23,
+        "candidate_rows": 58,
+        "evidence_rows": 406,
+        "hypotheses": [
+          {
+            "hypothesis_id": "MK04-H1",
+            "title": "이후 회복에 앞선 depth-flow 고갈",
+            "family": "OFI 압력",
+            "easy_summary": "최근 5틱 동안 얕고 깊은 OFI가 함께 나빠진 상태.",
+            "our_read": "MK01·MK02와 거의 같은 ‘넓은 매도 압력’ 가족이다. MK04 고유 메커니즘이라기보다 여러 군에서 반복된 공통 Profile 모양에 가깝다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "MK04-H2",
+            "title": "짧은 구간의 가격 하락과 이후 유리한 결과의 연관성",
+            "family": "최근 가격 하락",
+            "easy_summary": "5틱과 20틱 가격 변화가 모두 더 아래쪽이었던 상태.",
+            "our_read": "아주 짧은 하락과 조금 더 긴 하락이 겹친 markdown 후보다. 반등 성공 표본을 골랐다는 사실과 분리하려면 동일 markdown 실패군이 반드시 필요하다.",
+            "supporting_horizons": [
+              "T100",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "MK04-H3",
+            "title": "장부 불균형 가속도를 회복 환경의 표지로 보는 가설",
+            "family": "장부 회복",
+            "easy_summary": "20틱 장부 불균형 개선과 최근 OBI 개선이 함께 나타난 상태.",
+            "our_read": "21개 중 ‘압력이 있었다’가 아니라 ‘장부가 좋아지고 있다’에 가장 가까운 가설 중 하나다. 다만 두 변화가 가격 반등보다 먼저였는지, 같은 순간의 반응이었는지는 아직 모른다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "MK04-H4",
+            "title": "활발한 ask 유동성을 조건부 회복 환경으로 보는 가설",
+            "family": "큐 활동",
+            "easy_summary": "ask 신규 물량이 많으면서 장부 불균형 변화는 좋아진 상태.",
+            "our_read": "장부 재편이 활발한 환경이라는 해석은 가능하다. 하지만 ask arrival은 매도 공급이므로, 유지·취소·체결을 나누지 않으면 흡수인지 단순 활동성인지 알 수 없다.",
+            "supporting_horizons": [
+              "T100",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK05",
+        "label": "초고호가이동·고활동형",
+        "status": "COMPLETED",
+        "selected_feature_count": 17,
+        "candidate_rows": 78,
+        "evidence_rows": 546,
+        "hypotheses": [
+          {
+            "hypothesis_id": "MK05-H01",
+            "title": "미래 quality-Profit 라벨에 앞선 광범위한 주문흐름 고갈",
+            "family": "OFI 압력",
+            "easy_summary": "관측 순간 5·10단계 표준화 OFI가 모두 낮았던 상태.",
+            "our_read": "변화량이 아니라 현재 압력 수준 자체가 낮았다는 가설이다. 두 깊이가 같은 원천 가족이라 독립 증거 두 개로 세면 안 된다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "MK05-H02",
+            "title": "짧은 구간의 depth-OFI 순위 악화",
+            "family": "OFI 압력",
+            "easy_summary": "OFI 수준이 낮고 최근 순위도 더 나빠진 상태.",
+            "our_read": "현재 수준과 최근 변화가 함께 나쁘다는 점은 압력 강도를 잘 설명한다. 그래도 같은 OFI 가족의 두 표현이라 별도 메커니즘은 아니다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "MK05-H03",
+            "title": "낮은 microprice 속도를 동반한 라벨 이전 가격 하락",
+            "family": "최근 가격 하락",
+            "easy_summary": "최근 수익률과 microprice 속도가 모두 낮았던 상태.",
+            "our_read": "가격과 미시가격이 함께 약한 markdown 후보다. ‘속도가 낮다’를 곧바로 하락 둔화라고 부를 수는 없고, 실제 부호와 이전 경로를 봐야 한다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK06",
+        "label": "고비용·고변동성형",
+        "status": "COMPLETED",
+        "selected_feature_count": 12,
+        "candidate_rows": 24,
+        "evidence_rows": 168,
+        "hypotheses": [
+          {
+            "hypothesis_id": "mk06_ofi_short_pressure_relief_v1",
+            "title": "짧은 구간의 depth-OFI 압력이 이후 완화 국면을 나타낼 수 있음",
+            "family": "OFI 압력",
+            "easy_summary": "5틱 OFI 변화가 여러 정규화 표현에서 동시에 약해진 상태.",
+            "our_read": "짧은 매도 압력 후보지만 변환 feature들의 결측률 차이가 크다는 경고가 중요하다. 값이 있는 표본 자체가 달라 결과가 커졌을 수 있다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "mk06_ofi_broad_pressure_reversal_v1",
+            "title": "더 넓은 20틱 depth-OFI 악화가 회복에 앞서 나타날 수 있음",
+            "family": "OFI 압력",
+            "easy_summary": "20틱 동안 5·10단계 OFI가 넓게 악화된 상태.",
+            "our_read": "짧은 충격보다 지속된 장부 압력을 설명한다. 반등 후보를 찾으려면 이 압력이 더 이상 악화되지 않는 전환점을 별도로 찾아야 한다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "mk06_recent_markdown_association_v1",
+            "title": "최근 mid-price 하락과 이후 quality-Profit 라벨의 연관성",
+            "family": "최근 가격 하락",
+            "easy_summary": "여러 짧은 구간의 가격 변화가 모두 더 낮았던 상태.",
+            "our_read": "순수한 markdown 가족이다. 가격이 내려왔다는 사실만 있고 장부 회복은 없으므로, 전략으로 옮기기 전에 실패 markdown과의 차이를 더 찾아야 한다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK07",
+        "label": "고유동성·저호가이동형",
+        "status": "COMPLETED",
+        "selected_feature_count": 39,
+        "candidate_rows": 172,
+        "evidence_rows": 1204,
+        "hypotheses": [
+          {
+            "hypothesis_id": "MK07-H1",
+            "title": "depth-flow 고갈이 흡수 가능한 매도 압력 구간을 나타낼 수 있음",
+            "family": "OFI 압력",
+            "easy_summary": "5·10단계의 단기 표준화 OFI가 함께 낮아진 상태.",
+            "our_read": "유동성이 높은 MK07에서도 같은 매도 압력 가족이 반복됐다. 군 고유 신호라기보다 공통적인 미래수익 표본의 출발 상태일 가능성이 크다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "MK07-H2",
+            "title": "최근 가격 하락과 짧은 압력의 반전 상태가 연결될 수 있음",
+            "family": "최근 가격 하락",
+            "easy_summary": "최근 5·20틱 가격 변화가 더 낮았던 markdown 상태.",
+            "our_read": "긴 markdown feature는 T100·S30에서 직접 지지가 빠져 있어 완전히 균일한 효과는 아니다. 단순 반등 이야기보다 horizon별 차이를 보존해야 한다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          },
+          {
+            "hypothesis_id": "MK07-H3",
+            "title": "양수 장부 불균형 가속도가 하락 지속보다 회복과 함께 나타날 수 있음",
+            "family": "장부 회복",
+            "easy_summary": "현재와 20틱 변화 모두에서 장부 불균형 속도가 좋아진 상태.",
+            "our_read": "MK04-H3와 함께 실제 ‘회복 확인’에 가장 가까운 가설이다. 그래도 가격보다 먼저 움직였다는 증거와 OFI 압력 위에 추가 정보가 있는지는 아직 없다.",
+            "supporting_horizons": [
+              "T100",
+              "S30",
+              "S60",
+              "S90",
+              "S120",
+              "S180",
+              "S240"
+            ],
+            "contradicting_horizons": []
+          }
+        ]
+      }
+    ]
+  },
+  "stages_11_13": {
+    "created_at": "2026-08-06T16:29:31.077633+00:00",
+    "interpretation": "The stage now completes reliably, but the selected natural-language hypotheses and fresh ClauseSpecs do not license one complete live Boolean entry signal for any MK.",
+    "overall_status": "STAGES_11_13_COMPLETE_NO_EXECUTABLE_DRAFTS",
+    "per_mk": [
+      {
+        "candidate_count": 4,
+        "clause_count": 11,
+        "clause_roles": {
+          "economic_payoff": 2,
+          "entry_setup": 2,
+          "falsification": 3,
+          "mechanism_claim": 4
+        },
+        "cluster_id": "MK01",
+        "code_agent_failure_count": 0,
+        "code_agent_success_count": 5,
+        "code_batch_status": "COMPLETE",
+        "consensus": "5_OF_5_NULL_ENTRY_PROGRAM",
+        "entry_observable_clause_ids": [
+          "OFI_DEPTH_5_SETUP",
+          "OFI_DEPTH_10_SETUP"
+        ],
+        "entry_program_count": 0,
+        "null_entry_program_count": 5,
+        "reason_codes": [
+          "NO_LIVE_REFERENCE_OR_CUTOFF",
+          "MULTI_CLUE_RELATION_UNRESOLVED"
+        ],
+        "representative_interpretation_note": "No entry program is emitted: OFI_DEPTH_5_SETUP and OFI_DEPTH_10_SETUP do not supply executable transforms, live comparison references, or cutoffs, and the ClauseSpec does not decide whether the two setup clauses combine with all, any, or another structure. All remaining clauses are mechanism, alternative-explanation, payoff, or falsification clauses and therefore are not converted into entry code.",
+        "selected_hypothesis_id": "MK01-H1",
+        "selected_title": "Broad negative depth-flow state may precede recovery",
+        "selection_score": 17.3,
+        "spec_catalog_gap_count": 9,
+        "spec_unresolved_summary_count": 9
+      },
+      {
+        "candidate_count": 2,
+        "clause_count": 12,
+        "clause_roles": {
+          "economic_payoff": 1,
+          "entry_setup": 2,
+          "entry_trigger": 1,
+          "falsification": 4,
+          "mechanism_claim": 4
+        },
+        "cluster_id": "MK02",
+        "code_agent_failure_count": 0,
+        "code_agent_success_count": 5,
+        "code_batch_status": "COMPLETE",
+        "consensus": "5_OF_5_NULL_ENTRY_PROGRAM",
+        "entry_observable_clause_ids": [
+          "DEPTH5_OFI_DRAWDOWN_SETUP",
+          "DEPTH10_OFI_DRAWDOWN_SETUP"
+        ],
+        "entry_program_count": 0,
+        "null_entry_program_count": 5,
+        "reason_codes": [
+          "SAMPLE_ASSOCIATION_NOT_LIVE_PREDICATE",
+          "MULTI_CLUE_RELATION_UNRESOLVED"
+        ],
+        "representative_interpretation_note": "No entry program is formed because the two selected-sample associations do not supply absolute observation-time predicates, and ENTRY_COMBINATION_RULE explicitly leaves the required Boolean structure and trigger unresolved. Mechanism, payoff, alternative-explanation, execution, and falsification clauses remain non-executable and no Exit is added.",
+        "selected_hypothesis_id": "mk02_ofi_depth_drawdown_recovery_v1",
+        "selected_title": "Broad order-flow depth drawdown before future quality-Profit labels",
+        "selection_score": 17.3,
+        "spec_catalog_gap_count": 14,
+        "spec_unresolved_summary_count": 8
+      },
+      {
+        "candidate_count": 2,
+        "clause_count": 13,
+        "clause_roles": {
+          "economic_payoff": 2,
+          "entry_setup": 3,
+          "falsification": 5,
+          "mechanism_claim": 3
+        },
+        "cluster_id": "MK03",
+        "code_agent_failure_count": 0,
+        "code_agent_success_count": 5,
+        "code_batch_status": "COMPLETE",
+        "consensus": "5_OF_5_NULL_ENTRY_PROGRAM",
+        "entry_observable_clause_ids": [
+          "SETUP_PCT_OFI5_D5",
+          "SETUP_OFI5_D20",
+          "SETUP_OFI10_D20"
+        ],
+        "entry_program_count": 0,
+        "null_entry_program_count": 5,
+        "reason_codes": [
+          "SAMPLE_ASSOCIATION_NOT_LIVE_PREDICATE",
+          "PCT_RANK_CATALOG_GAP"
+        ],
+        "representative_interpretation_note": "No complete Boolean entry signal is licensed: SETUP_PCT_OFI5_D5, SETUP_OFI5_D20, and SETUP_OFI10_D20 report comparative discovery associations without executable cutoffs, while every remaining clause is mechanism, payoff, scope, or falsification prose.",
+        "selected_hypothesis_id": "MK03-HP-01",
+        "selected_title": "Broad depth-flow depletion may precede a rebound",
+        "selection_score": 17.55,
+        "spec_catalog_gap_count": 1,
+        "spec_unresolved_summary_count": 5
+      },
+      {
+        "candidate_count": 4,
+        "clause_count": 8,
+        "clause_roles": {
+          "economic_payoff": 1,
+          "entry_setup": 2,
+          "falsification": 3,
+          "mechanism_claim": 2
+        },
+        "cluster_id": "MK04",
+        "code_agent_failure_count": 0,
+        "code_agent_success_count": 5,
+        "code_batch_status": "COMPLETE",
+        "consensus": "5_OF_5_NULL_ENTRY_PROGRAM",
+        "entry_observable_clause_ids": [
+          "DEPTH5_DEPLETION_SETUP",
+          "DEPTH10_DEPLETION_SETUP"
+        ],
+        "entry_program_count": 0,
+        "null_entry_program_count": 5,
+        "reason_codes": [
+          "NO_ACTIONABLE_COMPARATOR_OR_REFERENCE",
+          "MULTI_CLUE_RELATION_UNRESOLVED"
+        ],
+        "representative_interpretation_note": "No complete Boolean entry signal is executable because the entry clauses lack actionable comparison semantics and the source does not define how the two depth-flow clauses combine.",
+        "selected_hypothesis_id": "MK04-H1",
+        "selected_title": "Depth-flow depletion before later recovery",
+        "selection_score": 17.3,
+        "spec_catalog_gap_count": 5,
+        "spec_unresolved_summary_count": 6
+      },
+      {
+        "candidate_count": 3,
+        "clause_count": 10,
+        "clause_roles": {
+          "economic_payoff": 1,
+          "entry_setup": 2,
+          "falsification": 5,
+          "mechanism_claim": 2
+        },
+        "cluster_id": "MK05",
+        "code_agent_failure_count": 0,
+        "code_agent_success_count": 5,
+        "code_batch_status": "COMPLETE",
+        "consensus": "5_OF_5_NULL_ENTRY_PROGRAM",
+        "entry_observable_clause_ids": [
+          "OFI_DEPTH_10_SETUP",
+          "OFI_DEPTH_5_SETUP"
+        ],
+        "entry_program_count": 0,
+        "null_entry_program_count": 5,
+        "reason_codes": [
+          "SAMPLE_ASSOCIATION_NOT_LIVE_PREDICATE",
+          "MULTI_CLUE_RELATION_UNRESOLVED"
+        ],
+        "representative_interpretation_note": "No complete Boolean entry signal is source-decided. OFI_DEPTH_10_SETUP and OFI_DEPTH_5_SETUP leave live comparison semantics and their conjunctive, disjunctive, sequential, or alternative relationship unresolved; the remaining clauses are mechanism, payoff, or falsification clauses and cannot silently become entry code.",
+        "selected_hypothesis_id": "MK05-H01",
+        "selected_title": "Broad order-flow depletion before future quality-Profit labels",
+        "selection_score": 17.3,
+        "spec_catalog_gap_count": 4,
+        "spec_unresolved_summary_count": 7
+      },
+      {
+        "candidate_count": 3,
+        "clause_count": 11,
+        "clause_roles": {
+          "economic_payoff": 1,
+          "entry_setup": 3,
+          "entry_trigger": 1,
+          "falsification": 4,
+          "mechanism_claim": 2
+        },
+        "cluster_id": "MK06",
+        "code_agent_failure_count": 0,
+        "code_agent_success_count": 5,
+        "code_batch_status": "COMPLETE",
+        "consensus": "5_OF_5_NULL_ENTRY_PROGRAM",
+        "entry_observable_clause_ids": [
+          "DEPTH10_Z_DELTA_SETUP",
+          "DEPTH10_RANK_DELTA_SETUP",
+          "DEPTH5_Z_DELTA_SETUP"
+        ],
+        "entry_program_count": 0,
+        "null_entry_program_count": 5,
+        "reason_codes": [
+          "SAMPLE_ASSOCIATION_NOT_LIVE_PREDICATE",
+          "PCT_RANK_CATALOG_GAP",
+          "RECOVERY_TRIGGER_UNOBSERVED"
+        ],
+        "representative_interpretation_note": "No complete Boolean entry signal is determined by the clauses: the standardized OFI associations lack absolute entry comparisons, the ranked feature has a catalog gap, and the proposed recovery trigger is explicitly unobserved. Mechanism, payoff, and falsification clauses remain non-executable, and no Exit is added.",
+        "selected_hypothesis_id": "mk06_ofi_short_pressure_relief_v1",
+        "selected_title": "Short-window depth-OFI pressure may mark a later relief phase",
+        "selection_score": 17.55,
+        "spec_catalog_gap_count": 1,
+        "spec_unresolved_summary_count": 8
+      },
+      {
+        "candidate_count": 3,
+        "clause_count": 8,
+        "clause_roles": {
+          "economic_payoff": 1,
+          "entry_setup": 2,
+          "falsification": 3,
+          "mechanism_claim": 2
+        },
+        "cluster_id": "MK07",
+        "code_agent_failure_count": 0,
+        "code_agent_success_count": 5,
+        "code_batch_status": "COMPLETE",
+        "consensus": "5_OF_5_NULL_ENTRY_PROGRAM",
+        "entry_observable_clause_ids": [
+          "ENTRY_OFI_DEPTH_5",
+          "ENTRY_OFI_DEPTH_10"
+        ],
+        "entry_program_count": 0,
+        "null_entry_program_count": 5,
+        "reason_codes": [
+          "TRANSFORM_AND_COMPARATOR_UNRESOLVED",
+          "MULTI_CLUE_RELATION_UNRESOLVED"
+        ],
+        "representative_interpretation_note": "No complete Boolean entry signal is licensed because ENTRY_OFI_DEPTH_5 and ENTRY_OFI_DEPTH_10 do not decide their transforms, executable comparisons, or whether their relationship is all, any, or sequence. Mechanism, payoff, and falsification clauses remain non-executable, and no Exit is added.",
+        "selected_hypothesis_id": "MK07-H1",
+        "selected_title": "Depth-flow depletion may mark an absorbable sell-pressure episode",
+        "selection_score": 17.3,
+        "spec_catalog_gap_count": 6,
+        "spec_unresolved_summary_count": 11
+      }
+    ],
+    "run_root": "iterations/quality_profit_hypothesis_code_11_13_terra_medium_v2_20260806",
+    "schema": "quality_profit_stage_11_13_summary.v1",
+    "stage_11": {
+      "replay_pnl_used": false,
+      "selected_cluster_ids": [
+        "MK01",
+        "MK02",
+        "MK03",
+        "MK04",
+        "MK05",
+        "MK06",
+        "MK07"
+      ],
+      "selected_hypothesis_count": 7,
+      "source_hypothesis_count": 21
+    },
+    "stage_12": {
+      "entry_observable_clause_count": 16,
+      "role_totals": {
+        "economic_payoff": 9,
+        "entry_setup": 16,
+        "entry_trigger": 2,
+        "falsification": 27,
+        "mechanism_claim": 19
+      },
+      "spec_agent_success_count": 7,
+      "spec_catalog_gap_count": 40,
+      "spec_unresolved_summary_count": 54,
+      "total_clause_count": 73
+    },
+    "stage_13": {
+      "dynamic_exit_count": 0,
+      "entry_program_count": 0,
+      "failed_code_agent_count": 0,
+      "intended_code_agent_count": 35,
+      "null_entry_program_count": 35,
+      "outcome_using_output_count": 0,
+      "successful_code_agent_count": 35
+    },
+    "terminal_stage": "clause_code",
+    "stage_13_previous": {
+      "dynamic_exit_count": 0,
+      "entry_program_count": 0,
+      "failed_code_agent_count": 0,
+      "intended_code_agent_count": 35,
+      "null_entry_program_count": 35,
+      "outcome_using_output_count": 0,
+      "successful_code_agent_count": 35
+    },
+    "stage_13_restored": {
+      "created_at": "2026-08-06T22:06:40.437005+00:00",
+      "interpretation": "Code Agent draft authorship is restored. All five Agents independently selected same-tick all for every MK; no alternative all/any/minimal interpretation appeared in this run.",
+      "overall_status": "COMPLETE_WITH_EXECUTABLE_DRAFTS",
+      "per_mk": [
+        {
+          "cluster_id": "MK01",
+          "code_agent_failure_count": 0,
+          "code_agent_success_count": 5,
+          "entry_program_count": 5,
+          "executable_clause_ids_by_candidate": {
+            "CLAUSE_CODE_S1": [
+              "OFI_DEPTH_5_SETUP",
+              "OFI_DEPTH_10_SETUP"
+            ],
+            "CLAUSE_CODE_S2": [
+              "OFI_DEPTH_5_SETUP",
+              "OFI_DEPTH_10_SETUP"
+            ],
+            "CLAUSE_CODE_S3": [
+              "OFI_DEPTH_5_SETUP",
+              "OFI_DEPTH_10_SETUP"
+            ],
+            "CLAUSE_CODE_S4": [
+              "OFI_DEPTH_5_SETUP",
+              "OFI_DEPTH_10_SETUP"
+            ],
+            "CLAUSE_CODE_S5": [
+              "OFI_DEPTH_5_SETUP",
+              "OFI_DEPTH_10_SETUP"
+            ]
+          },
+          "hypothesis_id": "MK01-H1",
+          "normalized_program_hash_counts": {
+            "6c72b6025d43": 5
+          },
+          "null_entry_program_count": 0,
+          "raw_program_hash_counts": {
+            "50aa23b7ed37": 4,
+            "c1fb4734a7fe": 1
+          },
+          "representative_entry_program": {
+            "signal": {
+              "args": [
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "ofi_depth_5"
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:OFI_DEPTH_5_ENTRY_CUTOFF"
+                },
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "ofi_depth_10"
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:OFI_DEPTH_10_ENTRY_CUTOFF"
+                }
+              ],
+              "op": "all"
+            },
+            "warmup_ticks": "UNRESOLVED:WARMUP_TICKS"
+          },
+          "top_level_operator_counts": {
+            "all": 5
+          }
+        },
+        {
+          "cluster_id": "MK02",
+          "code_agent_failure_count": 0,
+          "code_agent_success_count": 5,
+          "entry_program_count": 5,
+          "executable_clause_ids_by_candidate": {
+            "CLAUSE_CODE_S1": [
+              "DEPTH5_OFI_DRAWDOWN_SETUP",
+              "DEPTH10_OFI_DRAWDOWN_SETUP"
+            ],
+            "CLAUSE_CODE_S2": [
+              "DEPTH5_OFI_DRAWDOWN_SETUP",
+              "DEPTH10_OFI_DRAWDOWN_SETUP"
+            ],
+            "CLAUSE_CODE_S3": [
+              "DEPTH5_OFI_DRAWDOWN_SETUP",
+              "DEPTH10_OFI_DRAWDOWN_SETUP"
+            ],
+            "CLAUSE_CODE_S4": [
+              "DEPTH5_OFI_DRAWDOWN_SETUP",
+              "DEPTH10_OFI_DRAWDOWN_SETUP"
+            ],
+            "CLAUSE_CODE_S5": [
+              "DEPTH5_OFI_DRAWDOWN_SETUP",
+              "DEPTH10_OFI_DRAWDOWN_SETUP"
+            ]
+          },
+          "hypothesis_id": "mk02_ofi_depth_drawdown_recovery_v1",
+          "normalized_program_hash_counts": {
+            "00626e620a92": 5
+          },
+          "null_entry_program_count": 0,
+          "raw_program_hash_counts": {
+            "eb9b5a5e5cbf": 5
+          },
+          "representative_entry_program": {
+            "signal": {
+              "args": [
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "input": {
+                      "ddof": "UNRESOLVED:DEPTH5_STANDARDIZATION_DDOF",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "ofi_depth_5"
+                      },
+                      "min_observations": "UNRESOLVED:DEPTH5_STANDARDIZATION_MIN_OBSERVATIONS",
+                      "op": "rolling_zscore",
+                      "unit": "ticks",
+                      "window": 500
+                    },
+                    "lag": 5,
+                    "op": "difference",
+                    "unit": "ticks"
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:DEPTH5_ENTRY_THRESHOLD"
+                },
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "input": {
+                      "ddof": "UNRESOLVED:DEPTH10_STANDARDIZATION_DDOF",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "ofi_depth_10"
+                      },
+                      "min_observations": "UNRESOLVED:DEPTH10_STANDARDIZATION_MIN_OBSERVATIONS",
+                      "op": "rolling_zscore",
+                      "unit": "ticks",
+                      "window": 500
+                    },
+                    "lag": 5,
+                    "op": "difference",
+                    "unit": "ticks"
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:DEPTH10_ENTRY_THRESHOLD"
+                }
+              ],
+              "op": "all"
+            },
+            "warmup_ticks": "UNRESOLVED:WARMUP_TICKS"
+          },
+          "top_level_operator_counts": {
+            "all": 5
+          }
+        },
+        {
+          "cluster_id": "MK03",
+          "code_agent_failure_count": 0,
+          "code_agent_success_count": 5,
+          "entry_program_count": 5,
+          "executable_clause_ids_by_candidate": {
+            "CLAUSE_CODE_S1": [
+              "SETUP_OFI5_D20",
+              "SETUP_OFI10_D20"
+            ],
+            "CLAUSE_CODE_S2": [
+              "SETUP_OFI5_D20",
+              "SETUP_OFI10_D20"
+            ],
+            "CLAUSE_CODE_S3": [
+              "SETUP_OFI5_D20",
+              "SETUP_OFI10_D20"
+            ],
+            "CLAUSE_CODE_S4": [
+              "SETUP_OFI5_D20",
+              "SETUP_OFI10_D20"
+            ],
+            "CLAUSE_CODE_S5": [
+              "SETUP_OFI5_D20",
+              "SETUP_OFI10_D20"
+            ]
+          },
+          "hypothesis_id": "MK03-HP-01",
+          "normalized_program_hash_counts": {
+            "ddb07b1d36ca": 5
+          },
+          "null_entry_program_count": 0,
+          "raw_program_hash_counts": {
+            "f1e847fe0188": 5
+          },
+          "representative_entry_program": {
+            "signal": {
+              "args": [
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "ofi_depth_5"
+                    },
+                    "lag": 20,
+                    "op": "difference",
+                    "unit": "ticks"
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:OFI_DEPTH_5_D20_ENTRY_CUTOFF"
+                },
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "ofi_depth_10"
+                    },
+                    "lag": 20,
+                    "op": "difference",
+                    "unit": "ticks"
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:OFI_DEPTH_10_D20_ENTRY_CUTOFF"
+                }
+              ],
+              "op": "all"
+            },
+            "warmup_ticks": "UNRESOLVED:WARMUP_TICKS"
+          },
+          "top_level_operator_counts": {
+            "all": 5
+          }
+        },
+        {
+          "cluster_id": "MK04",
+          "code_agent_failure_count": 0,
+          "code_agent_success_count": 5,
+          "entry_program_count": 5,
+          "executable_clause_ids_by_candidate": {
+            "CLAUSE_CODE_S1": [
+              "DEPTH5_DEPLETION_SETUP",
+              "DEPTH10_DEPLETION_SETUP"
+            ],
+            "CLAUSE_CODE_S2": [
+              "DEPTH5_DEPLETION_SETUP",
+              "DEPTH10_DEPLETION_SETUP"
+            ],
+            "CLAUSE_CODE_S3": [
+              "DEPTH5_DEPLETION_SETUP",
+              "DEPTH10_DEPLETION_SETUP"
+            ],
+            "CLAUSE_CODE_S4": [
+              "DEPTH5_DEPLETION_SETUP",
+              "DEPTH10_DEPLETION_SETUP"
+            ],
+            "CLAUSE_CODE_S5": [
+              "DEPTH5_DEPLETION_SETUP",
+              "DEPTH10_DEPLETION_SETUP"
+            ]
+          },
+          "hypothesis_id": "MK04-H1",
+          "normalized_program_hash_counts": {
+            "aef6e2477898": 5
+          },
+          "null_entry_program_count": 0,
+          "raw_program_hash_counts": {
+            "2a7673184207": 1,
+            "84e66e0b9872": 4
+          },
+          "representative_entry_program": {
+            "signal": {
+              "args": [
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "ofi_depth_5"
+                    },
+                    "lag": 5,
+                    "op": "difference",
+                    "unit": "ticks"
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:OFI_DEPTH_5_ENTRY_THRESHOLD"
+                },
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "ofi_depth_10"
+                    },
+                    "lag": 5,
+                    "op": "difference",
+                    "unit": "ticks"
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:OFI_DEPTH_10_ENTRY_THRESHOLD"
+                }
+              ],
+              "op": "all"
+            },
+            "warmup_ticks": "UNRESOLVED:WARMUP_TICKS"
+          },
+          "top_level_operator_counts": {
+            "all": 5
+          }
+        },
+        {
+          "cluster_id": "MK05",
+          "code_agent_failure_count": 0,
+          "code_agent_success_count": 5,
+          "entry_program_count": 5,
+          "executable_clause_ids_by_candidate": {
+            "CLAUSE_CODE_S1": [
+              "OFI_DEPTH_10_SETUP",
+              "OFI_DEPTH_5_SETUP"
+            ],
+            "CLAUSE_CODE_S2": [
+              "OFI_DEPTH_10_SETUP",
+              "OFI_DEPTH_5_SETUP"
+            ],
+            "CLAUSE_CODE_S3": [
+              "OFI_DEPTH_10_SETUP",
+              "OFI_DEPTH_5_SETUP"
+            ],
+            "CLAUSE_CODE_S4": [
+              "OFI_DEPTH_10_SETUP",
+              "OFI_DEPTH_5_SETUP"
+            ],
+            "CLAUSE_CODE_S5": [
+              "OFI_DEPTH_10_SETUP",
+              "OFI_DEPTH_5_SETUP"
+            ]
+          },
+          "hypothesis_id": "MK05-H01",
+          "normalized_program_hash_counts": {
+            "a691c04c45be": 5
+          },
+          "null_entry_program_count": 0,
+          "raw_program_hash_counts": {
+            "35e07f4cddaf": 5
+          },
+          "representative_entry_program": {
+            "signal": {
+              "args": [
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "ddof": "UNRESOLVED:OFI_DEPTH_10_DDOF",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "ofi_depth_10"
+                    },
+                    "min_observations": "UNRESOLVED:OFI_DEPTH_10_MIN_OBSERVATIONS",
+                    "op": "rolling_zscore",
+                    "unit": "ticks",
+                    "window": 500
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:OFI_DEPTH_10_ENTRY_THRESHOLD"
+                },
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "ddof": "UNRESOLVED:OFI_DEPTH_5_DDOF",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "ofi_depth_5"
+                    },
+                    "min_observations": "UNRESOLVED:OFI_DEPTH_5_MIN_OBSERVATIONS",
+                    "op": "rolling_zscore",
+                    "unit": "ticks",
+                    "window": 500
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:OFI_DEPTH_5_ENTRY_THRESHOLD"
+                }
+              ],
+              "op": "all"
+            },
+            "warmup_ticks": "UNRESOLVED:WARMUP_TICKS"
+          },
+          "top_level_operator_counts": {
+            "all": 5
+          }
+        },
+        {
+          "cluster_id": "MK06",
+          "code_agent_failure_count": 0,
+          "code_agent_success_count": 5,
+          "entry_program_count": 5,
+          "executable_clause_ids_by_candidate": {
+            "CLAUSE_CODE_S1": [
+              "DEPTH10_Z_DELTA_SETUP",
+              "DEPTH5_Z_DELTA_SETUP"
+            ],
+            "CLAUSE_CODE_S2": [
+              "DEPTH10_Z_DELTA_SETUP",
+              "DEPTH5_Z_DELTA_SETUP"
+            ],
+            "CLAUSE_CODE_S3": [
+              "DEPTH10_Z_DELTA_SETUP",
+              "DEPTH5_Z_DELTA_SETUP"
+            ],
+            "CLAUSE_CODE_S4": [
+              "DEPTH10_Z_DELTA_SETUP",
+              "DEPTH5_Z_DELTA_SETUP"
+            ],
+            "CLAUSE_CODE_S5": [
+              "DEPTH10_Z_DELTA_SETUP",
+              "DEPTH5_Z_DELTA_SETUP"
+            ]
+          },
+          "hypothesis_id": "mk06_ofi_short_pressure_relief_v1",
+          "normalized_program_hash_counts": {
+            "b0776a3c66e7": 5
+          },
+          "null_entry_program_count": 0,
+          "raw_program_hash_counts": {
+            "8c51c8e680c5": 5
+          },
+          "representative_entry_program": {
+            "signal": {
+              "args": [
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "input": {
+                      "ddof": "UNRESOLVED:DEPTH10_ZSCORE_DDOF",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "ofi_depth_10"
+                      },
+                      "min_observations": "UNRESOLVED:DEPTH10_ZSCORE_MIN_OBSERVATIONS",
+                      "op": "rolling_zscore",
+                      "unit": "ticks",
+                      "window": 500
+                    },
+                    "lag": 5,
+                    "op": "difference",
+                    "unit": "ticks"
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:DEPTH10_Z_DELTA_ENTRY_THRESHOLD"
+                },
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "input": {
+                      "ddof": "UNRESOLVED:DEPTH5_ZSCORE_DDOF",
+                      "input": {
+                        "op": "primitive",
+                        "primitive_id": "ofi_depth_5"
+                      },
+                      "min_observations": "UNRESOLVED:DEPTH5_ZSCORE_MIN_OBSERVATIONS",
+                      "op": "rolling_zscore",
+                      "unit": "ticks",
+                      "window": 500
+                    },
+                    "lag": 5,
+                    "op": "difference",
+                    "unit": "ticks"
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:DEPTH5_Z_DELTA_ENTRY_THRESHOLD"
+                }
+              ],
+              "op": "all"
+            },
+            "warmup_ticks": "UNRESOLVED:WARMUP_TICKS"
+          },
+          "top_level_operator_counts": {
+            "all": 5
+          }
+        },
+        {
+          "cluster_id": "MK07",
+          "code_agent_failure_count": 0,
+          "code_agent_success_count": 5,
+          "entry_program_count": 5,
+          "executable_clause_ids_by_candidate": {
+            "CLAUSE_CODE_S1": [
+              "ENTRY_OFI_DEPTH_5",
+              "ENTRY_OFI_DEPTH_10"
+            ],
+            "CLAUSE_CODE_S2": [
+              "ENTRY_OFI_DEPTH_5",
+              "ENTRY_OFI_DEPTH_10"
+            ],
+            "CLAUSE_CODE_S3": [
+              "ENTRY_OFI_DEPTH_5",
+              "ENTRY_OFI_DEPTH_10"
+            ],
+            "CLAUSE_CODE_S4": [
+              "ENTRY_OFI_DEPTH_5",
+              "ENTRY_OFI_DEPTH_10"
+            ],
+            "CLAUSE_CODE_S5": [
+              "ENTRY_OFI_DEPTH_5",
+              "ENTRY_OFI_DEPTH_10"
+            ]
+          },
+          "hypothesis_id": "MK07-H1",
+          "normalized_program_hash_counts": {
+            "ee778aaa2816": 5
+          },
+          "null_entry_program_count": 0,
+          "raw_program_hash_counts": {
+            "6f55528bea29": 1,
+            "977e147b41ee": 3,
+            "d1f89129c17b": 1
+          },
+          "representative_entry_program": {
+            "signal": {
+              "args": [
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "ddof": "UNRESOLVED:OFI_DEPTH_5_DDOF",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "ofi_depth_5"
+                    },
+                    "min_observations": "UNRESOLVED:OFI_DEPTH_5_MIN_OBSERVATIONS",
+                    "op": "rolling_zscore",
+                    "unit": "ticks",
+                    "window": 500
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:OFI_DEPTH_5_ENTRY_THRESHOLD"
+                },
+                {
+                  "comparator": "<=",
+                  "input": {
+                    "ddof": "UNRESOLVED:OFI_DEPTH_10_DDOF",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "ofi_depth_10"
+                    },
+                    "min_observations": "UNRESOLVED:OFI_DEPTH_10_MIN_OBSERVATIONS",
+                    "op": "rolling_zscore",
+                    "unit": "ticks",
+                    "window": 500
+                  },
+                  "op": "compare",
+                  "value": "UNRESOLVED:OFI_DEPTH_10_ENTRY_THRESHOLD"
+                }
+              ],
+              "op": "all"
+            },
+            "warmup_ticks": "UNRESOLVED:WARMUP_TICKS"
+          },
+          "top_level_operator_counts": {
+            "all": 5
+          }
+        }
+      ],
+      "policy": "provisional_interpretation_restored.v1",
+      "run_root": "iterations/quality_profit_hypothesis_code_11_13_terra_medium_v3_20260806",
+      "schema": "quality_profit_stage_13_restored_summary.v1",
+      "source_spec_report": "iterations/quality_profit_hypothesis_code_11_13_terra_medium_v2_20260806/report.json",
+      "totals": {
+        "all_top_level_operator_cluster_count": 7,
+        "cluster_count": 7,
+        "entry_program_count": 35,
+        "failed_code_agent_count": 0,
+        "intended_code_agent_count": 35,
+        "normalized_structural_consensus_cluster_count": 7,
+        "null_entry_program_count": 0,
+        "successful_code_agent_count": 35
+      }
+    },
+    "latest_status": "COMPLETE_WITH_EXECUTABLE_DRAFTS"
+  },
+  "hypothesis_code_fidelity": {
+    "schema": "quality_profit_hypothesis_code_fidelity_audit.v1",
+    "verdict": "PARTIAL_SEMANTIC_SKELETON_PASS",
+    "interpretation": "Four clusters preserve every selected feature, form, and direction as a semantic skeleton. AND and numerical execution choices remain unresolved Spec work rather than skeleton failures. MK03 and MK06 omit one clue each, while MK07 changes delta5 clues into level conditions.",
+    "totals": {
+      "cluster_count": 7,
+      "semantic_skeleton_pass_cluster_count": 4,
+      "incomplete_mapping_cluster_count": 2,
+      "meaning_mismatch_cluster_count": 1,
+      "expected_clue_count": 16,
+      "exact_clue_count": 12,
+      "omitted_clue_count": 2,
+      "form_mismatch_count": 2,
+      "encoded_condition_count": 14,
+      "encoded_direction_match_count": 14,
+      "source_decided_and_cluster_count": 0,
+      "candidate_validation_passed_count": 35,
+      "unauthorized_numeric_literal_count": 0,
+      "outcome_use_count": 0,
+      "dynamic_exit_addition_count": 0,
+      "provisional_disclosure_count": 33
+    },
+    "clusters": [
+      {
+        "cluster_id": "MK01",
+        "hypothesis_id": "MK01-H1",
+        "original_hypothesis": {
+          "alternative_explanations": [
+            "The pattern may reflect how the matched control populations were constructed rather than a distinct absorption process.",
+            "Low OFI depth may be a continuation state in other market conditions rather than a reversal state."
+          ],
+          "contradicting_horizons": [],
+          "execution_chain_assumptions": [
+            "Any eventual economic value would require that the associated subsequent price adjustment exceeds fees, spread, impact, and fill uncertainty."
+          ],
+          "failure_modes": [
+            "Sell pressure may persist and deepen rather than be absorbed.",
+            "Missingness differs between transformed and raw OFI representations, limiting interpretation of local normalization.",
+            "The same-sample future-label association may not recur outside these dates or under realistic execution."
+          ],
+          "falsification_requirements": [
+            "Test whether the negative entry-time OFI-depth association remains after separating symbols, sessions, and liquidity regimes.",
+            "Verify that any subsequent move is observable after the observation time and remains after costs and market impact.",
+            "Check whether negative-depth states more often continue downward in an independent sample."
+          ],
+          "horizon_pattern": "cross_horizon_consistent",
+          "horizon_rationale": "The exact entry-form OFI-depth rows have negative paired median differences against the legacy-time baseline at every supplied horizon; horizon membership only describes the discovery association, not persistence.",
+          "horizons_considered": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "hypothesis_id": "MK01-H1",
+          "lob_hypothesis_id": "sell_shock_absorption_rebound",
+          "market_chain": [
+            "Negative depth-flow state may reflect temporary sell-side pressure or depleted bid-side conditions.",
+            "Liquidity absorption or subsequent rebalancing may coincide with the future positive-outcome label."
+          ],
+          "missing_information": [
+            "No direct observation-time measure of bid replenishment, taker toxicity, or spread feasibility was supplied as qualified evidence.",
+            "No independent or out-of-sample validation was supplied."
+          ],
+          "observed_clues": [
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "ofi_depth_5",
+              "feature_form": "entry",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "The future-outcome-selected sample had lower observation-time five-level OFI depth than the legacy-time baseline."
+            },
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "ofi_depth_10",
+              "feature_form": "entry",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "The future-outcome-selected sample had lower observation-time ten-level OFI depth than the legacy-time baseline."
+            }
+          ],
+          "profit_source": {
+            "primary": "directional_price_move",
+            "rationale": "The proposed mechanism requires a subsequent favorable price adjustment after the observation; no maker-price-improvement evidence was supplied.",
+            "requires_price_move_after_entry": true
+          },
+          "side": "long",
+          "supporting_horizons": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "thesis": "Future-outcome-selected MK01 observations co-occurred with lower entry-time OFI depth over both five and ten levels than their controls, which is consistent with temporary sell-side pressure that may later be absorbed rather than a confirmed directional signal.",
+          "title": "Broad negative depth-flow state may precede recovery"
+        },
+        "translated_hypothesis": {
+          "title": "넓은 범위의 음수 depth-flow 상태가 회복에 앞서 나타날 수 있음",
+          "thesis": "미래 결과로 선별한 MK01 관측에서는 대조군보다 진입 시점의 5단계·10단계 OFI depth가 모두 낮았다. 이는 확정된 방향 신호라기보다, 나중에 흡수될 수 있는 일시적 매도 압력과 맞는 패턴이다.",
+          "market_chain": [
+            "음수 depth-flow 상태는 일시적인 매도 압력이나 bid 쪽 물량 고갈을 나타낼 수 있다.",
+            "유동성 흡수 또는 이후 장부 재균형이 미래 양수 결과 라벨과 함께 나타날 수 있다."
+          ],
+          "failure_modes": [
+            "매도 압력이 흡수되지 않고 계속 강해질 수 있다.",
+            "변환 OFI와 원시 OFI의 결측 양상이 달라, 국소 정규화 결과를 해석하기 어렵다.",
+            "같은 표본에서 나타난 미래 라벨 연관성이 다른 날짜나 현실적인 체결 조건에서는 재현되지 않을 수 있다."
+          ]
+        },
+        "verdict": "SKELETON_PASS",
+        "expected_clue_count": 2,
+        "encoded_condition_count": 2,
+        "exact_clue_count": 2,
+        "omitted_clue_count": 0,
+        "form_mismatch_count": 0,
+        "encoded_direction_match_count": 2,
+        "and_source_decided": false,
+        "and_interpretation": "all",
+        "and_spec_revision_required": true,
+        "unresolved_parameter_count": 0,
+        "unresolved_parameters": [],
+        "code_conditions": [
+          {
+            "feature": "ofi_depth_5",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "entry",
+            "comparator": "<="
+          },
+          {
+            "feature": "ofi_depth_10",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "entry",
+            "comparator": "<="
+          }
+        ],
+        "raw_surface_variant_count": 2,
+        "normalized_structure_count": 1,
+        "clues": [
+          {
+            "feature": "ofi_depth_5",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "entry",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "ofi_depth_5",
+              "base_primitive": "ofi_depth_5",
+              "feature_form": "entry",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          },
+          {
+            "feature": "ofi_depth_10",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "entry",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "ofi_depth_10",
+              "base_primitive": "ofi_depth_10",
+              "feature_form": "entry",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK02",
+        "hypothesis_id": "mk02_ofi_depth_drawdown_recovery_v1",
+        "original_hypothesis": {
+          "alternative_explanations": [
+            "The measures may proxy a broader market or symbol-specific information event rather than temporary pressure.",
+            "The selected future labels and same-sample matching process may induce an association without a stable causal mechanism."
+          ],
+          "contradicting_horizons": [],
+          "execution_chain_assumptions": [
+            "Any economic realization would require that the observation-time association survives actual fill, spread, fee, impact, latency, and queue-position effects; none are established by this Profile."
+          ],
+          "failure_modes": [
+            "Sell pressure may persist rather than reverse.",
+            "The observed effect may disappear after costs, impact, or realistic fill modeling.",
+            "Missingness in standardized features and regime concentration may distort the association.",
+            "The relationship may be an artifact of future-label construction or overlapping discovery samples."
+          ],
+          "falsification_requirements": [
+            "Test whether the negative delta5 association remains on separated data under the same observation-time feature contract.",
+            "Check whether the association remains after conditioning on liquidity, spread, queue, and event-time regimes without using future information.",
+            "Demonstrate that any proposed recovery mechanism is distinguishable from continued adverse flow."
+          ],
+          "horizon_pattern": "cross_horizon_consistent",
+          "horizon_rationale": "For both exact delta5 feature-form pairs, the persisted paired median difference is negative at each supplied horizon. The association spans quote-tick T100 and wall-clock S30 through S240, although horizon membership does not establish persistence or an execution horizon.",
+          "horizons_considered": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "hypothesis_id": "mk02_ofi_depth_drawdown_recovery_v1",
+          "lob_hypothesis_id": "sell_shock_absorption_rebound",
+          "market_chain": [
+            "A broad, short-window deterioration in depth-based order-flow measures may reflect temporary sell-side pressure or liquidity withdrawal.",
+            "The pressure may be absorbed or may exhaust, allowing subsequent price recovery associated with the discovery outcome labels."
+          ],
+          "missing_information": [
+            "No direct observation-time evidence is supplied for bid replenishment, taker toxicity, spread feasibility, queue position, or fill probability.",
+            "No out-of-sample or execution-cost evidence is supplied."
+          ],
+          "observed_clues": [
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "zscore(ofi_depth_5, 500)",
+              "feature_form": "delta5",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "The five-quote-tick change in standardized depth-5 OFI was lower in the future-outcome-selected sample than in the matched controls."
+            },
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "zscore(ofi_depth_10, 500)",
+              "feature_form": "delta5",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "The five-quote-tick change in standardized depth-10 OFI was lower in the future-outcome-selected sample than in the matched controls."
+            }
+          ],
+          "profit_source": {
+            "primary": "directional_price_move",
+            "rationale": "The proposed economic source is a subsequent favorable price adjustment after temporary pressure, not spread capture. The supplied evidence only associates the observation-time profile with future labels.",
+            "requires_price_move_after_entry": true
+          },
+          "side": "long",
+          "supporting_horizons": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "thesis": "In the MK02 discovery sample, lower five-tick changes in standardized depth-based OFI measures co-occurred with future quality-Profit labels across every supplied horizon. This is consistent with temporary sell-side liquidity pressure or order-flow withdrawal that may later normalize, but it is not evidence of a tradable rule or confirmed mechanism.",
+          "title": "Broad order-flow depth drawdown before future quality-Profit labels"
+        },
+        "translated_hypothesis": {
+          "title": "미래 quality-Profit 라벨에 앞선 광범위한 주문흐름 depth 하락",
+          "thesis": "MK02 발견 표본에서는 표준화된 depth 기반 OFI의 5틱 변화가 더 낮은 상태가 모든 horizon의 미래 quality-Profit 라벨과 함께 나타났다. 이는 나중에 정상화될 수 있는 일시적 매도 유동성 압력 또는 주문흐름 이탈과 맞지만, 거래 가능한 규칙이나 확인된 메커니즘의 증거는 아니다.",
+          "market_chain": [
+            "짧은 구간에 걸친 광범위한 depth 기반 주문흐름 악화는 일시적 매도 압력이나 유동성 이탈을 나타낼 수 있다.",
+            "그 압력이 흡수되거나 소진되면 이후 가격 회복이 발견 결과 라벨과 함께 나타날 수 있다."
+          ],
+          "failure_modes": [
+            "매도 압력이 반전되지 않고 계속될 수 있다.",
+            "비용·시장충격·현실적인 체결 모형을 반영하면 관측 효과가 사라질 수 있다.",
+            "표준화 feature의 결측과 특정 장세 집중이 연관성을 왜곡할 수 있다.",
+            "미래 라벨 구성이나 겹치는 발견 표본이 만든 인공적인 관계일 수 있다."
+          ]
+        },
+        "verdict": "SKELETON_PASS",
+        "expected_clue_count": 2,
+        "encoded_condition_count": 2,
+        "exact_clue_count": 2,
+        "omitted_clue_count": 0,
+        "form_mismatch_count": 0,
+        "encoded_direction_match_count": 2,
+        "and_source_decided": false,
+        "and_interpretation": "all",
+        "and_spec_revision_required": true,
+        "unresolved_parameter_count": 0,
+        "unresolved_parameters": [],
+        "code_conditions": [
+          {
+            "feature": "zscore(ofi_depth_5, 500)",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "delta5",
+            "comparator": "<="
+          },
+          {
+            "feature": "zscore(ofi_depth_10, 500)",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "delta5",
+            "comparator": "<="
+          }
+        ],
+        "raw_surface_variant_count": 1,
+        "normalized_structure_count": 1,
+        "clues": [
+          {
+            "feature": "zscore(ofi_depth_5, 500)",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "delta5",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "zscore(ofi_depth_5, 500)",
+              "base_primitive": "ofi_depth_5",
+              "feature_form": "delta5",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          },
+          {
+            "feature": "zscore(ofi_depth_10, 500)",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "delta5",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "zscore(ofi_depth_10, 500)",
+              "base_primitive": "ofi_depth_10",
+              "feature_form": "delta5",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK03",
+        "hypothesis_id": "MK03-HP-01",
+        "original_hypothesis": {
+          "alternative_explanations": [
+            "The measures may proxy for an unobserved intraday regime rather than temporary pressure.",
+            "The association may reflect the Profile's same-sample matching and future-label construction rather than a repeatable market mechanism."
+          ],
+          "contradicting_horizons": [],
+          "execution_chain_assumptions": [
+            "Any economic value would require the observed association to survive actual fill timing, transaction costs, market impact, and queue-position effects."
+          ],
+          "failure_modes": [
+            "Selling pressure may persist rather than exhaust.",
+            "Displayed depth changes may be stale, cancelled, or unrelated to executable liquidity.",
+            "The association may disappear after costs, impact, or realistic fill delays."
+          ],
+          "falsification_requirements": [
+            "Test whether the association remains in strictly separated data using the same observation-time feature definitions.",
+            "Verify whether subsequent liquidity replenishment and price adjustment occur without relying on future-label fields as inputs.",
+            "Measure sensitivity to missingness in the percentile-transformed depth clue."
+          ],
+          "horizon_pattern": "cross_horizon_consistent",
+          "horizon_rationale": "Each cited depth-flow clue has a non-zero negative paired median difference on every supplied horizon. The evidence associates the observation-time changes with future labels; it does not show that the same price path or mechanism persists for each horizon.",
+          "horizons_considered": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "hypothesis_id": "MK03-HP-01",
+          "lob_hypothesis_id": "sell_shock_absorption_rebound",
+          "market_chain": [
+            "A recent reduction in depth-based order-flow measures may reflect transient selling pressure or withdrawal of displayed liquidity.",
+            "If opposing liquidity subsequently replenishes or selling pressure exhausts, a favorable directional adjustment may occur after the observation time."
+          ],
+          "missing_information": [
+            "No selected observation-time clue directly measures bid replenishment, taker toxicity, queue state, or spread feasibility.",
+            "The catalog has no resolved explanation for pct_rank(ofi_depth_5, 500)."
+          ],
+          "observed_clues": [
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "pct_rank(ofi_depth_5, 500)",
+              "feature_form": "delta5",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "Its five-quote-tick change was lower in the future-outcome-selected sample than in the matched controls."
+            },
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "ofi_depth_5",
+              "feature_form": "delta20",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "Its twenty-quote-tick change was lower in the future-outcome-selected sample than in the legacy time-baseline controls."
+            },
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "ofi_depth_10",
+              "feature_form": "delta20",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "Its twenty-quote-tick change was lower in the future-outcome-selected sample than in the legacy time-baseline controls."
+            }
+          ],
+          "profit_source": {
+            "primary": "directional_price_move",
+            "rationale": "The candidate mechanism requires a favorable post-observation price adjustment; the Profile does not provide execution or realized-PnL evidence.",
+            "requires_price_move_after_entry": true
+          },
+          "side": "long",
+          "supporting_horizons": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "thesis": "In the MK03 discovery sample, lower short- and medium-recent changes in depth-based order-flow measures co-occurred with future quality-Profit labels across all supplied horizons. This is consistent with temporary sell-side pressure or liquidity withdrawal that may be followed by replenishment or price adjustment, but the Profile does not establish the intervening recovery mechanism.",
+          "title": "Broad depth-flow depletion may precede a rebound"
+        },
+        "translated_hypothesis": {
+          "title": "광범위한 depth-flow 고갈이 반등에 앞서 나타날 수 있음",
+          "thesis": "MK03 발견 표본에서는 depth 기반 주문흐름의 단기·중기 최근 변화가 더 낮은 상태가 모든 horizon의 미래 quality-Profit 라벨과 함께 나타났다. 이는 이후 보충이나 가격 조정으로 이어질 수 있는 일시적 매도 압력 또는 유동성 이탈과 맞지만, Profile은 그 사이의 회복 메커니즘을 확인하지 못했다.",
+          "market_chain": [
+            "depth 기반 주문흐름의 최근 감소는 일시적인 매도 압력이나 표시 유동성의 이탈을 나타낼 수 있다.",
+            "이후 반대쪽 유동성이 보충되거나 매도 압력이 소진되면 관측 뒤 유리한 방향의 가격 조정이 생길 수 있다."
+          ],
+          "failure_modes": [
+            "매도 압력이 소진되지 않고 계속될 수 있다.",
+            "표시 depth 변화가 오래된 값이거나 취소된 물량이거나 실제 체결 가능한 유동성과 무관할 수 있다.",
+            "비용·시장충격·현실적인 체결 지연을 반영하면 연관성이 사라질 수 있다."
+          ]
+        },
+        "verdict": "INCOMPLETE_MAPPING",
+        "expected_clue_count": 3,
+        "encoded_condition_count": 2,
+        "exact_clue_count": 2,
+        "omitted_clue_count": 1,
+        "form_mismatch_count": 0,
+        "encoded_direction_match_count": 2,
+        "and_source_decided": false,
+        "and_interpretation": "all",
+        "and_spec_revision_required": true,
+        "unresolved_parameter_count": 0,
+        "unresolved_parameters": [],
+        "code_conditions": [
+          {
+            "feature": "ofi_depth_5",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "delta20",
+            "comparator": "<="
+          },
+          {
+            "feature": "ofi_depth_10",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "delta20",
+            "comparator": "<="
+          }
+        ],
+        "raw_surface_variant_count": 1,
+        "normalized_structure_count": 1,
+        "clues": [
+          {
+            "feature": "ofi_depth_5",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "delta20",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "ofi_depth_5",
+              "base_primitive": "ofi_depth_5",
+              "feature_form": "delta20",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          },
+          {
+            "feature": "ofi_depth_10",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "delta20",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "ofi_depth_10",
+              "base_primitive": "ofi_depth_10",
+              "feature_form": "delta20",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          },
+          {
+            "feature": "pct_rank(ofi_depth_5, 500)",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "delta5",
+            "direction": "lower_in_profit",
+            "status": "OMITTED",
+            "actual": null,
+            "direction_ok": null
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK04",
+        "hypothesis_id": "MK04-H1",
+        "original_hypothesis": {
+          "alternative_explanations": [
+            "The depth-flow measures may be proxies for a broader intraday regime rather than temporary absorption.",
+            "The association may arise from the Profile's same-sample control construction or from unmeasured event context."
+          ],
+          "contradicting_horizons": [],
+          "execution_chain_assumptions": [
+            "Any practical realization would depend on observable liquidity, fill quality, costs, and the pressure not continuing after the observation time."
+          ],
+          "failure_modes": [
+            "Sell pressure may persist rather than be absorbed.",
+            "Depth changes may be fleeting quote noise or reflect adverse selection.",
+            "The association may disappear after costs, impact, latency, or fill effects."
+          ],
+          "falsification_requirements": [
+            "Test the association on unused data with observation-time-only features.",
+            "Separate temporary depletion followed by stabilization from continuing depletion.",
+            "Verify robustness across symbols, dates, liquidity conditions, and realistic execution assumptions."
+          ],
+          "horizon_pattern": "cross_horizon_consistent",
+          "horizon_rationale": "The exact delta5 OFI-depth clue has a non-zero negative paired median difference at every supplied horizon, including quote-tick T100 and S30 through S240. This is a same-sample outcome association, not evidence that the effect persists for those durations.",
+          "horizons_considered": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "hypothesis_id": "MK04-H1",
+          "lob_hypothesis_id": "sell_shock_absorption_rebound",
+          "market_chain": [
+            "A negative recent depth-flow change may reflect temporary liquidity pressure or one-sided depletion.",
+            "Subsequent absorption or replenishment may allow a favorable future long-side outcome association."
+          ],
+          "missing_information": [
+            "No direct bid-replenishment, taker-toxicity, fill, or cost evidence is supplied.",
+            "The supplied Profile is discovery-stage and same-sample, not independent out-of-sample validation."
+          ],
+          "observed_clues": [
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "ofi_depth_5",
+              "feature_form": "delta5",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "Recent five-quote-tick change in depth-based OFI was lower in the Profit-selected sample than in the matched comparison samples."
+            },
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "ofi_depth_10",
+              "feature_form": "delta5",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "Recent five-quote-tick change in the broader depth-based OFI measure was also lower in the Profit-selected sample."
+            }
+          ],
+          "profit_source": {
+            "primary": "directional_price_move",
+            "rationale": "The proposed source is a post-observation price recovery after temporary pressure; the Profile does not establish that such a move is tradable or exceeds costs.",
+            "requires_price_move_after_entry": true
+          },
+          "side": "long",
+          "supporting_horizons": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "thesis": "In the Profit-selected discovery sample, lower recent depth-based order-flow imbalance may co-occur with a temporary sell-pressure phase that is later absorbed and followed by a favorable long-side outcome association.",
+          "title": "Depth-flow depletion before later recovery"
+        },
+        "translated_hypothesis": {
+          "title": "이후 회복에 앞선 depth-flow 고갈",
+          "thesis": "Profit 선별 발견 표본에서 최근 depth 기반 주문흐름 불균형이 더 낮은 상태는, 나중에 흡수되어 long 쪽에 유리한 결과와 연결되는 일시적 매도 압력 구간과 함께 나타날 수 있다.",
+          "market_chain": [
+            "최근 depth-flow의 음수 변화는 일시적인 유동성 압력이나 한쪽 물량 고갈을 나타낼 수 있다.",
+            "이후 흡수나 물량 보충이 일어나면 long 쪽에 유리한 미래 결과와 연결될 수 있다."
+          ],
+          "failure_modes": [
+            "매도 압력이 흡수되지 않고 계속될 수 있다.",
+            "depth 변화가 잠깐의 호가 잡음이거나 역선택을 나타낼 수 있다.",
+            "비용·시장충격·지연·체결 효과를 반영하면 연관성이 사라질 수 있다."
+          ]
+        },
+        "verdict": "SKELETON_PASS",
+        "expected_clue_count": 2,
+        "encoded_condition_count": 2,
+        "exact_clue_count": 2,
+        "omitted_clue_count": 0,
+        "form_mismatch_count": 0,
+        "encoded_direction_match_count": 2,
+        "and_source_decided": false,
+        "and_interpretation": "all",
+        "and_spec_revision_required": true,
+        "unresolved_parameter_count": 0,
+        "unresolved_parameters": [],
+        "code_conditions": [
+          {
+            "feature": "ofi_depth_5",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "delta5",
+            "comparator": "<="
+          },
+          {
+            "feature": "ofi_depth_10",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "delta5",
+            "comparator": "<="
+          }
+        ],
+        "raw_surface_variant_count": 2,
+        "normalized_structure_count": 1,
+        "clues": [
+          {
+            "feature": "ofi_depth_5",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "delta5",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "ofi_depth_5",
+              "base_primitive": "ofi_depth_5",
+              "feature_form": "delta5",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          },
+          {
+            "feature": "ofi_depth_10",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "delta5",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "ofi_depth_10",
+              "base_primitive": "ofi_depth_10",
+              "feature_form": "delta5",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK05",
+        "hypothesis_id": "MK05-H01",
+        "original_hypothesis": {
+          "alternative_explanations": [
+            "The pattern may be a normalization artifact caused by the 500-observation transform rather than a discrete absorption event.",
+            "It may reflect unmeasured session, symbol, or liquidity composition despite matched controls."
+          ],
+          "contradicting_horizons": [],
+          "execution_chain_assumptions": [
+            "Any realized outcome would require observation-time availability, executable fills, and costs or impact that do not erase the subsequent move; none are established by this profile."
+          ],
+          "failure_modes": [
+            "Sell-side pressure may persist rather than normalize.",
+            "Missingness is material for the standardized OFI clues and differs between comparison populations in several horizon rows.",
+            "The apparent association may disappear after execution costs, latency, queue effects, or an independent sample."
+          ],
+          "falsification_requirements": [
+            "Verify that the association remains using strictly observation-time data in an unused sample.",
+            "Separate persistent sell pressure from temporary pressure using independently specified recovery observables.",
+            "Show that results are not driven by transform missingness, symbol concentration, or a narrow session regime."
+          ],
+          "horizon_pattern": "cross_horizon_consistent",
+          "horizon_rationale": "The exact entry-form clue has a negative non-zero paired median difference at every supplied horizon. This is an association with separately horizon-selected future labels, not evidence that the association persists for any duration.",
+          "horizons_considered": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "hypothesis_id": "MK05-H01",
+          "lob_hypothesis_id": "sell_shock_absorption_rebound",
+          "market_chain": [
+            "Lower depth OFI may indicate contemporaneous sell-side pressure or reduced displayed support.",
+            "If that pressure is temporary, subsequent liquidity replenishment or price adjustment could coincide with the future quality-Profit label."
+          ],
+          "missing_information": [
+            "No qualified evidence identifies bid replenishment, toxicity, queue position, or fill quality.",
+            "The catalog does not define economic sign conventions for depth OFI beyond its feature family."
+          ],
+          "observed_clues": [
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "zscore(ofi_depth_10, 500)",
+              "feature_form": "entry",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "The observation-time standardized depth-10 OFI value was lower in the future quality-Profit discovery sample than in the matched comparison samples across all supplied horizons."
+            },
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "zscore(ofi_depth_5, 500)",
+              "feature_form": "entry",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "The observation-time standardized depth-5 OFI value was also lower in the future quality-Profit discovery sample across all supplied horizons."
+            }
+          ],
+          "profit_source": {
+            "primary": "directional_price_move",
+            "rationale": "The proposed source is a subsequent directional adjustment after temporary pressure, not spread capture; the profile supplies only a discovery association with future labels.",
+            "requires_price_move_after_entry": true
+          },
+          "side": "long",
+          "supporting_horizons": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "thesis": "Across the supplied discovery horizons, lower standardized depth OFI at observation time co-occurs with future quality-Profit labels. This may reflect temporary sell-side pressure or liquidity withdrawal that later normalizes, but the profile does not establish the recovery mechanism or tradability.",
+          "title": "Broad order-flow depletion before future quality-Profit labels"
+        },
+        "translated_hypothesis": {
+          "title": "미래 quality-Profit 라벨에 앞선 광범위한 주문흐름 고갈",
+          "thesis": "모든 발견 horizon에서 관측 시점의 표준화 depth OFI가 더 낮은 상태가 미래 quality-Profit 라벨과 함께 나타났다. 이는 나중에 정상화될 수 있는 일시적 매도 압력이나 유동성 이탈을 나타낼 수 있지만, Profile은 회복 메커니즘이나 거래 가능성을 확인하지 못했다.",
+          "market_chain": [
+            "낮은 depth OFI는 현재의 매도 압력이나 표시된 지지 물량 감소를 나타낼 수 있다.",
+            "그 압력이 일시적이라면 이후 유동성 보충이나 가격 조정이 미래 quality-Profit 라벨과 함께 나타날 수 있다."
+          ],
+          "failure_modes": [
+            "매도 압력이 정상화되지 않고 계속될 수 있다.",
+            "표준화 OFI 단서에는 결측이 많고, 일부 horizon에서는 비교 집단끼리 결측률도 다르다.",
+            "체결비용·지연·queue 효과나 독립 표본을 반영하면 연관성이 사라질 수 있다."
+          ]
+        },
+        "verdict": "SKELETON_PASS",
+        "expected_clue_count": 2,
+        "encoded_condition_count": 2,
+        "exact_clue_count": 2,
+        "omitted_clue_count": 0,
+        "form_mismatch_count": 0,
+        "encoded_direction_match_count": 2,
+        "and_source_decided": false,
+        "and_interpretation": "all",
+        "and_spec_revision_required": true,
+        "unresolved_parameter_count": 0,
+        "unresolved_parameters": [],
+        "code_conditions": [
+          {
+            "feature": "zscore(ofi_depth_10, 500)",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "entry",
+            "comparator": "<="
+          },
+          {
+            "feature": "zscore(ofi_depth_5, 500)",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "entry",
+            "comparator": "<="
+          }
+        ],
+        "raw_surface_variant_count": 1,
+        "normalized_structure_count": 1,
+        "clues": [
+          {
+            "feature": "zscore(ofi_depth_10, 500)",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "entry",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "zscore(ofi_depth_10, 500)",
+              "base_primitive": "ofi_depth_10",
+              "feature_form": "entry",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          },
+          {
+            "feature": "zscore(ofi_depth_5, 500)",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "entry",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "zscore(ofi_depth_5, 500)",
+              "base_primitive": "ofi_depth_5",
+              "feature_form": "entry",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK06",
+        "hypothesis_id": "mk06_ofi_short_pressure_relief_v1",
+        "original_hypothesis": {
+          "alternative_explanations": [
+            "The association may reflect the construction of the matched control populations rather than pressure exhaustion.",
+            "Missingness differs materially between Profit and control samples for transformed OFI features, so the observed contrast may be partly sample-composition related."
+          ],
+          "contradicting_horizons": [],
+          "execution_chain_assumptions": [
+            "Any economic value would require an observable subsequent favorable price move after the observation time; fill quality, costs, and queue position are not evidenced here."
+          ],
+          "failure_modes": [
+            "Sell-side pressure may continue rather than be absorbed.",
+            "The observed OFI deterioration may occur in low-liquidity or adverse-selection regimes where recovery does not follow.",
+            "The same-sample future-label association may not recur out of sample or after execution costs."
+          ],
+          "falsification_requirements": [
+            "Verify that a separately observed post-pressure recovery or absorption state is present without using future labels as a condition.",
+            "Test whether the association remains after accounting for transformed-feature missingness and across independent dates, symbols, and liquidity regimes.",
+            "Measure realized execution and adverse-selection outcomes separately from future-label association."
+          ],
+          "horizon_pattern": "cross_horizon_consistent",
+          "horizon_rationale": "The exact delta5 standardized/ranked depth-OFI clues have negative paired median differences at every supplied horizon. This is an association with separately future-selected labels, not evidence that the effect persists for each duration.",
+          "horizons_considered": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "hypothesis_id": "mk06_ofi_short_pressure_relief_v1",
+          "lob_hypothesis_id": "sell_shock_absorption_rebound",
+          "market_chain": [
+            "Short-window deterioration in depth-OFI measures may reflect localized sell-side pressure or liquidity withdrawal.",
+            "If opposing liquidity absorbs that pressure or the pressure exhausts, later price stabilization or recovery could be associated with the future quality-Profit label."
+          ],
+          "missing_information": [
+            "No qualified entry-time clue establishes bid absorption, taker-flow deceleration, spread, toxicity, or queue feasibility.",
+            "The profile is discovery-sample evidence and provides no out-of-sample validation."
+          ],
+          "observed_clues": [
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "zscore(ofi_depth_10, 500)",
+              "feature_form": "delta5",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "The delta5 change in standardized 10-level depth OFI was lower in the Profit-selected sample than in matched controls."
+            },
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "pct_rank(ofi_depth_10, 500)",
+              "feature_form": "delta5",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "The delta5 change in ranked 10-level depth OFI was lower in the Profit-selected sample than in controls."
+            },
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "zscore(ofi_depth_5, 500)",
+              "feature_form": "delta5",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "The delta5 change in standardized 5-level depth OFI was lower in the Profit-selected sample than in context-failure controls."
+            }
+          ],
+          "profit_source": {
+            "primary": "directional_price_move",
+            "rationale": "The proposed mechanism would depend on a later favorable directional adjustment after temporary pressure, not on demonstrated spread capture or price improvement.",
+            "requires_price_move_after_entry": true
+          },
+          "side": "long",
+          "supporting_horizons": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "thesis": "In the future-quality-Profit discovery sample, lower short-window changes in standardized and ranked depth OFI co-occurred with the labels across all supplied horizons. This is consistent with temporary sell-side depth pressure that may later be absorbed or exhausted, but the recovery mechanism itself was not observed as an entry-time clue.",
+          "title": "Short-window depth-OFI pressure may mark a later relief phase"
+        },
+        "translated_hypothesis": {
+          "title": "짧은 구간의 depth-OFI 압력이 이후 완화 국면을 나타낼 수 있음",
+          "thesis": "미래 quality-Profit 발견 표본에서는 표준화·순위형 depth OFI의 단기 변화가 더 낮은 상태가 모든 horizon의 라벨과 함께 나타났다. 이는 나중에 흡수되거나 소진될 수 있는 일시적 매도 depth 압력과 맞지만, 회복 메커니즘 자체는 진입 시점 단서로 관측되지 않았다.",
+          "market_chain": [
+            "depth-OFI 지표의 단기 악화는 국소 매도 압력이나 유동성 이탈을 나타낼 수 있다.",
+            "반대쪽 유동성이 압력을 흡수하거나 압력이 소진되면 이후 가격 안정화나 회복이 미래 quality-Profit 라벨과 연결될 수 있다."
+          ],
+          "failure_modes": [
+            "매도 압력이 흡수되지 않고 계속될 수 있다.",
+            "관측된 OFI 악화가 회복이 뒤따르지 않는 저유동성·역선택 장세에서 나타났을 수 있다.",
+            "같은 표본의 미래 라벨 연관성이 OOS나 체결비용 반영 뒤에는 재현되지 않을 수 있다."
+          ]
+        },
+        "verdict": "INCOMPLETE_MAPPING",
+        "expected_clue_count": 3,
+        "encoded_condition_count": 2,
+        "exact_clue_count": 2,
+        "omitted_clue_count": 1,
+        "form_mismatch_count": 0,
+        "encoded_direction_match_count": 2,
+        "and_source_decided": false,
+        "and_interpretation": "all",
+        "and_spec_revision_required": true,
+        "unresolved_parameter_count": 0,
+        "unresolved_parameters": [],
+        "code_conditions": [
+          {
+            "feature": "zscore(ofi_depth_10, 500)",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "delta5",
+            "comparator": "<="
+          },
+          {
+            "feature": "zscore(ofi_depth_5, 500)",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "delta5",
+            "comparator": "<="
+          }
+        ],
+        "raw_surface_variant_count": 1,
+        "normalized_structure_count": 1,
+        "clues": [
+          {
+            "feature": "zscore(ofi_depth_10, 500)",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "delta5",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "zscore(ofi_depth_10, 500)",
+              "base_primitive": "ofi_depth_10",
+              "feature_form": "delta5",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          },
+          {
+            "feature": "zscore(ofi_depth_5, 500)",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "delta5",
+            "direction": "lower_in_profit",
+            "status": "EXACT",
+            "actual": {
+              "feature": "zscore(ofi_depth_5, 500)",
+              "base_primitive": "ofi_depth_5",
+              "feature_form": "delta5",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          },
+          {
+            "feature": "pct_rank(ofi_depth_10, 500)",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "delta5",
+            "direction": "lower_in_profit",
+            "status": "OMITTED",
+            "actual": null,
+            "direction_ok": null
+          }
+        ]
+      },
+      {
+        "cluster_id": "MK07",
+        "hypothesis_id": "MK07-H1",
+        "original_hypothesis": {
+          "alternative_explanations": [
+            "The association may reflect the Profile's matched-control construction rather than absorption.",
+            "Negative OFI may instead identify informed selling that only happened to reverse in this same discovery sample.",
+            "The standardized transformations have non-zero missingness differences in several horizon rows."
+          ],
+          "contradicting_horizons": [],
+          "execution_chain_assumptions": [
+            "Any realization would depend on observation-time availability, fill quality, costs, impact, and queue dynamics that are not established by this Profile."
+          ],
+          "failure_modes": [
+            "Sell pressure may persist rather than be absorbed.",
+            "A low OFI state may be associated with adverse selection or poor liquidity.",
+            "The apparent association may disappear after execution costs, impact, or different periods."
+          ],
+          "falsification_requirements": [
+            "Test whether the association survives strictly separated periods and causal observation-time reconstruction.",
+            "Check whether adverse excursion, fills, costs, and impact eliminate the proposed price-move source.",
+            "Verify that results are not concentrated in a narrow liquidity or symbol-day regime."
+          ],
+          "horizon_pattern": "cross_horizon_consistent",
+          "horizon_rationale": "For the cited delta5 OFI-depth forms, persisted paired median differences are negative at every supplied horizon. Horizon membership is a discovery association and does not establish persistence for the stated duration.",
+          "horizons_considered": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "hypothesis_id": "MK07-H1",
+          "lob_hypothesis_id": "sell_shock_absorption_rebound",
+          "market_chain": [
+            "A negative depth-OFI state may reflect concentrated sell-side pressure or depth withdrawal.",
+            "Other participants may absorb that pressure or liquidity may re-form.",
+            "The selected future outcome may then coincide with upward price adjustment."
+          ],
+          "missing_information": [
+            "No direct measure of aggressor toxicity, bid replenishment, queue position, fill probability, or out-of-sample stability is supplied.",
+            "The Profile is same-sample discovery evidence and does not establish a causal mechanism."
+          ],
+          "observed_clues": [
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "zscore(ofi_depth_5, 500)",
+              "feature_form": "delta5",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "The short-window standardized depth-OFI change was lower in the future-outcome-selected Profit sample than in controls at each cited horizon."
+            },
+            {
+              "direction": "lower_in_profit",
+              "entry_observable": true,
+              "feature": "zscore(ofi_depth_10, 500)",
+              "feature_form": "delta5",
+              "horizons": [
+                "T100",
+                "S30",
+                "S60",
+                "S90",
+                "S120",
+                "S180",
+                "S240"
+              ],
+              "observation": "The broader standardized depth-OFI change was also lower in the selected Profit sample at each cited horizon."
+            }
+          ],
+          "profit_source": {
+            "primary": "directional_price_move",
+            "rationale": "The proposed economic source is a subsequent favorable price adjustment after temporary pressure, rather than presumed spread capture.",
+            "requires_price_move_after_entry": true
+          },
+          "side": "long",
+          "supporting_horizons": [
+            "T100",
+            "S30",
+            "S60",
+            "S90",
+            "S120",
+            "S180",
+            "S240"
+          ],
+          "thesis": "Across the discovery-selected Profit population, lower short-window standardized depth OFI may co-occur with future quality-Profit labels, consistent with temporary sell-side pressure being absorbed before a subsequent upward price adjustment. This is an association, not evidence of a tradable rule.",
+          "title": "Depth-flow depletion may mark an absorbable sell-pressure episode"
+        },
+        "translated_hypothesis": {
+          "title": "depth-flow 고갈이 흡수 가능한 매도 압력 구간을 나타낼 수 있음",
+          "thesis": "발견용 Profit 집단에서 단기 표준화 depth OFI가 더 낮은 상태가 미래 quality-Profit 라벨과 함께 나타날 수 있다. 이는 일시적 매도 압력이 흡수된 뒤 가격이 위로 조정되는 상황과 맞지만, 거래 가능한 규칙의 증거는 아니다.",
+          "market_chain": [
+            "음수 depth-OFI 상태는 집중된 매도 압력이나 depth 물량 이탈을 나타낼 수 있다.",
+            "다른 참여자가 그 압력을 흡수하거나 유동성이 다시 형성될 수 있다.",
+            "그 뒤 선별된 미래 결과가 가격 상승 조정과 함께 나타날 수 있다."
+          ],
+          "failure_modes": [
+            "매도 압력이 흡수되지 않고 계속될 수 있다.",
+            "낮은 OFI 상태가 역선택이나 부족한 유동성과 연결될 수 있다.",
+            "체결비용·시장충격이나 다른 기간을 반영하면 겉보기 연관성이 사라질 수 있다."
+          ]
+        },
+        "verdict": "MEANING_MISMATCH",
+        "expected_clue_count": 2,
+        "encoded_condition_count": 2,
+        "exact_clue_count": 0,
+        "omitted_clue_count": 0,
+        "form_mismatch_count": 2,
+        "encoded_direction_match_count": 2,
+        "and_source_decided": false,
+        "and_interpretation": "all",
+        "and_spec_revision_required": true,
+        "unresolved_parameter_count": 0,
+        "unresolved_parameters": [],
+        "code_conditions": [
+          {
+            "feature": "zscore(ofi_depth_5, 500)",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "entry",
+            "comparator": "<="
+          },
+          {
+            "feature": "zscore(ofi_depth_10, 500)",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "entry",
+            "comparator": "<="
+          }
+        ],
+        "raw_surface_variant_count": 3,
+        "normalized_structure_count": 1,
+        "clues": [
+          {
+            "feature": "zscore(ofi_depth_5, 500)",
+            "base_primitive": "ofi_depth_5",
+            "feature_form": "delta5",
+            "direction": "lower_in_profit",
+            "status": "FORM_MISMATCH",
+            "actual": {
+              "feature": "zscore(ofi_depth_5, 500)",
+              "base_primitive": "ofi_depth_5",
+              "feature_form": "entry",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          },
+          {
+            "feature": "zscore(ofi_depth_10, 500)",
+            "base_primitive": "ofi_depth_10",
+            "feature_form": "delta5",
+            "direction": "lower_in_profit",
+            "status": "FORM_MISMATCH",
+            "actual": {
+              "feature": "zscore(ofi_depth_10, 500)",
+              "base_primitive": "ofi_depth_10",
+              "feature_form": "entry",
+              "comparator": "<="
+            },
+            "direction_ok": true
+          }
+        ]
+      }
+    ]
+  },
+  "stages_14_23": {
+    "status": "ECONOMICS_COMPLETE",
+    "latest_followup_status": "COMPLETE",
+    "by_mk": [
+      {
+        "cluster_id": "MK01",
+        "old_code_source_count": 5,
+        "objective_fact_count": 257,
+        "variant_proposed_count": 6,
+        "variant_accepted_count": 6,
+        "variant_rejected_count": 0,
+        "probe_proposal_count": 5,
+        "shadow_output_count": 30,
+        "pre_oos_passed": true,
+        "contract_hashes_match_shadows": true,
+        "contract_count": 6,
+        "invented_old_code_fact_count": 137,
+        "unresolved_mapping_count": 9
+      },
+      {
+        "cluster_id": "MK02",
+        "old_code_source_count": 5,
+        "objective_fact_count": 211,
+        "variant_proposed_count": 4,
+        "variant_accepted_count": 2,
+        "variant_rejected_count": 2,
+        "probe_proposal_count": 4,
+        "shadow_output_count": 10,
+        "pre_oos_passed": true,
+        "contract_hashes_match_shadows": true,
+        "contract_count": 2,
+        "invented_old_code_fact_count": 140,
+        "unresolved_mapping_count": 9
+      },
+      {
+        "cluster_id": "MK03",
+        "old_code_source_count": 5,
+        "objective_fact_count": 213,
+        "variant_proposed_count": 2,
+        "variant_accepted_count": 1,
+        "variant_rejected_count": 1,
+        "probe_proposal_count": 6,
+        "shadow_output_count": 5,
+        "pre_oos_passed": true,
+        "contract_hashes_match_shadows": true,
+        "contract_count": 1,
+        "invented_old_code_fact_count": 82,
+        "unresolved_mapping_count": 8
+      },
+      {
+        "cluster_id": "MK04",
+        "old_code_source_count": 5,
+        "objective_fact_count": 229,
+        "variant_proposed_count": 4,
+        "variant_accepted_count": 4,
+        "variant_rejected_count": 0,
+        "probe_proposal_count": 7,
+        "shadow_output_count": 20,
+        "pre_oos_passed": true,
+        "contract_hashes_match_shadows": true,
+        "contract_count": 4,
+        "invented_old_code_fact_count": 219,
+        "unresolved_mapping_count": 6
+      },
+      {
+        "cluster_id": "MK05",
+        "old_code_source_count": 5,
+        "objective_fact_count": 280,
+        "variant_proposed_count": 6,
+        "variant_accepted_count": 4,
+        "variant_rejected_count": 2,
+        "probe_proposal_count": 3,
+        "shadow_output_count": 20,
+        "pre_oos_passed": true,
+        "contract_hashes_match_shadows": true,
+        "contract_count": 4,
+        "invented_old_code_fact_count": 273,
+        "unresolved_mapping_count": 6
+      },
+      {
+        "cluster_id": "MK06",
+        "old_code_source_count": 5,
+        "objective_fact_count": 219,
+        "variant_proposed_count": 2,
+        "variant_accepted_count": 1,
+        "variant_rejected_count": 1,
+        "probe_proposal_count": 7,
+        "shadow_output_count": 5,
+        "pre_oos_passed": true,
+        "contract_hashes_match_shadows": true,
+        "contract_count": 1,
+        "invented_old_code_fact_count": 165,
+        "unresolved_mapping_count": 6
+      },
+      {
+        "cluster_id": "MK07",
+        "old_code_source_count": 5,
+        "objective_fact_count": 215,
+        "variant_proposed_count": 5,
+        "variant_accepted_count": 4,
+        "variant_rejected_count": 1,
+        "probe_proposal_count": 5,
+        "shadow_output_count": 20,
+        "pre_oos_passed": true,
+        "contract_hashes_match_shadows": true,
+        "contract_count": 4,
+        "invented_old_code_fact_count": 177,
+        "unresolved_mapping_count": 9
+      }
+    ],
+    "totals": {
+      "old_code_source_count": 35,
+      "objective_fact_count": 1624,
+      "invented_old_code_fact_count": 1193,
+      "variant_proposed_count": 29,
+      "variant_accepted_count": 22,
+      "variant_rejected_count": 7,
+      "probe_proposal_count": 37,
+      "shadow_output_count": 110,
+      "pre_oos_cluster_pass_count": 7,
+      "compiled_contract_count": 22
+    },
+    "compiler": {
+      "ast_parse_passed": true,
+      "contract_bundle_sha256": "465c16f9ead6cb7c78cd59ed69a224e057161072fa451e4bed00065684450bc2",
+      "contract_count": 22,
+      "embedded_metadata_equal": true,
+      "function": "compile_contracts",
+      "module": "analysis.agentic_hypothesis_code_v2.compiler",
+      "producer_name": "fixed compiler",
+      "producer_type": "deterministic_python",
+      "source_sha256": "267badbceb9cba0677b80d56c12d14c1d8907c79055caa52550f1a8df24c28da",
+      "version": "catalog_contract_compiler.v2"
+    },
+    "base_run": {
+      "discovery": {
+        "block": "DISCOVERY_DIAGNOSTIC",
+        "dates": [
+          "20260316",
+          "20260317",
+          "20260318",
+          "20260319",
+          "20260320"
+        ],
+        "requested_partitions": 2540,
+        "completed_partitions": 2540,
+        "failed_partitions": 0,
+        "contract_count": 22,
+        "contract_horizon_cell_count": 154,
+        "positive_cell_count": 0,
+        "per_mk": [
+          {
+            "cluster_id": "MK01",
+            "contract_count": 6,
+            "cell_count": 42,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK01.V6_DZSCORE_DISJUNCTION.v2",
+              "horizon": "T100",
+              "fills": 117818,
+              "net_bps_per_fill": -35.212112505627964,
+              "net_bps_per_attempt": -1.2225892532529699,
+              "total_net_bps": -4148620.671188075
+            }
+          },
+          {
+            "cluster_id": "MK02",
+            "contract_count": 2,
+            "cell_count": 14,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK02.V4_DEPTH10_THEN_DEPTH5_SEQUENCE.v2",
+              "horizon": "S120",
+              "fills": 40275,
+              "net_bps_per_fill": -43.29442448198533,
+              "net_bps_per_attempt": -9.690626870880926,
+              "total_net_bps": -1743682.9460119593
+            }
+          },
+          {
+            "cluster_id": "MK03",
+            "contract_count": 1,
+            "cell_count": 7,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK03.V1_SAME_TICK_DEPTH_FLOW_DEPLETION.v2",
+              "horizon": "S240",
+              "fills": 13076,
+              "net_bps_per_fill": -78.24853365023985,
+              "net_bps_per_attempt": -7.956529176728174,
+              "total_net_bps": -1023177.8260105363
+            }
+          },
+          {
+            "cluster_id": "MK04",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK04.V4_DEPTH10_SEPARATE_TEST.v2",
+              "horizon": "T100",
+              "fills": 47446,
+              "net_bps_per_fill": -45.15653096505499,
+              "net_bps_per_attempt": -1.755386622473734,
+              "total_net_bps": -2142496.768167999
+            }
+          },
+          {
+            "cluster_id": "MK05",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK05.V3_DEPTH_10_ALTERNATIVE.v2",
+              "horizon": "T100",
+              "fills": 58825,
+              "net_bps_per_fill": -32.683350385757045,
+              "net_bps_per_attempt": -1.2416667816942497,
+              "total_net_bps": -1922598.086442158
+            }
+          },
+          {
+            "cluster_id": "MK06",
+            "contract_count": 1,
+            "cell_count": 7,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK06.V2_SAME_TICK_DISJUNCTION.v2",
+              "horizon": "T100",
+              "fills": 15478,
+              "net_bps_per_fill": -58.150255164718324,
+              "net_bps_per_attempt": -2.0684710003481968,
+              "total_net_bps": -900049.6494395102
+            }
+          },
+          {
+            "cluster_id": "MK07",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK07.V4_DELTA5_ANY_SAME_TICK.v2",
+              "horizon": "S90",
+              "fills": 61443,
+              "net_bps_per_fill": -37.7460419075034,
+              "net_bps_per_attempt": -0.641566820460364,
+              "total_net_bps": -2319230.0529227313
+            }
+          }
+        ]
+      },
+      "oos": {
+        "block": "OOS_FINAL_FALSIFICATION_ONLY",
+        "dates": [
+          "20260323",
+          "20260324",
+          "20260325",
+          "20260326",
+          "20260327"
+        ],
+        "requested_partitions": 2540,
+        "completed_partitions": 2540,
+        "failed_partitions": 0,
+        "contract_count": 22,
+        "contract_horizon_cell_count": 154,
+        "positive_cell_count": 0,
+        "per_mk": [
+          {
+            "cluster_id": "MK01",
+            "contract_count": 6,
+            "cell_count": 42,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK01.V3_ZSCORE_CONJUNCTION.v2",
+              "horizon": "T100",
+              "fills": 107369,
+              "net_bps_per_fill": -36.74190791869946,
+              "net_bps_per_attempt": -1.548996891485709,
+              "total_net_bps": -3944941.9113228424
+            }
+          },
+          {
+            "cluster_id": "MK02",
+            "contract_count": 2,
+            "cell_count": 14,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK02.V2_SAME_TICK_ALTERNATIVE.v2",
+              "horizon": "S90",
+              "fills": 57089,
+              "net_bps_per_fill": -45.52626139937539,
+              "net_bps_per_attempt": -6.02528471087508,
+              "total_net_bps": -2599048.737028942
+            }
+          },
+          {
+            "cluster_id": "MK03",
+            "contract_count": 1,
+            "cell_count": 7,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK03.V1_SAME_TICK_DEPTH_FLOW_DEPLETION.v2",
+              "horizon": "S240",
+              "fills": 13574,
+              "net_bps_per_fill": -89.22061170633064,
+              "net_bps_per_attempt": -10.570291543471749,
+              "total_net_bps": -1211080.583301732
+            }
+          },
+          {
+            "cluster_id": "MK04",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK04.V2_EITHER_SAME_TICK.v2",
+              "horizon": "S30",
+              "fills": 221443,
+              "net_bps_per_fill": -48.07829097352957,
+              "net_bps_per_attempt": -9.289765681856407,
+              "total_net_bps": -10646600.988051308
+            }
+          },
+          {
+            "cluster_id": "MK05",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK05.V4_DEPTH_5_ALTERNATIVE.v2",
+              "horizon": "T100",
+              "fills": 57356,
+              "net_bps_per_fill": -34.82867141462969,
+              "net_bps_per_attempt": -1.2075727609452596,
+              "total_net_bps": -1997633.2776575002
+            }
+          },
+          {
+            "cluster_id": "MK06",
+            "contract_count": 1,
+            "cell_count": 7,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK06.V2_SAME_TICK_DISJUNCTION.v2",
+              "horizon": "S180",
+              "fills": 37087,
+              "net_bps_per_fill": -62.99124350803691,
+              "net_bps_per_attempt": -5.4452937208088255,
+              "total_net_bps": -2336156.247982565
+            }
+          },
+          {
+            "cluster_id": "MK07",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK07.V3_DELTA5_ALL_SAME_TICK.v2",
+              "horizon": "S30",
+              "fills": 169295,
+              "net_bps_per_fill": -38.24888390357809,
+              "net_bps_per_attempt": -2.3145094682367033,
+              "total_net_bps": -6475344.800456253
+            }
+          }
+        ]
+      },
+      "oos_gate": {
+        "all_pre_oos_verification_passed": true,
+        "contracts_sha256": "e67e1a9f5444225b7b8202ed392fd70a958c5819a939f0f0212ad6b8f92f99d3",
+        "discovery_completed_at": "2026-08-06T23:57:14.790820+00:00",
+        "discovery_results_used_to_change_contracts": false,
+        "open_count": 1,
+        "opened": true,
+        "opened_at": "2026-08-06T23:57:17.140436+00:00"
+      },
+      "ledger": {
+        "ablation_summaries_in_report": true,
+        "bytes": 444444983,
+        "contains_ablation_rows": false,
+        "contains_discovery_and_oos": true,
+        "file": "ledger.parquet",
+        "format": "Parquet Zstandard; all frozen-contract non-overlapping fills",
+        "rows": 24417290,
+        "sha256": "6bbf7cb736674ab845d6178bb1bf7466730ae58da0bf10c69e09c5b55088a55a"
+      }
+    },
+    "latest_exit_followup": {
+      "exit": {
+        "activation_net_bps": 10.0,
+        "basis": "net_bps = gross_bps - canonical_asset_fee_bps_rt",
+        "fallback": "original horizon cap",
+        "first_trigger_wins": true,
+        "mark_price": "BID1",
+        "stop_net_bps": -60.0,
+        "trailing_drawdown_bps": 5.0,
+        "trailing_reference": "running peak net_bps after activation"
+      },
+      "boundary": {
+        "independent_oos_claim": false,
+        "same_period_replay_requested_by_user": true,
+        "source_oos_already_seen": true
+      },
+      "discovery": {
+        "block": "DISCOVERY_SAME_PERIOD_DIAGNOSTIC",
+        "dates": [
+          "20260316",
+          "20260317",
+          "20260318",
+          "20260319",
+          "20260320"
+        ],
+        "requested_partitions": 2540,
+        "completed_partitions": 2540,
+        "failed_partitions": 0,
+        "contract_count": 22,
+        "contract_horizon_cell_count": 154,
+        "positive_cell_count": 0,
+        "per_mk": [
+          {
+            "cluster_id": "MK01",
+            "contract_count": 6,
+            "cell_count": 42,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK01.V3_ZSCORE_CONJUNCTION.v2",
+              "horizon": "S30",
+              "fills": 253505,
+              "net_bps_per_fill": -31.02417686855428,
+              "net_bps_per_attempt": -3.088976335420143,
+              "total_net_bps": -7864783.9570628535
+            }
+          },
+          {
+            "cluster_id": "MK02",
+            "contract_count": 2,
+            "cell_count": 14,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK02.V4_DEPTH10_THEN_DEPTH5_SEQUENCE.v2",
+              "horizon": "S30",
+              "fills": 98857,
+              "net_bps_per_fill": -46.88482036096963,
+              "net_bps_per_attempt": -25.758705568257284,
+              "total_net_bps": -4634892.686424375
+            }
+          },
+          {
+            "cluster_id": "MK03",
+            "contract_count": 1,
+            "cell_count": 7,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK03.V1_SAME_TICK_DEPTH_FLOW_DEPLETION.v2",
+              "horizon": "S30",
+              "fills": 76771,
+              "net_bps_per_fill": -96.47842847513895,
+              "net_bps_per_attempt": -57.5970126012076,
+              "total_net_bps": -7406745.432464893
+            }
+          },
+          {
+            "cluster_id": "MK04",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK04.V1_JOINT_SAME_TICK.v2",
+              "horizon": "S30",
+              "fills": 285430,
+              "net_bps_per_fill": -51.89263868943788,
+              "net_bps_per_attempt": -13.235866796233491,
+              "total_net_bps": -14811715.861126255
+            }
+          },
+          {
+            "cluster_id": "MK05",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK05.V1_SAME_TICK_CONJUNCTION.v2",
+              "horizon": "T100",
+              "fills": 59704,
+              "net_bps_per_fill": -14.887691182966368,
+              "net_bps_per_attempt": -0.663348670501999,
+              "total_net_bps": -888854.7143878241
+            }
+          },
+          {
+            "cluster_id": "MK06",
+            "contract_count": 1,
+            "cell_count": 7,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK06.V2_SAME_TICK_DISJUNCTION.v2",
+              "horizon": "S30",
+              "fills": 182394,
+              "net_bps_per_fill": -69.31566257741275,
+              "net_bps_per_attempt": -29.05526870287507,
+              "total_net_bps": -12642760.960144622
+            }
+          },
+          {
+            "cluster_id": "MK07",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK07.V3_DELTA5_ALL_SAME_TICK.v2",
+              "horizon": "S30",
+              "fills": 187481,
+              "net_bps_per_fill": -40.01468150574994,
+              "net_bps_per_attempt": -2.7197401428823924,
+              "total_net_bps": -7501992.503379504
+            }
+          }
+        ]
+      },
+      "same_period_oos_replay": {
+        "block": "OOS_SAME_PERIOD_REPLAY_DIAGNOSTIC",
+        "dates": [
+          "20260323",
+          "20260324",
+          "20260325",
+          "20260326",
+          "20260327"
+        ],
+        "requested_partitions": 2540,
+        "completed_partitions": 2540,
+        "failed_partitions": 0,
+        "contract_count": 22,
+        "contract_horizon_cell_count": 154,
+        "positive_cell_count": 0,
+        "per_mk": [
+          {
+            "cluster_id": "MK01",
+            "contract_count": 6,
+            "cell_count": 42,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK01.V3_ZSCORE_CONJUNCTION.v2",
+              "horizon": "S30",
+              "fills": 274212,
+              "net_bps_per_fill": -34.23416953168037,
+              "net_bps_per_attempt": -3.686007265519308,
+              "total_net_bps": -9387420.095621139
+            }
+          },
+          {
+            "cluster_id": "MK02",
+            "contract_count": 2,
+            "cell_count": 14,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK02.V4_DEPTH10_THEN_DEPTH5_SEQUENCE.v2",
+              "horizon": "S30",
+              "fills": 107517,
+              "net_bps_per_fill": -49.950031192796715,
+              "net_bps_per_attempt": -27.417041488229714,
+              "total_net_bps": -5370477.503755924
+            }
+          },
+          {
+            "cluster_id": "MK03",
+            "contract_count": 1,
+            "cell_count": 7,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK03.V1_SAME_TICK_DEPTH_FLOW_DEPLETION.v2",
+              "horizon": "S30",
+              "fills": 77288,
+              "net_bps_per_fill": -111.94220196311105,
+              "net_bps_per_attempt": -75.51267220595359,
+              "total_net_bps": -8651788.905324927
+            }
+          },
+          {
+            "cluster_id": "MK04",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK04.V1_JOINT_SAME_TICK.v2",
+              "horizon": "S30",
+              "fills": 298959,
+              "net_bps_per_fill": -55.34824052864385,
+              "net_bps_per_attempt": -17.04350229714154,
+              "total_net_bps": -16546854.640202837
+            }
+          },
+          {
+            "cluster_id": "MK05",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK05.V1_SAME_TICK_CONJUNCTION.v2",
+              "horizon": "S30",
+              "fills": 152218,
+              "net_bps_per_fill": -19.592466074677645,
+              "net_bps_per_attempt": -2.0188882847927596,
+              "total_net_bps": -2982326.000955282
+            }
+          },
+          {
+            "cluster_id": "MK06",
+            "contract_count": 1,
+            "cell_count": 7,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK06.V2_SAME_TICK_DISJUNCTION.v2",
+              "horizon": "S30",
+              "fills": 202934,
+              "net_bps_per_fill": -75.85803509163745,
+              "net_bps_per_attempt": -35.88193288771547,
+              "total_net_bps": -15394174.493286354
+            }
+          },
+          {
+            "cluster_id": "MK07",
+            "contract_count": 4,
+            "cell_count": 28,
+            "positive_cell_count": 0,
+            "best_observed_cell": {
+              "strategy_id": "MK07.V3_DELTA5_ALL_SAME_TICK.v2",
+              "horizon": "S30",
+              "fills": 194472,
+              "net_bps_per_fill": -41.11937413827389,
+              "net_bps_per_attempt": -2.858246230470119,
+              "total_net_bps": -7996566.9274184
+            }
+          }
+        ]
+      },
+      "comparison_to_base": {
+        "improved_cell_count": 34,
+        "worsened_cell_count": 120,
+        "by_mk": [
+          {
+            "cluster_id": "MK01",
+            "cell_count": 42,
+            "improved_cell_count": 6,
+            "worsened_cell_count": 36
+          },
+          {
+            "cluster_id": "MK02",
+            "cell_count": 14,
+            "improved_cell_count": 0,
+            "worsened_cell_count": 14
+          },
+          {
+            "cluster_id": "MK03",
+            "cell_count": 7,
+            "improved_cell_count": 0,
+            "worsened_cell_count": 7
+          },
+          {
+            "cluster_id": "MK04",
+            "cell_count": 28,
+            "improved_cell_count": 0,
+            "worsened_cell_count": 28
+          },
+          {
+            "cluster_id": "MK05",
+            "cell_count": 28,
+            "improved_cell_count": 28,
+            "worsened_cell_count": 0
+          },
+          {
+            "cluster_id": "MK06",
+            "cell_count": 7,
+            "improved_cell_count": 0,
+            "worsened_cell_count": 7
+          },
+          {
+            "cluster_id": "MK07",
+            "cell_count": 28,
+            "improved_cell_count": 0,
+            "worsened_cell_count": 28
+          }
+        ]
+      },
+      "oos_gate": {
+        "discovery_completed_at": "2026-08-07T00:33:22.119234+00:00",
+        "discovery_results_used_to_change_exit_rule": false,
+        "open_count": 1,
+        "opened": true,
+        "opened_at": "2026-08-07T00:33:22.159550+00:00"
+      },
+      "ledger": {
+        "ablation_summaries_in_report": true,
+        "bytes": 569672595,
+        "contains_ablation_rows": false,
+        "file": "ledger.parquet",
+        "format": "Parquet Zstandard; frozen-contract fills only",
+        "rows": 37120094,
+        "sha256": "81e93db2c5d1004ec5b82e1de12e3036e3c318adee262987b5eefd170650c9d5"
+      },
+      "completed_at": "2026-08-07T00:44:59.261593+00:00"
+    }
+  }
+}

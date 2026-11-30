@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>세 구간 양수 알고리즘 · 조건식과 성과 지표 | Dami Lab</title><link rel="stylesheet" href="top10-oos-distribution-20260911/visual/dashboard.css?v=1"><link rel="stylesheet" href="top10-oos-distribution-20260911/visual/page.css?v=1"><script defer src="top10-oos-distribution-20260911/visual/plotly.min.js"></script><script defer src="top10-oos-distribution-20260911/visual/page.js?v=5"></script></head>
+<body><header><div class="brand">DAMI LAB <span>RESEARCH / 2026.09.17</span></div><nav><a href="meetings.html">미팅</a><a href="performance.html">알고리즘</a><a href="research-run-settlement.html">중간 결산 ↗</a></nav></header>
+<main><div class="title-row"><div><p class="eyebrow">THREE-STAGE POSITIVE ALGORITHMS</p><h1>조건식 <span>×</span> 성과 지표</h1></div><div class="badges"><span>발굴 4/17·4/20</span><span>검증 4/21·4/22</span><span>Final 4/23·4/24</span><span class="proxy" id="oos2Badge">OOS2 미완</span></div></div>
+<section id="framework-review" class="panel framework-review" aria-labelledby="frameworkTitle">
+<div class="panel-head"><div><h2 id="frameworkTitle">전종목 탐색 run · 세 구간 모두 양수인 알고리즘</h2></div><span class="assessment-label mixed">발굴 → 검증 → Final</span></div>
+<p id="runVerdict" class="assessment-verdict"></p>
+<div id="frameworkConditionSummary"></div>
+<div id="runNote" class="chart-note"></div>
+</section>
+<section class="panel" id="comparison"><div class="panel-head"><div><h2>알고리즘 비교 · 성과 지표</h2></div><label class="inline-label">구간<select id="compareStage" aria-label="비교 구간"><option value="total">6일 합 (발굴+검증+Final)</option><option value="discovery">발굴 4/17·4/20</option><option value="validation">검증 4/21·4/22</option><option value="final">Final 4/23·4/24</option></select></label></div>
+<div class="statistics-scroll"><table id="compareTable" class="statistics-table"></table></div>
+<div class="chart-note">행을 누르면 아래에서 그 알고리즘을 자세히 본다 · 순손익은 수수료 23bp 뺀 계좌 순손익 · 주문 = 호가에 실제로 건 매수 주문(자리가 차서 또는 1주도 못 사서 못 건 신호 제외) · 체결률 = 체결 ÷ 주문 · MDD = 계좌 평가액 최대 낙폭(6일 합은 구간별 값 중 최악) · Sharpe = 일수익률 평균 ÷ 표준편차 × √252 · 승률 = 체결 중 순손익 &gt; 0 비율</div>
+<div id="compareNet" class="plot"></div>
+<div class="chart-note">구간별 계좌 순손익 · 만원 · 각 구간은 초기 1천만원에서 새로 시작</div>
+</section>
+<div class="toolbar"><label>알고리즘<select id="algorithm" aria-label="알고리즘"></select></label><span id="loading" role="status">불러오는 중</span></div>
+<div id="algorithmId" class="mono"></div><div id="assumptions" class="assumptions"></div>
+<div class="kpis" id="kpis"></div>
+<section class="panel assessment" aria-labelledby="hypothesisHeading"><div class="panel-head"><div><h2 id="hypothesisHeading">가설</h2></div><span id="lineageLabel" class="assessment-label relative"></span></div><p id="hypothesisTitle" class="assessment-verdict"></p><div id="hypothesisBody" class="assessment-body"></div></section>
+<section class="panel" aria-labelledby="formulaHeading"><div class="panel-head"><div><h2 id="formulaHeading">진입 수식</h2></div><span class="unit">동결된 실제 조건식 · 발굴에서 고른 파라미터 대입</span></div>
+<p class="condition-statement">줄마다 모두 참일 때 매수 주문을 건다. <b>Q0.75</b> 는 같은 종목의 직전 100틱에서 그 값의 75% 분위(현재 틱 제외)다. <b>sequence(setup, trigger, min_lag, max_lag)</b> 는 setup 이 먼저 참이고 min_lag~max_lag 틱 안에 trigger 가 참인 상태, <b>persistence(condition, window, min_true)</b> 는 최근 window 틱 중 min_true 틱 이상 참인 상태다. 스프레드 두 줄은 프레임워크가 모든 알고리즘에 덧댄 문턱이다.</p>
+<pre id="conditionExpression"></pre>
+<div class="statistics-scroll"><table id="parameterTable" class="statistics-table compact"></table></div>
+<div class="statistics-scroll"><table id="featureTable" class="statistics-table compact"></table></div>
+<details class="framework-evidence"><summary>원래 식(파라미터 이름 그대로)</summary><pre id="rawExpression"></pre><p>파라미터 격자는 발굴 2일에서 전수로 돌려 계좌 순손익이 가장 큰 칸을 골랐다. 검증·Final·OOS2 는 이 값을 바꾸지 않고 재생했다.</p></details>
+</section>
+<section class="panel" aria-labelledby="stageHeading"><div class="panel-head"><div><h2 id="stageHeading">구간별 성과 지표</h2></div><span class="unit">각 구간 초기 1천만원 · 거래당 100만원</span></div><div class="statistics-scroll"><table id="stageTable" class="statistics-table compact"></table></div><div class="chart-note">Sharpe 는 구간마다 일수익률 2개로 계산해 크기 비교의 의미가 약하다. 6일 합의 Sharpe 도 6개뿐이다 · 주문 칸의 괄호는 자리가 차거나 1주도 못 사서 못 건 신호까지 합친 수</div></section>
+<section class="panel stage-section" id="stage-comparison" aria-labelledby="dayHeading"><div class="panel-head"><h2 id="dayHeading">발굴 · 검증 · Final — 하루씩 장중 계좌 변화</h2><a id="stageDownload" class="unit" href="#">날짜별 경로 JSON ↗</a></div>
+<div class="feature-toolbar stage-controls"><label>상세 Y축<select id="stageScale" aria-label="날짜 그래프 Y축"><option value="common">같은 축 · 금액 비교</option><option value="individual">날짜마다 자동 · 세부 확대</option></select></label><label>날짜 확대<select id="stageDate" aria-label="날짜 확대"><option value="none">날짜 선택 → 한 곡선 크게</option></select></label></div>
+<p class="condition-statement">구간마다 수익일은 왼쪽, 손실일은 오른쪽에 날짜순으로 둔다. 그래프를 누르면 그 날짜를 아래에 크게 본다.</p><div class="chart-note">당일 NET = 전일 종가 대비 계좌 평가액 변화 · 들고 있는 포지션은 BID1 로 평가 · 비용 23bp 포함 · 구간 첫날은 초기 1천만원 대비</div></section>
+<div id="stagePanels" class="stage-grid stage-grid-days"></div>
+<section class="panel" id="stageFocusPanel" hidden><div class="panel-head"><h2 id="stageFocusTitle">선택 날짜</h2></div><div id="stageFocus" class="plot plot-lg"></div><div class="chart-note">매분 첫값·최저·최고·끝값을 시간순으로 보존 · 평활화하지 않음</div></section>
+<details class="panel framework-evidence"><summary>날짜별 계좌 경로의 기준과 자료 범위</summary><p>계좌 엔진이 재생하면서 남긴 평가액 원장(equity.parquet)을 그대로 썼다. 새로 재생하거나 조건을 바꾸지 않았다. 발굴은 동결된 파라미터와 청산으로 발굴 2일을 재생한 기록, 검증·Final 은 각 단계의 재생 기록이다. 각 구간은 초기 1천만원에서 따로 시작하고, 구간 안에서는 전날 손익이 현금에 남는다. 날짜별 종가 NET 을 더하면 구간 순손익과 같다(빌더에서 확인).</p><p>이벤트가 없는 분은 앞 값을 이어 쓴다. 15:15 이후 새 진입이 없고 15:17 부터 보유 정리, 15:19 부터 시장가로 판다. 날짜가 구간마다 2일뿐이라 수익일·손실일 배치는 반복성을 뜻하지 않는다.</p></details>
+<section class="panel stage-section" aria-labelledby="intradayHeading"><div class="panel-head"><h2 id="intradayHeading">발굴 · 검증 · Final — 장중 누적 순손익</h2><span class="unit">5분 칸 · 만원</span></div><div id="intraday" class="plot plot-lg"></div><div id="intradayFills" class="plot plot-sm"></div><div class="chart-note">구간의 두 날짜를 시각별로 겹쳐 청산 시각에 누적 · 아래는 5분당 체결 수(로그 축) · 노란 띠는 09:00–09:10 · 15:15 이후 새 진입 없음, 15:17 정리 시작</div></section>
+<footer><span id="footerNote">OOS2(7/22–8/14)는 서버 재시작으로 아직 결과가 없다 · 발굴 구간 성과는 성능이 아니다 · OOS 확증 주장이 아니다</span><div><a href="top10-oos-distribution-20260911/data.json">차트 데이터 JSON ↗</a><a href="research-run-settlement.html">중간 결산 ↗</a><a href="top10-oos-distribution-20260908.html">이전 분석 ↗</a></div></footer>
+</main></body></html>

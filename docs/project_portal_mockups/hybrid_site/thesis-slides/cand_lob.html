@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12장 호가창 그림 후보</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+body{margin:0;padding:24px max(16px,4vw) 60px;font-family:Pretendard,sans-serif;color:#171d25;background:#fff;line-height:1.6}
+h1{font-size:22px;color:#05264e;border-left:6px solid #05264e;padding-left:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:22px}
+.c{border:1px solid #d5dbe5;padding:14px}
+.c h2{font-size:17px;color:#05264e;margin:0 0 6px}
+.c img{width:100%;max-height:420px;object-fit:contain;background:#fff}
+.c p{margin:8px 0 0;font-size:14.5px}
+.c .src{color:#171d25;font-size:13px}
+.rec{border:2px solid #05264e}
+</style></head><body>
+<h1>12장 호가창 그림 후보</h1><p>A–C: 앞서 모아 둔 논문 그림 · D–E: 이번 웹 검색. 웹 검색에서 찾은 나머지(arXiv:1404.7320 Fig. 2.1, arXiv:2311.02088 Fig. 4)는 각각 dark pool 도식, Gould 그림 재사용이라 뺐음.</p>
+<div class="g">
+<div class="c rec"><h2>A. Gould et al. (2013), Fig. 1 — 추천 (구성)</h2><img src="ext_gould_fig1.png" alt="Gould 그림 1"><p>가격축 위에 매수(아래)·매도(위) 잔량 막대, bid-price·ask-price·mid-price·spread, 새로 들어오는 buy/sell limit order까지 한 그림에 있음. "호가창의 구성" 글머리와 1:1로 맞음.</p><p class="src">학위논문 참고문헌 [5]. Quantitative Finance 13(11):1709–1742.</p></div>
+<div class="c rec"><h2>B. Moallemi &amp; Yuan (2017), Fig. 1 — 추천 (세 사건)</h2><img src="ext_moallemi_fig1.png" alt="Moallemi Yuan 그림 1"><p>양쪽 호가에 limit order 도착, cancellation, market order가 화살표로 표시됨. "호가창을 바꾸는 세 사건" 글머리와 1:1로 맞음.</p><p class="src">학위논문 참고문헌 [6]. Columbia Business School Research Paper 17-70.</p></div>
+<div class="c"><h2>C. Cheridito &amp; Weiss (2025), Fig. 1</h2><img src="cand15/cheridito2025_fig1_lob_algo_orders.png" alt="Cheridito Weiss 그림 1"><p>가격 단계별 잔량을 주문 단위 블록으로 쌓고, 시장가 주문·취소로 블록이 지워지는 전후를 보여 줌. 대기열 순서까지 보이지만 설명이 더 필요함.</p><p class="src">arXiv:2507.06345. 학위논문에 인용되지 않음.</p></div>
+<div class="c"><h2>D. Sirignano (2016), Fig. 1 — 웹 검색</h2><img src="cand/web_sirignano2016_fig1.png" alt="Sirignano 그림 1"><p>Microsoft 실제 호가창 한 시점의 매수·매도 15단계 잔량. 실제 NASDAQ 데이터라 "10단계 가격·잔량"을 실데이터로 보여 주지만, 점 그림이라 구조(대기열, 스프레드)는 안 보임.</p><p class="src">Justin Sirignano, "Deep Learning for Limit Order Books", arXiv:1601.01987. 학위논문에 인용되지 않음.</p></div>
+<div class="c"><h2>E. "Do LLMs Understand Limit Order Book Dynamics?" (2026), Fig. 1 — 웹 검색</h2><img src="cand/web_llmlob2026_fig1.png" alt="LLM LOB 그림 1"><p>5단계 호가창을 막대로 그린 아주 단순한 도식. LLM과 호가창을 다룬 논문이라 주제는 가깝지만 그림 정보가 적음.</p><p class="src">arXiv:2608.23706. 학위논문에 인용되지 않음.</p></div>
+<div class="c"><h2>현재: Briola et al., Fig. 1</h2><img src="ext_briola_fig1.png" alt="Briola 그림 1"><p>공간 축·시간 축 행렬 + 잔량 막대. 정보는 많지만 글자가 작고 한 번에 읽히지 않음.</p><p class="src">arXiv:2403.09267. 학위논문에 인용되지 않음.</p></div>
+</div></body></html>

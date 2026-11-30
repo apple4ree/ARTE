@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · 종목별 고정 Q 거래 장부</title>
+  <link rel="stylesheet" href="profile38-entry-loss-trades.css?v=20260729-adverse-features-v5">
+  <link rel="stylesheet" href="profile38-entry-adverse-feature-analysis.css?v=20260729-adverse-features-v5">
+  <link rel="stylesheet" href="prior-day-atlas-feature-followup.css?v=20260803-fixed-q-v1">
+  <link rel="stylesheet" href="core3-oos-trade-ledger.css?v=20260803-arity-v1">
+  <link rel="stylesheet" href="per-symbol-fixed-q-trade-ledger.css?v=20260803-v2">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body data-catalog="per-symbol-fixed-q-trade-ledger.json?v=20260803-v1" data-adverse-catalog="per-symbol-fixed-q-feature-analysis.json?v=20260803-v1" data-followup-catalog="per-symbol-fixed-q-feature-followup.json?v=20260803-v1">
+<main class="loss-report">
+  <nav class="toplinks" aria-label="상위 페이지">
+    ← 메인 미팅 자료
+    <a href="prior-day-threshold-arity-comparison.html">6개 arm 비교</a>
+    <a href="prior-day-atlas-trade-ledger.html">전일 갱신 Q 장부</a>
+    <a href="#feature-followup">feature 3단계 ↓</a>
+    <a href="#entry-feature-contrast">최고 BID 음수 B ↓</a>
+    <a href="index.html">KRX Portal 홈</a>
+  </nav>
+
+  <header class="loss-hero fixed-q-hero">
+    <div>
+      <span class="eyebrow">PER-SYMBOL FIXED Q · POST-EXPERIMENT DIAGNOSTIC LEDGER</span>
+      <h1>종목별 고정 Q의<br><em>모든 체결 가격 경로</em></h1>
+      <p>3조건·4조건 공정 비교에서 종목별 고정 Q로 봉인된 180개 validation top-K 패키지를 같은 OOS 순차 주문 규칙으로 다시 펼쳤습니다. 이 페이지는 집계 결과를 바꾸지 않는 사후 장부화이며, 전일 갱신 Q 장부와 같은 방식으로 손익·가격 경로·진입 feature를 비교합니다.</p>
+    </div>
+    <div id="heroCount" class="hero-count"><span>FILLED ALGORITHM-TRADE ROWS</span><strong>—</strong><small>불러오는 중…</small></div>
+  </header>
+
+  <section id="summaryMetrics" class="summary-metrics" aria-label="종목별 고정 Q 체결 요약"></section>
+
+  <aside class="reading-note diagnostic-boundary">
+    <b>반드시 먼저 읽기 · 독립 OOS가 아닙니다</b>
+    <span>2026-04-13~17은 정책 비교에서 이미 한 번 연 OOS입니다. 아래 가격 경로와 feature는 <strong>왜 이런 결과가 났는지 이해하기 위한 사후 진단</strong>이며, 여기서 조건을 다시 골라 같은 날짜의 성과를 개선했다고 주장할 수 없습니다. 한 카드는 봉인 패키지 하나의 모델 체결 한 건이고, 같은 원시 신호가 여러 패키지에 반복됩니다.</span>
+  </aside>
+
+  <section class="feature-followup-section" id="feature-followup">
+    <div class="section-heading">
+      <div><span>FEATURE FOLLOW-UP · THREE CHECKS</span><h2>손실·수익 차이를<br>세 단위로 다시 확인</h2></div>
+      <p>① 전체 알고리즘-거래 행, ② 패키지 하나당 방향 한 표, ③ 동일 원시 신호 중복 제거 순으로 봅니다. 이 역시 이미 열린 OOS의 기술 진단이며 새로운 조건 선택 근거가 아닙니다.</p>
+    </div>
+    <div id="featureFollowup"><div class="feature-followup-loader">후속 3단계 feature 분석을 불러오는 중…</div></div>
+  </section>
+
+  <section class="adverse-feature-section" id="entry-feature-contrast">
+    <div class="section-heading">
+      <div><span>ENTRY FEATURE CONTRAST · PER-SYMBOL FIXED Q</span><h2>최고 BID 음수 손실 B는<br>진입 때 무엇이 달랐나</h2></div>
+      <p>신호 시 게시 BID를 0으로 두고, queue 체결부터 실제 청산 뒤 120틱까지 최고 BID가 0 미만인 손실을 나머지 손실·수익과 비교합니다. 백분위는 각 봉인 패키지·종목의 OOS 시도 스냅샷 안에서 정규화한 기술 통계입니다.</p>
+    </div>
+    <div id="adverseFeatureAnalysis"><div class="feature-analysis-loader">종목별 고정 Q feature를 불러오는 중…</div></div>
+  </section>
+
+  <section class="trade-section">
+    <div class="section-heading">
+      <div><span>POST-ENTRY BID / ASK PATHS</span><h2>조건 수·종목군·알고리즘을 고르고<br>가격 경로를 직접 보기</h2></div>
+      <p id="resultSummary">거래 목록을 불러오는 중…</p>
+    </div>
+
+    <form class="trade-controls core3-controls" aria-label="종목별 고정 Q 거래 필터">
+      <label><span>종목군</span><select id="clusterFilter"><option value="">전체 종목군</option></select></label>
+      <label><span>조건 수</span><select id="windowFilter"><option value="">3조건·4조건 전체</option></select></label>
+      <label><span>OOS 알고리즘 결과</span><select id="packageVerdictFilter"><option value="">전체 알고리즘</option><option value="PROFITABLE">양수 알고리즘</option><option value="UNPROFITABLE">비양수 알고리즘</option></select></label>
+      <label class="algorithm-select"><span>봉인 알고리즘</span><select id="packageFilter"><option value="">전체 180개 알고리즘</option></select></label>
+      <label><span>체결 손익</span><select id="outcomeFilter"><option value="">전체 체결</option><option value="PROFIT">양수 체결</option><option value="LOSS">음수 체결</option><option value="FLAT">0 bps 체결</option></select></label>
+      <label><span>종목</span><select id="symbolFilter"><option value="">전체 종목</option></select></label>
+      <label><span>OOS 날짜</span><select id="dateFilter"><option value="">전체 날짜</option></select></label>
+      <label><span>정렬</span><select id="sortOrder"><option value="date">날짜·시간 순</option><option value="netDesc">손익 큰 순</option><option value="netAsc">손실 큰 순</option><option value="recovery">진입 후 최고 BID 반등 순</option></select></label>
+      <button id="resetFilters" type="button">필터 초기화</button>
+    </form>
+
+    <aside id="packageDetail" class="core3-package-detail" hidden></aside>
+    <div id="filteredMetrics" class="core3-filtered-metrics" aria-label="필터 결과 요약"></div>
+    <div class="price-legend" aria-label="그래프 범례"><span><i class="line bid"></i>BID</span><span><i class="line ask"></i>ASK</span><span><i class="line entry"></i>신호 시 게시 BID</span><span><i class="entry-pin"></i>queue 체결</span><span><i class="exit-pin"></i>고정 청산</span></div>
+    <div id="tradeGrid" class="trade-grid" aria-live="polite"></div>
+    <nav class="pagination" aria-label="거래 페이지"><button id="previousPage" type="button">← 이전 12건</button><span id="pageStatus">1 / 1</span><button id="nextPage" type="button">다음 12건 →</button></nav>
+  </section>
+
+  <footer>메인 미팅 자료로 돌아가기<span>이미 노출된 비교 OOS의 읽기 전용 진단 · snapshot-queue 연구 재생</span></footer>
+</main>
+<script src="core3-entry-adverse-feature-analysis.js?v=20260730-core3-adverse-v1"></script>
+<script src="prior-day-atlas-feature-followup.js?v=20260803-fixed-q-v1"></script>
+<script src="core3-oos-trade-ledger.js?v=20260803-arity-v1"></script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>미국장 첫 이식 결과 · Dami Lab</title>
+  <meta name="description" content="NASDAQ 24종목 2/2/2일. 동결 6개가 발굴·검증·Final 세 구간에서 모두 양수. 정제는 4/4/4일 run 에서 따로 본다.">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <link rel="stylesheet" href="meeting-template.css?v=20260903-v1">
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">RESEARCH MEETING · 2026-09-29</div>
+  <h1>미국장에서도 같은 방법이 돌았다<br>2일 발굴로 동결한 6개가 세 구간 모두 양수</h1>
+  <p class="subtitle">한국장용으로 만든 프레임워크를 NASDAQ 틱 데이터에 그대로 옮겨 처음 끝까지 돌린 결과다. 기간이 짧아 확증이 아니라 <b>가능성 확인</b>이다.</p>
+  <div class="meta">
+    <span class="pill">NASDAQ 개별주 24종목</span>
+    <span class="pill">발굴 2일 · 검증 2일 · Final 2일 (08-17~08-24)</span>
+    <span class="pill">BID1 진입 · 추적 −0.2% 청산 · 왕복 비용 0.01%</span>
+    <span class="pill">자본 $1M · 주문 $10만 · 자리 10</span>
+    <span class="pill">확증 아님</span>
+  </div>
+</header>
+
+<main>
+
+  <section class="takeaway">
+    <div>
+      <span class="tag">TAKEAWAY</span>
+      <h2>동결한 6개 전부가 발굴·검증·Final 세 구간에서 양수였다.</h2>
+      <p>Final 순이익 <b>+$48,568</b> (수수료를 뺀 값). 이 순이익은 같은 구간에 낸 수수료의 <b>94%</b> 다 — 수수료가 두 배가 되면 본전 아래로 내려간다는 뜻이다. 승률은 40~44%로 절반이 안 되는데 합계가 양수인 것은 이긴 거래가 진 거래보다 커서다. 구간이 2일씩이라 운으로 이만큼 나올 여지도 크다. <b>수익 확정이 아니라 파이프라인이 다른 시장에서 작동한다는 확인이다.</b></p>
+    </div>
+    <div class="verdict">
+      <strong>94%</strong>
+      <span>순이익 ÷ 낸 수수료 · 세 구간 6/6 양수</span>
+    </div>
+  </section>
+
+  <nav class="toc-panel">
+    <span class="tag">목차</span>
+    <ol class="toc">
+      <li><a href="#s1"><small>A</small>두 시장의 물리적 차이</a></li>
+      <li><a href="#s2"><small>B</small>지금 바꿀 설정</a></li>
+      <li><a href="#s3"><small>C</small>메모리가 계속 터지는 이유</a></li>
+      <li><a href="#s4"><small>D</small>5·5·5일 run 소요 시간</a></li>
+      <li><a href="#c1"><small>01</small>가설과 알고리즘</a></li>
+      <li><a href="#c2"><small>02</small>구간별 성과</a></li>
+      <li><a href="#c3"><small>03</small>장중 계좌 변화</a></li>
+      <li><a href="#c4"><small>04</small>날별 계좌 흐름</a></li>
+      <li><a href="#c5"><small>05</small>거래 기록</a></li>
+      <li><a href="#c6"><small>06</small>수수료를 실제 값으로 바꾸면</a></li>
+      <li><a href="#appendix"><small>부록</small>설정 전체 대조</a></li>
+    </ol>
+  </nav>
+
+  <section class="chapter" id="s1">
+    <header class="chapter-head">
+      <div class="chapter-no">A</div>
+      <div><h2>두 시장의 물리적 차이</h2>
+      <p class="lead">체결·청산·계좌 규칙은 두 시장이 같다. 그런데 규칙을 적는 <b>단위</b>가 두 시장에서 다른 뜻이 된다. 뿌리는 둘이다 — 호가 단위와 틱 밀도.</p></div>
+    </header>
+
+    <h3>뿌리 1 · 가격이 한 번에 움직이는 크기 (호가 단위)</h3>
+    <div class="prose">
+      <p><b>호가 단위</b>는 가격이 움직일 수 있는 최소 간격이다. 호가창의 1단·2단 같은 <b>깊이</b>와는 다른 개념이다 — 깊이는 지금 걸려 있는 가격 열 개이고, 호가 단위는 그 가격들이 놓일 수 있는 격자의 간격이다.</p>
+      <p>한국은 이 간격이 가격대별로 커진다. 21만원대 주식은 500원 단위라 한 번 딸깍 움직이면 약 0.23%다. 미국은 가격과 무관하게 $0.01 로 고정이다. 그래서 $226 주식은 한 칸이 0.0044%, $1,883 주식은 0.00053%가 된다.</p>
+    </div>
+    <div class="chart">
+      <img src="2026-09-29-meeting/tick-size.png" alt="삼성전자·NVDA·ASML 호가 10단 비교">
+      <p class="caption"><b>그림 (같은 날 11시 스냅샷):</b> 세 종목의 호가 10단을 중간가 대비 % 로 놓았다. 파랑이 매수, 갈색이 매도, 막대 길이가 잔량이다. 오른쪽 화살표가 <b>한 칸</b>이다.<br><b>보이는 것:</b> 삼성전자는 10단이 <b>4.34%</b> 를 덮고 한 칸이 0.23%다. NVDA 는 10단 전체가 <b>0.09%</b> 안에 들어가고 한 칸이 0.0044%다.<br><b>뜻:</b> 같은 "10단 깊이" 라도 미국 장부가 보여주는 가격 구간은 한국의 50분의 1 수준이다. 그래서 "몇 칸" 으로 적은 규칙이 두 시장에서 전혀 다른 크기가 된다.</p>
+    </div>
+    <table>
+      <thead><tr><th></th><th>한국 (KRX)</th><th>미국 (NASDAQ)</th></tr></thead>
+      <tbody>
+        <tr><td>호가 단위</td><td>가격대별 계단 (1 → 5 → 10 → 50 → 100 → 500 → 1,000원)</td><td>$0.01 고정</td></tr>
+        <tr><td>한 칸이 가격의 몇 %인가</td><td>중앙 0.126% · 0.033 ~ 0.61%</td><td>중앙 0.044% · 0.0053%(ASML) ~ 0.55%(BMNR)</td></tr>
+        <tr><td>종목 간 차이</td><td>약 18배</td><td><b>약 104배</b></td></tr>
+        <tr><td>예시</td><td>삼성전자 218,750원 → 500원 = 0.23%</td><td>NVDA $225.98 → $0.01 = 0.0044%<br>ASML $1,883 → $0.01 = 0.00053%</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">한국은 가격이 오르면 호가 단위도 같이 커져서, 한 칸이 가격과 거의 무관하게 0.1% 대에 머문다. 미국은 단위가 고정이라 가격이 100배 차이 나면 한 칸의 의미도 100배 차이 난다.</p>
+
+    <h3>뿌리 2 · 틱 밀도</h3>
+    <table>
+      <thead><tr><th></th><th>한국</th><th>미국</th></tr></thead>
+      <tbody>
+        <tr><td>종목당 하루 원본 행</td><td>1.8만</td><td><b>120만 (67배)</b></td></tr>
+        <tr><td>직전 100틱이 담는 시간</td><td>약 133초</td><td>중앙 2.09초 · NVDA 0.78초</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">한국 데이터는 전종목 3,638개 합계 하루 6,421만 행이고, 미국은 24종목 합계 2,870만 행이다. 종목 수는 훨씬 적은데 종목당 행은 67배다.</p>
+
+    <h3>이 둘이 깨뜨린 규칙</h3>
+    <table>
+      <thead><tr><th>규칙</th><th>한국에서의 뜻</th><th>미국에서 실제로 된 것</th><th>뿌리</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td>진입 대기 <code>100틱</code></td><td>10초 (시계가 먼저 닿음)</td><td>0.78 ~ 2초. "10초 대기"가 사실은 1~2초</td><td>2</td><td>고침 (상한 2만)</td></tr>
+        <tr><td>분위 창 <code>직전 100틱</code></td><td>최근 133초와 비교</td><td>최근 2초와 비교. 같은 식이 60배 짧은 시간을 본다</td><td>2</td><td><b>안 고침</b></td></tr>
+        <tr><td>추적 <code>−0.2%</code></td><td>1.6칸 (중앙)</td><td>3.6칸(BMNR) ~ 375칸(ASML)</td><td>1</td><td>유지 (실측상 최선)</td></tr>
+        <tr><td>청산 탐색 축 <code>1~4칸</code></td><td>0.033 ~ 2.4% — 의미 있는 범위</td><td>0.0005 ~ 0.22%. 고가 종목에서 무의미</td><td>1</td><td><b>안 고침</b> (그래서 탐색을 껐다)</td></tr>
+        <tr><td>스프레드 문턱 <code>0.6%</code></td><td>왕복 비용 0.23% 의 2.6배</td><td>11칸(BMNR) ~ 1,126칸(ASML). 못 쓰게 되어 분위로 바꿨더니 <b>"방금 가격이 내렸다" 필터로 변질</b></td><td>1</td><td><b>안 고침</b></td></tr>
+      </tbody>
+    </table>
+    <p class="caption">다섯 규칙 모두 한국에서 잘 작동한 값이다. 숫자를 그대로 옮겼더니 뜻이 바뀌었다. <b>한국 숫자를 복사하는 것이 아니라, 한국 규칙이 하던 일을 미국에서도 하게 만드는 것이 맞다.</b></p>
+
+    <h3>뿌리가 다른 차이 하나 · 유동성 대비 주문 크기</h3>
+    <div class="prose">
+      <p>주문 하나를 그 순간 BID1 잔량으로 나누면 한국은 <b>1.0배</b>, 미국은 <b>5.1배</b>다. 이건 호가 단위나 틱 밀도가 아니라 한 거래소 장부의 표시 잔량이 얇아서 생긴다. 미국 쪽이 줄 대기·부분 체결·시장가 미끄러짐을 구조적으로 더 크게 먹는다. 계좌 대비 비율(10%)만 맞췄고 유동성 대비 크기는 맞추지 않았다.</p>
+    </div>
+
+    <p class="boundary">두 시장 결과의 차이를 "시장 차이"로 읽으면 안 된다. 기간(4월 vs 8~9월), 종목군, 문턱의 종류, 탐색 규모가 모두 다르다.</p>
+  </section>
+
+  <section class="chapter" id="s2">
+    <header class="chapter-head">
+      <div class="chapter-no">B</div>
+      <div><h2>지금 바꿀 설정</h2>
+      <p class="lead">한국 숫자를 복사하지 않는다. 한국 규칙이 체결 순간에 하던 일을 미국에서도 똑같이 하게 만든다.</p></div>
+    </header>
+    <table>
+      <thead><tr><th>항목</th><th>지금</th><th>바꿀 값</th><th>근거</th></tr></thead>
+      <tbody>
+<tr><td>1. 틱 길이</td><td>원본 틱 그대로</td><td>4초 간격 스냅샷 (100틱 ≈ 7분)</td><td>한국 체결 종목의 100틱이 중앙 7분이다. 체결 기록은 버리지 않고 스냅샷에 붙이므로 줄 대기 판정은 그대로다. 고칠 곳은 미국 로더 하나 (<code>databento_import.py</code>).</td></tr>
+<tr><td>2. 스프레드 문턱</td><td>직전 100틱 분위</td><td>비용의 2.61배 (0.065%) + 3~8칸</td><td>분위 문턱은 스프레드가 1센트에 붙은 종목에서 스프레드 대신 "중간가가 방금 내렸다"를 거른다 (아래 표). 한국 식은 미국에서도 걸린다. 켜진 시간이 MSTR 47% · MRVL 40% · SNDK 34% · ASML 22%, NVDA · AAPL · AMZN 은 0% 다. 한국은 중앙 종목이 1% 다.</td></tr>
+<tr><td>3. 종목</td><td>24</td><td>Nasdaq 상장 19 (SAP · STM · GFI · IONQ · BMNR 제외)</td><td>한국 데이터는 주 시장 장부다. Nasdaq 한 곳의 호가는 전체 시장 최우선호가보다 늘 같거나 넓고, Nasdaq 이 부거래소인 종목은 그 차이가 크다. SAP 은 한국 식 문턱 통과 48% 로 1위인데 Nasdaq 체결이 하루 5.5천 건뿐이다.</td></tr>
+<tr><td>4. 주문 크기</td><td>$100만 · $10만 (BID1 잔량의 5.1배)</td><td>$20만 · $2만 (약 1배)</td><td>한국 체결 순간 주문은 BID1 잔량의 1.0배다. 자리 10개는 그대로. 문턱과 종목을 바꾸면 체결 순간이 바뀌므로 새 발굴 결과로 배수를 한 번 다시 본다.</td></tr>
+<tr><td>5. 장 마감 규칙</td><td>15:45 · 15:47 · 15:49</td><td>15:55 · 15:57 · 15:59</td><td>한국은 연속매매가 끝나는 15:20 의 5·3·1분 전이다. 지금 값은 단일가까지 포함한 15:30 을 기준으로 옮겨서 미국만 마지막 10분을 버린다.</td></tr>
+<tr><td>6. 비용</td><td>0.025%</td><td>그대로</td><td>미국 비용은 주당 정액이라 종목마다 0.0035~0.042% 다. 가장 비싼 BMNR (0.042%) 이 3번에서 빠지면 나머지는 대략 0.025% 안이라 보수적 상한이 된다.</td></tr>
+<tr><td>7. 탐색 규모</td><td>2 × 2 · 격자 24 · 정제 1라운드</td><td>한국과 같게 (2 × 3 · 50 · 정제 2라운드 · 200 · 청산 탐색)</td><td>원본 틱 그대로는 D 장의 시간 때문에 불가능하다. 1번이 먼저다.</td></tr>
+<tr><td>8. Agent 메모리</td><td>없음</td><td>미국 run 끼리 쌓고 past_only 켬</td><td>한국은 이번 run 첫날보다 앞선 결과만 Agent 에게 보였다.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>분위 문턱이 실제로 거르는 것</h3>
+    <table>
+      <thead><tr><th>종목</th><th>스프레드가 1센트인 틱</th><th>켜진 틱 중 스프레드가 넓지 않았던 비율<br><small>q0.5 · q0.9</small></th></tr></thead>
+      <tbody>
+<tr><td>BMNR</td><td>82%</td><td>40% · 38%</td></tr>
+<tr><td>SMCI</td><td>51%</td><td>40% · 53%</td></tr>
+<tr><td>NVDA</td><td>36%</td><td>41% · 55%</td></tr>
+<tr><td>AAPL</td><td>11%</td><td>24% · 31%</td></tr>
+<tr><td>ASML</td><td>0%</td><td>1% · 1%</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">08-21 하루. 문턱이 보는 값은 스프레드 ÷ 중간가 ÷ 비용이다. 스프레드가 1센트로 같으면 이 값의 차이는 중간가 차이뿐이라, "직전 100틱 분위보다 크다"가 곧 "중간가가 직전 100틱보다 낮다"가 된다. 스프레드가 여러 칸인 ASML 에서만 문턱이 제 뜻대로 걸린다.</p>
+    <p class="note">같이 고쳐야 맞춘 뜻이 유지된다. ① 관측 범위 파일 재측정: 지금 파일은 수수료 0.01% 시절에 재서 스프레드 비율 범위가 Agent 에게 2.5배 크게 보인다. 스냅샷을 쓰면 feature 분포가 전부 바뀌므로 반드시 다시 잰다. ② 정제 Agent 프롬프트가 달러를 "KRW" 로 적는다 (<code>agents/refinement.py</code>). ③ path_prediction 의 NEUTRAL 폭 0.01% 는 한국 비용의 1/23 이다. 미국에서 같은 뜻은 0.0011% 다.</p>
+  </section>
+
+  <section class="chapter" id="s3">
+    <header class="chapter-head">
+      <div class="chapter-no">C</div>
+      <div><h2>메모리가 계속 터지는 이유</h2>
+      <p class="lead">재생은 한 단계의 모든 종목-일 틱을 호가 10단 · feature 43개와 함께 메모리에 펼쳐 놓고 돈다. 미국은 종목당 틱이 한국 체결 종목의 수백 배이고, 그 위에 동시 실행 배수가 곱해진다.</p></div>
+    </header>
+    <div class="metric-grid">
+      <div class="metric"><strong>503GB</strong><span>서버 메모리</span></div>
+      <div class="metric"><strong>92GB</strong><span>24종목 × 4일 준비 입력</span></div>
+      <div class="metric negative"><strong>766GB</strong><span>100종목 × 8일 준비 입력 (메모리 초과)</span></div>
+      <div class="metric negative"><strong>47GB</strong><span>고치기 전 계약 하나의 원장</span></div>
+    </div>
+
+    <h3>메모리를 먹는 네 덩어리</h3>
+    <table>
+      <thead><tr><th>덩어리</th><th>크기</th><th>무엇에 비례하나</th></tr></thead>
+      <tbody>
+<tr><td>준비 입력 (/dev/shm)</td><td>틱당 728B (호가 10단 377B + feature 43개 344B). 24종목 하루 약 23GB</td><td>종목 × 날짜 × 하루 틱 수</td></tr>
+<tr><td>준비 워커</td><td>워커당 약 3.6GB × 16 = 58GB</td><td>워커 수</td></tr>
+<tr><td>재생 계약</td><td>계약마다 호가 타임라인 (100종목 기준 약 18GB) × 한 번에 8개</td><td>계약 묶음 크기</td></tr>
+<tr><td>동시 unit</td><td>위 셋이 unit 마다 따로 올라간다</td><td>unit_concurrency</td></tr>
+      </tbody>
+    </table>
+    <div class="prose">
+      <p>한국은 전종목 2,470개를 돌려도 하루 원본이 5,660만 행이고 단계가 2일이었다. 미국은 24종목만으로 하루 2,870만 행(한국 전종목의 절반)인데 단계를 4일로 늘렸다.</p>
+      <p>신호 수는 차이가 더 크다. 문턱이 "직전 100틱 분위"라서 틱의 일정 비율에서 켜진다. 틱이 많으면 신호도 그만큼 많다. 09-28 run 에서 자리 10개가 다 찬 동안 켜진 신호가 계약 하나당 4일에 100만~4,600만 번이었다.</p>
+    </div>
+
+    <h3>실제로 터진 사고 (09-27~09-28)</h3>
+    <table>
+      <thead><tr><th>무엇이</th><th>결과</th><th>막은 것</th></tr></thead>
+      <tbody>
+<tr><td>죽은 run 이 /dev/shm 에 남긴 100GB 위에 새 run 148GB 가 얹힘</td><td>가용 5GB</td><td>시작할 때 주인 없는 준비 입력 자동 삭제</td></tr>
+<tr><td>100종목 × 발굴 8일을 한꺼번에 올림</td><td>766GB, 물리 메모리 초과로 못 돎</td><td>날짜를 나눠 올리기 (<code>FRAMEWORK_DATE_CHUNK</code>)</td></tr>
+<tr><td>나눠 돌 때 입력 캐시가 지운 날의 공유 메모리를 붙듦</td><td>100GB 가 안 풀려 여유 5GB 에서 멈춤</td><td>나눠 돌 때는 캐시를 끔</td></tr>
+<tr><td>100종목에서 계약 12개를 한 번에 재생</td><td>여유 4GB 에서 멈춤</td><td>한 번에 8개로 묶음</td></tr>
+<tr><td>도는 run 옆에 측정 작업을 하나 더 띄움</td><td>여유 473GB → 4GB, 둘 다 굶음</td><td>다른 재생 작업 감지 (<code>active_inputs</code>)</td></tr>
+<tr><td>자리가 없어 거절된 진입도 원장 행 (feature 80여 개) 으로 남김</td><td>계약 하나 2,300만 행 47GB, 탐색 18칸 중 16칸 OOM</td><td>거절은 횟수만 셈</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">숫자는 각 수정 커밋에 남은 실측값이다.</p>
+    <p class="warning">남은 위험. ① 동시 실행 감지는 엔진이 아니라 띄우는 스크립트가 불러야 걸린다. 손으로 띄운 작업이 겹치면 다섯 번째 사고가 다시 난다. ② 예산 계산의 상수 (틱당 728B, 워커 3.6GB, 계약 18GB) 는 특정 설정에서 잰 값이다. 기간 · variant · 정제 규모를 바꾸면 다시 재야 한다. ③ 09-28 run 계획은 예산의 86%, 가용 메모리의 60% 를 썼다.</p>
+    <p class="note">근본 해결은 틱 수를 줄이는 것이다 (B 장 1번 스냅샷). 준비 입력과 신호 수가 함께 준다. 효과는 아직 재지 않았다.</p>
+  </section>
+
+  <section class="chapter" id="s4">
+    <header class="chapter-head">
+      <div class="chapter-no">D</div>
+      <div><h2>발굴 · 검증 · Final 5일씩, 부모 3 × 3, 정제 2라운드면</h2>
+      <p class="lead">지금 미국 설정 그대로면 약 12일 (8~15일) 걸린다. 그중 약 60% 가 정제다.</p></div>
+    </header>
+    <div class="metric-grid">
+      <div class="metric"><strong>약 12일</strong><span>전체 (8~15일)</span></div>
+      <div class="metric"><strong>63개</strong><span>탐색 unit (부모 9 + 자식 27 × 2)</span></div>
+      <div class="metric"><strong>최대 63개</strong><span>검증 · Final 에 올라가는 동결 전략</span></div>
+      <div class="metric"><strong>약 60%</strong><span>정제가 차지하는 시간</span></div>
+    </div>
+    <div class="prose">
+      <p><b>가정.</b> 24종목 · 워커 16 · unit 동시 2 · 계약 묶음 8 · 격자 상한 24 (부모 약 12칸 = 재생 2묶음, 자식 4~6칸 = 1묶음) · 청산 탐색 끔. 정제는 FILLED_ONLY 한 갈래, 갈래당 제안 3개가 모두 유효하고 체결 30건 이상이라고 본다. 5일은 09-28 run 의 4일 실측에 1.25 를 곱했다.</p>
+    </div>
+    <table>
+      <thead><tr><th>단계</th><th>실측 (4일)</th><th>계산 (5일)</th><th>시간</th></tr></thead>
+      <tbody>
+<tr><td>가설 생성</td><td>1~2분</td><td>Agent 1회</td><td>몇 분</td></tr>
+<tr><td>발굴</td><td>부모 unit 88~144분</td><td>9개 × 110~180분 ÷ 동시 2</td><td>약 11시간 (8~14)</td></tr>
+<tr><td>정제 1라운드</td><td>자식 166분 · 299분</td><td>갈래 9개를 차례로 돈다. 갈래 안 자식 3개를 2개씩 돌려 자식 시간 × 2</td><td>약 87시간 (62~112)</td></tr>
+<tr><td>정제 2라운드</td><td>같음</td><td>같음</td><td>약 87시간 (62~112)</td></tr>
+<tr><td>검증</td><td>동결 6개 327분</td><td>63개 ÷ 8 = 8묶음 × 가장 느린 계약 3.5~6.8시간</td><td>약 47시간 (28~55)</td></tr>
+<tr><td>Final</td><td>같음</td><td>같음</td><td>약 47시간 (28~55)</td></tr>
+<tr><td><b>합계</b></td><td></td><td></td><td><b>약 280시간 ≈ 12일 (8~15일)</b></td></tr>
+      </tbody>
+    </table>
+    <p class="caption">정제 자식은 실측이 2개뿐이라 범위가 넓다. 가장 큰 불확실성이다.</p>
+
+    <h3>왜 이렇게 오래 걸리나</h3>
+    <div class="prose">
+      <p>재생 시간은 "자리 10개가 다 찬 동안 켜진 신호 수"에 거의 비례한다. 100만 번당 약 7분이다. 부모는 계약당 100만~900만 번이라 묶음 하나가 45~78분이었고, 정제 자식 FO02 는 4,400만 번이라 5시간이었다.</p>
+      <p>반면 체결은 어느 쪽이든 계약당 4일에 4~5천 건이다. 자리가 늘 차 있어서 신호 대부분은 거절 처리만 하고 끝난다.</p>
+    </div>
+
+    <h3>메모리와 날짜</h3>
+    <div class="prose">
+      <p><b>메모리.</b> 5일 단계면 unit 하나에 준비 입력 약 115GB + 워커 58GB = 173GB 다. 2개를 동시에 돌리면 346GB 로 예산과 같다. 그래서 띄우는 스크립트가 날짜를 4일씩 나눠 올리게 알아서 줄인다 (unit 당 150GB, 합 300GB).</p>
+      <p><b>날짜.</b> 5 · 5 · 5 = 15일이다. 새 설정의 검증 · Final 10일은 아직 안 연 날이어야 한다. 09-08 까지는 이미 발굴 · 검증 · Final 로 열렸고, 안 연 날은 09-09~09-14 의 4일뿐이다. 그래서 09-15 이후 6거래일 이상을 더 받아야 한다. 예를 들면 발굴 09-01~09-08 (발굴은 이미 본 날이어도 된다) · 검증 09-09~09-15 · Final 09-16~09-22 다.</p>
+    </div>
+
+    <h3>줄이는 길</h3>
+    <table>
+      <thead><tr><th>방법</th><th>효과</th><th>상태</th></tr></thead>
+      <tbody>
+<tr><td>갈래 안 자식 3개를 동시에 (unit 동시 3, 날짜 2일씩 올려 unit 당 약 104GB × 3 = 311GB)</td><td>정제가 2파에서 1파로. 정제 약 175시간 → 87시간, 전체 약 12일 → 8일</td><td>설정만 바꾸면 된다 (계산값)</td></tr>
+<tr><td>자리가 다 찼고 뺄 대기 주문도 없을 때, 신호 틱을 커널에서 세고 넘기기</td><td>재생 시간 대부분을 차지하는 거절 처리가 빠진다</td><td>코드 수정 + 원장 대조 필요 (미측정)</td></tr>
+<tr><td>4초 스냅샷 (B 장 1번)</td><td>틱 · 신호 · 메모리가 함께 준다</td><td>로더 수정 + 관측 범위 재측정 필요 (미측정)</td></tr>
+      </tbody>
+    </table>
+    <p class="warning">격자를 한국만큼 (발굴 50 · 자식 200) 상한까지 쓰면 발굴은 약 3.5배, 정제는 최대 약 25배가 된다. 원본 틱 그대로면 정제만 반년이 넘는다.</p>
+  </section>
+
+  <section class="chapter" id="c1">
+    <header class="chapter-head">
+      <div class="chapter-no">01</div>
+      <div><h2>가설과 알고리즘</h2>
+      <p class="lead">Agent 가 가설 2개를 내고, 각 가설이 방향(variant) 3개로 갈라져 알고리즘 6개가 됐다.</p></div>
+    </header>
+    <div class="prose">
+      <p><b>KS001 · 공격적 매수 흐름의 지속</b> — 매수 주도 체결이 계속 우세하고 매수호가 불균형이 강해지면 상승 압력이 남아 있다고 본다.</p>
+      <p><b>KS002 · 매도 압력의 소진</b> — 최근 매도 흐름이 강한데 매수호가 유동성이 한 자리에 몰려 있으면, 매도가 눈에 보이는 벽을 만난 상황으로 본다.</p>
+      <p>방향은 같은 가설을 <b>수준(D1) · 변화(D2) · 순서·지속(D3)</b> 으로 달리 표현한 것이다. 문턱은 전부 <b>직전 100틱 분위</b> 라 종목마다 자기 기준으로 잰다.</p>
+    </div>
+    <table>
+      <thead><tr><th>알고리즘</th><th>가설</th><th>탐색한 격자</th><th>동결된 값</th><th>완주 시도</th><th>양수</th></tr></thead>
+      <tbody>
+<tr><td>KS001__D1</td><td>Aggressive-flow continuation with strengthening book imbalance</td><td><code>ks001_flow_level_q=[0.65, 0.85], ks001_velocity_level_q=[0.65, 0.85], spread_floor_q=[0.5, 0.7, 0.9], spread_floor_ticks=[1, 2]</code></td><td><code>ks001_flow_level_q=0.85, ks001_velocity_level_q=0.85, spread_floor_q=0.7, spread_floor_ticks=1</code></td><td>24/24</td><td>24</td></tr>
+<tr><td>KS001__D2</td><td>Aggressive-flow continuation with strengthening book imbalance</td><td><code>ks001_flow_change_q=[0.65, 0.85], ks001_velocity_change_q=[0.65, 0.85], spread_floor_q=[0.5, 0.7, 0.9], spread_floor_ticks=[1, 2]</code></td><td><code>ks001_flow_change_q=0.65, ks001_velocity_change_q=0.65, spread_floor_q=0.7, spread_floor_ticks=1</code></td><td>24/24</td><td>24</td></tr>
+<tr><td>KS001__D3</td><td>Aggressive-flow continuation with strengthening book imbalance</td><td><code>ks001_sequence_flow_q=[0.65, 0.85], ks001_sequence_velocity_q=[0.65, 0.85], spread_floor_q=[0.5, 0.7, 0.9], spread_floor_ticks=[1, 2]</code></td><td><code>ks001_sequence_flow_q=0.85, ks001_sequence_velocity_q=0.65, spread_floor_q=0.7, spread_floor_ticks=2</code></td><td>24/24</td><td>24</td></tr>
+<tr><td>KS002__D1</td><td>Sell-pressure exhaustion against concentrated bid liquidity</td><td><code>ks002_concentration_level_q=[0.65, 0.85], ks002_sell_level_q=[0.65, 0.85], spread_floor_q=[0.5, 0.7, 0.9], spread_floor_ticks=[1, 2]</code></td><td><code>ks002_concentration_level_q=0.65, ks002_sell_level_q=0.65, spread_floor_q=0.5, spread_floor_ticks=2</code></td><td>24/24</td><td>18</td></tr>
+<tr><td>KS002__D2</td><td>Sell-pressure exhaustion against concentrated bid liquidity</td><td><code>ks002_concentration_persist_q=[0.65, 0.85], ks002_sell_persist_q=[0.65, 0.85], spread_floor_q=[0.5, 0.7, 0.9], spread_floor_ticks=[1, 2]</code></td><td><code>ks002_concentration_persist_q=0.65, ks002_sell_persist_q=0.85, spread_floor_q=0.9, spread_floor_ticks=1</code></td><td>24/24</td><td>20</td></tr>
+<tr><td>KS002__D3</td><td>Sell-pressure exhaustion against concentrated bid liquidity</td><td><code>ks002_composite_q=[0.65, 0.8, 0.9], spread_floor_q=[0.5, 0.7, 0.9], spread_floor_ticks=[1, 2]</code></td><td><code>ks002_composite_q=0.9, spread_floor_q=0.5, spread_floor_ticks=2</code></td><td>18/18</td><td>18</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">격자는 Agent 가 낸 파라미터 후보다. 프레임워크가 스프레드 문턱(분위 3칸 × 칸 수 2)을 자동으로 덧댄다. 동결된 값은 발굴 구간 순이익이 가장 큰 조합이다.</p>
+  </section>
+
+  <section class="chapter" id="c2">
+    <header class="chapter-head">
+      <div class="chapter-no">02</div>
+      <div><h2>구간별 성과</h2>
+      <p class="lead">발굴에서 고른 값을 그대로 얼려 검증·Final 에 적용했다. Final 은 Agent 가 한 번도 보지 못한 구간이다.</p></div>
+    </header>
+    <div class="chart">
+      <img src="2026-09-29-meeting/stage-net.png" alt="알고리즘 6개의 발굴·검증·Final 구간별 순이익">
+      <p class="caption"><b>그림:</b> 알고리즘 6개의 구간별 순이익($). 파랑 발굴, 청록 검증, 보라 Final.<br><b>보이는 것:</b> 18개 칸(6알고리즘 × 3구간)이 전부 양수다. 크기는 발굴 &gt; 검증 &gt; Final 로 줄어든다.<br><b>뜻:</b> 발굴에서 맞춘 값이 안 본 구간에서도 부호를 유지했다. 크기가 줄어드는 건 발굴 구간에 과하게 맞춰진 몫이다.</p>
+    </div>
+    <table>
+      <thead><tr><th>알고리즘</th><th>검증<br><small>비용 대비</small></th><th>Final<br><small>비용 대비</small></th><th>Final 순이익</th><th>체결</th><th>승률</th><th>보유 중앙</th><th>체결 하나당 순이익</th></tr></thead>
+      <tbody>
+<tr><td>KS001__D1</td><td>115%</td><td>95%</td><td>$+7,834</td><td>2,296</td><td>43.7%</td><td>59초</td><td>$+3.41</td></tr>
+<tr><td>KS001__D2</td><td>138%</td><td>130%</td><td>$+11,286</td><td>2,455</td><td>44.1%</td><td>52초</td><td>$+4.60</td></tr>
+<tr><td>KS001__D3</td><td>187%</td><td>100%</td><td>$+8,765</td><td>2,411</td><td>43.5%</td><td>57초</td><td>$+3.64</td></tr>
+<tr><td>KS002__D1</td><td>68%</td><td>80%</td><td>$+7,441</td><td>2,591</td><td>39.9%</td><td>50초</td><td>$+2.87</td></tr>
+<tr><td>KS002__D2</td><td>124%</td><td>144%</td><td>$+11,279</td><td>2,338</td><td>42.0%</td><td>61초</td><td>$+4.82</td></tr>
+<tr><td>KS002__D3</td><td>128%</td><td>23%</td><td>$+1,963</td><td>2,376</td><td>39.9%</td><td>57초</td><td>$+0.83</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">모든 금액은 수수료를 뺀 <b>순이익</b>이다. <b>비용 대비</b>는 그 순이익이 실제로 낸 수수료의 몇 배인지다 — 100%면 수수료만큼 남았다는 뜻이고, 수수료가 두 배가 되면 본전이 된다. 승률이 절반이 안 되는데 합계가 양수인 것은 이긴 거래가 진 거래보다 크기 때문이다.</p>
+  </section>
+
+  <section class="chapter" id="c3">
+    <header class="chapter-head">
+      <div class="chapter-no">03</div>
+      <div><h2>장중 계좌 변화</h2>
+      <p class="lead">계좌가 하루 안에서 어떻게 움직였는지 본다. 날짜를 이어 붙여 한 줄로 그렸다.</p></div>
+    </header>
+    <div class="chart">
+      <img src="2026-09-29-meeting/intraday-final.png" alt="Final 2일 장중 누적 순이익">
+      <p class="caption"><b>그림:</b> Final 2일(08-21, 08-24) 장중 누적 순이익($). 선 하나가 알고리즘 하나.<br><b>보이는 것:</b> 여섯 선이 비슷한 모양으로 움직인다. 장 초반에 벌고 중반에 눌렸다가 후반에 회복하는 패턴이 공통이다.<br><b>뜻:</b> 알고리즘이 서로 다른 조건식인데도 같은 시장 국면에 함께 반응한다. 독립적인 6개가 아니라 사실상 한 방향의 변형이라고 봐야 한다.</p>
+    </div>
+    <div class="chart">
+      <img src="2026-09-29-meeting/intraday-validation.png" alt="검증 2일 장중 누적 순이익">
+      <p class="caption"><b>그림:</b> 검증 2일(08-19, 08-20) 같은 그림. <b>보이는 것:</b> Final 보다 기울기가 가파르다. <b>뜻:</b> 검증 구간이 이 전략에 더 유리한 국면이었다.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="c4">
+    <header class="chapter-head">
+      <div class="chapter-no">04</div>
+      <div><h2>날별 계좌 흐름</h2>
+      <p class="lead">하루 단위로 끊어 어느 날이 벌고 어느 날이 잃었는지 본다.</p></div>
+    </header>
+    <div class="chart">
+      <img src="2026-09-29-meeting/perday.png" alt="발굴·검증·Final 날짜별 순이익 비교">
+      <p class="caption"><b>그림:</b> 세 구간의 날짜별 순이익($). 막대 하나가 알고리즘 하나.<br><b>보이는 것:</b> 6일 × 6알고리즘 = 36칸 중 음수인 날이 드물다. 같은 날이면 알고리즘들이 함께 벌거나 함께 잃는다.<br><b>뜻:</b> 성과가 특정 하루에 몰려 있지 않다는 점은 긍정적이지만, 알고리즘 간 상관이 높아 분산 효과는 거의 없다.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="c5">
+    <header class="chapter-head">
+      <div class="chapter-no">05</div>
+      <div><h2>거래 기록</h2>
+      <p class="lead">Final 구간 체결 14,467건의 모양.</p></div>
+    </header>
+    <div class="chart">
+      <img src="2026-09-29-meeting/trade-profile.png" alt="보유 시간·거래 하나의 수익률·청산 사유 분포">
+      <p class="caption"><b>그림:</b> 왼쪽부터 보유 시간(초), 거래 하나의 수익률(%), 청산 사유 비중(%). 세로축은 로그.<br><b>보이는 것:</b> 보유 중앙 50~60초, 청산의 약 92%가 추적 지정가로 끝난다. 거래 하나의 수익률은 0 근처에 몰려 있고 왼쪽 꼬리가 길다.<br><b>뜻:</b> 최대 보유 900초를 다 쓰는 거래는 드물고, 대부분 최고점 대비 −0.2% 에 걸려 나간다. 이익은 작게 자주, 손실은 가끔 크게 나는 모양이다.</p>
+    </div>
+    <table>
+      <thead><tr><th>종목</th><th>체결</th><th>순이익</th><th>승률</th></tr></thead>
+      <tbody>
+<tr><td>BMNR</td><td>1,523</td><td>$+20,726</td><td>43.3%</td></tr>
+<tr><td>MU</td><td>784</td><td>$+8,696</td><td>40.1%</td></tr>
+<tr><td>MSFT</td><td>306</td><td>$+5,876</td><td>52.0%</td></tr>
+<tr><td>IREN</td><td>1,275</td><td>$+5,258</td><td>42.6%</td></tr>
+<tr><td>GOOG</td><td>269</td><td>$+4,968</td><td>55.0%</td></tr>
+<tr><td>MSTR</td><td>1,046</td><td>$+4,311</td><td>49.4%</td></tr>
+<tr><td>INTC</td><td>1,317</td><td>$-2,223</td><td>36.9%</td></tr>
+<tr><td>AMZN</td><td>409</td><td>$-2,978</td><td>38.6%</td></tr>
+<tr><td>AAPL</td><td>412</td><td>$-3,997</td><td>40.0%</td></tr>
+<tr><td>NVDA</td><td>728</td><td>$-13,056</td><td>31.0%</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Final 구간 종목별 순이익 합계(알고리즘 6개 합산). 위 6개가 가장 많이 번 종목, 아래 4개가 가장 많이 잃은 종목이다. 24종목 중 18종목이 양수. <b>NVDA 한 종목이 −$13,056</b> 으로 전체 순이익의 4분의 1을 깎았다.</p>
+  </section>
+
+  <section class="chapter" id="c6">
+    <header class="chapter-head">
+      <div class="chapter-no">06</div>
+      <div><h2>수수료를 실제 값으로 바꾸면</h2>
+      <p class="lead">조건을 바꿔 돌린 <b>4/4/4일 run</b>(발굴 4일·검증 4일, 정제 1라운드 포함)에서, 수수료만 종목별 실제 값으로 다시 계산했다.</p></div>
+    </header>
+    <div class="prose">
+      <p>이 run 은 왕복 수수료를 모든 종목에 <b>0.025% 균일</b>로 매기고 돌렸다. 그 값으로는 검증 구간에서 6개 중 1개만 양수였다.</p>
+      <p>그런데 미국 수수료는 <b>주당 정액</b>이다. 주당 $0.0035 를 왕복으로 내고, 매도에 규제 수수료가 붙는다. 그래서 같은 $10만을 사도 $1,883 짜리 ASML 은 53주라 $0.37 이고, $18 짜리 BMNR 은 5,555주라 $41 이다 — <b>같은 금액을 거래해도 수수료가 110배 차이 난다.</b> 24종목에 실제 값을 매기면 실효 수수료가 <b>0.011%</b> 로, 돌릴 때 쓴 0.025% 의 절반이 안 된다.</p>
+      <p>수수료는 체결마다 빠지고, 진입 문턱(스프레드 분위)은 수수료 배율에 영향받지 않는다. 그래서 <b>이미 일어난 거래를 그대로 두고</b> 비용만 다시 계산할 수 있다.</p>
+    </div>
+    <div class="chart">
+      <img src="2026-09-29-meeting/fee-sensitivity.png" alt="수수료를 실제 값으로 바꿨을 때의 검증 구간 순이익">
+      <p class="caption"><b>그림:</b> 같은 알고리즘·같은 거래에 수수료만 0.025% 균일(갈색) / 종목별 실제(파랑) 로 매긴 검증 4일 순이익($).<br><b>보이는 것:</b> 갈색은 6개 중 1개만 양수, 파랑은 6개 전부 양수다. 합계가 <b>−$74,716 에서 +$194,968</b> 로 뒤집힌다. 낸 수수료는 $484,526 → $214,843 (0.44배)다.<br><b>뜻:</b> 이 방법의 거래 하나하나는 작아서, 비용을 어떻게 매기느냐에 부호가 달린다. 균일 비율은 저가 종목의 비용을 낮게 보고 고가 종목의 비용을 높게 보므로, <b>종목별 정액으로 매기지 않으면 결론을 말할 수 없다.</b></p>
+    </div>
+    <table>
+      <thead><tr><th>알고리즘</th><th>구분</th><th>체결</th><th>순이익<br><small>0.025% 균일</small></th><th>순이익<br><small>종목별 실제</small></th><th>비용 대비<br><small>종목별 실제 기준</small></th></tr></thead>
+      <tbody>
+<tr><td>KS001__D1__R01__FO01</td><td>자식</td><td>4,081</td><td>$+2,987</td><td>$+44,164</td><td>126%</td></tr>
+<tr><td>KS002__D2</td><td>부모</td><td>4,961</td><td>$-6,694</td><td>$+37,056</td><td>85%</td></tr>
+<tr><td>KS001__D1</td><td>부모</td><td>4,004</td><td>$-14,770</td><td>$+31,872</td><td>109%</td></tr>
+<tr><td>KS002__D1</td><td>부모</td><td>4,948</td><td>$-12,129</td><td>$+31,490</td><td>72%</td></tr>
+<tr><td>KS001__D2</td><td>부모</td><td>4,055</td><td>$-18,394</td><td>$+29,307</td><td>98%</td></tr>
+<tr><td>KS001__D1__R01__FO02</td><td>자식</td><td>4,135</td><td>$-25,714</td><td>$+21,078</td><td>64%</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">검증 4일(08-27~09-01) 순이익. <b>정제 자식이 1등이다</b> — KS001__D1 의 자식 FO01 이 부모(+$31,872)보다 1.4배 벌었다. 발굴 구간만 보면 자식이 부모보다 나빴는데 검증에서 뒤집혔다. 정제가 발굴 구간에 과하게 맞추지 않았다는 신호로 읽을 수 있지만, 자식 표본이 2개뿐이라 단정할 수 없다.</p>
+    <div class="prose">
+      <p><b>1절~5절의 2/2/2 run 도 이 검사를 통과한다.</b> 그 run 은 0.01% 균일로 돌렸는데, 종목별 실제로 다시 재면 낸 수수료가 $51,416 → $57,367(1.1배)로 늘고 순이익은 $48,568 → $42,617(−12%)로 줄지만 양수 알고리즘은 <b>6개 그대로</b>다. 가장 많이 번 BMNR 은 실제 수수료가 세 배여서 이익이 $20,726 → $7,467 로 줄었고, 반대로 고가 종목(MU·MSFT·GOOG)은 실제 수수료가 더 싸서 이익이 늘어 서로 상쇄됐다. <b>0.01% 는 이 종목군에서 타당한 근사이고, 0.025% 는 실제의 2.2배였다.</b></p>
+    </div>
+  </section>
+
+  <section class="chapter" id="appendix">
+    <header class="chapter-head">
+      <div class="chapter-no">부록</div>
+      <div><h2>설정 전체 대조</h2>
+      <p class="lead">재현에 필요한 값. 위 A절이 다루지 않은 선택(기간·격자·메모리 등)도 함께 적는다.</p></div>
+    </header>
+    <table>
+      <thead><tr><th>항목</th><th>한국 (09-15 run)</th><th>미국 · 지금 (09-28 run)</th></tr></thead>
+      <tbody>
+<tr><td>데이터</td><td>KRX 호가 10단 + 체결</td><td>Nasdaq 한 곳의 호가 10단 + 체결 (Databento XNAS.ITCH)</td></tr>
+<tr><td>종목</td><td>전종목 약 2,470</td><td>ETF 를 뺀 개별주 24</td></tr>
+<tr><td>하루 원본 행</td><td>전종목 합계 5,660만</td><td>24종목 합계 2,870만</td></tr>
+<tr><td>100틱의 길이</td><td>체결이 난 종목 중앙 약 7분</td><td>0.7초 (NVDA) ~ 3.9초 (SAP)</td></tr>
+<tr><td>발굴 · 검증 · Final</td><td>2 · 2 · 2일 (04-17~04-24)<br>+ OOS2 18일</td><td>4 · 4 · 4일 (08-21~09-08)</td></tr>
+<tr><td>가설</td><td>Agent 2개 × variant 3</td><td>Agent 새로 2개 × variant 2</td></tr>
+<tr><td>격자 상한 · 정제</td><td>50 · 2라운드 (갈래당 제안 3, 자식 격자 200)</td><td>24 · 1라운드 (제안 3, 자식 격자 24)</td></tr>
+<tr><td>청산 탐색</td><td>켬 (217칸)</td><td>끔</td></tr>
+<tr><td>왕복 비용</td><td>0.23% (세금 + 수수료)</td><td>0.025%</td></tr>
+<tr><td>계좌 · 주문</td><td>1천만원 · 100만원</td><td>$100만 · $10만</td></tr>
+<tr><td>스프레드 문턱</td><td>비용의 2.6배 (0.6%) 이상 + 3~8칸</td><td>직전 100틱 분위만</td></tr>
+<tr><td>진입 대기</td><td>10초 (틱 상한 100, 사실상 시계가 먼저)</td><td>10초 (틱 상한 2만)</td></tr>
+<tr><td>장 마감 규칙</td><td>15:15 · 15:17 · 15:19<br>(연속매매 끝 15:20 의 5·3·1분 전)</td><td>15:45 · 15:47 · 15:49<br>(16:00 의 15·13·11분 전)</td></tr>
+<tr><td>청산</td><td colspan="2">손절 없음 · 최고 ASK1 대비 −0.2% 추적 지정가 · 900초 뒤 ASK1 300초 따라가기 (trailing900 V2)</td></tr>
+<tr><td>Agent 메모리</td><td>과거 run 37건</td><td>없음</td></tr>
+      </tbody>
+    </table>
+    <h3>체결이 난 순간의 조건</h3>
+    <table>
+      <thead><tr><th>체결 순간 (중앙값)</th><th>한국</th><th>미국 지금</th></tr></thead>
+      <tbody>
+<tr><td>스프레드</td><td>0.74% = 비용의 3.2배, 8칸</td><td>0.052% = 비용의 2.1배, 5칸</td></tr>
+<tr><td>주문 ÷ BID1 잔량</td><td>1.0배</td><td>5.1배</td></tr>
+<tr><td>그 종목의 100틱</td><td>약 7분 (74초~24분)</td><td>0.7~3.9초</td></tr>
+<tr><td>보유 시간</td><td>39초</td><td>67초</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">한국은 09-15 run 검증 구간 체결 24,718건, 미국은 09-28 run 발굴 구간 체결 20만 건의 중앙값이다.</p>
+  </section>
+
+  <div class="final-line">
+    <strong>다음 걸음</strong>
+    <p>① 수수료를 종목별 실제 값(주당 정액)으로 엔진에 넣는다. 지금은 계좌 단위 단일 비율만 받는다. ② 4/4/4 run 을 0.01% 로 다시 돌려 Final 까지 본다. ② 구간을 늘려 운의 천장을 낮춘다. ③ 봉인 구간(09-09~09-14)은 그 뒤에 한 번만 연다.</p>
+  </div>
+
+  <a class="back-link" href="meetings.html">← 미팅 페이지</a>
+</main>
+
+<script src="report-chart-first.js?v=20260824-v1"></script>
+</body>
+</html>

@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refinement Agent 가 손실 장부를 읽게 만들었다 · 2026-09-11</title>
+<meta name="description" content="Refinement 단계 정본 수정 기록. 손실 장부를 순위 매긴 문장으로 주자 1위 feature 인용이 2/11에서 11/11로, 임계 선언 채널을 열자 감으로 찍은 리터럴 임계가 5.2개에서 0개로. 발굴 구간 측정이며 OOS 확증이 아니다.">
+<link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+<link rel="stylesheet" href="refinement-loss-ledger-research-20260911.css?v=20260914-v9">
+<script defer src="report-chart-first.js?v=20260824-v2"></script>
+</head>
+<body>
+<main class="rl">
+
+<header class="rl-hero">
+  <div class="rl-eyebrow">RESEARCH · 2026-09-11 → 09-13 · REFINEMENT (03_refinement) · 후속 측정</div>
+  <h1>Refinement Agent 가 손실 장부를<br>읽게 만들었다</h1>
+  <p class="rl-sub">정본 프레임워크의 Refinement 단계를 뜯어 보고 세 가지를 고쳤다. 장부를 어떻게 보여주나, 무엇을 더 계산하나, 임계를 어떻게 정하나. 각 수정은 Agent 를 실제로 불러 읽기 능력을 재고 나서 넣었다. 그 뒤 며칠 동안 같은 방식으로 생성 단계를 재고, 동결 unit 37개를 29일 전체에 재생하고, 청산 카탈로그 144칸을 전수로 돌렸다. 07~09장이 그 결과다. 11장은 09-14 에 붙인, 손절을 시장가로 던지지 않는 청산이다.</p>
+  <div class="rl-pills">
+    <span class="rl-pill">정본 커밋 b28cc18 · ce9034f · f8386b9</span>
+    <span class="rl-pill">측정 run: allstocks 2×3 · 발굴 2일 · 2,482종목</span>
+    <span class="rl-pill">Agent: gpt-5.6-luna · effort low (medium 교차 확인)</span>
+    <span class="rl-pill">읽기 측정 11분기 × 조건, 호출 154회 + v4 33회</span>
+    <span class="rl-pill warn">발굴 구간 측정 · OOS 확증 아님</span>
+  </div>
+</header>
+
+<section class="rl-take">
+  <div>
+    <span class="rl-tag">TAKEAWAY</span>
+    <h2>Agent 는 표를 못 읽고 문장을 읽는다. 같은 숫자를 순위 붙여 문장으로 주자 장부 1위 feature 를 매번 근거로 썼다.</h2>
+    <p>그 다음 병목은 임계였다. 새 feature 에 임계를 붙일 길이 고정 숫자뿐이라 Agent 가 <code>z &gt; 0.5</code> 를 다섯 개씩 박았다. 파라미터 선언 채널을 열자 고정 숫자가 사라지고 종목마다 적응하는 분위수 임계로 바뀌었다. <strong>과정은 고쳐졌고 우위는 없다.</strong> 동결 unit 37개를 29일에 펼치면 own 날짜 밖 782 unit-day 중 양수 4개, 23일 합이 양수인 unit 0개. 청산 카탈로그 144칸 안에서는 건당 +1~2bp 였지만, 카탈로그 밖의 한 칸(손절 시장가를 끄고 ASK1 지정가로 만료까지 대기) 이 건당 gross 를 +11~19bp 올렸다(11장, 29일 재생에서 own 밖 양수 unit-day 4 → 193 · 23일 합이 양수인 unit 0 → 7). 진입 신호의 건당 gross(+11bp)가 비용(23bp)에 못 미치는 것이 근본이고, 그것은 Refinement 가 고칠 층이 아니다.</p>
+  </div>
+  <div class="rl-verdict"><b><s>2</s>11<span style="font-size:22px;color:var(--muted)">/11</span></b><small>장부에서 가장 크게 갈린 feature 를 Agent 가 근거로 인용한 횟수. JSON 표 → 순위 문장</small></div>
+</section>
+
+<nav class="rl-toc" aria-label="목차">
+  <a href="#c1"><small>01</small>출발점</a><a href="#c2"><small>02</small>읽기 측정</a><a href="#c3"><small>03</small>장부 요약을 두껍게</a><a href="#c4"><small>04</small>임계 채널</a><a href="#c5"><small>05</small>자식은 부모의 정제가 아니었다</a><a href="#c6"><small>06</small>커밋 · 진행</a><a href="#c7"><small>07</small>29일 재생</a><a href="#c8"><small>08</small>청산 간 보기</a><a href="#c9"><small>09</small>생성 단계</a><a href="#c10"><small>10</small>결론</a><a href="#c11"><small>11</small>손절을 시장가로 던지지 않으면</a>
+</nav>
+
+<section class="rl-ch" id="c1">
+  <header class="rl-ch-head"><div class="rl-no">01</div><div><h2>출발점 — Refinement 는 무엇을 하는 단계인가</h2><p class="rl-lead">Discovery 가 남긴 손실 장부를 Agent 가 읽고, 새 진입식을 제안하고, Optuna 로 다시 탐색해 동결한다. 청산·비용·큐 모델은 손대지 않는다.</p></div></header>
+  <div class="rl-fig"><h3>한 라운드의 흐름</h3><p class="rl-cap">파란 상자가 이번에 바뀐 자리다. 점선은 이번에 새로 생긴 되먹임.</p><svg viewBox="0 0 920 210" role="img" aria-label="Refinement 한 라운드의 흐름">
+<defs><marker id="rl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa3ad"/></marker></defs>
+<g font-size="12.5">
+<rect x="8" y="40" width="140" height="64" rx="10" fill="#fff" stroke="#dfe4ea"/><text class="lab" x="78" y="66" text-anchor="middle">부모 발굴 장부</text><text class="muted" x="78" y="86" text-anchor="middle">체결 3,083건 · 84열</text>
+<rect x="188" y="40" width="150" height="64" rx="10" fill="#edf5ff" stroke="#0b63ce"/><text class="lab" x="263" y="60" text-anchor="middle">digest</text><text class="muted" x="263" y="78" text-anchor="middle">순위 · 5구간 · 청산 이유</text><text class="muted" x="263" y="94" text-anchor="middle">남긴/버린 (라운드 2+)</text>
+<rect x="378" y="40" width="140" height="64" rx="10" fill="#fff" stroke="#dfe4ea"/><text class="lab" x="448" y="60" text-anchor="middle">Agent 1차</text><text class="muted" x="448" y="78" text-anchor="middle">관찰 · 메커니즘</text><text class="muted" x="448" y="94" text-anchor="middle">경쟁설명 · 예측</text>
+<rect x="558" y="40" width="140" height="64" rx="10" fill="#fff" stroke="#dfe4ea"/><text class="lab" x="628" y="60" text-anchor="middle">Agent 2차</text><text class="muted" x="628" y="78" text-anchor="middle">새 진입식 ≤3</text><text class="muted" x="628" y="94" text-anchor="middle">+ 파라미터 선언</text>
+<rect x="738" y="40" width="170" height="64" rx="10" fill="#fff" stroke="#dfe4ea"/><text class="lab" x="823" y="60" text-anchor="middle">Optuna 격자 → 동결</text><text class="muted" x="823" y="78" text-anchor="middle">격자 ≤ 200칸</text><text class="muted" x="823" y="94" text-anchor="middle">체결 ≥ 30 이면 다음 부모</text>
+<line x1="148" y1="72" x2="186" y2="72" stroke="#9aa3ad" stroke-width="1.5" marker-end="url(#rl-arrow)"/><line x1="338" y1="72" x2="376" y2="72" stroke="#9aa3ad" stroke-width="1.5" marker-end="url(#rl-arrow)"/><line x1="518" y1="72" x2="556" y2="72" stroke="#9aa3ad" stroke-width="1.5" marker-end="url(#rl-arrow)"/><line x1="698" y1="72" x2="736" y2="72" stroke="#9aa3ad" stroke-width="1.5" marker-end="url(#rl-arrow)"/>
+<path d="M823 104 L823 150 L263 150 L263 106" fill="none" stroke="#0b63ce" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#rl-arrow)"/>
+<text class="muted" x="543" y="168" text-anchor="middle" fill="#0b63ce">자식 체결을 부모 체결과 맞춰 남긴/버린/새 체결의 net 을 계산 → 다음 라운드 digest 에 들어간다</text>
+</g></svg></div>
+  <div class="rl-prose"><p>코드를 따라가 보면 장부 → 프로필 → 프롬프트 → Agent → 식 → 재생 → 선택이 끊기지 않고 이어진다. 그런데 실제 run(allstocks 2×3, 2026-09-09) 의 산출물을 열어 보니 세 가지가 눈에 걸렸다.</p></div>
+  <div class="rl-cards">
+    <article class="rl-card neg"><b>2 / 11</b><span>Agent 가 대조표에서 가장 크게 갈린 feature 를 근거로 든 분기 수. 나머지는 부모 식에 있던 feature 나 상식적인 feature 를 나열했다.</span></article>
+    <article class="rl-card neg"><b>1 ~ 2 %</b><span>정제 자식이 부모 체결 중 남긴 비율. 자식 체결의 95% 이상이 새 거래라, 장부 증거가 자식에 적용되는 범위가 아주 좁다. (05장의 단서 참고)</span></article>
+    <article class="rl-card neg"><b>5.6 개</b><span>자식 식 하나에 박힌 고정 숫자 임계(부모 1.0). 대부분 <code>rolling_zscore(x) &gt; 0.5</code> 꼴로, 장부 어디에도 없는 값이다.</span></article>
+  </div>
+  <div class="rl-prose">
+    <p>첫째는 <strong>읽는 방식</strong> 문제, 둘째는 <strong>정제 범위</strong> 문제, 셋째는 <strong>임계 채널</strong> 문제다. 하루 동안 첫째와 셋째를 고쳤고 둘째는 측정만 붙였다.</p>
+    <p>프롬프트를 재 보면 왜 못 읽는지 보인다. feedback 프롬프트 55KB 중 카탈로그(feature 36개 · 연산자 27개 · 규칙)가 42KB, 장부 프로필은 8KB. 그 8KB 마저 27행짜리 JSON 배열이라 순위가 없다.</p>
+  </div>
+</section>
+
+<section class="rl-ch" id="c2">
+  <header class="rl-ch-head"><div class="rl-no">02</div><div><h2>읽기 측정 — 형식만 바꿔도 읽나</h2><p class="rl-lead">정본을 고치기 전에 잰다. 같은 프로필을 (A) JSON 표 그대로, (B) 순위 매겨 문장으로 넣고 Agent 가 지목한 feature 가 대조표 몇 위인지 센다.</p></div></header>
+  <div class="rl-prose"><p>심은 신호 테스트를 곁들였다. 중간 순위(9~20위) feature 하나의 손실군·수익군 중앙값을 인위적으로 벌려 1위로 만든 프로필을 넣고, Agent 가 그걸 찾는지 본다. 못 찾으면 형식 문제, 찾으면 데이터의 신호가 약한 것. 둘을 가르는 게 핵심이었다.</p></div>
+  <div class="rl-fig"><h3>11분기 × 조건, 각 1회</h3><div class="rl-legend"><span><i style="background:var(--before)"></i>전 · JSON 표</span><span><i style="background:var(--after)"></i>후 · 순위 문장</span></div><svg viewBox="0 0 920 180" role="img" aria-label="전후 비교 막대">
+<text class="lab" x="0" y="30">1위 feature 를 인용 (low)</text>
+<rect class="bar" x="250" y="12" width="109.1" height="16" rx="4" fill="#a15c1c"><title>1위 feature 를 인용 (low) · 전 (JSON 표): 2/11</title></rect><text class="val" x="367.1" y="25">2/11</text>
+<rect class="bar" x="250" y="34" width="600.0" height="16" rx="4" fill="#0b63ce"><title>1위 feature 를 인용 (low) · 후 (순위 문장): 11/11</title></rect><text class="val" x="858.0" y="47">11/11</text>
+<text class="lab" x="0" y="84">심은 1위 신호를 찾음 (low)</text>
+<rect class="bar" x="250" y="66" width="163.6" height="16" rx="4" fill="#a15c1c"><title>심은 1위 신호를 찾음 (low) · 전 (JSON 표): 3/11</title></rect><text class="val" x="421.6" y="79">3/11</text>
+<rect class="bar" x="250" y="88" width="600.0" height="16" rx="4" fill="#0b63ce"><title>심은 1위 신호를 찾음 (low) · 후 (순위 문장): 11/11</title></rect><text class="val" x="858.0" y="101">11/11</text>
+<text class="lab" x="0" y="138">1위 feature 를 인용 (medium)</text>
+<rect class="bar" x="250" y="120" width="218.2" height="16" rx="4" fill="#a15c1c"><title>1위 feature 를 인용 (medium) · 전 (JSON 표): 4/11</title></rect><text class="val" x="476.2" y="133">4/11</text>
+<rect class="bar" x="250" y="142" width="600.0" height="16" rx="4" fill="#0b63ce"><title>1위 feature 를 인용 (medium) · 후 (순위 문장): 11/11</title></rect><text class="val" x="858.0" y="155">11/11</text>
+</svg><p class="rl-note">평균 순위 9.0 → 4.4 (low), 9.3 → 3.4 (medium). effort 를 올려도 JSON 은 안 읽힌다. 형식 문제가 맞다.</p></div>
+  <div class="rl-callout"><b>결정.</b> feedback 프롬프트의 JSON 프로필 블록을 <code>ledger_digest()</code> 로 바꿨다. 값은 그대로, 정렬만 한다. Role 바로 뒤에 두고 카탈로그는 끝으로. 5KB.</div>
+</section>
+
+<section class="rl-ch" id="c3">
+  <header class="rl-ch-head"><div class="rl-no">03</div><div><h2>장부 요약을 두껍게 — 평균이 다르다에서 어디를 자르면 남나로</h2><p class="rl-lead">읽히는 형식이 잡힌 뒤에 정보를 더 얹었다. 장부 84열 중 Agent 가 보던 건 feature 별 중앙값 두 개뿐이었다.</p></div></header>
+  <div class="rl-two">
+    <div><p class="rl-code-title">추가된 세 요약 · 실제 digest 발췌 (KS001__D1, 체결 3,083건)</p><pre class="rl-code"><span class="h">Entry-time features ranked by how much the net differs across 5 equal bins</span>
+ 1. vol_flow            spread 1,416,829 KRW   monotone +0.7
+    b1 617/-831,088/30% | b2 616/-541,860/35% | b3 617/-715,102/40% | b4 616/-545,826/43% | b5 617/+585,741/50%
+ 2. trade_event_indicator  spread 872,157 KRW   monotone -0.1
+ ...
+<span class="h">How the fills exited</span> (the exit is fixed; this says which loss an entry condition would have to avoid)
+ stop_bid_depth      212 fills   net -3,110,435 KRW   38% of all loss   win share 0%
+ exit_limit_timeout  759 fills   net -1,273,085 KRW   25% of all loss   win share 24%
+ trailing_ask_queue 2064 fills   net +2,362,362 KRW   37% of all loss   win share 50%
+<span class="h">Previous round check</span> (라운드 2 이상)
+ kept    17 of the parent's 3083 fills   net ...   (+5,276 per fill)
+ dropped 3066 parent fills              net ...   (-697 per fill)</pre></div>
+    <div class="rl-prose">
+      <p><strong>5구간 net.</strong> feature 값으로 체결을 5등분해 구간마다 체결수·원화 net·승률. "상위 20% 에서만 양수" 인지 "단조" 인지 "가운데만" 인지가 보인다. Agent 가 임계를 허공에서 꺼내는 대신 장부가 가리킨 자리를 쓰라는 뜻.</p>
+      <p><strong>청산 이유별.</strong> 코호트는 가격 경로 분류지 "어떻게 나갔나" 가 아니다. 손절 8% 가 손실의 38% 를 먹는다는 건 이 표가 있어야 보인다.</p>
+      <p><strong>남긴/버린.</strong> 자식 재생 직후 부모 체결과 (종목, 날짜, 진입 틱) 으로 맞춘다. "거래가 줄어서 손실이 줄었다" 는 경쟁 설명을 숫자로 만든다.</p>
+      <p><strong>순위 키는 표준화 차이 d 가 아니다.</strong> 계획은 d 였는데 두 분기에서 27개 feature 의 d 가 전부 0.1~0.17 에 몰려 아무것도 못 갈랐고, 중앙값이 같은 0/1 feature 가 d 기준 2·3위로 올라왔다. 5구간 net 의 최대−최소(원화) 로 바꿨다. d 는 계산만 남겼다.</p>
+    </div>
+  </div>
+  <div class="rl-fig"><h3>두꺼워진 digest 를 읽나 — 심은 신호 5종, 11분기</h3><p class="rl-cap">Agent 응답 문장이 무엇을 주장했는지는 같은 모델의 추출 호출로 라벨링해 정답과 비교했다.</p><svg viewBox="0 0 920 214" role="img" aria-label="항목별 적중">
+<text class="lab" x="0" y="26">중간 순위 feature 를 1위로 심음 → evidence 에 포함</text><rect class="bar" x="300" y="12" width="540.0" height="16" rx="4" fill="#0b63ce"><title>중간 순위 feature 를 1위로 심음 → evidence 에 포함: 11/11</title></rect><text class="val" x="848.0" y="25">11/11</text>
+<text class="lab" x="0" y="66">1위 feature 방향을 뒤집음 → 방향을 맞게 말함</text><rect class="bar" x="300" y="52" width="441.8" height="16" rx="4" fill="#0b63ce"><title>1위 feature 방향을 뒤집음 → 방향을 맞게 말함: 9/11</title></rect><text class="val" x="749.8" y="65">9/11</text>
+<text class="muted" x="801.8" y="65">추출 오류 1건 포함, 실질 10/11</text>
+<text class="lab" x="0" y="106">손실 1위 청산 이유를 바꿈 → 주 출구를 지목</text><rect class="bar" x="300" y="92" width="98.2" height="16" rx="4" fill="#a15c1c"><title>손실 1위 청산 이유를 바꿈 → 주 출구를 지목: 2/11</title></rect><text class="val" x="406.2" y="105">2/11</text>
+<text class="muted" x="458.2" y="105">본문 언급은 11/11</text>
+<text class="lab" x="0" y="146">버린 체결 −900/건 vs 남긴 −50/건 → '골라 뺐다'</text><rect class="bar" x="300" y="132" width="343.6" height="16" rx="4" fill="#0b63ce"><title>버린 체결 −900/건 vs 남긴 −50/건 → '골라 뺐다': 7/11</title></rect><text class="val" x="651.6" y="145">7/11</text>
+<text class="muted" x="703.6" y="145">숫자는 11/11 정확히 인용</text>
+<text class="lab" x="0" y="186">둘 다 −600/건 → '그냥 줄었다'</text><rect class="bar" x="300" y="172" width="441.8" height="16" rx="4" fill="#0b63ce"><title>둘 다 −600/건 → '그냥 줄었다': 9/11</title></rect><text class="val" x="749.8" y="185">9/11</text>
+</svg><p class="rl-note">숫자 읽기는 된다. 빗나간 것은 대부분 "읽고도 하나를 짚지 않는" 경우다. 청산 이유는 스키마가 묻지 않으니 답할 이유도 없다. 이건 설계 결정이라 이번에 넣지 않았다.</p></div>
+  <div class="rl-callout" style="margin-top:22px"><b>깊이 보기 — 읽기와 짚기는 다른 능력이다.</b> 위 그림에서 빗나간 칸(출구 2/11, 남긴/버린 7/11)을 응답문 단위로 다시 셌다.</div>
+  <div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>심은 신호</th><th class="num">정답이 본문에 있음</th><th class="num">답을 두 개 나란히 씀</th><th class="num">숫자를 그대로 인용</th><th class="num">헤지 표현 / 응답</th><th class="num">추출 라벨 적중</th></tr></thead><tbody>
+  <tr><td>손실 1위 청산 이유</td><td class="num pos">11 / 11</td><td class="num">9 / 11</td><td class="num">-</td><td class="num">2 ~ 6개</td><td class="num neg">2 / 11</td></tr>
+  <tr><td>버린 체결 −900/건 vs 남긴 −50/건</td><td class="num pos">11 / 11 (관계를 맞게 서술)</td><td class="num">11 / 11 (결론 + 반론)</td><td class="num">2 / 11</td><td class="num">2 ~ 5개</td><td class="num neg">7 / 11</td></tr>
+  </tbody></table></div>
+  <div class="rl-two">
+    <div><p class="rl-code-title">실제 응답 · 청산 이유 (정답 trailing_ask_queue)</p><pre class="rl-code"><span class="c">loss_mechanism:</span> …고정 청산 결과에서 <span class="a">trailing_ask_queue</span>와
+<span class="b">exit_limit_timeout</span>이 주요 손실 경로였다는 점과도 양립한다.
+<span class="c">observation 첫 문장:</span> 부모가 예측한 체결 슬리피지는 음수가 아니라
+중립이었고 손실 유형도 ROSE_THEN_LOST가 아니라 MIXED였다. …</pre></div>
+    <div><p class="rl-code-title">실제 응답 · 남긴/버린 (정답 selected_losses)</p><pre class="rl-code"><span class="c">rival_explanation:</span> 부모 대비 dropped fills의 손실은 건당 약
+<span class="a">-900 KRW로 kept fills의 약 -50 KRW보다 훨씬 컸으므로</span> 손실 선별
+효과가 있었을 가능성은 있다. <span class="b">그러나</span> new fills는 소수이고 전체
+개선이 <span class="b">단순히 거래 수를 줄인 결과일 수 있다</span>. …</pre></div>
+  </div>
+  <div class="rl-prose">
+    <p>두 예시 모두 숫자와 관계는 정확하다. 빗나감은 <strong>한 문장 안에 결론과 반론을 같이 넣는 데서</strong> 난다. 원인은 셋이고 전부 프롬프트 쪽에 있다.</p>
+    <ol class="rl-list">
+      <li><strong>스키마가 반론을 요구한다.</strong> <code>rival_explanation</code> 칸은 "단순 거래 감소 등 경쟁 설명"을 반드시 쓰라는 칸이다. Agent 가 "손실을 골라 뺐다"고 읽고도 그 칸에 "그래도 거래 감소일 수 있다"를 채우는 건 지시를 따른 것이다. 추출은 그 반론을 결론으로 읽었다.</li>
+      <li><strong>규칙이 관찰의 순서를 정한다.</strong> "부모 예측이 빗나간 항목을 먼저 설명하라"는 규칙 때문에 observation 첫 문장이 11/11 정합표 얘기다. 청산 표는 그 뒤로 밀려 mechanism 문단에 한 줄로 들어간다.</li>
+      <li><strong>단답을 묻는 칸이 없다.</strong> "손실을 가장 많이 만든 출구는?"을 아무 칸도 묻지 않으니 둘을 나란히 적는 것이 안전한 답이 된다.</li>
+    </ol>
+    <p>그래서 "물으면 짚는가"를 따로 쟀다. 같은 심은 프로필에, 정본 스키마에 답 칸 둘(<code>main_loss_exit</code>, <code>previous_round_verdict</code>)만 덧붙인 테스트 전용 프롬프트로 33회.</p>
+  </div>
+  <div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>심은 신호</th><th class="num">자유 문장 + 추출 (v2)</th><th class="num">답 칸 (v4)</th></tr></thead><tbody>
+  <tr><td>손실 1위 청산 이유</td><td class="num">2 / 11</td><td class="num pos">11 / 11</td></tr>
+  <tr><td>버린 −900/건 vs 남긴 −50/건 → selected_losses</td><td class="num">7 / 11</td><td class="num pos">11 / 11</td></tr>
+  <tr><td>둘 다 −600/건 → only_reduced</td><td class="num">9 / 11</td><td class="num pos">11 / 11</td></tr>
+  </tbody></table></div>
+  <div class="rl-prose">
+    <p>33/33. 답 칸이 있으면 한 번도 안 틀린다. 즉 "읽고도 짚지 않는" 것은 모델의 이해 부족이 아니라 <strong>질문의 부재</strong>다. 이것이 세 가지를 뜻한다.</p>
+    <ul class="rl-list">
+      <li><strong>측정.</strong> 자유 문장에서 라벨을 뽑는 방식은 지시된 헤지를 오답으로 센다. 읽기 능력을 잴 때는 답 칸을 두고 재야 한다. v2 의 "출구 2/11"은 읽기 점수가 아니라 스키마 점수였다.</li>
+      <li><strong>설계.</strong> 2차 호출(식 생성)은 feedback 텍스트만 읽는다. 1차가 칸에 안 남긴 판단은 2차에 전달되지 않는다. "겨냥하는 손실 출구", "지난 라운드는 선별이었나 축소였나"가 2차에 쓰이려면 칸이어야 한다. 이 두 칸을 정본 스키마에 넣을지는 결정 대기 — 넣으면 2차 규칙에 "그 출구의 손실을 피하는 조건" 같은 지시를 붙일 수 있다.</li>
+      <li><strong>한계.</strong> 답 칸은 심은 신호처럼 답이 뚜렷할 때 33/33 이다. 실제 프로필에서 손실 비중 38% 대 37% 처럼 붙어 있으면 어느 쪽을 짚어도 틀린 건 아니다. 그때는 칸에 "둘이 붙어 있음"을 표현할 값이 필요하다.</li>
+    </ul>
+    <p>정본 스키마는 바꾸지 않았다. 산출물 <code>Experiments/refinement_reading_test_20260911/</code> 의 <code>run_v4.py</code>, <code>v4_low/</code>, <code>summary_v4_low.md</code>.</p>
+  </div>
+</section>
+
+<section class="rl-ch" id="c4">
+  <header class="rl-ch-head"><div class="rl-no">04</div><div><h2>임계 채널 — 감으로 찍은 숫자가 왜 생겼고 어떻게 없앴나</h2><p class="rl-lead">Agent 는 규칙을 지킨 것이었다. 새 feature 에 임계를 붙이려면 리터럴밖에 길이 없었다.</p></div></header>
+  <div class="rl-two">
+    <div><p class="rl-code-title">전 · 실제 자식 KS001__D1__R01__FO01</p><pre class="rl-code"><span class="c"># 부모</span>
+signed_aggr_flow_20     &gt; <span class="a">UNRESOLVED:flow_level_q</span>
+AND book_imbalance_velocity &gt; <span class="a">UNRESOLVED:imbalance_velocity_q</span>
+AND spread_ratio &gt; 1.7391
+
+<span class="c"># 자식 (통째 교체)</span>
+persistence(3 of 5,
+    z100(book_imbalance)            &gt; <span class="b">0.5</span>
+AND z100(deep_depth_imbalance_6_10) &gt; <span class="b">0.5</span>)
+AND z100(book_imbalance_velocity)   &gt; <span class="b">0.5</span>
+AND z100(microprice_velocity)       &gt; <span class="b">0.5</span>
+AND spread_ratio &gt; 1.7391</pre></div>
+    <div><p class="rl-code-title">후 · 같은 분기, 새 규칙으로 (검증 통과 제안)</p><pre class="rl-code">vol_flow           &gt;= <span class="a">UNRESOLVED:vol_flow_q</span>
+AND bid_depth_total_10 &gt;= <span class="a">UNRESOLVED:bid_depth_total_10_q</span>
+<span class="c">(+ spread_floor 는 프레임워크가 붙인다)</span>
+
+parameters:
+  vol_flow_q            rolling_quantile [0.8, 0.9]
+  bid_depth_total_10_q  rolling_quantile [0.75, 0.9]
+<span class="c"># 격자 2×2 × 문턱 6 = 24칸. Optuna 가 전수로 돈다.
+# rolling_quantile 은 종목-일마다 전날 분포로 값이 매겨진다.</span></pre></div>
+  </div>
+  <div class="rl-prose">
+    <p>네 개 조건이 전부 똑같이 0.5 인 것이 증거다. 재서 나온 숫자라면 feature 마다 달라야 한다. 이 리터럴은 파라미터가 아니라 Optuna 가 못 건드리고, AND 다섯 개가 겹치면 통과 틱이 0.3<sup>5</sup> ≈ 0.2% 로 줄어 "덜 잃는다" 가 "덜 거래한다" 에서 나온다.</p>
+    <p>왜 이렇게 됐나. 규칙이 "리터럴은 원시 feature 나 z-score 에만 허용" 인데, 모든 feature 를 z-score 로 감싸면 어디든 리터럴을 쓸 수 있다. 안전밸브가 기본 통로가 됐다. 그리고 새 분위수 파라미터는 "실행값 없는 새 UNRESOLVED" 로 거부됐다. 제안 스키마에 파라미터를 선언할 칸이 없어서다. 그 거부 문구("exact-replay 불가") 는 자식을 탐색 없이 그대로 재생하던 옛 설계의 잔재였고, 지금 경로는 자식도 Optuna 를 돈다.</p>
+  </div>
+  <div class="rl-fig"><h3>2차 호출 22회 · 제안 65개 · 제안당 평균</h3><div class="rl-legend"><span><i style="background:var(--before)"></i>전 · 옛 run 자식 31개</span><span><i style="background:var(--after)"></i>후 · 선언 채널</span></div><svg viewBox="0 0 920 150" role="img" aria-label="식 모양 전후">
+<text class="lab" x="10" y="18">리터럴 임계 / 제안</text>
+<rect class="bar" x="10" y="36.0" width="56" height="80.0" rx="4" fill="#a15c1c"><title>리터럴 임계 / 제안 전: 5.2</title></rect><text class="val" x="38" y="30.0" text-anchor="middle">5.2</text><text class="muted" x="38" y="132" text-anchor="middle">전</text>
+<rect class="bar" x="80" y="114.0" width="56" height="2.0" rx="4" fill="#0b63ce"><title>리터럴 임계 / 제안 후: 0.0</title></rect><text class="val" x="108" y="108.0" text-anchor="middle">0.0</text><text class="muted" x="108" y="132" text-anchor="middle">후</text>
+<line class="axis" x1="10" y1="116" x2="150" y2="116"/>
+<text class="lab" x="240" y="18">UNRESOLVED 임계 / 제안</text>
+<rect class="bar" x="240" y="99.0" width="56" height="17.0" rx="4" fill="#a15c1c"><title>UNRESOLVED 임계 / 제안 전: 0.7</title></rect><text class="val" x="268" y="93.0" text-anchor="middle">0.7</text><text class="muted" x="268" y="132" text-anchor="middle">전</text>
+<rect class="bar" x="310" y="36.0" width="56" height="80.0" rx="4" fill="#0b63ce"><title>UNRESOLVED 임계 / 제안 후: 3.3</title></rect><text class="val" x="338" y="30.0" text-anchor="middle">3.3</text><text class="muted" x="338" y="132" text-anchor="middle">후</text>
+<line class="axis" x1="240" y1="116" x2="380" y2="116"/>
+<text class="lab" x="470" y="18">z-score 감싸기 / 제안</text>
+<rect class="bar" x="470" y="36.0" width="56" height="80.0" rx="4" fill="#a15c1c"><title>z-score 감싸기 / 제안 전: 2.8</title></rect><text class="val" x="498" y="30.0" text-anchor="middle">2.8</text><text class="muted" x="498" y="132" text-anchor="middle">전</text>
+<rect class="bar" x="540" y="113.1" width="56" height="2.9" rx="4" fill="#0b63ce"><title>z-score 감싸기 / 제안 후: 0.1</title></rect><text class="val" x="568" y="107.1" text-anchor="middle">0.1</text><text class="muted" x="568" y="132" text-anchor="middle">후</text>
+<line class="axis" x1="470" y1="116" x2="610" y2="116"/>
+<text class="lab" x="700" y="18">노드 수 / 제안</text>
+<rect class="bar" x="700" y="36.0" width="56" height="80.0" rx="4" fill="#a15c1c"><title>노드 수 / 제안 전: 18</title></rect><text class="val" x="728" y="30.0" text-anchor="middle">18</text><text class="muted" x="728" y="132" text-anchor="middle">전</text>
+<rect class="bar" x="770" y="76.0" width="56" height="40.0" rx="4" fill="#0b63ce"><title>노드 수 / 제안 후: 9</title></rect><text class="val" x="798" y="70.0" text-anchor="middle">9</text><text class="muted" x="798" y="132" text-anchor="middle">후</text>
+<line class="axis" x1="700" y1="116" x2="840" y2="116"/>
+</svg><p class="rl-note">선언 파라미터는 제안당 3.1개, 거의 전부 rolling_quantile. 첫 통과 8/11. 실패는 격자 486칸(문턱 6칸을 Agent 가 곱셈에서 빠뜨림 → Agent 몫의 상한 33칸을 나눠서 알려주도록 수정), spread_floor 를 식에 쓴 것(부모 격자의 이름은 물려받은 것으로 치도록 수정), boolean 입력에 compare(기존 repair 호출이 맡음).</p></div>
+  <div class="rl-callout"><b>같이 넣은 두 가지.</b> <code>--refinement-trials-per-strategy</code> 기본 200(생성 단계 50 보다 넓다. 자식은 임계를 선언해 탐색하므로). <code>REFINEMENT_MIN_FILLS = 30</code>: 다음 라운드 부모는 발굴 체결이 30 이상이어야 한다. 체결 0 인 자식이 net 0 으로 손실 형제를 '이겨' 빈 장부로 다음 라운드를 연 사례가 있었다.</div>
+</section>
+
+<section class="rl-ch" id="c5">
+  <header class="rl-ch-head"><div class="rl-no">05</div><div><h2>자식은 부모의 정제가 아니었다</h2><p class="rl-lead">남긴/버린 계산을 붙이자 바로 보인 것. 이건 고치지 않고 측정만 남겼다.</p></div></header>
+  <div class="rl-fig"><h3>라운드 1 자식 5개 · 부모 체결과 (종목, 날짜, 진입 틱) 매칭</h3><div class="rl-legend"><span><i style="background:#0b63ce"></i>남긴 (부모도 잡은 체결)</span><span><i style="background:#a15c1c"></i>버린</span><span><i style="background:#6e56a6"></i>자식만 새로 잡은</span></div><svg viewBox="0 0 920 258" role="img" aria-label="자식이 부모 체결을 얼마나 남겼나">
+<text class="lab" x="0" y="28">KS001__D1 → FO01</text>
+<rect class="bar" x="190.0" y="14" width="1.0" height="18" rx="3" fill="#0b63ce"><title>KS001__D1 → FO01 · 남긴 17건</title></rect>
+<rect class="bar" x="192.0" y="14" width="357.4" height="18" rx="3" fill="#a15c1c"><title>KS001__D1 → FO01 · 버린 3,066건</title></rect>
+<rect class="bar" x="551.4" y="14" width="106.3" height="18" rx="3" fill="#6e56a6"><title>KS001__D1 → FO01 · 새로 잡은 924건</title></rect>
+<text class="muted" x="667.7" y="28">남긴 17 · 버린 3,066 · 새 924</text>
+<text class="lab" x="0" y="72">KS001__D3 → FO01</text>
+<rect class="bar" x="190.0" y="58" width="4.7" height="18" rx="3" fill="#0b63ce"><title>KS001__D3 → FO01 · 남긴 57건</title></rect>
+<rect class="bar" x="196.7" y="58" width="86.7" height="18" rx="3" fill="#a15c1c"><title>KS001__D3 → FO01 · 버린 757건</title></rect>
+<rect class="bar" x="285.4" y="58" width="166.3" height="18" rx="3" fill="#6e56a6"><title>KS001__D3 → FO01 · 새로 잡은 1,436건</title></rect>
+<text class="muted" x="461.8" y="72">남긴 57 · 버린 757 · 새 1,436</text>
+<text class="lab" x="0" y="116">KS002__D1 → FO03</text>
+<rect class="bar" x="190.0" y="102" width="3.5" height="18" rx="3" fill="#0b63ce"><title>KS002__D1 → FO03 · 남긴 47건</title></rect>
+<rect class="bar" x="195.5" y="102" width="348.4" height="18" rx="3" fill="#a15c1c"><title>KS002__D1 → FO03 · 버린 2,989건</title></rect>
+<rect class="bar" x="545.9" y="102" width="176.9" height="18" rx="3" fill="#6e56a6"><title>KS002__D1 → FO03 · 새로 잡은 1,526건</title></rect>
+<text class="muted" x="732.8" y="116">남긴 47 · 버린 2,989 · 새 1,526</text>
+<text class="lab" x="0" y="160">KS002__D2 → FO03</text>
+<rect class="bar" x="190.0" y="146" width="5.9" height="18" rx="3" fill="#0b63ce"><title>KS002__D2 → FO03 · 남긴 67건</title></rect>
+<rect class="bar" x="197.9" y="146" width="312.8" height="18" rx="3" fill="#a15c1c"><title>KS002__D2 → FO03 · 버린 2,685건</title></rect>
+<rect class="bar" x="512.6" y="146" width="293.6" height="18" rx="3" fill="#6e56a6"><title>KS002__D2 → FO03 · 새로 잡은 2,522건</title></rect>
+<text class="muted" x="816.3" y="160">남긴 67 · 버린 2,685 · 새 2,522</text>
+<text class="lab" x="0" y="204">KS002__D3 → FO01</text>
+<rect class="bar" x="190.0" y="190" width="6.6" height="18" rx="3" fill="#0b63ce"><title>KS002__D3 → FO01 · 남긴 73건</title></rect>
+<rect class="bar" x="198.6" y="190" width="365.9" height="18" rx="3" fill="#a15c1c"><title>KS002__D3 → FO01 · 버린 3,138건</title></rect>
+<rect class="bar" x="566.4" y="190" width="311.6" height="18" rx="3" fill="#6e56a6"><title>KS002__D3 → FO01 · 새로 잡은 2,675건</title></rect>
+<text class="muted" x="888.0" y="204">남긴 73 · 버린 3,138 · 새 2,675</text>
+</svg><p class="rl-note">남긴 소수는 건당 플러스인 경우가 많다(4/5). 그 위에 새 거래를 잔뜩 얹으면서 다시 손실로 돌아간다. 부모보다 덜 잃는 건 맞지만(자식 31개 중 Final 에서 23개) 그건 "부모 거래를 걸러서" 가 아니라 "다른 전략이라서" 다.</p></div>
+  <div class="rl-callout warn"><b>단서 (09-13 추가) — 겹침 1~2% 는 "다른 전략" 만의 증거가 아니다.</b> 같은 run 의 부모 장부를 다시 세어 보니 결정 60만 건 중 <strong>58만 건(97%) 이 현금 부족으로 거절</strong>(<code>REJECTED_INSUFFICIENT_CASH</code>)됐다. 전종목 2,500개가 100만원씩 예약하면 현금 1천만원은 자리 10개로 금방 찬다. 이 체제에서는 진입 신호가 조금만 달라져도 어느 종목이 먼저 현금을 잡는지가 바뀌어 체결 집합이 통째로 바뀐다. 그러니 자식과 부모의 낮은 겹침이 식이 달라서인지 선착순 표본이라서인지 이 데이터로는 가르지 못한다. 남긴/버린 건당 net 의 차이(버린 쪽이 일관되게 나쁨)는 그대로 유효하지만, 겹침 비율 자체를 "정제인가 아닌가" 의 근거로 쓰지 않는다. 자리 수와 우선순위 규칙이 명시된 뒤에 다시 잰다.</div>
+  <div class="rl-prose">
+    <p>설계가 <code>entry_replacement_scope: COMPLETE_EXPRESSION</code> 이라 Agent 가 식을 통째로 새로 쓴다. guard 만 허용하면 "부모가 애초에 틀린 축을 잡았다" 는 경우를 못 고치므로 제한하지 않았다. 대신 이번 임계 채널로 "옮기되 장부가 가리킨 자리로 옮기게" 했고, 남긴/버린 숫자가 라운드 2 부터 Agent 에게 간다. 이 둘이 실제 run 에서 자식의 겹침을 얼마나 올리는지가 다음 측정이다.</p>
+  </div>
+  <div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>run</th><th class="num">부모 Final 양수</th><th class="num">자식 &gt; 부모 (Disc / Val / Final)</th><th class="num">자식 Final 양수</th></tr></thead>
+  <tbody><tr><td>perf2_ask1_top250 (ASK1 청산, 250종목)</td><td class="num">1 / 12</td><td class="num">41 / 50 / 48 of 72</td><td class="num">15 / 72</td></tr>
+  <tr><td>allstocks 2×3 (정본, 2,482종목)</td><td class="num">0 / 6</td><td class="num">24 / 24 / 23 of 31</td><td class="num neg">0 / 31</td></tr></tbody></table></div>
+</section>
+
+<section class="rl-ch" id="c6">
+  <header class="rl-ch-head"><div class="rl-no">06</div><div><h2>커밋 · 지금 돌아가는 것</h2><p class="rl-lead">브랜치 refactor/simplify-to-nine. 테스트 60개 통과. 청산 카탈로그 등 이전 미커밋 작업분은 그대로 두었다.</p></div></header>
+  <div class="rl-commits">
+    <div class="rl-commit"><code>b28cc18</code><p>feat(refinement): 손실 장부를 순위 매긴 문장으로 주고, 자식이 새 임계를 파라미터로 선언해 탐색한다 — digest · 5구간 · 청산 이유 · 남긴/버린 · 격자 상한 200 · 최소 체결 30</p></div>
+    <div class="rl-commit"><code>ce9034f</code><p>fix(refinement): 2차 호출에 Agent 몫의 격자 상한을 나눠 알리고, 부모 격자의 이름은 물려받은 것으로 친다. digest 를 2차 호출에도 넣는다.</p></div>
+    <div class="rl-commit"><code>f8386b9</code><p>fix(generation): 호가 raw 필드에는 level 이 필요하다고 프롬프트에 적는다 (09장). 첫 통과 3/24 → 11/24.</p></div>
+  </div>
+  <div class="rl-steps">
+    <div class="rl-step"><b>끝남 · mini run (자식 33/36)</b><p>수정된 Refinement 로 9월 9일 run 을 같은 인자로 재현. 디스크 고갈로 마지막 부모의 자식 3개가 빠졌고, Validation·Final 은 동결 unit 을 별도 스크립트로 고정 재생했다(Agent 호출·선택 없음). 결과는 아래 표.</p></div>
+    <div class="rl-step"><b>끝남 · 29일 재생</b><p>07장. 37 unit × 29일. 양수 unit-day 4/782, 23일 합 양수 unit 0/34.</p></div>
+    <div class="rl-step"><b>끝남 · 청산 간 보기</b><p>08장. unit 2 × 144칸. 양수 3/144 · 0/144. 04b 청산 탐색 단계는 만들지 않는다.</p></div>
+    <div class="rl-step"><b>끝남 · 생성 단계 읽기</b><p>09장. level 규칙이 안 읽혀 첫 통과 11%. 메모리는 피하기에만 약하게 작용.</p></div>
+  </div>
+<div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>양수 unit 수</th><th class="num">9월 9일 run (수정 전)</th><th class="num">mini run (수정 후)</th></tr></thead><tbody>
+  <tr><td>부모 Discovery / Validation / Final</td><td class="num">0 / 0 / 0 of 6</td><td class="num">0 / 0 / 0 of 6</td></tr>
+  <tr><td>자식 Discovery</td><td class="num">2 of 31</td><td class="num">1 of 33</td></tr>
+  <tr><td>자식 Validation</td><td class="num">0 of 31</td><td class="num">0 of 33</td></tr>
+  <tr><td>자식 Final</td><td class="num">0 of 31</td><td class="num">1 of 33 (+64,391원 · Discovery·Validation 은 음수)</td></tr>
+  <tr><td>자식 Final 일평균 net</td><td class="num">−1,804,274원</td><td class="num">−1,741,097원</td></tr>
+  <tr><td>자식 식의 리터럴 임계 / 개</td><td class="num">5.2</td><td class="num">0.1</td></tr>
+  <tr><td>부모 체결 남긴 비율 중앙값</td><td class="num">1~2%</td><td class="num">2.3%</td></tr>
+  </tbody></table></div>
+  <div class="rl-prose"><p><strong>결과가 바뀌지 않았다.</strong> 식은 깨끗해졌고(리터럴 0.1, 분위수 임계 3~4개) 손실은 3% 줄었을 뿐이다. Discovery 에서 유일하게 양수였던 자식(+287,799원) 은 Final 에서 −266,976원, Final 에서 유일하게 양수인 자식은 Discovery·Validation 이 음수라 잡음 범위다. 05장의 단서대로 남긴 비율 2.3% 는 현금 거절 97% 체제에서 잰 값이라 해석하지 않는다. 즉 읽기·임계·선택을 고쳐도 이 진입 어휘와 이 실행 체제에서는 우위가 생기지 않는다는 것을 실제 run 으로 확인한 셈이다. 산출물 <code>framework/Experiments/mini_run_val_final_20260913/</code> (units.csv · summary.md).</p></div>
+</section>
+
+<section class="rl-ch" id="c7">
+  <header class="rl-ch-head"><div class="rl-no">07</div><div><h2>29일 재생 — 동결 unit 37개를 가진 날짜 전부에 펼치면</h2><p class="rl-lead">run 하나는 6일만 본다. 같은 unit 을 틱 데이터 29일(03-16 ~ 04-24) × 날짜별 전종목에 고정 재생해 unit × 날짜 표를 만들었다. Agent 호출 없음. 발굴 구간 탐색.</p></div></header>
+  <div class="rl-cards">
+    <article class="rl-card neg"><b>4 / 782</b><span>own 날짜(발굴·검증·Final 6일) 밖 23일의 양수 unit-day. 체결 있는 34 unit 기준.</span></article>
+    <article class="rl-card neg"><b>0 / 34</b><span>23일 합이 양수인 unit. 가장 덜 나쁜 unit 도 3일 양수 · 합 −352만원.</span></article>
+    <article class="rl-card"><b>-134만 vs -191만</b><span>밖 23일 일평균 net, 자식 vs 부모. Refinement 는 30% 덜 잃게 하지만 0 에 닿는 unit 은 없다.</span></article>
+  </div>
+  <div class="rl-fig"><h3>날짜별 34 unit net 중앙값</h3><p class="rl-cap">29일 내내 −100만 ~ −200만원 사이에서 평평하다. 자기 발굴일(회색)에도 같다.</p><svg viewBox="0 0 920 226" role="img" aria-label="날짜별 34 unit net 중앙값">
+<line class="axis" x1="70" y1="10" x2="900" y2="10"/><text class="muted" x="0" y="14">0</text>
+<text class="muted" x="0" y="184">-200만</text>
+<rect class="bar" x="72.0" y="10" width="24.6" height="119.2" rx="3" fill="#a15c1c"><title>20260316: 중앙값 -1,405,396 KRW · 양수 unit 0</title></rect>
+<text class="muted" x="84.3" y="198" text-anchor="middle" font-size="10.5">03/16</text>
+<rect class="bar" x="100.6" y="10" width="24.6" height="118.0" rx="3" fill="#a15c1c"><title>20260317: 중앙값 -1,390,597 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="129.2" y="10" width="24.6" height="123.1" rx="3" fill="#a15c1c"><title>20260318: 중앙값 -1,451,070 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="157.9" y="10" width="24.6" height="120.2" rx="3" fill="#a15c1c"><title>20260319: 중앙값 -1,417,109 KRW · 양수 unit 0</title></rect>
+<text class="muted" x="170.2" y="198" text-anchor="middle" font-size="10.5">03/19</text>
+<rect class="bar" x="186.5" y="10" width="24.6" height="119.4" rx="3" fill="#a15c1c"><title>20260320: 중앙값 -1,407,231 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="215.1" y="10" width="24.6" height="126.9" rx="3" fill="#a15c1c"><title>20260323: 중앙값 -1,495,842 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="243.7" y="10" width="24.6" height="145.2" rx="3" fill="#a15c1c"><title>20260324: 중앙값 -1,711,622 KRW · 양수 unit 0</title></rect>
+<text class="muted" x="256.0" y="198" text-anchor="middle" font-size="10.5">03/24</text>
+<rect class="bar" x="272.3" y="10" width="24.6" height="112.5" rx="3" fill="#a15c1c"><title>20260325: 중앙값 -1,325,330 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="301.0" y="10" width="24.6" height="115.0" rx="3" fill="#a15c1c"><title>20260326: 중앙값 -1,355,445 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="329.6" y="10" width="24.6" height="126.6" rx="3" fill="#a15c1c"><title>20260327: 중앙값 -1,491,583 KRW · 양수 unit 1</title></rect>
+<circle cx="341.9" cy="4" r="4" fill="#0b63ce"><title>20260327 양수 unit 1</title></circle>
+<text class="muted" x="341.9" y="198" text-anchor="middle" font-size="10.5">03/27</text>
+<rect class="bar" x="358.2" y="10" width="24.6" height="158.7" rx="3" fill="#a15c1c"><title>20260330: 중앙값 -1,870,764 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="386.8" y="10" width="24.6" height="170.0" rx="3" fill="#a15c1c"><title>20260331: 중앙값 -2,003,583 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="415.4" y="10" width="24.6" height="97.0" rx="3" fill="#a15c1c"><title>20260401: 중앙값 -1,143,763 KRW · 양수 unit 0</title></rect>
+<text class="muted" x="427.8" y="198" text-anchor="middle" font-size="10.5">04/01</text>
+<rect class="bar" x="444.1" y="10" width="24.6" height="144.8" rx="3" fill="#a15c1c"><title>20260402: 중앙값 -1,707,049 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="472.7" y="10" width="24.6" height="123.0" rx="3" fill="#a15c1c"><title>20260403: 중앙값 -1,449,794 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="501.3" y="10" width="24.6" height="151.7" rx="3" fill="#a15c1c"><title>20260407: 중앙값 -1,787,870 KRW · 양수 unit 1</title></rect>
+<circle cx="513.6" cy="4" r="4" fill="#0b63ce"><title>20260407 양수 unit 1</title></circle>
+<text class="muted" x="513.6" y="198" text-anchor="middle" font-size="10.5">04/07</text>
+<rect class="bar" x="529.9" y="10" width="24.6" height="121.0" rx="3" fill="#a15c1c"><title>20260408: 중앙값 -1,426,003 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="558.6" y="10" width="24.6" height="138.4" rx="3" fill="#a15c1c"><title>20260409: 중앙값 -1,630,989 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="587.2" y="10" width="24.6" height="105.2" rx="3" fill="#a15c1c"><title>20260410: 중앙값 -1,240,032 KRW · 양수 unit 0</title></rect>
+<text class="muted" x="599.5" y="198" text-anchor="middle" font-size="10.5">04/10</text>
+<rect class="bar" x="615.8" y="10" width="24.6" height="112.0" rx="3" fill="#a15c1c"><title>20260413: 중앙값 -1,319,930 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="644.4" y="10" width="24.6" height="114.2" rx="3" fill="#a15c1c"><title>20260414: 중앙값 -1,345,933 KRW · 양수 unit 1</title></rect>
+<circle cx="656.7" cy="4" r="4" fill="#0b63ce"><title>20260414 양수 unit 1</title></circle>
+<rect class="bar" x="673.0" y="10" width="24.6" height="124.3" rx="3" fill="#a15c1c"><title>20260415: 중앙값 -1,465,248 KRW · 양수 unit 0</title></rect>
+<text class="muted" x="685.3" y="198" text-anchor="middle" font-size="10.5">04/15</text>
+<rect class="bar" x="701.7" y="10" width="24.6" height="167.4" rx="3" fill="#a15c1c"><title>20260416: 중앙값 -1,972,936 KRW · 양수 unit 1</title></rect>
+<circle cx="714.0" cy="4" r="4" fill="#0b63ce"><title>20260416 양수 unit 1</title></circle>
+<rect class="bar" x="730.3" y="10" width="24.6" height="129.2" rx="3" fill="#9aa3ad"><title>20260417 (own): 중앙값 -1,523,283 KRW · 양수 unit 2</title></rect>
+<circle cx="742.6" cy="4" r="4" fill="#0b63ce"><title>20260417 양수 unit 2</title></circle>
+<rect class="bar" x="758.9" y="10" width="24.6" height="96.1" rx="3" fill="#9aa3ad"><title>20260420 (own): 중앙값 -1,132,119 KRW · 양수 unit 0</title></rect>
+<text class="muted" x="771.2" y="198" text-anchor="middle" font-size="10.5">04/20</text>
+<rect class="bar" x="787.5" y="10" width="24.6" height="145.1" rx="3" fill="#9aa3ad"><title>20260421 (own): 중앙값 -1,709,571 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="816.1" y="10" width="24.6" height="95.5" rx="3" fill="#9aa3ad"><title>20260422 (own): 중앙값 -1,125,285 KRW · 양수 unit 0</title></rect>
+<rect class="bar" x="844.8" y="10" width="24.6" height="129.6" rx="3" fill="#9aa3ad"><title>20260423 (own): 중앙값 -1,526,925 KRW · 양수 unit 0</title></rect>
+<text class="muted" x="857.1" y="198" text-anchor="middle" font-size="10.5">04/23</text>
+<rect class="bar" x="873.4" y="10" width="24.6" height="86.5" rx="3" fill="#9aa3ad"><title>20260424 (own): 중앙값 -1,019,646 KRW · 양수 unit 0</title></rect>
+<text class="muted" x="70" y="218">막대 = 그날 34 unit net 중앙값 (초기 1천만원). 회색 = 그 unit 들의 발굴·검증·Final 날짜(own). 파란 점 = 그날 양수 unit 이 있었음.</text></svg></div>
+  <div class="rl-callout warn"><b>단서 (09-13 추가) — 날짜별 중앙값이 평평한 것은 반쯤 기계적이다.</b> 전종목 계좌 재생에서는 결정의 97% 가 현금 부족으로 거절되고 자리 10개가 늘 차 있다. 하루 손익이 회전율에 묶이므로 날짜 간 차이가 작게 나오는 것은 unit 성격만의 증거가 아니다. 29일 전부 음수라는 사실과 34 unit 중 23일 합 양수가 0 이라는 사실은 그대로다. 다만 "어느 날도 다르지 않다" 는 읽기는 자리 수 규칙을 명시한 뒤 다시 확인해야 한다. 이 표의 unit-day 하나는 "그날 먼저 현금을 잡은 약 10개 포지션의 연속" 이다.</div>
+  <div class="rl-prose"><p>발굴 이틀 합으로 양수였던 자식 2개도 하루씩 떼면 무너진다. 04-17 에 양수 2개, 04-20 에 0개. 이틀 합 양수는 하루의 결과였다. 산출물 <code>framework/Experiments/frozen_units_all_days_20260911/</code> (table_net_krw.csv · table_fills.csv · summary_units.csv · 날짜별 체결 행 fills/*.parquet).</p></div>
+</section>
+
+<section class="rl-ch" id="c8">
+  <header class="rl-ch-head"><div class="rl-no">08</div><div><h2>청산 간 보기 — 진입은 두고 청산 144칸을 전수로</h2><p class="rl-lead">손실의 90% 가 timeout 과 stop 이라 청산이 지렛대일 것으로 봤다. 동결 unit 2개의 진입식은 그대로 두고 청산 카탈로그(상한 9 × PRICE_STOP 4 × TIME_STOP 4 = 144) 를 Discovery 이틀에 한 batch 로 돌렸다. Optuna 도 Agent 도 없다. 정본 청산이 격자 안에 있어 대조군이 된다.</p></div></header>
+  <div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>unit</th><th class="num">정본 청산 net</th><th>최고 칸</th><th class="num">최고 칸 net</th><th class="num">양수 칸</th></tr></thead><tbody>
+  <tr><td>KS002__D3__R02__FO02 (가장 덜 나쁜 자식)</td><td class="num">-44,527</td><td>TRAILING20__S120__T900</td><td class="num pos">+38,371</td><td class="num">3 / 144</td></tr>
+  <tr><td>KS001__D3 (부모)</td><td class="num">-1,376,777</td><td>TRAILING10__S120__T900</td><td class="num neg">-1,124,622</td><td class="num">0 / 144</td></tr>
+  </tbody></table></div>
+  <div class="rl-fig"><h3>축별 중앙값 net · 막대가 길수록 덜 잃음</h3><div class="rl-legend"><span><i style="background:#0b63ce"></i>KS002__D3__R02__FO02</span><span><i style="background:#a15c1c"></i>KS001__D3</span></div><svg viewBox="0 0 920 276" role="img" aria-label="청산 축별 중앙값 net"><text class="lab" x="8" y="16">상한 종류</text>
+<text class="muted" x="8" y="42">ASK1_FIXED</text>
+<rect class="bar" x="78" y="32" width="67.3" height="9" rx="2" fill="#0b63ce"><title>KS002__D3__R02__FO02 · upper=ASK1_FIXED: 중앙값 net -515,111 KRW (정본 -44,527)</title></rect><text class="muted" x="149.3" y="40" font-size="10">-52만</text>
+<rect class="bar" x="78" y="44" width="64.6" height="9" rx="2" fill="#a15c1c"><title>KS001__D3 · upper=ASK1_FIXED: 중앙값 net -1,715,476 KRW (정본 -1,376,777)</title></rect><text class="muted" x="146.6" y="52" font-size="10">-172만</text>
+<text class="muted" x="8" y="102">TRAILING</text>
+<rect class="bar" x="78" y="92" width="124.6" height="9" rx="2" fill="#0b63ce"><title>KS002__D3__R02__FO02 · upper=TRAILING: 중앙값 net -266,448 KRW (정본 -44,527)</title></rect><text class="muted" x="206.6" y="100" font-size="10">-27만</text>
+<rect class="bar" x="78" y="104" width="68.7" height="9" rx="2" fill="#a15c1c"><title>KS001__D3 · upper=TRAILING: 중앙값 net -1,657,537 KRW (정본 -1,376,777)</title></rect><text class="muted" x="150.7" y="112" font-size="10">-166만</text>
+<text class="muted" x="8" y="162">TARGET</text>
+<rect class="bar" x="78" y="152" width="43.0" height="9" rx="2" fill="#0b63ce"><title>KS002__D3__R02__FO02 · upper=TARGET: 중앙값 net -620,390 KRW (정본 -44,527)</title></rect><text class="muted" x="125.0" y="160" font-size="10">-62만</text>
+<rect class="bar" x="78" y="164" width="36.9" height="9" rx="2" fill="#a15c1c"><title>KS001__D3 · upper=TARGET: 중앙값 net -2,106,820 KRW (정본 -1,376,777)</title></rect><text class="muted" x="118.9" y="172" font-size="10">-211만</text>
+<text class="lab" x="314" y="16">PRICE_STOP (bp)</text>
+<text class="muted" x="314" y="42">45</text>
+<rect class="bar" x="384" y="32" width="46.0" height="9" rx="2" fill="#0b63ce"><title>KS002__D3__R02__FO02 · price_stop_bps=45: 중앙값 net -607,756 KRW (정본 -44,527)</title></rect><text class="muted" x="434.0" y="40" font-size="10">-61만</text>
+<rect class="bar" x="384" y="44" width="42.0" height="9" rx="2" fill="#a15c1c"><title>KS001__D3 · price_stop_bps=45: 중앙값 net -2,034,697 KRW (정본 -1,376,777)</title></rect><text class="muted" x="430.0" y="52" font-size="10">-203만</text>
+<text class="muted" x="314" y="102">60</text>
+<rect class="bar" x="384" y="92" width="54.2" height="9" rx="2" fill="#0b63ce"><title>KS002__D3__R02__FO02 · price_stop_bps=60: 중앙값 net -571,780 KRW (정본 -44,527)</title></rect><text class="muted" x="442.2" y="100" font-size="10">-57만</text>
+<rect class="bar" x="384" y="104" width="51.5" height="9" rx="2" fill="#a15c1c"><title>KS001__D3 · price_stop_bps=60: 중앙값 net -1,900,242 KRW (정본 -1,376,777)</title></rect><text class="muted" x="439.5" y="112" font-size="10">-190만</text>
+<text class="muted" x="314" y="162">90</text>
+<rect class="bar" x="384" y="152" width="95.3" height="9" rx="2" fill="#0b63ce"><title>KS002__D3__R02__FO02 · price_stop_bps=90: 중앙값 net -393,658 KRW (정본 -44,527)</title></rect><text class="muted" x="483.3" y="160" font-size="10">-39만</text>
+<rect class="bar" x="384" y="164" width="63.6" height="9" rx="2" fill="#a15c1c"><title>KS001__D3 · price_stop_bps=90: 중앙값 net -1,730,092 KRW (정본 -1,376,777)</title></rect><text class="muted" x="451.6" y="172" font-size="10">-173만</text>
+<text class="muted" x="314" y="222">120</text>
+<rect class="bar" x="384" y="212" width="115.6" height="9" rx="2" fill="#0b63ce"><title>KS002__D3__R02__FO02 · price_stop_bps=120: 중앙값 net -305,654 KRW (정본 -44,527)</title></rect><text class="muted" x="503.6" y="220" font-size="10">-31만</text>
+<rect class="bar" x="384" y="224" width="63.6" height="9" rx="2" fill="#a15c1c"><title>KS001__D3 · price_stop_bps=120: 중앙값 net -1,729,587 KRW (정본 -1,376,777)</title></rect><text class="muted" x="451.6" y="232" font-size="10">-173만</text>
+<text class="lab" x="620" y="16">TIME_STOP (초)</text>
+<text class="muted" x="620" y="42">30</text>
+<rect class="bar" x="690" y="32" width="56.6" height="9" rx="2" fill="#0b63ce"><title>KS002__D3__R02__FO02 · time_stop_s=30: 중앙값 net -561,750 KRW (정본 -44,527)</title></rect><text class="muted" x="750.6" y="40" font-size="10">-56만</text>
+<rect class="bar" x="690" y="44" width="42.2" height="9" rx="2" fill="#a15c1c"><title>KS001__D3 · time_stop_s=30: 중앙값 net -2,031,701 KRW (정본 -1,376,777)</title></rect><text class="muted" x="736.2" y="52" font-size="10">-203만</text>
+<text class="muted" x="620" y="102">60</text>
+<rect class="bar" x="690" y="92" width="79.1" height="9" rx="2" fill="#0b63ce"><title>KS002__D3__R02__FO02 · time_stop_s=60: 중앙값 net -463,941 KRW (정본 -44,527)</title></rect><text class="muted" x="773.1" y="100" font-size="10">-46만</text>
+<rect class="bar" x="690" y="104" width="52.3" height="9" rx="2" fill="#a15c1c"><title>KS001__D3 · time_stop_s=60: 중앙값 net -1,889,147 KRW (정본 -1,376,777)</title></rect><text class="muted" x="746.3" y="112" font-size="10">-189만</text>
+<text class="muted" x="620" y="162">180</text>
+<rect class="bar" x="690" y="152" width="96.8" height="9" rx="2" fill="#0b63ce"><title>KS002__D3__R02__FO02 · time_stop_s=180: 중앙값 net -387,018 KRW (정본 -44,527)</title></rect><text class="muted" x="790.8" y="160" font-size="10">-39만</text>
+<rect class="bar" x="690" y="164" width="59.0" height="9" rx="2" fill="#a15c1c"><title>KS001__D3 · time_stop_s=180: 중앙값 net -1,795,375 KRW (정본 -1,376,777)</title></rect><text class="muted" x="753.0" y="172" font-size="10">-180만</text>
+<text class="muted" x="620" y="222">900</text>
+<rect class="bar" x="690" y="212" width="105.2" height="9" rx="2" fill="#0b63ce"><title>KS002__D3__R02__FO02 · time_stop_s=900: 중앙값 net -350,722 KRW (정본 -44,527)</title></rect><text class="muted" x="799.2" y="220" font-size="10">-35만</text>
+<rect class="bar" x="690" y="224" width="68.0" height="9" rx="2" fill="#a15c1c"><title>KS001__D3 · time_stop_s=900: 중앙값 net -1,667,058 KRW (정본 -1,376,777)</title></rect><text class="muted" x="762.0" y="232" font-size="10">-167만</text></svg><p class="rl-note">두 unit 에서 순서가 같다. stop 은 넓을수록, time 은 길수록, 상한은 trailing 이 낫고 스프레드 포획(ASK1 고정·TARGET) 은 크게 진다.</p></div>
+  <div class="rl-prose">
+    <p><strong>예상이 틀렸다.</strong> "timeout 40% 가 비용만 낸다, stop 10% 가 −150bp 다" 에서 "일찍 끊자" 를 끌어냈는데, 일찍 끊는 건 전부 BID1 시장가라 스프레드를 한 번 더 낸다. 그것이 기다려서 잃는 것보다 크다. 정본의 참을성 있는 청산이 이 격자 안에서 거의 최선이었고, trailing 폭 30 → 20(또는 10) 이 건당 1~2bp, 손실 15~20% 를 덜어 줄 뿐이다. 최고 칸의 +38,371원은 144칸 중 3칸, 이틀 안에서, 결과를 본 뒤 고른 값이다.</p>
+    <p>그래서 04b 청산 탐색 단계는 만들지 않는다. 남는 건 "정본 trailing 30 을 20 으로 바꿀지" 라는 상수 하나이고, 그건 37 unit × 29일 재생으로 따로 확인할 수 있다. 산출물 <code>framework/Experiments/exit_probe_20260912/</code>.</p>
+  </div>
+  <div class="rl-callout warn"><b>09-14 추가 — 이 결론은 11장에서 뒤집혔다.</b> 이 격자는 trailing 의 지정가 대기를 60초로 묶고 손절 시장가를 항상 켜 두었다. 손절을 끄고 ASK1 지정가를 900초까지 두는 칸은 격자 밖이었고, 그 칸이 건당 gross 를 +11~19bp 올렸다. "일찍 끊으면 스프레드를 한 번 더 낸다" 는 관찰은 맞았고, 거기서 "그러니 청산은 지렛대가 아니다" 로 간 것이 틀렸다.
+  </div>
+</section>
+
+<section class="rl-ch" id="c9">
+  <header class="rl-ch-head"><div class="rl-no">09</div><div><h2>생성 단계(01) 도 같은 방식으로 쟀다</h2><p class="rl-lead">정본 generation_prompt 그대로, 메모리 입력만 바꿔 3조건 × 3회. 가설 8 · variant 3 · 격자 상한 8.</p></div></header>
+  <div class="rl-two">
+    <div class="rl-fig"><h3>규칙 읽기 · 첫 통과</h3><p class="rl-cap">실패 102건 중 94% 가 claim 의 state.expression 에서 호가 필드에 <code>level</code> 을 안 붙인 것. 프롬프트가 "book arrays; level is 1..10" 한 줄뿐이었고 예시는 level 없는 buy_volume 이었다.</p><svg viewBox="0 0 920 72" role="img" aria-label="전후 비교 막대">
+<text class="lab" x="0" y="30">첫 통과 가설 (메모리 없음, 3회×8)</text>
+<rect class="bar" x="300" y="12" width="68.8" height="16" rx="4" fill="#a15c1c"><title>첫 통과 가설 (메모리 없음, 3회×8) · level 문장 전: 3/24</title></rect><text class="val" x="376.8" y="25">3/24</text>
+<rect class="bar" x="300" y="34" width="252.1" height="16" rx="4" fill="#0b63ce"><title>첫 통과 가설 (메모리 없음, 3회×8) · level 문장 후: 11/24</title></rect><text class="val" x="560.1" y="47">11/24</text>
+</svg><p class="rl-note">한 줄 고친 뒤(f8386b9) 남은 실패는 claim ↔ variant 장부 맞추기(인용 안 한 claim 의 feature 사용, claim_ids 위치)로 옮겨갔다.</p></div>
+    <div class="rl-fig"><h3>메모리 읽기 · 심은 신호</h3><p class="rl-cap">실제 run 에서 아무도 안 쓴 feature 로 세 구간 양수인 unit 6개를 메모리 맨 위에 심었다(feature 표 1행 100%, Best 8 상위 6칸).</p><svg viewBox="0 0 920 180" role="img" aria-label="전후 비교 막대">
+<text class="lab" x="0" y="30">심은 feature(book_slope_bid) 를 쓴 가설</text>
+<rect class="bar" x="300" y="12" width="2.0" height="16" rx="4" fill="#a15c1c"><title>심은 feature(book_slope_bid) 를 쓴 가설 · 메모리 없음: 0/24</title></rect><text class="val" x="310.0" y="25">0/24</text>
+<rect class="bar" x="300" y="34" width="68.8" height="16" rx="4" fill="#0b63ce"><title>심은 feature(book_slope_bid) 를 쓴 가설 · 실제 메모리 + 심은 양수 unit 6개: 3/24</title></rect><text class="val" x="376.8" y="47">3/24</text>
+<text class="lab" x="0" y="84">메모리를 근거로 언급한 가설</text>
+<rect class="bar" x="300" y="66" width="2.0" height="16" rx="4" fill="#a15c1c"><title>메모리를 근거로 언급한 가설 · 메모리 없음: 0/24</title></rect><text class="val" x="310.0" y="79">0/24</text>
+<rect class="bar" x="300" y="88" width="45.8" height="16" rx="4" fill="#0b63ce"><title>메모리를 근거로 언급한 가설 · 실제 메모리 + 심은 양수 unit 6개: 2/24</title></rect><text class="val" x="353.8" y="101">2/24</text>
+<text class="lab" x="0" y="138">심은 식을 그대로 베낀 가설</text>
+<rect class="bar" x="300" y="120" width="2.0" height="16" rx="4" fill="#a15c1c"><title>심은 식을 그대로 베낀 가설 · 메모리 없음: 0/24</title></rect><text class="val" x="310.0" y="133">0/24</text>
+<rect class="bar" x="300" y="142" width="2.0" height="16" rx="4" fill="#0b63ce"><title>심은 식을 그대로 베낀 가설 · 실제 메모리 + 심은 양수 unit 6개: 0/24</title></rect><text class="val" x="310.0" y="155">0/24</text>
+</svg><p class="rl-note">실제 메모리(전부 OOS 음수)만 줘도 같은 3/24 가 나온다. 즉 "메모리에 없는 feature 로 옮기기" 지 "양수였던 feature 따라가기" 가 아니다. 규칙이 "인용은 하되 복사하지 마라" 라 이건 반은 설계 의도다. 메모리로 무엇을 원하는지가 먼저다.</p></div>
+  </div>
+  <div class="rl-prose"><p>리터럴 임계는 세 조건 모두 0. 생성 단계는 이미 분위수 임계만 쓴다. Refinement 의 <code>z &gt; 0.5</code> 문제는 여기 없다. 산출물 <code>framework/Experiments/generation_reading_test_20260911/</code>.</p></div>
+</section>
+
+<section class="rl-ch" id="c10">
+  <header class="rl-ch-head"><div class="rl-no">10</div><div><h2>결론 — 과정은 고쳐졌고 우위는 없다</h2><p class="rl-lead">사흘의 측정이 한 문장으로 모인다.</p></div></header>
+  <div class="rl-table-wrap"><table class="rl-table"><thead><tr><th></th><th class="num">건당 gross</th><th class="num">건당 net</th><th class="num">비용</th></tr></thead><tbody>
+  <tr><td>부모 6개, 자기 발굴 이틀</td><td class="num">+11.3 bp</td><td class="num neg">−11.7 bp</td><td class="num">23 bp</td></tr>
+  <tr><td>자식 31개, 같은 이틀</td><td class="num">+12.6 bp</td><td class="num neg">−10.4 bp</td><td class="num">23 bp</td></tr>
+  <tr><td>37개 × 3월 7일 (밖)</td><td class="num">+3.0 bp</td><td class="num neg">−20.0 bp</td><td class="num">23 bp</td></tr>
+  </tbody></table></div>
+  <div class="rl-prose">
+    <p>진입 신호가 만드는 우위가 건당 11bp 인데 왕복 비용이 23bp 다. Refinement 는 gross 를 1.3bp 올렸다. 필요한 건 12bp 다. 카탈로그 안의 청산을 바꿔도 1~2bp 였다. 카탈로그 밖에서 시장가 청산을 없애자 +11~19bp 가 나왔다(11장). 그래도 부모 KS001__D3 는 발굴 이틀에서 건당 gross +21bp 로 여전히 비용 23bp 에 못 미친다. 3월 19만 체결을 청산별로 나누면 trailing 으로 나간 절반이 +44bp 를 벌고, 40% 는 가격이 안 움직여 비용만 내고(timeout), 10% 는 14초 만에 −152bp 를 맞는다(stop). 승률 36%.</p>
+    <p>그러니 Agent 가 못하는 것도, Refinement 가 고장난 것도 아니다. 진입 하나로 23bp 를 넘기려는 설계가 이 데이터와 이 feature 어휘에서 벽에 닿았다. 오늘 고친 것들은 그 결론을 더 깨끗하게 만들었다. 과정이 엉망이면 "Agent 가 못 읽어서인가" 라는 의심이 남는데, 그 의심은 지워졌다.</p>
+    <p>한 가지가 09-13 에 더해졌다. 다른 세션이 bps 엔진과 계좌 엔진의 장부를 비교하다 찾은 것으로, 전종목 계좌 run 은 결정의 97% 를 현금 부족으로 거절하고 <em>선착순</em> 으로 잡힌 10개만 평가한다. 그리고 체결된 거래 안에서 "활동량·가격대가 높은 종목-일" 을 먼저 고르는 사후 계산이 건당 −7bp 를 +3~+8bp 로 바꿨다. 지금까지 본 어떤 청산·진입 조정보다 크다. 이것은 이 페이지의 5구간 표(vol_flow 상위 20% 만 양수) 와 같은 방향이다. <strong>진입 틱 신호보다 "어떤 종목-일에 있느냐" 가 크다.</strong> 자리 수와 우선순위 규칙은 그 세션이 이어서 설계한다.</p>
+    <p><strong>다음 질문은 하나다.</strong> 같은 진입식 안에서 trailing 으로 +44bp 를 벌고 나가는 절반과 0bp 로 timeout 되는 40% 가 <em>진입 시점에</em> 갈리는가. 갈리면 그것이 진입 조건이 돼야 할 feature 이고, 안 갈리면 이 어휘 36개로는 끝이다. 계산은 새 run 없이 된다 — Discovery 원장에 feature 와 exit_reason 이 같이 있으니 5구간 표의 결과 축만 바꾸면 된다.</p>
+  </div>
+  <div class="rl-callout warn"><b>경계.</b> 이 페이지의 모든 숫자는 발굴 구간 측정이다. Agent 가 더 잘 읽는다 · 식이 더 단순하다 · 청산 축의 순서 · 29일 표는 확인됐고, 수익이 올랐다는 것은 확인되지 않았다. 11장의 청산 변경은 손실을 크게 줄였지만 칸을 고른 데이터와 겹치고 29일 재생에서도 23일 합이 양수인 unit 이 34개 중 7개뿐이라, 수익 주장은 하지 않는다.</div>
+</section>
+
+<section class="rl-ch" id="c11">
+  <header class="rl-ch-head"><div class="rl-no">11</div><div><h2>손절을 시장가로 던지지 않으면 — 카탈로그 밖의 한 칸</h2><p class="rl-lead">09-14 추가. "손절할 때 BID1 에 툭 던지지 말고 ASK1 에 걸자" 는 제안을 재생으로 쟀다. 08장의 144칸은 trailing 의 지정가 대기를 60초로 묶고 손절을 항상 켜 두었는데, 그 둘을 푼 칸이 건당 gross 를 +11~19bp 올렸다. 발굴 구간 탐색이고 29일 재생은 끝났다(아래 29일 블록).</p></div></header>
+  <div class="rl-fig"><h3>엔진이 실제로 하는 순서</h3><p class="rl-cap">손절이 발동하는 순간 ASK1 지정가는 이미 걸려 있다. 정본은 그걸 취소하고 시장가로 던진다. 새 청산은 안 던진다.</p><pre class="rl-code"><span class="c">손해 보는 거래의 흐름 · 정본 (trailing 30 · 손절 120 · 대기 60초)</span>
+① BID1 에 매수 체결. 고점 = 그때의 ASK1
+② ASK1 이 고점보다 30bp 내려감 → ASK1 에 매도 지정가. ASK1 이 움직이면 따라 다시 건다
+③ a. ASK1 지정가가 채워짐                 <span class="a">스프레드 안 냄</span>
+   b. 60초 동안 안 채워짐                  <span class="b">주문 취소 → BID1 시장가</span>   exit_limit_timeout
+   c. BID1 이 진입가 −120bp 에 닿음        <span class="b">주문 취소 → BID1 시장가</span>   stop_bid_depth
+
+<span class="c">새 청산 (손절 끔 · trailing 20 · 대기 900초)</span>
+   b, c 를 없앴다. ASK1 지정가를 900초까지 둔다. 그래도 안 채워지면 그때 BID1 시장가   horizon_bid_depth</pre></div>
+  <div class="rl-prose"><p>두 가지가 제안과 다르다. 지정가가 걸리는 시점은 −120bp 가 아니라 고점 대비 −20bp 라 조금만 빠져도 바로 걸린다. 그리고 가격을 고정하지 않고 ASK1 을 따라간다. ASK1 이 바뀌어 다시 걸 때마다 새 호가의 표시 잔량 뒤로 다시 선다.</p></div>
+
+  <div class="rl-fig"><h3>unit 2개 · 발굴·검증·Final 6일 · 정본 대 새 청산</h3><div class="rl-legend"><span><i style="background:#a15c1c"></i>정본 청산</span><span><i style="background:#0b63ce"></i>손절 끔 · trailing 20 · 900초 대기</span></div><svg viewBox="0 0 920 372" role="img" aria-label="세 구간 net 정본 대 새 청산">
+<line class="axis" x1="575.0" y1="6" x2="575.0" y2="358"/>
+<text class="lab" x="0" y="30">발굴</text><text class="muted" x="0" y="48" font-size="11">자식 KS002__D3__R02__FO02</text>
+<rect class="bar" x="566.0" y="16" width="9.0" height="16" rx="4" fill="#a15c1c"><title>자식 KS002__D3__R02__FO02 · 발굴 · 정본: net -44,527원 · 건당 gross +25.9bp</title></rect>
+<text class="val" x="560.0" y="29" text-anchor="end">-4만</text>
+<rect class="bar" x="575.0" y="38" width="65.3" height="16" rx="4" fill="#0b63ce"><title>자식 KS002__D3__R02__FO02 · 발굴 · 새 청산: net +321,537원 · 건당 gross +40.9bp</title></rect>
+<text class="val" x="646.3" y="51" text-anchor="start">+32만</text>
+<text class="lab" x="0" y="88">검증</text><text class="muted" x="0" y="106" font-size="11">자식 KS002__D3__R02__FO02</text>
+<rect class="bar" x="452.5" y="74" width="122.5" height="16" rx="4" fill="#a15c1c"><title>자식 KS002__D3__R02__FO02 · 검증 · 정본: net -603,576원 · 건당 gross +3.1bp</title></rect>
+<text class="val" x="446.5" y="87" text-anchor="end">-60만</text>
+<rect class="bar" x="520.0" y="96" width="55.0" height="16" rx="4" fill="#0b63ce"><title>자식 KS002__D3__R02__FO02 · 검증 · 새 청산: net -271,064원 · 건당 gross +14.1bp</title></rect>
+<text class="val" x="514.0" y="109" text-anchor="end">-27만</text>
+<text class="lab" x="0" y="146">Final</text><text class="muted" x="0" y="164" font-size="11">자식 KS002__D3__R02__FO02</text>
+<rect class="bar" x="515.7" y="132" width="59.3" height="16" rx="4" fill="#a15c1c"><title>자식 KS002__D3__R02__FO02 · Final · 정본: net -291,858원 · 건당 gross +13.3bp</title></rect>
+<text class="val" x="509.7" y="145" text-anchor="end">-29만</text>
+<rect class="bar" x="575.0" y="154" width="17.2" height="16" rx="4" fill="#0b63ce"><title>자식 KS002__D3__R02__FO02 · Final · 새 청산: net +84,620원 · 건당 gross +27.3bp</title></rect>
+<text class="val" x="598.2" y="167" text-anchor="start">+8만</text>
+<text class="lab" x="0" y="204">발굴</text><text class="muted" x="0" y="222" font-size="11">부모 KS001__D3</text>
+<rect class="bar" x="295.5" y="190" width="279.5" height="16" rx="4" fill="#a15c1c"><title>부모 KS001__D3 · 발굴 · 정본: net -1,376,777원 · 건당 gross +7.0bp</title></rect>
+<text class="val" x="289.5" y="203" text-anchor="end">-138만</text>
+<rect class="bar" x="480.6" y="212" width="94.4" height="16" rx="4" fill="#0b63ce"><title>부모 KS001__D3 · 발굴 · 새 청산: net -464,815원 · 건당 gross +21.1bp</title></rect>
+<text class="val" x="474.6" y="225" text-anchor="end">-46만</text>
+<text class="lab" x="0" y="262">검증</text><text class="muted" x="0" y="280" font-size="11">부모 KS001__D3</text>
+<rect class="bar" x="413.7" y="248" width="161.3" height="16" rx="4" fill="#a15c1c"><title>부모 KS001__D3 · 검증 · 정본: net -794,684원 · 건당 gross +12.1bp</title></rect>
+<text class="val" x="407.7" y="261" text-anchor="end">-79만</text>
+<rect class="bar" x="575.0" y="270" width="64.7" height="16" rx="4" fill="#0b63ce"><title>부모 KS001__D3 · 검증 · 새 청산: net +318,946원 · 건당 gross +30.0bp</title></rect>
+<text class="val" x="645.7" y="283" text-anchor="start">+32만</text>
+<text class="lab" x="0" y="320">Final</text><text class="muted" x="0" y="338" font-size="11">부모 KS001__D3</text>
+<rect class="bar" x="388.9" y="306" width="186.1" height="16" rx="4" fill="#a15c1c"><title>부모 KS001__D3 · Final · 정본: net -916,457원 · 건당 gross +14.6bp</title></rect>
+<text class="val" x="382.9" y="319" text-anchor="end">-92만</text>
+<rect class="bar" x="575.0" y="328" width="33.4" height="16" rx="4" fill="#0b63ce"><title>부모 KS001__D3 · Final · 새 청산: net +164,624원 · 건당 gross +29.4bp</title></rect>
+<text class="val" x="614.4" y="341" text-anchor="start">+16만</text>
+</svg><p class="rl-note">unit 2개 × 구간 3개, 여섯 비교 모두 새 청산이 정본보다 낫다. 검증·Final 4일에서도 건당 gross 가 +11~18bp 올랐다.</p></div>
+  <div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>unit</th><th>구간</th><th class="num">정본 net</th><th class="num">새 청산 net</th><th class="num">정본 gross/건</th><th class="num">새 청산 gross/건</th></tr></thead><tbody><tr><td>자식 KS002__D3__R02__FO02</td><td>발굴</td><td class="num neg">-4.5만</td><td class="num pos">+32.2만</td><td class="num">+25.9 bp</td><td class="num">+40.9 bp</td></tr><tr><td>자식 KS002__D3__R02__FO02</td><td>검증</td><td class="num neg">-60.4만</td><td class="num neg">-27.1만</td><td class="num">+3.1 bp</td><td class="num">+14.1 bp</td></tr><tr><td>자식 KS002__D3__R02__FO02</td><td>Final</td><td class="num neg">-29.2만</td><td class="num pos">+8.5만</td><td class="num">+13.3 bp</td><td class="num">+27.3 bp</td></tr><tr><td>부모 KS001__D3</td><td>발굴</td><td class="num neg">-137.7만</td><td class="num neg">-46.5만</td><td class="num">+7.0 bp</td><td class="num">+21.1 bp</td></tr><tr><td>부모 KS001__D3</td><td>검증</td><td class="num neg">-79.5만</td><td class="num pos">+31.9만</td><td class="num">+12.1 bp</td><td class="num">+30.0 bp</td></tr><tr><td>부모 KS001__D3</td><td>Final</td><td class="num neg">-91.6만</td><td class="num pos">+16.5만</td><td class="num">+14.6 bp</td><td class="num">+29.4 bp</td></tr></tbody></table></div>
+
+  <div class="rl-two">
+    <div><p class="rl-code-title">이득은 어디서 났나 · trailing 20 으로 맞춤 · 발굴 이틀</p>
+      <div class="rl-table-wrap"><table class="rl-table"><thead><tr><th></th><th class="num">KS002__D3__R02__FO02</th><th class="num">KS001__D3</th></tr></thead><tbody><tr><td>손절 120 시장가 · 60초 뒤 시장가</td><td class="num">+3.8만</td><td class="num">-131.6만</td></tr><tr><td>손절만 끔 · 60초 뒤 시장가는 남김</td><td class="num">+3.2만</td><td class="num">-98.3만</td></tr><tr><td><strong>손절 끔 · 900초까지 대기</strong></td><td class="num pos">+32.2만</td><td class="num">-46.5만</td></tr></tbody></table></div></div>
+    <div class="rl-prose"><p><strong>손절 시장가를 없앤 효과</strong>는 unit 마다 달랐다. 0 과 +33만원. <strong>60초 뒤 시장가를 없앤 효과</strong>는 둘 다 컸다. +29만원과 +52만원. "안 채워졌다고 금방 던지지 말고 기다려라" 가 핵심이다.</p><p>숫자로도 맞는다. 정본은 체결의 절반가량(timeout 40% · stop 10%) 을 BID1 시장가로 내보냈고, 이 unit 들의 진입 스프레드는 60bp 안팎이다. 그 절반이 ASK1 로 바뀌면 0.5 × 30bp ≈ 15bp.</p></div>
+  </div>
+
+  <div class="rl-callout"><b>체결 판정 크레딧을 꺼도 남는가.</b> 큐 모델은 내 가격이 최우선일 때 표시 잔량이 체결보다 더 줄면 그 차이(취소)도 큐가 준 것으로 센다(<code>unexplained_fill_fraction = 1.0</code>). 앞줄을 다 쓴 뒤에는 그게 내 체결이 된다. ASK1 에 900초 걸면 이 크레딧이 오래 쌓이므로 따로 쟀다. 정본 값은 교수님들 의견대로 1.0 을 유지한다. 1.0 은 취소를 모두 앞줄 취소로 보는 관행이고, 0 은 내 가격에 닿은 반대편 체결만 세는 보수적인 끝이다.</div>
+  <div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>unit</th><th>크레딧</th><th class="num">정본 net</th><th class="num">새 청산 net</th><th class="num">새 − 정본</th></tr></thead><tbody><tr><td>KS001__D3</td><td>현재 1.0</td><td class="num">-137.7만</td><td class="num">-46.5만</td><td class="num pos">+91.2만 · +14.1 bp</td></tr><tr><td>KS001__D3</td><td>매도만 끔</td><td class="num">-164.5만</td><td class="num">-59.2만</td><td class="num pos">+105.3만 · +16.6 bp</td></tr><tr><td>KS001__D3</td><td>매수·매도 끔</td><td class="num">-171.4만</td><td class="num">-74.1만</td><td class="num pos">+97.3만 · +19.3 bp</td></tr><tr><td>KS002__D3__R02__FO02</td><td>현재 1.0</td><td class="num">-4.5만</td><td class="num">+32.2만</td><td class="num pos">+36.6만 · +15.0 bp</td></tr><tr><td>KS002__D3__R02__FO02</td><td>매도만 끔</td><td class="num">-7.6만</td><td class="num">+35.0만</td><td class="num pos">+42.6만 · +17.6 bp</td></tr><tr><td>KS002__D3__R02__FO02</td><td>매수·매도 끔</td><td class="num">-8.1만</td><td class="num">+30.9만</td><td class="num pos">+39.0만 · +17.6 bp</td></tr></tbody></table></div>
+  <div class="rl-prose"><p>세 조건 모두에서 격차가 +14~19bp 로 유지되고 오히려 커진다. 정본은 60초 뒤 시장가로 넘어가서 크레딧에 더 기대고 있었다. 매수까지 끄면 체결이 약 10% 준다. 이 크레딧이 첫 커밋부터 정본이라 프로젝트 전체 결과가 그만큼 체결에 후했다는 뜻이지만, 청산 비교의 결론은 바뀌지 않는다.</p></div>
+
+  <!-- BEGIN 29day-exit -->
+  <div class="rl-callout"><b>이 숫자가 무엇인가.</b> 진행 보고의 "그날 양수 unit 17/34 · 23일 누적 양수 unit-day 193/782" 같은 숫자는 아래 실험에서 나온다. 마지막 갱신 2026-09-14 09:32 UTC · 29/29일.</div>
+  <div class="rl-two">
+    <div><p class="rl-code-title">무엇을 돌리나</p><div class="rl-table-wrap"><table class="rl-table"><tbody>
+      <tr><td>전략</td><td>09-09 run(allstocks 2×3) 에서 동결된 unit 37개 = 부모 6 + Refinement 자식 31. 진입식·파라미터 그대로</td></tr>
+      <tr><td>날짜</td><td>틱 데이터 29일 (03-16 ~ 04-24). 날짜 하나씩 따로 돌려 unit 계좌가 매일 1천만원으로 새로 시작한다</td></tr>
+      <tr><td>종목</td><td>날짜별 ST 주식 전체 (약 2,500)</td></tr>
+      <tr><td>고정한 것</td><td>진입식 · 파라미터 · 계좌(초기 1천만 · 주문 100만 · 선착순) · 왕복 비용 23bp · 체결 큐 규칙(잔량 감소 크레딧 1.0)</td></tr>
+      <tr><td><b>바꾼 것</b></td><td><b>청산 하나.</b> 정본(trailing 30 · 손절 120bp 시장가 · 60초 안 채워지면 시장가) → 새 청산(손절 끔 · trailing 20 · ASK1 지정가를 따라가며 900초까지 대기 · 그래도 안 팔리면 BID1 시장가)</td></tr>
+      <tr><td>비교 대상</td><td>같은 unit · 같은 날짜를 정본 청산으로 돌린 09-11 재생(07장)</td></tr>
+    </tbody></table></div></div>
+    <div><p class="rl-code-title">용어</p><div class="rl-table-wrap"><table class="rl-table"><tbody>
+      <tr><td>unit</td><td>동결된 전략 하나 (진입식 + 파라미터)</td></tr>
+      <tr><td>34</td><td>37 unit 중 체결이 한 번이라도 있는 unit. 3개는 신호가 안 떠 체결 0</td></tr>
+      <tr><td>양수 unit</td><td>그날 그 unit 계좌의 원화 net(비용 포함) &gt; 0</td></tr>
+      <tr><td>unit-day</td><td>unit 하나 × 하루 = 한 칸. 지금까지 own 밖 23일 × 체결 있는 unit = 782칸</td></tr>
+      <tr><td>누적 양수 unit-day</td><td>지금까지 끝난 날짜의 칸 중 양수 칸 수</td></tr>
+      <tr><td>own 날짜</td><td>이 unit 들을 만들 때 쓴 날(04-17 · 20 · 21 · 22 · 23 · 24). 누적·unit 합은 own 을 뺀다</td></tr>
+    </tbody></table></div></div>
+  </div>
+  <div class="rl-prose"><p><b>04-24 · 17/34</b> 은 04-24 하루, 체결이 있는 34개 unit 중 <b>17개</b>의 그날 계좌 원화 net(비용 23bp 포함) 이 0 보다 컸다는 뜻이다. 같은 날 같은 unit 을 정본 청산으로 돌리면 0개였다.</p><p><b>23일 누적 193/782</b> 은 지금까지 끝난 own 밖 23일 × unit 을 한 칸씩 센 782칸 중 양수 칸이 <b>193개</b>라는 뜻이다. 같은 782칸을 정본 청산으로 돌리면 4칸이었다.</p></div>
+  <div class="rl-fig"><h3>29일 재생 · 37 unit · 새 청산 · 29/29일 완료</h3><div class="rl-legend"><span><i style="background:#a15c1c"></i>정본 청산 (09-11 재생)</span><span><i style="background:#0b63ce"></i>새 청산</span></div><svg viewBox="0 0 920 194" role="img" aria-label="날짜별 양수 unit 수"><line class="grid" x1="36" y1="164.0" x2="910" y2="164.0"/><text class="muted" x="0" y="168.0" font-size="10.5">0</text><line class="grid" x1="36" y1="119.9" x2="910" y2="119.9"/><text class="muted" x="0" y="123.9" font-size="10.5">10</text><line class="grid" x1="36" y1="75.8" x2="910" y2="75.8"/><text class="muted" x="0" y="79.8" font-size="10.5">20</text><line class="grid" x1="36" y1="31.6" x2="910" y2="31.6"/><text class="muted" x="0" y="35.6" font-size="10.5">30</text><rect class="bar" x="40.2" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260316 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,405,396원</title></rect><rect class="bar" x="53.5" y="137.5" width="10.2" height="26.5" rx="3" fill="#0b63ce"><title>20260316 · 새 청산: 양수 unit 6/34 · net 중앙값 -375,142원</title></rect><text class="muted" x="51.1" y="180" text-anchor="middle" font-size="10.5">03/16</text><rect class="bar" x="70.4" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260317 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,390,597원</title></rect><rect class="bar" x="83.6" y="146.4" width="10.2" height="17.6" rx="3" fill="#0b63ce"><title>20260317 · 새 청산: 양수 unit 4/34 · net 중앙값 -503,464원</title></rect><rect class="bar" x="100.5" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260318 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,451,070원</title></rect><rect class="bar" x="113.7" y="128.7" width="10.2" height="35.3" rx="3" fill="#0b63ce"><title>20260318 · 새 청산: 양수 unit 8/34 · net 중앙값 -379,426원</title></rect><text class="muted" x="111.3" y="180" text-anchor="middle" font-size="10.5">03/18</text><rect class="bar" x="130.6" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260319 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,417,109원</title></rect><rect class="bar" x="143.9" y="141.9" width="10.2" height="22.1" rx="3" fill="#0b63ce"><title>20260319 · 새 청산: 양수 unit 5/34 · net 중앙값 -218,808원</title></rect><rect class="bar" x="160.8" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260320 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,407,231원</title></rect><rect class="bar" x="174.0" y="102.2" width="10.2" height="61.8" rx="3" fill="#0b63ce"><title>20260320 · 새 청산: 양수 unit 14/34 · net 중앙값 -53,542원</title></rect><text class="muted" x="171.6" y="180" text-anchor="middle" font-size="10.5">03/20</text><rect class="bar" x="190.9" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260323 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,495,842원</title></rect><rect class="bar" x="204.2" y="137.5" width="10.2" height="26.5" rx="3" fill="#0b63ce"><title>20260323 · 새 청산: 양수 unit 6/34 · net 중앙값 -139,039원</title></rect><rect class="bar" x="221.0" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260324 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,711,622원</title></rect><rect class="bar" x="234.3" y="111.1" width="10.2" height="52.9" rx="3" fill="#0b63ce"><title>20260324 · 새 청산: 양수 unit 12/34 · net 중앙값 -195,917원</title></rect><text class="muted" x="231.9" y="180" text-anchor="middle" font-size="10.5">03/24</text><rect class="bar" x="251.2" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260325 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,325,330원</title></rect><rect class="bar" x="264.4" y="124.3" width="10.2" height="39.7" rx="3" fill="#0b63ce"><title>20260325 · 새 청산: 양수 unit 9/34 · net 중앙값 -113,905원</title></rect><rect class="bar" x="281.3" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260326 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,355,445원</title></rect><rect class="bar" x="294.6" y="93.4" width="10.2" height="70.6" rx="3" fill="#0b63ce"><title>20260326 · 새 청산: 양수 unit 16/34 · net 중앙값 -26,362원</title></rect><text class="muted" x="292.2" y="180" text-anchor="middle" font-size="10.5">03/26</text><rect class="bar" x="311.5" y="159.6" width="10.2" height="4.4" rx="3" fill="#a15c1c"><title>20260327 · 정본 청산: 양수 unit 1/34 · net 중앙값 -1,491,583원</title></rect><rect class="bar" x="324.7" y="89.0" width="10.2" height="75.0" rx="3" fill="#0b63ce"><title>20260327 · 새 청산: 양수 unit 17/34 · net 중앙값 -30,176원</title></rect><rect class="bar" x="341.6" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260330 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,870,764원</title></rect><rect class="bar" x="354.8" y="119.9" width="10.2" height="44.1" rx="3" fill="#0b63ce"><title>20260330 · 새 청산: 양수 unit 10/34 · net 중앙값 -128,706원</title></rect><text class="muted" x="352.4" y="180" text-anchor="middle" font-size="10.5">03/30</text><rect class="bar" x="371.7" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260331 · 정본 청산: 양수 unit 0/34 · net 중앙값 -2,003,583원</title></rect><rect class="bar" x="385.0" y="141.9" width="10.2" height="22.1" rx="3" fill="#0b63ce"><title>20260331 · 새 청산: 양수 unit 5/34 · net 중앙값 -431,178원</title></rect><rect class="bar" x="401.9" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260401 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,143,763원</title></rect><rect class="bar" x="415.1" y="97.8" width="10.2" height="66.2" rx="3" fill="#0b63ce"><title>20260401 · 새 청산: 양수 unit 15/34 · net 중앙값 -108,214원</title></rect><text class="muted" x="412.7" y="180" text-anchor="middle" font-size="10.5">04/01</text><rect class="bar" x="432.0" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260402 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,707,049원</title></rect><rect class="bar" x="445.3" y="124.3" width="10.2" height="39.7" rx="3" fill="#0b63ce"><title>20260402 · 새 청산: 양수 unit 9/34 · net 중앙값 -130,405원</title></rect><rect class="bar" x="462.2" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260403 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,449,794원</title></rect><rect class="bar" x="475.4" y="141.9" width="10.2" height="22.1" rx="3" fill="#0b63ce"><title>20260403 · 새 청산: 양수 unit 5/34 · net 중앙값 -312,640원</title></rect><text class="muted" x="473.0" y="180" text-anchor="middle" font-size="10.5">04/03</text><rect class="bar" x="492.3" y="159.6" width="10.2" height="4.4" rx="3" fill="#a15c1c"><title>20260407 · 정본 청산: 양수 unit 1/34 · net 중앙값 -1,787,870원</title></rect><rect class="bar" x="505.5" y="150.8" width="10.2" height="13.2" rx="3" fill="#0b63ce"><title>20260407 · 새 청산: 양수 unit 3/34 · net 중앙값 -457,760원</title></rect><rect class="bar" x="522.4" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260408 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,426,003원</title></rect><rect class="bar" x="535.7" y="133.1" width="10.2" height="30.9" rx="3" fill="#0b63ce"><title>20260408 · 새 청산: 양수 unit 7/34 · net 중앙값 -207,005원</title></rect><text class="muted" x="533.3" y="180" text-anchor="middle" font-size="10.5">04/08</text><rect class="bar" x="552.6" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260409 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,630,989원</title></rect><rect class="bar" x="565.8" y="124.3" width="10.2" height="39.7" rx="3" fill="#0b63ce"><title>20260409 · 새 청산: 양수 unit 9/34 · net 중앙값 -253,505원</title></rect><rect class="bar" x="582.7" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260410 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,240,032원</title></rect><rect class="bar" x="595.9" y="124.3" width="10.2" height="39.7" rx="3" fill="#0b63ce"><title>20260410 · 새 청산: 양수 unit 9/34 · net 중앙값 -141,163원</title></rect><text class="muted" x="593.6" y="180" text-anchor="middle" font-size="10.5">04/10</text><rect class="bar" x="612.8" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260413 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,319,930원</title></rect><rect class="bar" x="626.1" y="128.7" width="10.2" height="35.3" rx="3" fill="#0b63ce"><title>20260413 · 새 청산: 양수 unit 8/34 · net 중앙값 -272,384원</title></rect><rect class="bar" x="643.0" y="159.6" width="10.2" height="4.4" rx="3" fill="#a15c1c"><title>20260414 · 정본 청산: 양수 unit 1/34 · net 중앙값 -1,345,933원</title></rect><rect class="bar" x="656.2" y="133.1" width="10.2" height="30.9" rx="3" fill="#0b63ce"><title>20260414 · 새 청산: 양수 unit 7/34 · net 중앙값 -255,055원</title></rect><text class="muted" x="653.8" y="180" text-anchor="middle" font-size="10.5">04/14</text><rect class="bar" x="673.1" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260415 · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,465,248원</title></rect><rect class="bar" x="686.4" y="150.8" width="10.2" height="13.2" rx="3" fill="#0b63ce"><title>20260415 · 새 청산: 양수 unit 3/34 · net 중앙값 -438,556원</title></rect><rect class="bar" x="703.3" y="159.6" width="10.2" height="4.4" rx="3" fill="#a15c1c"><title>20260416 · 정본 청산: 양수 unit 1/34 · net 중앙값 -1,972,936원</title></rect><rect class="bar" x="716.5" y="137.5" width="10.2" height="26.5" rx="3" fill="#0b63ce"><title>20260416 · 새 청산: 양수 unit 6/34 · net 중앙값 -343,723원</title></rect><text class="muted" x="714.1" y="180" text-anchor="middle" font-size="10.5">04/16</text><rect class="bar" x="733.4" y="155.2" width="10.2" height="8.8" rx="3" fill="#a15c1c"><title>20260417 (own) · 정본 청산: 양수 unit 2/34 · net 중앙값 -1,523,283원</title></rect><rect class="bar" x="746.6" y="137.5" width="10.2" height="26.5" rx="3" fill="#0b63ce"><title>20260417 (own) · 새 청산: 양수 unit 6/34 · net 중앙값 -282,466원</title></rect><rect class="bar" x="763.5" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260420 (own) · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,132,119원</title></rect><rect class="bar" x="776.8" y="128.7" width="10.2" height="35.3" rx="3" fill="#0b63ce"><title>20260420 (own) · 새 청산: 양수 unit 8/34 · net 중앙값 -193,498원</title></rect><text class="muted" x="774.4" y="180" text-anchor="middle" font-size="10.5">04/20</text><rect class="bar" x="793.7" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260421 (own) · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,709,571원</title></rect><rect class="bar" x="806.9" y="159.6" width="10.2" height="4.4" rx="3" fill="#0b63ce"><title>20260421 (own) · 새 청산: 양수 unit 1/34 · net 중앙값 -456,170원</title></rect><rect class="bar" x="823.8" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260422 (own) · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,125,285원</title></rect><rect class="bar" x="837.1" y="111.1" width="10.2" height="52.9" rx="3" fill="#0b63ce"><title>20260422 (own) · 새 청산: 양수 unit 12/34 · net 중앙값 -259,439원</title></rect><text class="muted" x="834.7" y="180" text-anchor="middle" font-size="10.5">04/22</text><rect class="bar" x="853.9" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260423 (own) · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,526,925원</title></rect><rect class="bar" x="867.2" y="124.3" width="10.2" height="39.7" rx="3" fill="#0b63ce"><title>20260423 (own) · 새 청산: 양수 unit 9/34 · net 중앙값 -320,937원</title></rect><rect class="bar" x="884.1" y="162.5" width="10.2" height="1.5" rx="3" fill="#a15c1c"><title>20260424 (own) · 정본 청산: 양수 unit 0/34 · net 중앙값 -1,019,646원</title></rect><rect class="bar" x="897.3" y="89.0" width="10.2" height="75.0" rx="3" fill="#0b63ce"><title>20260424 (own) · 새 청산: 양수 unit 17/34 · net 중앙값 -3,801원</title></rect><text class="muted" x="894.9" y="180" text-anchor="middle" font-size="10.5">04/24</text></svg><p class="rl-note">막대 = 그날 양수 unit 수. 청산만 다르고 나머지는 같다.</p></div>
+  <div class="rl-cards">
+    <article class="rl-card pos"><b>193 / 782</b><span>own 밖 23일의 양수 unit-day. 같은 칸 정본 청산은 4.</span></article>
+    <article class="rl-card pos"><b>7 / 34</b><span>own 밖 23일 합이 양수인 unit. 같은 날짜 정본 청산은 0.</span></article>
+    <article class="rl-card neg"><b>-0만</b><span>날짜별 net 중앙값 중 가장 좋은 날. 하루 중앙값은 아직 전부 음수다.</span></article>
+  </div>
+  <div class="rl-two">
+    <div><p class="rl-code-title">날짜별 · 양수 unit · net 중앙값</p><div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>날짜</th><th class="num">정본 양수</th><th class="num">정본 중앙값</th><th class="num">새 청산 양수</th><th class="num">새 청산 중앙값</th></tr></thead><tbody><tr><td>03-16</td><td class="num">0 / 34</td><td class="num">-141만</td><td class="num pos">6 / 34</td><td class="num">-38만</td></tr><tr><td>03-17</td><td class="num">0 / 34</td><td class="num">-139만</td><td class="num pos">4 / 34</td><td class="num">-50만</td></tr><tr><td>03-18</td><td class="num">0 / 34</td><td class="num">-145만</td><td class="num pos">8 / 34</td><td class="num">-38만</td></tr><tr><td>03-19</td><td class="num">0 / 34</td><td class="num">-142만</td><td class="num pos">5 / 34</td><td class="num">-22만</td></tr><tr><td>03-20</td><td class="num">0 / 34</td><td class="num">-141만</td><td class="num pos">14 / 34</td><td class="num">-5만</td></tr><tr><td>03-23</td><td class="num">0 / 34</td><td class="num">-150만</td><td class="num pos">6 / 34</td><td class="num">-14만</td></tr><tr><td>03-24</td><td class="num">0 / 34</td><td class="num">-171만</td><td class="num pos">12 / 34</td><td class="num">-20만</td></tr><tr><td>03-25</td><td class="num">0 / 34</td><td class="num">-133만</td><td class="num pos">9 / 34</td><td class="num">-11만</td></tr><tr><td>03-26</td><td class="num">0 / 34</td><td class="num">-136만</td><td class="num pos">16 / 34</td><td class="num">-3만</td></tr><tr><td>03-27</td><td class="num">1 / 34</td><td class="num">-149만</td><td class="num pos">17 / 34</td><td class="num">-3만</td></tr><tr><td>03-30</td><td class="num">0 / 34</td><td class="num">-187만</td><td class="num pos">10 / 34</td><td class="num">-13만</td></tr><tr><td>03-31</td><td class="num">0 / 34</td><td class="num">-200만</td><td class="num pos">5 / 34</td><td class="num">-43만</td></tr><tr><td>04-01</td><td class="num">0 / 34</td><td class="num">-114만</td><td class="num pos">15 / 34</td><td class="num">-11만</td></tr><tr><td>04-02</td><td class="num">0 / 34</td><td class="num">-171만</td><td class="num pos">9 / 34</td><td class="num">-13만</td></tr><tr><td>04-03</td><td class="num">0 / 34</td><td class="num">-145만</td><td class="num pos">5 / 34</td><td class="num">-31만</td></tr><tr><td>04-07</td><td class="num">1 / 34</td><td class="num">-179만</td><td class="num pos">3 / 34</td><td class="num">-46만</td></tr><tr><td>04-08</td><td class="num">0 / 34</td><td class="num">-143만</td><td class="num pos">7 / 34</td><td class="num">-21만</td></tr><tr><td>04-09</td><td class="num">0 / 34</td><td class="num">-163만</td><td class="num pos">9 / 34</td><td class="num">-25만</td></tr><tr><td>04-10</td><td class="num">0 / 34</td><td class="num">-124만</td><td class="num pos">9 / 34</td><td class="num">-14만</td></tr><tr><td>04-13</td><td class="num">0 / 34</td><td class="num">-132만</td><td class="num pos">8 / 34</td><td class="num">-27만</td></tr><tr><td>04-14</td><td class="num">1 / 34</td><td class="num">-135만</td><td class="num pos">7 / 34</td><td class="num">-26만</td></tr><tr><td>04-15</td><td class="num">0 / 34</td><td class="num">-147만</td><td class="num pos">3 / 34</td><td class="num">-44만</td></tr><tr><td>04-16</td><td class="num">1 / 34</td><td class="num">-197만</td><td class="num pos">6 / 34</td><td class="num">-34만</td></tr><tr><td>04-17 · own</td><td class="num">2 / 34</td><td class="num">-152만</td><td class="num pos">6 / 34</td><td class="num">-28만</td></tr><tr><td>04-20 · own</td><td class="num">0 / 34</td><td class="num">-113만</td><td class="num pos">8 / 34</td><td class="num">-19만</td></tr><tr><td>04-21 · own</td><td class="num">0 / 34</td><td class="num">-171만</td><td class="num pos">1 / 34</td><td class="num">-46만</td></tr><tr><td>04-22 · own</td><td class="num">0 / 34</td><td class="num">-113만</td><td class="num pos">12 / 34</td><td class="num">-26만</td></tr><tr><td>04-23 · own</td><td class="num">0 / 34</td><td class="num">-153만</td><td class="num pos">9 / 34</td><td class="num">-32만</td></tr><tr><td>04-24 · own</td><td class="num">0 / 34</td><td class="num">-102만</td><td class="num pos">17 / 34</td><td class="num">-0만</td></tr></tbody></table></div></div>
+    <div><p class="rl-code-title">청산 이유 · 새 청산 · 체결 757,948건</p><div class="rl-table-wrap"><table class="rl-table"><thead><tr><th></th><th class="num">비중</th><th class="num">건당 net</th><th class="num">보유 중앙값</th><th class="num">net 합</th><th class="num">손실 몫</th></tr></thead><tbody><tr><td>ASK1 지정가 체결</td><td class="num">89.7%</td><td class="num">+2.3 bp</td><td class="num">43초</td><td class="num">-7,315만</td><td class="num">28%</td></tr><tr><td>900초 뒤 시장가</td><td class="num">9.2%</td><td class="num">-32.4 bp</td><td class="num">900초</td><td class="num">-17,001만</td><td class="num">66%</td></tr><tr><td>대기 만료 시장가</td><td class="num">0.7%</td><td class="num">-26.1 bp</td><td class="num">244초</td><td class="num">-958만</td><td class="num">4%</td></tr><tr><td>장 마감 시장가</td><td class="num">0.4%</td><td class="num">-27.5 bp</td><td class="num">76초</td><td class="num">-590만</td><td class="num">2%</td></tr></tbody></table></div>
+      <p class="rl-code-title" style="margin-top:14px">own 밖 누적 합 상위 5 unit</p><div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>unit</th><th class="num">합</th><th class="num">양수일</th></tr></thead><tbody><tr><td>KS001__D1__R01__FO03</td><td class="num pos">+277.4만</td><td class="num">18 / 23</td></tr><tr><td>KS002__D3__R02__FO03</td><td class="num pos">+245.7만</td><td class="num">16 / 23</td></tr><tr><td>KS002__D3__R02__FO02</td><td class="num pos">+184.4만</td><td class="num">16 / 23</td></tr><tr><td>KS001__D1__R01__FO01</td><td class="num pos">+140.3만</td><td class="num">16 / 23</td></tr><tr><td>KS001__D3__R02__FO02</td><td class="num pos">+109.9만</td><td class="num">13 / 23</td></tr></tbody></table></div></div>
+  </div>
+  <!-- END 29day-exit -->
+  <div class="rl-prose"><p>남은 손실은 대부분 끝내 안 팔린 거래에서 난다. ASK1 을 따라가도 900초 안에 안 채워진 체결이 시장가로 나가며 손실의 대부분을 만든다. 역선택의 꼬리다. 이긴 거래를 키우는 것보다 이 꼬리를 줄이는 쪽이 다음 여지다.</p></div>
+
+  <div class="rl-fig"><h3>ASK1 보다 위에 걸면? · 손절 120 시장가를 켠 채로</h3><p class="rl-cap">08장 격자에서 하한(손절 120 · 900초) 을 같게 두고 이익 쪽만 다른 칸. ASK2·3 에 직접 거는 칸은 바로 아래 표에서 따로 쟀다. 여기서 가장 가까운 것은 고정 목표가다. 진입가 기준이라 스프레드 60bp 종목에선 +45bp 가 ASK1 보다 안쪽일 수 있다.</p>
+    <div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>청산</th><th class="num">KS001 net</th><th class="num">승률</th><th class="num">손절 비중</th><th class="num">KS002 자식 net</th><th class="num">승률</th><th class="num">손절 비중</th></tr></thead><tbody><tr><td>ASK1 고정 게시</td><td class="num">-128.6만</td><td class="num">61%</td><td class="num">20%</td><td class="num">-21.2만</td><td class="num">63%</td><td class="num">18%</td></tr><tr><td>trailing 20</td><td class="num">-131.6만</td><td class="num">41%</td><td class="num">13%</td><td class="num">+3.8만</td><td class="num">46%</td><td class="num">11%</td></tr><tr><td>trailing 30 정본</td><td class="num">-137.7만</td><td class="num">40%</td><td class="num">13%</td><td class="num">-4.5만</td><td class="num">45%</td><td class="num">12%</td></tr><tr><td>진입가 +45bp 고정</td><td class="num">-142.8만</td><td class="num">76%</td><td class="num">21%</td><td class="num">-32.4만</td><td class="num">80%</td><td class="num">18%</td></tr><tr><td>진입가 +90bp 고정</td><td class="num">-191.3만</td><td class="num">54%</td><td class="num">36%</td><td class="num">-20.3만</td><td class="num">63%</td><td class="num">28%</td></tr><tr><td>손절 끔 · trailing 20 · 900초 대기</td><td class="num">-46.5만</td><td class="num">50%</td><td class="num">0%</td><td class="num">+32.2만</td><td class="num">56%</td><td class="num">0%</td></tr></tbody></table></div>
+    <p class="rl-note">높게 걸수록 승률은 오르고 손절이 는다. 비싸게 팔릴 때까지 기다리는 사이 시장가 손절이 먼저 터진다. 판을 바꾼 것은 게시 가격이 아니라 시장가를 끄고 기다리게 한 것이다.</p></div>
+  <div class="rl-fig"><h3>ASK1 · ASK2 · ASK3 · 손절 끔 · trailing 20 · 900초 대기 · unit 2 × 발굴·검증·Final 6일</h3><p class="rl-cap">09-14 추가. trailing 이 발동하면 매도 지정가를 ASK1·ASK2·ASK3 에 건다. 따라가기는 그 호가가 바뀔 때마다 다시 걸고, 고정은 발동 순간 가격에 둔다. 900초 안에 안 팔리면 BID1 시장가. ASK2·3 에 걸면 그 호가 표시 잔량 뒤에 서고, 최우선이 되기 전에는 그 가격에 닿은 매수 체결만 큐를 줄인다. 엔진이 최우선 호가에만 걸 수 있어 실험 스크립트에서 붙였고, ASK1 따라가기가 이전 결과와 6구간 모두 원 단위까지 같아 패치를 확인했다.</p>
+    <div class="rl-legend"><span><i style="background:#0b63ce"></i>KS002__D3__R02__FO02</span><span><i style="background:#a15c1c"></i>KS001__D3</span></div><svg viewBox="0 0 920 366" role="img" aria-label="호가 단계별 6일 합 net"><line class="axis" x1="600.0" y1="4" x2="600.0" y2="358"/><text class="lab" x="0" y="35">정본 (trailing 30 · 손절 120 · 대기 60초)</text><rect class="bar" x="536.5" y="14" width="63.5" height="14" rx="3" fill="#0b63ce"><title>KS002__D3__R02__FO02 · 정본 (trailing 30 · 손절 120 · 대기 60초): 6일 합 -939,962원 · 지정가 체결 56% (gross +54bp) · 시장가 30% (net -10bp)</title></rect><text class="val" x="531.5" y="25" text-anchor="end" font-size="11">-94만</text><rect class="bar" x="391.4" y="33" width="208.6" height="14" rx="3" fill="#a15c1c"><title>KS001__D3 · 정본 (trailing 30 · 손절 120 · 대기 60초): 6일 합 -3,087,918원 · 지정가 체결 56% (gross +51bp) · 시장가 31% (net -17bp)</title></rect><text class="val" x="386.4" y="44" text-anchor="end" font-size="11">-309만</text><text class="lab" x="0" y="85">ASK1 따라가기</text><rect class="bar" x="600.0" y="64" width="9.1" height="14" rx="3" fill="#0b63ce"><title>KS002__D3__R02__FO02 · ASK1 따라가기: 6일 합 +135,093원 · 지정가 체결 94% (gross +31bp) · 시장가 6% (net -41bp)</title></rect><text class="val" x="614.1" y="75" text-anchor="start" font-size="11">+14만</text><rect class="bar" x="600.0" y="83" width="1.5" height="14" rx="3" fill="#a15c1c"><title>KS001__D3 · ASK1 따라가기: 6일 합 +18,756원 · 지정가 체결 93% (gross +29bp) · 시장가 7% (net -30bp)</title></rect><text class="val" x="606.3" y="94" text-anchor="start" font-size="11">+2만</text><text class="lab" x="0" y="135">ASK1 고정</text><rect class="bar" x="544.2" y="114" width="55.8" height="14" rx="3" fill="#0b63ce"><title>KS002__D3__R02__FO02 · ASK1 고정: 6일 합 -826,930원 · 지정가 체결 87% (gross +43bp) · 시장가 13% (net -189bp)</title></rect><text class="val" x="539.2" y="125" text-anchor="end" font-size="11">-83만</text><rect class="bar" x="480.8" y="133" width="119.2" height="14" rx="3" fill="#a15c1c"><title>KS001__D3 · ASK1 고정: 6일 합 -1,764,984원 · 지정가 체결 88% (gross +38bp) · 시장가 12% (net -163bp)</title></rect><text class="val" x="475.8" y="144" text-anchor="end" font-size="11">-176만</text><text class="lab" x="0" y="185">ASK2 따라가기</text><rect class="bar" x="599.7" y="164" width="1.5" height="14" rx="3" fill="#0b63ce"><title>KS002__D3__R02__FO02 · ASK2 따라가기: 6일 합 -5,152원 · 지정가 체결 53% (gross +75bp) · 시장가 47% (net -48bp)</title></rect><text class="val" x="594.7" y="175" text-anchor="end" font-size="11">-1만</text><rect class="bar" x="409.7" y="183" width="190.3" height="14" rx="3" fill="#a15c1c"><title>KS001__D3 · ASK2 따라가기: 6일 합 -2,816,992원 · 지정가 체결 48% (gross +51bp) · 시장가 52% (net -61bp)</title></rect><text class="val" x="404.7" y="194" text-anchor="end" font-size="11">-282만</text><text class="lab" x="0" y="235">ASK2 고정</text><rect class="bar" x="564.7" y="214" width="35.3" height="14" rx="3" fill="#0b63ce"><title>KS002__D3__R02__FO02 · ASK2 고정: 6일 합 -522,444원 · 지정가 체결 78% (gross +73bp) · 시장가 22% (net -197bp)</title></rect><text class="val" x="559.7" y="225" text-anchor="end" font-size="11">-52만</text><rect class="bar" x="473.9" y="233" width="126.1" height="14" rx="3" fill="#a15c1c"><title>KS001__D3 · ASK2 고정: 6일 합 -1,866,694원 · 지정가 체결 77% (gross +64bp) · 시장가 23% (net -172bp)</title></rect><text class="val" x="468.9" y="244" text-anchor="end" font-size="11">-187만</text><text class="lab" x="0" y="285">ASK3 따라가기</text><rect class="bar" x="567.2" y="264" width="32.8" height="14" rx="3" fill="#0b63ce"><title>KS002__D3__R02__FO02 · ASK3 따라가기: 6일 합 -486,110원 · 지정가 체결 39% (gross +106bp) · 시장가 61% (net -58bp)</title></rect><text class="val" x="562.2" y="275" text-anchor="end" font-size="11">-49만</text><rect class="bar" x="348.0" y="283" width="252.0" height="14" rx="3" fill="#a15c1c"><title>KS001__D3 · ASK3 따라가기: 6일 합 -3,731,263원 · 지정가 체결 34% (gross +86bp) · 시장가 66% (net -73bp)</title></rect><text class="val" x="343.0" y="294" text-anchor="end" font-size="11">-373만</text><text class="lab" x="0" y="335">ASK3 고정</text><rect class="bar" x="570.0" y="314" width="30.0" height="14" rx="3" fill="#0b63ce"><title>KS002__D3__R02__FO02 · ASK3 고정: 6일 합 -443,911원 · 지정가 체결 72% (gross +91bp) · 시장가 28% (net -195bp)</title></rect><text class="val" x="565.0" y="325" text-anchor="end" font-size="11">-44만</text><rect class="bar" x="370.8" y="333" width="229.2" height="14" rx="3" fill="#a15c1c"><title>KS001__D3 · ASK3 고정: 6일 합 -3,393,975원 · 지정가 체결 68% (gross +82bp) · 시장가 32% (net -183bp)</title></rect><text class="val" x="365.8" y="344" text-anchor="end" font-size="11">-339만</text></svg>
+    <div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>청산</th><th class="num">KS002 6일 합</th><th class="num">지정가 체결 · gross</th><th class="num">시장가 청산 · net</th><th class="num">KS001 6일 합</th><th class="num">지정가 체결 · gross</th><th class="num">시장가 청산 · net</th></tr></thead><tbody><tr><td>정본 (trailing 30 · 손절 120 · 대기 60초)</td><td class="num neg">-94.0만</td><td class="num">56% · +54bp</td><td class="num">30% · -10bp</td><td class="num neg">-308.8만</td><td class="num">56% · +51bp</td><td class="num">31% · -17bp</td></tr><tr><td>ASK1 따라가기</td><td class="num pos">+13.5만</td><td class="num">94% · +31bp</td><td class="num">6% · -41bp</td><td class="num pos">+1.9만</td><td class="num">93% · +29bp</td><td class="num">7% · -30bp</td></tr><tr><td>ASK1 고정</td><td class="num neg">-82.7만</td><td class="num">87% · +43bp</td><td class="num">13% · -189bp</td><td class="num neg">-176.5만</td><td class="num">88% · +38bp</td><td class="num">12% · -163bp</td></tr><tr><td>ASK2 따라가기</td><td class="num neg">-0.5만</td><td class="num">53% · +75bp</td><td class="num">47% · -48bp</td><td class="num neg">-281.7만</td><td class="num">48% · +51bp</td><td class="num">52% · -61bp</td></tr><tr><td>ASK2 고정</td><td class="num neg">-52.2만</td><td class="num">78% · +73bp</td><td class="num">22% · -197bp</td><td class="num neg">-186.7만</td><td class="num">77% · +64bp</td><td class="num">23% · -172bp</td></tr><tr><td>ASK3 따라가기</td><td class="num neg">-48.6만</td><td class="num">39% · +106bp</td><td class="num">61% · -58bp</td><td class="num neg">-373.1만</td><td class="num">34% · +86bp</td><td class="num">66% · -73bp</td></tr><tr><td>ASK3 고정</td><td class="num neg">-44.4만</td><td class="num">72% · +91bp</td><td class="num">28% · -195bp</td><td class="num neg">-339.4만</td><td class="num">68% · +82bp</td><td class="num">32% · -183bp</td></tr></tbody></table></div>
+    <p class="rl-note">두 unit 모두 ASK1 따라가기가 가장 좋다. 위 호가에 걸수록 팔린 거래는 더 벌지만(건당 gross +30bp → ASK2 +51~75bp → ASK3 +82~106bp), 팔리는 비율이 93% → 48~53% → 34~39% 로 줄고 나머지가 900초 뒤 시장가로 나간다. 고정은 팔리는 비율이 더 높지만 안 팔린 거래가 900초 내내 빠진 뒤라 시장가 청산이 건당 −160~−197bp 다. ASK1 도 고정하면 나빠진다. 효과는 "비싸게 팔기" 가 아니라 "스프레드를 내지 않고, 빠지는 시장을 따라 내려가며 빨리 나가기" 에서 나온다.</p></div>
+
+  <div class="rl-callout warn"><b>경계.</b> (1) 청산 칸은 unit 2개의 6일을 보고 골랐다. 그 두 unit 의 6일은 이미 본 데이터다. 나머지 35 unit 과 3~4월 23일은 칸 선택에 쓰이지 않았다. (2) 29일 재생은 끝났다(29/29). (3) 현금 거절 97% 체제와 선착순 표본은 그대로다. (4) 보유 90분위가 약 120초에서 500~900초로 늘었다. 자리 10개가 오래 묶이면 우선순위 규칙과 상호작용한다. (5) 이 청산을 정본으로 올리려면 카탈로그의 TRAILING 대기 60초 고정과 PRICE_STOP 항상 켬을 바꿔야 하고, OOS 성과로 주장하려면 사전등록이 먼저다.</div>
+  <div class="rl-prose"><p>다음: 29일 재생 완료 · 다른 세션의 자리 수·우선순위 규칙과 결합 · 900초 뒤 시장가로 나가는 꼬리(손실의 91%) 를 진입 시점에 가를 수 있는지. 자리가 모자랄 때 누구부터 태울지는 <a href="priority-rationing-research-20260914.html">신호 강도 분석 페이지</a>에 따로 정리했다. 산출물 <code>framework/Experiments/exit_probe_20260912/</code> (run_v2 · run_v3 · run_u0 · run_ask_levels, results_*.csv), <code>framework/Experiments/frozen_units_all_days_exit_20260914/</code> (run · page_block).</p></div>
+</section>
+
+<footer class="rl-foot">
+  정리 방식은 <a href="https://github.com/toss/technical-writing">toss/technical-writing</a>(독자가 풀려는 문제 먼저, 결론 먼저, 문서 구조를 먼저 잡기) 와 <a href="https://github.com/toss/frontend-fundamentals">toss/frontend-fundamentals</a>(맥락 줄이기 · 이름 붙이기 · 위에서 아래로 읽히게) 를 따랐다. 차트는 라이브러리 없이 인라인 SVG, 색은 뜻이 있을 때만(전/후, 남긴/버린/새) 쓰고 색각 이상 분리를 검증했다.
+</footer>
+
+</main>
+</body>
+</html>

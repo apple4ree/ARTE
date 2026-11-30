@@ -1,0 +1,1471 @@
+{
+  "schema": "feature_profile_profit_window_research.v1",
+  "created_at": "2026-08-04T00:00:00+00:00",
+  "generated_at": "2026-08-04T15:15:52.752590+00:00",
+  "title": "Feature Profile × 100틱–4분 수익경로 연구 지도",
+  "subtitle": "복원된 가설 생성 흐름과 multi-horizon 수익구간 연구의 통합 설명",
+  "status": {
+    "study_audit": "PASS",
+    "region_cache": "COMPLETED",
+    "profile_regeneration": "PENDING",
+    "agent_v2_rerun": "PENDING",
+    "independent_oos": "NOT_RUN",
+    "execution_evidence": false
+  },
+  "scope": {
+    "train_dates": [
+      "20260316",
+      "20260317",
+      "20260318",
+      "20260319",
+      "20260320"
+    ],
+    "clusters": [
+      "MK01",
+      "MK02",
+      "MK03",
+      "MK04",
+      "MK05",
+      "MK06",
+      "MK07"
+    ],
+    "core_symbols": 508,
+    "symbol_days": 2540,
+    "valid_ticks": 41094626,
+    "horizon_count": 7,
+    "horizons": [
+      {
+        "horizon_key": "T100",
+        "label": "100틱",
+        "unit": "ticks",
+        "value": 100,
+        "clock": "activity"
+      },
+      {
+        "horizon_key": "S30",
+        "label": "30초",
+        "unit": "seconds",
+        "value": 30,
+        "clock": "wall"
+      },
+      {
+        "horizon_key": "S60",
+        "label": "1분",
+        "unit": "seconds",
+        "value": 60,
+        "clock": "wall"
+      },
+      {
+        "horizon_key": "S90",
+        "label": "1분 30초",
+        "unit": "seconds",
+        "value": 90,
+        "clock": "wall"
+      },
+      {
+        "horizon_key": "S120",
+        "label": "2분",
+        "unit": "seconds",
+        "value": 120,
+        "clock": "wall"
+      },
+      {
+        "horizon_key": "S180",
+        "label": "3분",
+        "unit": "seconds",
+        "value": 180,
+        "clock": "wall"
+      },
+      {
+        "horizon_key": "S240",
+        "label": "4분",
+        "unit": "seconds",
+        "value": 240,
+        "clock": "wall"
+      }
+    ],
+    "gross_path_cache_bytes_approx": 6500000000,
+    "morphology_candidates": 14,
+    "historical_profiles": 49,
+    "historical_proposals": 147
+  },
+  "timeline": [
+    {
+      "phase": "01",
+      "date": "2026-06-15",
+      "title": "역사 Generation Agent",
+      "state": "RECOVERED",
+      "visual": "tick → future label → profile → proposal",
+      "result": "StrategySpec 생성 계보 b3be313 확인"
+    },
+    {
+      "phase": "02",
+      "date": "2026-08-04",
+      "title": "최소 격리 복원",
+      "state": "COMPLETE",
+      "visual": "005930 · 100 ticks · 6 regions · 3 proposals",
+      "result": "원천 tick부터 구조화 응답까지 smoke 통과"
+    },
+    {
+      "phase": "03",
+      "date": "2026-08-04",
+      "title": "핵심 종목군 확장",
+      "state": "COMPLETE_DISCOVERY",
+      "visual": "7 clusters × 7 horizons = 49 profiles",
+      "result": "508개 핵심 종목과 147개 후보의 한계 감사"
+    },
+    {
+      "phase": "04",
+      "date": "2026-08-04",
+      "title": "100틱–4분 경로 연구",
+      "state": "CACHE_COMPLETE",
+      "visual": "41.1M ticks → 494,762 regions",
+      "result": "비용·gap·중복·보유경로를 다시 정의"
+    },
+    {
+      "phase": "05",
+      "date": "NEXT",
+      "title": "Profile v2 · Agent v2",
+      "state": "DESIGNED_NOT_RUN",
+      "visual": "11 cluster×asset strata → 8 eligible before contrast check",
+      "result": "자산군 분리 multi-horizon 입력 schema 완료"
+    }
+  ],
+  "label_contract": {
+    "entry_price": "ASKP1 at candidate tick i",
+    "exit_path": "future BIDP1 within horizon H",
+    "stock_round_trip_fee_bps": 23.0,
+    "etf_etn_round_trip_fee_bps": 3.0,
+    "positive_rule": "complete AND best_net_bps > 0",
+    "region_rule": {
+      "max_gap_ticks": 2,
+      "max_gap_seconds": 2.0,
+      "min_run_ticks": 5,
+      "anchor": "first >0 net tick; strength does not re-anchor"
+    },
+    "formulas": {
+      "best_gross_bps": "10000 × (max future BIDP1 / entry ASKP1 − 1)",
+      "best_net_bps": "best_gross_bps − asset round-trip fee",
+      "fixed_net_bps": "10000 × (BIDP1 at horizon end / entry ASKP1 − 1) − fee",
+      "profile_delta": "median(profit) − median(comparison)",
+      "profile_effect": "profile_delta / max(IQR(comparison), ε)"
+    }
+  },
+  "cache_layers": [
+    {
+      "layer": "gross_path",
+      "state": "COMPLETE",
+      "rows_or_files": "2,540 parquet · 약 6.5GB",
+      "recompute_when": "원 tick 또는 horizon grid 변경"
+    },
+    {
+      "layer": "region_view",
+      "state": "COMPLETE",
+      "rows_or_files": "494,762 rows · 12 shards · 65 cols",
+      "recompute_when": "fee · edge · gap · min-run 계약 변경"
+    },
+    {
+      "layer": "entry_feature_values",
+      "state": "NEXT",
+      "rows_or_files": "고유 symbol-date-tick 합집합",
+      "recompute_when": "feature formula/version 변경"
+    },
+    {
+      "layer": "feature_profile_v2",
+      "state": "PENDING",
+      "rows_or_files": "cluster×asset multi-horizon",
+      "recompute_when": "label/cohort/weighting view 변경"
+    },
+    {
+      "layer": "agent_request_response_v2",
+      "state": "PENDING",
+      "rows_or_files": "unit-safe proposal + ablation",
+      "recompute_when": "Profile/schema/prompt 변경"
+    }
+  ],
+  "fee_policy": [
+    {
+      "horizon_key": "T100",
+      "label": "100틱",
+      "unit": "ticks",
+      "value": 100,
+      "clock": "activity",
+      "uniform_regions": 52129,
+      "canonical_regions": 77955,
+      "increase_percent": 49.54248115252546,
+      "uniform_good_rate": 0.0588103994773053,
+      "canonical_good_rate": 0.0905487393105323
+    },
+    {
+      "horizon_key": "S30",
+      "label": "30초",
+      "unit": "seconds",
+      "value": 30,
+      "clock": "wall",
+      "uniform_regions": 29371,
+      "canonical_regions": 49387,
+      "increase_percent": 68.14885431207654,
+      "uniform_good_rate": 0.0341566896570375,
+      "canonical_good_rate": 0.0504799150301682
+    },
+    {
+      "horizon_key": "S60",
+      "label": "1분",
+      "unit": "seconds",
+      "value": 60,
+      "clock": "wall",
+      "uniform_regions": 39467,
+      "canonical_regions": 62778,
+      "increase_percent": 59.06453492791446,
+      "uniform_good_rate": 0.0652980561784149,
+      "canonical_good_rate": 0.0957391136426164
+    },
+    {
+      "horizon_key": "S90",
+      "label": "1분 30초",
+      "unit": "seconds",
+      "value": 90,
+      "clock": "wall",
+      "uniform_regions": 45316,
+      "canonical_regions": 68996,
+      "increase_percent": 52.25527407538178,
+      "uniform_good_rate": 0.0912592424999327,
+      "canonical_good_rate": 0.1320098763312437
+    },
+    {
+      "horizon_key": "S120",
+      "label": "2분",
+      "unit": "seconds",
+      "value": 120,
+      "clock": "wall",
+      "uniform_regions": 49361,
+      "canonical_regions": 72605,
+      "increase_percent": 47.08980774295497,
+      "uniform_good_rate": 0.1140643092762625,
+      "canonical_good_rate": 0.162614344425295
+    },
+    {
+      "horizon_key": "S180",
+      "label": "3분",
+      "unit": "seconds",
+      "value": 180,
+      "clock": "wall",
+      "uniform_regions": 54597,
+      "canonical_regions": 76311,
+      "increase_percent": 39.77141601186878,
+      "uniform_good_rate": 0.1522256787602598,
+      "canonical_good_rate": 0.2121207162135833
+    },
+    {
+      "horizon_key": "S240",
+      "label": "4분",
+      "unit": "seconds",
+      "value": 240,
+      "clock": "wall",
+      "uniform_regions": 57963,
+      "canonical_regions": 77741,
+      "increase_percent": 34.12176733433397,
+      "uniform_good_rate": 0.1836013943424887,
+      "canonical_good_rate": 0.2509579152924151
+    }
+  ],
+  "gap_sensitivity": [
+    {
+      "max_gap_seconds": 0.5,
+      "region_count": 514999,
+      "mean_selected_tick_coverage": 0.14008874169684143,
+      "mean_bridged_false_share": 0.0009410620294639428,
+      "horizons": [
+        {
+          "horizon_key": "T100",
+          "region_count": 82523,
+          "selected_tick_coverage": 0.0883398381240972,
+          "bridged_false_share": 0.001056859776632,
+          "length_ticks_p50": 25.0,
+          "length_ticks_p90": 101.0
+        },
+        {
+          "horizon_key": "S30",
+          "region_count": 51197,
+          "selected_tick_coverage": 0.048886387733208,
+          "bridged_false_share": 0.0018720801987932,
+          "length_ticks_p50": 19.0,
+          "length_ticks_p90": 91.0
+        },
+        {
+          "horizon_key": "S60",
+          "region_count": 66038,
+          "selected_tick_coverage": 0.0939083085209173,
+          "bridged_false_share": 0.0010989668722512,
+          "length_ticks_p50": 22.0,
+          "length_ticks_p90": 146.0
+        },
+        {
+          "horizon_key": "S90",
+          "region_count": 73011,
+          "selected_tick_coverage": 0.1300495647395488,
+          "bridged_false_share": 0.0008424224551257,
+          "length_ticks_p50": 24.0,
+          "length_ticks_p90": 188.0
+        },
+        {
+          "horizon_key": "S120",
+          "region_count": 77255,
+          "selected_tick_coverage": 0.1605896182917814,
+          "bridged_false_share": 0.0007035372586112,
+          "length_ticks_p50": 25.0,
+          "length_ticks_p90": 223.0
+        },
+        {
+          "horizon_key": "S180",
+          "region_count": 81535,
+          "selected_tick_coverage": 0.2100188488476465,
+          "bridged_false_share": 0.0005448661904987,
+          "length_ticks_p50": 26.0,
+          "length_ticks_p90": 280.0
+        },
+        {
+          "horizon_key": "S240",
+          "region_count": 83440,
+          "selected_tick_coverage": 0.248828625620691,
+          "bridged_false_share": 0.0004687014543356,
+          "length_ticks_p50": 27.0,
+          "length_ticks_p90": 318.0
+        }
+      ]
+    },
+    {
+      "max_gap_seconds": 1.0,
+      "region_count": 507046,
+      "mean_selected_tick_coverage": 0.14048643779225833,
+      "mean_bridged_false_share": 0.0024750214806072714,
+      "horizons": [
+        {
+          "horizon_key": "T100",
+          "region_count": 81693,
+          "selected_tick_coverage": 0.0887309188968211,
+          "bridged_false_share": 0.0029297731957624,
+          "length_ticks_p50": 25.0,
+          "length_ticks_p90": 101.0
+        },
+        {
+          "horizon_key": "S30",
+          "region_count": 50622,
+          "selected_tick_coverage": 0.0492142745123477,
+          "bridged_false_share": 0.0046938168047601,
+          "length_ticks_p50": 20.0,
+          "length_ticks_p90": 93.0
+        },
+        {
+          "horizon_key": "S60",
+          "region_count": 65028,
+          "selected_tick_coverage": 0.0942896162831293,
+          "bridged_false_share": 0.0028862429933574,
+          "length_ticks_p50": 23.0,
+          "length_ticks_p90": 148.0
+        },
+        {
+          "horizon_key": "S90",
+          "region_count": 71832,
+          "selected_tick_coverage": 0.1304662565323044,
+          "bridged_false_share": 0.0022439689003184,
+          "length_ticks_p50": 25.0,
+          "length_ticks_p90": 192.0
+        },
+        {
+          "horizon_key": "S120",
+          "region_count": 75838,
+          "selected_tick_coverage": 0.161012800900911,
+          "bridged_false_share": 0.0018834228407327,
+          "length_ticks_p50": 26.0,
+          "length_ticks_p90": 228.0
+        },
+        {
+          "horizon_key": "S180",
+          "region_count": 80076,
+          "selected_tick_coverage": 0.2104420592391164,
+          "bridged_false_share": 0.0014516842913789,
+          "length_ticks_p50": 27.0,
+          "length_ticks_p90": 285.0
+        },
+        {
+          "horizon_key": "S240",
+          "region_count": 81957,
+          "selected_tick_coverage": 0.2492491381811784,
+          "bridged_false_share": 0.001236241337941,
+          "length_ticks_p50": 28.0,
+          "length_ticks_p90": 325.0
+        }
+      ]
+    },
+    {
+      "max_gap_seconds": 2.0,
+      "region_count": 494762,
+      "mean_selected_tick_coverage": 0.1410003385257299,
+      "mean_bridged_false_share": 0.004570746546398529,
+      "horizons": [
+        {
+          "horizon_key": "T100",
+          "region_count": 79991,
+          "selected_tick_coverage": 0.0892551757478599,
+          "bridged_false_share": 0.0056929020605221,
+          "length_ticks_p50": 27.0,
+          "length_ticks_p90": 102.0
+        },
+        {
+          "horizon_key": "S30",
+          "region_count": 49672,
+          "selected_tick_coverage": 0.0495969111571113,
+          "bridged_false_share": 0.0082122998292047,
+          "length_ticks_p50": 21.0,
+          "length_ticks_p90": 95.0
+        },
+        {
+          "horizon_key": "S60",
+          "region_count": 63517,
+          "selected_tick_coverage": 0.0947756413279842,
+          "bridged_false_share": 0.0053166540791827,
+          "length_ticks_p50": 24.0,
+          "length_ticks_p90": 152.0
+        },
+        {
+          "horizon_key": "S90",
+          "region_count": 70051,
+          "selected_tick_coverage": 0.1309888139996318,
+          "bridged_false_share": 0.0041583967742007,
+          "length_ticks_p50": 26.0,
+          "length_ticks_p90": 198.0
+        },
+        {
+          "horizon_key": "S120",
+          "region_count": 73909,
+          "selected_tick_coverage": 0.1615603871138804,
+          "bridged_false_share": 0.003517442551441,
+          "length_ticks_p50": 27.0,
+          "length_ticks_p90": 234.0
+        },
+        {
+          "horizon_key": "S180",
+          "region_count": 77969,
+          "selected_tick_coverage": 0.2110098348705323,
+          "bridged_false_share": 0.0027528683306711,
+          "length_ticks_p50": 28.0,
+          "length_ticks_p90": 293.1999999999971
+        },
+        {
+          "horizon_key": "S240",
+          "region_count": 79653,
+          "selected_tick_coverage": 0.2498156054631095,
+          "bridged_false_share": 0.0023446621995674,
+          "length_ticks_p50": 29.0,
+          "length_ticks_p90": 336.0
+        }
+      ]
+    },
+    {
+      "max_gap_seconds": 5.0,
+      "region_count": 488252,
+      "mean_selected_tick_coverage": 0.14126101092717708,
+      "mean_bridged_false_share": 0.005665910801635171,
+      "horizons": [
+        {
+          "horizon_key": "T100",
+          "region_count": 78896,
+          "selected_tick_coverage": 0.0895623695479221,
+          "bridged_false_share": 0.0074192401033739,
+          "length_ticks_p50": 27.0,
+          "length_ticks_p90": 103.0
+        },
+        {
+          "horizon_key": "S30",
+          "region_count": 49387,
+          "selected_tick_coverage": 0.049755134594277,
+          "bridged_false_share": 0.009749865221148,
+          "length_ticks_p50": 21.0,
+          "length_ticks_p90": 96.0
+        },
+        {
+          "horizon_key": "S60",
+          "region_count": 62854,
+          "selected_tick_coverage": 0.0949871531322491,
+          "bridged_false_share": 0.0064507315185628,
+          "length_ticks_p50": 25.0,
+          "length_ticks_p90": 154.0
+        },
+        {
+          "horizon_key": "S90",
+          "region_count": 69155,
+          "selected_tick_coverage": 0.1312374064518125,
+          "bridged_false_share": 0.0051363707648735,
+          "length_ticks_p50": 27.0,
+          "length_ticks_p90": 201.0
+        },
+        {
+          "horizon_key": "S120",
+          "region_count": 72884,
+          "selected_tick_coverage": 0.1618281752882489,
+          "bridged_false_share": 0.0043775490169257,
+          "length_ticks_p50": 28.0,
+          "length_ticks_p90": 237.0
+        },
+        {
+          "horizon_key": "S180",
+          "region_count": 76736,
+          "selected_tick_coverage": 0.2113148893304214,
+          "bridged_false_share": 0.0035055908830059,
+          "length_ticks_p50": 29.0,
+          "length_ticks_p90": 299.0
+        },
+        {
+          "horizon_key": "S240",
+          "region_count": 78340,
+          "selected_tick_coverage": 0.2501419481453086,
+          "bridged_false_share": 0.0030220281035564,
+          "length_ticks_p50": 30.0,
+          "length_ticks_p90": 342.0
+        }
+      ]
+    }
+  ],
+  "horizon_paths": [
+    {
+      "horizon_key": "T100",
+      "regions": 77955,
+      "symbols": 508,
+      "symbol_days": 2506,
+      "fixed_positive_rate_conditional": 0.6214226156115708,
+      "oracle_at_boundary_rate": 0.4016932845872619,
+      "first_profit_at_boundary_rate": 0.381681739465076,
+      "first_profit_in_last_10pct_rate": 0.5073183246744917,
+      "first_profit_hold_ticks_p25": 57.0,
+      "first_profit_hold_ticks_p50": 90.0,
+      "first_profit_hold_ticks_p75": 100.0,
+      "first_profit_hold_ticks_p90": 100.0,
+      "first_profit_hold_seconds_p25": 26.9826195,
+      "first_profit_hold_seconds_p50": 54.275314,
+      "first_profit_hold_seconds_p75": 139.1940695,
+      "first_profit_hold_seconds_p90": 396.44629640000034,
+      "oracle_best_net_bps_p25": 1.0673885345458984,
+      "oracle_best_net_bps_p50": 3.845638275146485,
+      "oracle_best_net_bps_p75": 10.149169921875,
+      "positive_wall_seconds_p50": 0.990024,
+      "positive_wall_fraction_p50": 0.0153350311996911,
+      "first_positive_window_seconds_p50": 0.582439,
+      "pre_first_profit_mae_net_bps_p50": -36.45895020188425,
+      "recovery_efficiency_p50": 0.1153375084104339,
+      "label": "100틱",
+      "unit": "ticks",
+      "value": 100,
+      "clock": "activity"
+    },
+    {
+      "horizon_key": "S30",
+      "regions": 49387,
+      "symbols": 488,
+      "symbol_days": 1964,
+      "fixed_positive_rate_conditional": 0.6876505963107701,
+      "oracle_at_boundary_rate": 0.3493834409864944,
+      "first_profit_at_boundary_rate": 0.3116204669244943,
+      "first_profit_in_last_10pct_rate": 0.5614432947941767,
+      "first_profit_hold_ticks_p25": 28.0,
+      "first_profit_hold_ticks_p50": 49.0,
+      "first_profit_hold_ticks_p75": 80.0,
+      "first_profit_hold_ticks_p90": 130.0,
+      "first_profit_hold_seconds_p25": 20.1252475,
+      "first_profit_hold_seconds_p50": 28.190633,
+      "first_profit_hold_seconds_p75": 29.7069385,
+      "first_profit_hold_seconds_p90": 29.916407,
+      "oracle_best_net_bps_p25": 0.9565906524658204,
+      "oracle_best_net_bps_p50": 3.3157901763916016,
+      "oracle_best_net_bps_p75": 10.222591400146484,
+      "positive_wall_seconds_p50": 0.82617,
+      "positive_wall_fraction_p50": 0.0275389999999999,
+      "first_positive_window_seconds_p50": 0.639121,
+      "pre_first_profit_mae_net_bps_p50": -33.21450459652707,
+      "recovery_efficiency_p50": 0.1280605274285297,
+      "label": "30초",
+      "unit": "seconds",
+      "value": 30,
+      "clock": "wall"
+    },
+    {
+      "horizon_key": "S60",
+      "regions": 62778,
+      "symbols": 500,
+      "symbol_days": 2199,
+      "fixed_positive_rate_conditional": 0.5851731498295581,
+      "oracle_at_boundary_rate": 0.2402593265156583,
+      "first_profit_at_boundary_rate": 0.2140718085953678,
+      "first_profit_in_last_10pct_rate": 0.4792283921118863,
+      "first_profit_hold_ticks_p25": 41.0,
+      "first_profit_hold_ticks_p50": 76.0,
+      "first_profit_hold_ticks_p75": 129.0,
+      "first_profit_hold_ticks_p90": 212.0,
+      "first_profit_hold_seconds_p25": 32.485512,
+      "first_profit_hold_seconds_p50": 52.865011,
+      "first_profit_hold_seconds_p75": 59.41735925,
+      "first_profit_hold_seconds_p90": 59.8746081,
+      "oracle_best_net_bps_p25": 0.980815887451172,
+      "oracle_best_net_bps_p50": 3.3405678272247314,
+      "oracle_best_net_bps_p75": 10.003299713134766,
+      "positive_wall_seconds_p50": 1.543758,
+      "positive_wall_fraction_p50": 0.0257292999999999,
+      "first_positive_window_seconds_p50": 0.906712,
+      "pre_first_profit_mae_net_bps_p50": -34.52073732718894,
+      "recovery_efficiency_p50": 0.1171927291577017,
+      "label": "1분",
+      "unit": "seconds",
+      "value": 60,
+      "clock": "wall"
+    },
+    {
+      "horizon_key": "S90",
+      "regions": 68996,
+      "symbols": 504,
+      "symbol_days": 2314,
+      "fixed_positive_rate_conditional": 0.5291466171951997,
+      "oracle_at_boundary_rate": 0.1926198620209867,
+      "first_profit_at_boundary_rate": 0.1721983883123659,
+      "first_profit_in_last_10pct_rate": 0.4341556032233752,
+      "first_profit_hold_ticks_p25": 48.0,
+      "first_profit_hold_ticks_p50": 97.0,
+      "first_profit_hold_ticks_p75": 171.0,
+      "first_profit_hold_ticks_p90": 277.0,
+      "first_profit_hold_seconds_p25": 42.06336625,
+      "first_profit_hold_seconds_p50": 74.73923450000001,
+      "first_profit_hold_seconds_p75": 88.87383475,
+      "first_profit_hold_seconds_p90": 89.801168,
+      "oracle_best_net_bps_p25": 1.009603500366211,
+      "oracle_best_net_bps_p50": 3.5672740936279297,
+      "oracle_best_net_bps_p75": 10.07607650756836,
+      "positive_wall_seconds_p50": 2.294549,
+      "positive_wall_fraction_p50": 0.0254949888888888,
+      "first_positive_window_seconds_p50": 1.214708,
+      "pre_first_profit_mae_net_bps_p50": -35.406947890818856,
+      "recovery_efficiency_p50": 0.1128999781730837,
+      "label": "1분 30초",
+      "unit": "seconds",
+      "value": 90,
+      "clock": "wall"
+    },
+    {
+      "horizon_key": "S120",
+      "regions": 72605,
+      "symbols": 505,
+      "symbol_days": 2369,
+      "fixed_positive_rate_conditional": 0.4879416018180566,
+      "oracle_at_boundary_rate": 0.160388403002548,
+      "first_profit_at_boundary_rate": 0.1429240410440052,
+      "first_profit_in_last_10pct_rate": 0.4045038220508229,
+      "first_profit_hold_ticks_p25": 54.0,
+      "first_profit_hold_ticks_p50": 113.0,
+      "first_profit_hold_ticks_p75": 209.0,
+      "first_profit_hold_ticks_p90": 337.0,
+      "first_profit_hold_seconds_p25": 50.447084,
+      "first_profit_hold_seconds_p50": 95.192246,
+      "first_profit_hold_seconds_p75": 118.127813,
+      "first_profit_hold_seconds_p90": 119.7440084,
+      "oracle_best_net_bps_p25": 1.0297045707702637,
+      "oracle_best_net_bps_p50": 3.706908226013184,
+      "oracle_best_net_bps_p75": 10.149169921875,
+      "positive_wall_seconds_p50": 2.972735,
+      "positive_wall_fraction_p50": 0.0247727916666666,
+      "first_positive_window_seconds_p50": 1.44276,
+      "pre_first_profit_mae_net_bps_p50": -36.28021248339974,
+      "recovery_efficiency_p50": 0.1096833196066669,
+      "label": "2분",
+      "unit": "seconds",
+      "value": 120,
+      "clock": "wall"
+    },
+    {
+      "horizon_key": "S180",
+      "regions": 76311,
+      "symbols": 506,
+      "symbol_days": 2429,
+      "fixed_positive_rate_conditional": 0.4339479236283105,
+      "oracle_at_boundary_rate": 0.1233504999279265,
+      "first_profit_at_boundary_rate": 0.1096041199827023,
+      "first_profit_in_last_10pct_rate": 0.3588997654335548,
+      "first_profit_hold_ticks_p25": 62.0,
+      "first_profit_hold_ticks_p50": 138.0,
+      "first_profit_hold_ticks_p75": 272.0,
+      "first_profit_hold_ticks_p90": 439.0,
+      "first_profit_hold_seconds_p25": 63.477291,
+      "first_profit_hold_seconds_p50": 129.997719,
+      "first_profit_hold_seconds_p75": 175.465266,
+      "first_profit_hold_seconds_p90": 179.568503,
+      "oracle_best_net_bps_p25": 1.0938067436218262,
+      "oracle_best_net_bps_p50": 3.954177856445313,
+      "oracle_best_net_bps_p75": 10.370410919189451,
+      "positive_wall_seconds_p50": 4.33016,
+      "positive_wall_fraction_p50": 0.0240564444444444,
+      "first_positive_window_seconds_p50": 1.918743,
+      "pre_first_profit_mae_net_bps_p50": -37.94768310911809,
+      "recovery_efficiency_p50": 0.1069555549215319,
+      "label": "3분",
+      "unit": "seconds",
+      "value": 180,
+      "clock": "wall"
+    },
+    {
+      "horizon_key": "S240",
+      "regions": 77741,
+      "symbols": 507,
+      "symbol_days": 2454,
+      "fixed_positive_rate_conditional": 0.3962902458162359,
+      "oracle_at_boundary_rate": 0.1031630671074465,
+      "first_profit_at_boundary_rate": 0.0913160365830128,
+      "first_profit_in_last_10pct_rate": 0.3299031399133018,
+      "first_profit_hold_ticks_p25": 68.0,
+      "first_profit_hold_ticks_p50": 158.0,
+      "first_profit_hold_ticks_p75": 322.0,
+      "first_profit_hold_ticks_p90": 533.0,
+      "first_profit_hold_seconds_p25": 74.970476,
+      "first_profit_hold_seconds_p50": 162.071184,
+      "first_profit_hold_seconds_p75": 231.282582,
+      "first_profit_hold_seconds_p90": 239.358763,
+      "oracle_best_net_bps_p25": 1.172130107879639,
+      "oracle_best_net_bps_p50": 4.137042999267578,
+      "oracle_best_net_bps_p75": 10.42245864868164,
+      "positive_wall_seconds_p50": 5.57758,
+      "positive_wall_fraction_p50": 0.0232399166666666,
+      "first_positive_window_seconds_p50": 2.295785,
+      "pre_first_profit_mae_net_bps_p50": -38.77287066246057,
+      "recovery_efficiency_p50": 0.1046500051659273,
+      "label": "4분",
+      "unit": "seconds",
+      "value": 240,
+      "clock": "wall"
+    }
+  ],
+  "strength_reference": [
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "T100",
+      "regions": 49391,
+      "net_bps_p25": 3.1369571685791016,
+      "net_bps_p50": 7.927835464477539,
+      "net_bps_p75": 14.011905670166016,
+      "net_bps_p90": 22.871559143066406
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "T100",
+      "regions": 28564,
+      "net_bps_p25": 0.4083163738250732,
+      "net_bps_p50": 1.0281972885131836,
+      "net_bps_p75": 2.279598832130432,
+      "net_bps_p90": 4.656967639923096
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S30",
+      "regions": 28301,
+      "net_bps_p25": 3.385223388671875,
+      "net_bps_p50": 8.446540832519531,
+      "net_bps_p75": 15.560409545898438,
+      "net_bps_p90": 28.334701538085938
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S30",
+      "regions": 21086,
+      "net_bps_p25": 0.4054145812988281,
+      "net_bps_p50": 1.0154306888580322,
+      "net_bps_p75": 2.274261474609375,
+      "net_bps_p90": 4.662835121154785
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S60",
+      "regions": 25702,
+      "net_bps_p25": 0.4046899080276489,
+      "net_bps_p50": 1.0175623893737793,
+      "net_bps_p75": 2.238268494606018,
+      "net_bps_p90": 4.639419555664063
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S60",
+      "regions": 37076,
+      "net_bps_p25": 3.191722869873047,
+      "net_bps_p50": 8.17449951171875,
+      "net_bps_p75": 15.022811889648438,
+      "net_bps_p90": 26.50495147705078
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S90",
+      "regions": 41886,
+      "net_bps_p25": 3.1506271362304688,
+      "net_bps_p50": 8.055900573730469,
+      "net_bps_p75": 14.523452758789062,
+      "net_bps_p90": 25.076923370361328
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S90",
+      "regions": 27110,
+      "net_bps_p25": 0.4054629206657409,
+      "net_bps_p50": 1.0198850631713867,
+      "net_bps_p75": 2.2507219314575195,
+      "net_bps_p90": 4.6776905536651645
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S120",
+      "regions": 44992,
+      "net_bps_p25": 3.1506271362304688,
+      "net_bps_p50": 8.00775146484375,
+      "net_bps_p75": 14.243946075439451,
+      "net_bps_p90": 24.39336395263672
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S120",
+      "regions": 27613,
+      "net_bps_p25": 0.4071550369262695,
+      "net_bps_p50": 1.0213708877563477,
+      "net_bps_p75": 2.252100944519043,
+      "net_bps_p90": 4.67888307571411
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S180",
+      "regions": 27386,
+      "net_bps_p25": 0.4108350276947021,
+      "net_bps_p50": 1.0281972885131836,
+      "net_bps_p75": 2.271481513977051,
+      "net_bps_p90": 4.751270294189453
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S180",
+      "regions": 48925,
+      "net_bps_p25": 3.1369571685791016,
+      "net_bps_p50": 7.959753036499023,
+      "net_bps_p75": 14.105751037597656,
+      "net_bps_p90": 23.583850860595703
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S240",
+      "regions": 51033,
+      "net_bps_p25": 3.096033096313477,
+      "net_bps_p50": 7.86419677734375,
+      "net_bps_p75": 13.900367736816406,
+      "net_bps_p90": 23.189376831054688
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S240",
+      "regions": 26708,
+      "net_bps_p25": 0.4152519702911377,
+      "net_bps_p50": 1.0453076362609863,
+      "net_bps_p75": 2.289722681045532,
+      "net_bps_p90": 4.828810214996338
+    }
+  ],
+  "thin_margin_share": [
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "T100",
+      "regions": 28564,
+      "thin_0_5_regions": 26159,
+      "thin_0_5_share": 0.9158031088082902
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S30",
+      "regions": 21086,
+      "thin_0_5_regions": 19239,
+      "thin_0_5_share": 0.9124063359575073
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S60",
+      "regions": 25702,
+      "thin_0_5_regions": 23525,
+      "thin_0_5_share": 0.9152984203563925
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S90",
+      "regions": 27110,
+      "thin_0_5_regions": 24762,
+      "thin_0_5_share": 0.9133898930284028
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S120",
+      "regions": 27613,
+      "thin_0_5_regions": 25202,
+      "thin_0_5_share": 0.9126860536703727
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S180",
+      "regions": 27386,
+      "thin_0_5_regions": 24957,
+      "thin_0_5_share": 0.9113050463740597
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "horizon_key": "S240",
+      "regions": 26708,
+      "thin_0_5_regions": 24251,
+      "thin_0_5_share": 0.9080050921072338
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "T100",
+      "regions": 49391,
+      "thin_0_5_regions": 17111,
+      "thin_0_5_share": 0.3464396347512705
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S30",
+      "regions": 28301,
+      "thin_0_5_regions": 9027,
+      "thin_0_5_share": 0.31896399420515176
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S60",
+      "regions": 37076,
+      "thin_0_5_regions": 12345,
+      "thin_0_5_share": 0.3329647211133887
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S90",
+      "regions": 41886,
+      "thin_0_5_regions": 14224,
+      "thin_0_5_share": 0.3395884066275128
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S120",
+      "regions": 44992,
+      "thin_0_5_regions": 15351,
+      "thin_0_5_share": 0.34119399004267426
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S180",
+      "regions": 48925,
+      "thin_0_5_regions": 16745,
+      "thin_0_5_share": 0.3422585590189065
+    },
+    {
+      "asset_class": "STOCK",
+      "horizon_key": "S240",
+      "regions": 51033,
+      "thin_0_5_regions": 17606,
+      "thin_0_5_share": 0.3449924558618933
+    }
+  ],
+  "earliest_horizon_by_asset": [
+    {
+      "asset_class": "STOCK",
+      "none_share": 0.7803811513736364,
+      "fast_share": 0.0828081608977708,
+      "medium_share": 0.058409633281154394,
+      "slow_share": 0.0784010544474383,
+      "profitable_share": 0.2196188486263636,
+      "conditional_fast_share": 0.37705397972763205,
+      "conditional_medium_share": 0.265959108912944,
+      "conditional_slow_share": 0.35698691135942345,
+      "detail": [
+        {
+          "earliest_profitable_horizon": "NONE",
+          "ticks": 24335192,
+          "share": 0.7803811513736364,
+          "conditional_share_among_profitable": null
+        },
+        {
+          "earliest_profitable_horizon": "S30",
+          "ticks": 1365119,
+          "share": 0.0437766481144684,
+          "conditional_share_among_profitable": 0.1993301048078318
+        },
+        {
+          "earliest_profitable_horizon": "S60",
+          "ticks": 1217148,
+          "share": 0.0390315127833024,
+          "conditional_share_among_profitable": 0.1777238749198003
+        },
+        {
+          "earliest_profitable_horizon": "S90",
+          "ticks": 983078,
+          "share": 0.031525353961871,
+          "conditional_share_among_profitable": 0.143545757383989
+        },
+        {
+          "earliest_profitable_horizon": "S120",
+          "ticks": 838352,
+          "share": 0.0268842793192834,
+          "conditional_share_among_profitable": 0.1224133515289549
+        },
+        {
+          "earliest_profitable_horizon": "S180",
+          "ticks": 1363251,
+          "share": 0.0437167450740171,
+          "conditional_share_among_profitable": 0.1990573457034746
+        },
+        {
+          "earliest_profitable_horizon": "S240",
+          "ticks": 1081586,
+          "share": 0.0346843093734212,
+          "conditional_share_among_profitable": 0.1579295656559491
+        }
+      ]
+    },
+    {
+      "asset_class": "ETF_ETN",
+      "none_share": 0.6454323862265495,
+      "fast_share": 0.1374432415196029,
+      "medium_share": 0.0959618740722836,
+      "slow_share": 0.1211624981815636,
+      "profitable_share": 0.3545676137734505,
+      "conditional_fast_share": 0.3876361973866618,
+      "conditional_medium_share": 0.2706447806978729,
+      "conditional_slow_share": 0.3417190219154643,
+      "detail": [
+        {
+          "earliest_profitable_horizon": "NONE",
+          "ticks": 6171487,
+          "share": 0.6454323862265495,
+          "conditional_share_among_profitable": null
+        },
+        {
+          "earliest_profitable_horizon": "S30",
+          "ticks": 678263,
+          "share": 0.0709347530958386,
+          "conditional_share_among_profitable": 0.200059876707076
+        },
+        {
+          "earliest_profitable_horizon": "S60",
+          "ticks": 635940,
+          "share": 0.0665084884237643,
+          "conditional_share_among_profitable": 0.1875763206795858
+        },
+        {
+          "earliest_profitable_horizon": "S90",
+          "ticks": 502513,
+          "share": 0.052554297643317,
+          "conditional_share_among_profitable": 0.148220806418311
+        },
+        {
+          "earliest_profitable_horizon": "S120",
+          "ticks": 415054,
+          "share": 0.0434075764289666,
+          "conditional_share_among_profitable": 0.1224239742795622
+        },
+        {
+          "earliest_profitable_horizon": "S180",
+          "ticks": 657034,
+          "share": 0.0687145614099121,
+          "conditional_share_among_profitable": 0.1937981889508303
+        },
+        {
+          "earliest_profitable_horizon": "S240",
+          "ticks": 501496,
+          "share": 0.0524479367716515,
+          "conditional_share_among_profitable": 0.1479208329646344
+        }
+      ]
+    }
+  ],
+  "symbol_day_weighting": [
+    {
+      "horizon_key": "T100",
+      "label": "100틱",
+      "unit": "ticks",
+      "value": 100,
+      "clock": "activity",
+      "symbol_days": 2540,
+      "tick_weighted_positive_rate": 0.09054873931053234,
+      "median_symbol_day_positive_rate": 0.11988788380685438,
+      "p25_symbol_day_positive_rate": 0.05578326828551366,
+      "p75_symbol_day_positive_rate": 0.21628304381209695
+    },
+    {
+      "horizon_key": "S30",
+      "label": "30초",
+      "unit": "seconds",
+      "value": 30,
+      "clock": "wall",
+      "symbol_days": 2540,
+      "tick_weighted_positive_rate": 0.05047991503016828,
+      "median_symbol_day_positive_rate": 0.009326802834514382,
+      "p25_symbol_day_positive_rate": 0.002550698424884355,
+      "p75_symbol_day_positive_rate": 0.02429363080310662
+    },
+    {
+      "horizon_key": "S60",
+      "label": "1분",
+      "unit": "seconds",
+      "value": 60,
+      "clock": "wall",
+      "symbol_days": 2540,
+      "tick_weighted_positive_rate": 0.09573911364261646,
+      "median_symbol_day_positive_rate": 0.022415523586483774,
+      "p25_symbol_day_positive_rate": 0.007522333585610309,
+      "p75_symbol_day_positive_rate": 0.05446272544148546
+    },
+    {
+      "horizon_key": "S90",
+      "label": "1분 30초",
+      "unit": "seconds",
+      "value": 90,
+      "clock": "wall",
+      "symbol_days": 2540,
+      "tick_weighted_positive_rate": 0.13200987633124375,
+      "median_symbol_day_positive_rate": 0.03752691479544756,
+      "p25_symbol_day_positive_rate": 0.013095826448719462,
+      "p75_symbol_day_positive_rate": 0.08307618013094265
+    },
+    {
+      "horizon_key": "S120",
+      "label": "2분",
+      "unit": "seconds",
+      "value": 120,
+      "clock": "wall",
+      "symbol_days": 2540,
+      "tick_weighted_positive_rate": 0.162614344425295,
+      "median_symbol_day_positive_rate": 0.05177372962607862,
+      "p25_symbol_day_positive_rate": 0.01932516064780784,
+      "p75_symbol_day_positive_rate": 0.11054958448182114
+    },
+    {
+      "horizon_key": "S180",
+      "label": "3분",
+      "unit": "seconds",
+      "value": 180,
+      "clock": "wall",
+      "symbol_days": 2540,
+      "tick_weighted_positive_rate": 0.2121207162135833,
+      "median_symbol_day_positive_rate": 0.07849911956004003,
+      "p25_symbol_day_positive_rate": 0.032662067838860394,
+      "p75_symbol_day_positive_rate": 0.15936449356571475
+    },
+    {
+      "horizon_key": "S240",
+      "label": "4분",
+      "unit": "seconds",
+      "value": 240,
+      "clock": "wall",
+      "symbol_days": 2540,
+      "tick_weighted_positive_rate": 0.2509579152924151,
+      "median_symbol_day_positive_rate": 0.1032880629020729,
+      "p25_symbol_day_positive_rate": 0.04722452361226181,
+      "p75_symbol_day_positive_rate": 0.1994118287768217
+    }
+  ],
+  "dependency_funnel": [
+    {
+      "stage": "region_rows",
+      "label": "horizon별 region 행",
+      "count": 494762
+    },
+    {
+      "stage": "anchor_groups",
+      "label": "유사 시작점 묶음",
+      "count": 296213
+    },
+    {
+      "stage": "opportunity_events",
+      "label": "진입기회 사건",
+      "count": 86198
+    },
+    {
+      "stage": "outcome_dependencies",
+      "label": "미래결과 의존 블록",
+      "count": 36422
+    }
+  ],
+  "profile_audit": {
+    "historical_profile_count": 49,
+    "historical_proposal_count": 147,
+    "profile_profit_rows": 58961,
+    "unique_profit_entry_ticks": 48944,
+    "duplicate_share_across_horizons": 0.16989196248367566,
+    "all_baseline_rows": 294200,
+    "all_baseline_newly_good": 9969,
+    "all_baseline_newly_good_rate": 0.033885112168592794,
+    "etf_baseline_rows": 39085,
+    "etf_baseline_newly_good": 9969,
+    "etf_baseline_newly_good_rate": 0.25505948573621595,
+    "right_censored_baseline_rows": 2344,
+    "right_censored_baseline_rate": 0.00796736913664174,
+    "prompt_count": 49,
+    "raw_samples_cut_at_12001_chars": 49,
+    "second_horizon_unit_conflicts": 42,
+    "median_predicates_per_proposal": 9,
+    "predicate_count_range": [
+      4,
+      13
+    ],
+    "repeated_mechanism_proposals": 73,
+    "repeated_mechanism_share": 0.4965986394557823,
+    "prompt_audit_schema": null
+  },
+  "contrast_audit": [
+    {
+      "contrast": "profit_vs_clean_none",
+      "comparisons": 49,
+      "top20_jaccard_median": 0.9047619047619048,
+      "direction_agreement_median": 0.9886363636363636
+    },
+    {
+      "contrast": "profit_vs_slower_only",
+      "comparisons": 35,
+      "top20_jaccard_median": 0.7391304347826086,
+      "direction_agreement_median": 0.9090909090909092
+    },
+    {
+      "contrast": "profit_vs_wall_clock_only",
+      "comparisons": 7,
+      "top20_jaccard_median": 0.7391304347826086,
+      "direction_agreement_median": 0.8636363636363636
+    },
+    {
+      "contrast": "strong_profit_vs_thin_profit",
+      "comparisons": 49,
+      "top20_jaccard_median": 0.1111111111111111,
+      "direction_agreement_median": 0.5909090909090909
+    }
+  ],
+  "agent_population": [
+    {
+      "cluster_id": "MK01",
+      "asset_class": "ETF_ETN",
+      "symbols": 32,
+      "dates": 5,
+      "symbol_days": 160,
+      "region_rows": 60183,
+      "anchor_groups": 37867,
+      "opportunity_events": 9984,
+      "outcome_dependency_components": 4552,
+      "eligible_symbol_floor": true,
+      "eligible_date_floor": true,
+      "eligibility": "ELIGIBLE_FOR_CONTRAST_CHECK"
+    },
+    {
+      "cluster_id": "MK01",
+      "asset_class": "STOCK",
+      "symbols": 50,
+      "dates": 5,
+      "symbol_days": 250,
+      "region_rows": 95576,
+      "anchor_groups": 55588,
+      "opportunity_events": 15736,
+      "outcome_dependency_components": 5396,
+      "eligible_symbol_floor": true,
+      "eligible_date_floor": true,
+      "eligibility": "ELIGIBLE_FOR_CONTRAST_CHECK"
+    },
+    {
+      "cluster_id": "MK02",
+      "asset_class": "ETF_ETN",
+      "symbols": 1,
+      "dates": 5,
+      "symbol_days": 5,
+      "region_rows": 241,
+      "anchor_groups": 189,
+      "opportunity_events": 78,
+      "outcome_dependency_components": 54,
+      "eligible_symbol_floor": false,
+      "eligible_date_floor": true,
+      "eligibility": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "cluster_id": "MK02",
+      "asset_class": "STOCK",
+      "symbols": 75,
+      "dates": 5,
+      "symbol_days": 372,
+      "region_rows": 21103,
+      "anchor_groups": 13595,
+      "opportunity_events": 5800,
+      "outcome_dependency_components": 3084,
+      "eligible_symbol_floor": true,
+      "eligible_date_floor": true,
+      "eligibility": "ELIGIBLE_FOR_CONTRAST_CHECK"
+    },
+    {
+      "cluster_id": "MK03",
+      "asset_class": "STOCK",
+      "symbols": 50,
+      "dates": 5,
+      "symbol_days": 238,
+      "region_rows": 18060,
+      "anchor_groups": 11431,
+      "opportunity_events": 3560,
+      "outcome_dependency_components": 1916,
+      "eligible_symbol_floor": true,
+      "eligible_date_floor": true,
+      "eligibility": "ELIGIBLE_FOR_CONTRAST_CHECK"
+    },
+    {
+      "cluster_id": "MK04",
+      "asset_class": "STOCK",
+      "symbols": 100,
+      "dates": 5,
+      "symbol_days": 498,
+      "region_rows": 68456,
+      "anchor_groups": 41643,
+      "opportunity_events": 12970,
+      "outcome_dependency_components": 6339,
+      "eligible_symbol_floor": true,
+      "eligible_date_floor": true,
+      "eligibility": "ELIGIBLE_FOR_CONTRAST_CHECK"
+    },
+    {
+      "cluster_id": "MK05",
+      "asset_class": "ETF_ETN",
+      "symbols": 46,
+      "dates": 5,
+      "symbol_days": 226,
+      "region_rows": 128068,
+      "anchor_groups": 71427,
+      "opportunity_events": 18133,
+      "outcome_dependency_components": 6144,
+      "eligible_symbol_floor": true,
+      "eligible_date_floor": true,
+      "eligibility": "ELIGIBLE_FOR_CONTRAST_CHECK"
+    },
+    {
+      "cluster_id": "MK05",
+      "asset_class": "STOCK",
+      "symbols": 4,
+      "dates": 5,
+      "symbol_days": 20,
+      "region_rows": 834,
+      "anchor_groups": 582,
+      "opportunity_events": 273,
+      "outcome_dependency_components": 124,
+      "eligible_symbol_floor": false,
+      "eligible_date_floor": true,
+      "eligibility": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "cluster_id": "MK06",
+      "asset_class": "STOCK",
+      "symbols": 100,
+      "dates": 5,
+      "symbol_days": 495,
+      "region_rows": 45493,
+      "anchor_groups": 29610,
+      "opportunity_events": 9319,
+      "outcome_dependency_components": 4936,
+      "eligible_symbol_floor": true,
+      "eligible_date_floor": true,
+      "eligibility": "ELIGIBLE_FOR_CONTRAST_CHECK"
+    },
+    {
+      "cluster_id": "MK07",
+      "asset_class": "ETF_ETN",
+      "symbols": 2,
+      "dates": 5,
+      "symbol_days": 10,
+      "region_rows": 679,
+      "anchor_groups": 435,
+      "opportunity_events": 154,
+      "outcome_dependency_components": 87,
+      "eligible_symbol_floor": false,
+      "eligible_date_floor": true,
+      "eligibility": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "cluster_id": "MK07",
+      "asset_class": "STOCK",
+      "symbols": 48,
+      "dates": 5,
+      "symbol_days": 240,
+      "region_rows": 56069,
+      "anchor_groups": 33846,
+      "opportunity_events": 10191,
+      "outcome_dependency_components": 3790,
+      "eligible_symbol_floor": true,
+      "eligible_date_floor": true,
+      "eligibility": "ELIGIBLE_FOR_CONTRAST_CHECK"
+    }
+  ],
+  "agent_v2_contract": {
+    "input_schema": "generation_agent_profile_input.v2.schema.json",
+    "proposal_schema": "strategy_proposal.v2.schema.json",
+    "strata": 11,
+    "horizon_rows": 77,
+    "minimum_symbols": 10,
+    "minimum_dates": 3,
+    "minimum_dependencies_per_contrast_side": 30,
+    "maximum_entry_predicates": 5,
+    "holding_units": [
+      "ticks",
+      "seconds"
+    ],
+    "required_views": [
+      "tick_or_opportunity_weighted",
+      "equal_symbol_day_weighted",
+      "inverse_outcome_dependency_weighted"
+    ],
+    "required_cohorts": [
+      "clean_none",
+      "slower_only",
+      "thin_positive",
+      "transient_positive",
+      "near_miss",
+      "robust_positive"
+    ]
+  },
+  "recommended_cache": {
+    "regions": 494762,
+    "stock_regions": 305591,
+    "etf_etn_regions": 189171,
+    "shards": 12,
+    "columns": 65,
+    "bytes": 64112449,
+    "sha256_verified": true
+  },
+  "interpretation_boundary": {
+    "future_looking": true,
+    "discovery_only": true,
+    "oos_evidence": false,
+    "execution_evidence": false,
+    "notes": [
+      "first-profit and oracle-best values use future BID paths",
+      "fixed horizon positivity is diagnostic, not a live exit rule",
+      "positive quote duration does not prove fill availability",
+      "relative strength thresholds must be frozen on strictly-prior references before evaluation"
+    ]
+  },
+  "source_artifacts": [
+    "study_summary.json",
+    "study_audit.json",
+    "recommended_region_cache_manifest.json",
+    "fee_policy_sensitivity.csv",
+    "dual_gap_sensitivity_canonical_fee.csv",
+    "canonical_region_shape.csv",
+    "canonical_strength_reference_thresholds.csv",
+    "earliest_profitable_horizon_canonical_fee_by_asset.csv",
+    "canonical_symbol_day_label_rates.parquet",
+    "profile_fee_relabel_audit.csv",
+    "profile_right_censoring_audit.csv",
+    "hard_negative_contrast_audit.csv",
+    "recommended_agent_population_by_cluster_asset.csv"
+  ],
+  "source_contracts": [
+    "analysis/legacy_hypothesis_generation/region_mining/recommended_segmentation_contract.v2.json",
+    "analysis/legacy_hypothesis_generation/region_mining/generation_agent_profile_input.v2.schema.json",
+    "analysis/legacy_hypothesis_generation/region_mining/strategy_proposal.v2.schema.json"
+  ],
+  "build": {
+    "builder": "scripts/build_feature_profile_profit_window_research.py",
+    "study_dir": "iterations/profit_region_segmentation_study_core_20260316_20260320_v1",
+    "config_schema": "profit_region_segmentation_study.v1"
+  }
+}

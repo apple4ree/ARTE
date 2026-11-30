@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 3. Diagnosis: Feedback의 단위</title>
+<link rel="stylesheet" href="slides.css?v=107">
+</head>
+<body>
+<section class="slide page">
+  <img class="mark" src="logo.png" alt="DAMI Lab">
+  <div class="sec">01&nbsp; Introduction</div>
+  <h1>3. Diagnosis: Feedback의 단위</h1>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="row3">
+      <div><b>Agent 연구의 난제</b>Diagnosis. 스칼라 점수로는 손실의 원인을 진단할 수 없음 [20]. 일반적 문제</div>
+      <div><b>고빈도 거래에서의 양상</b>손실 원인이 진입 조건과 체결 과정으로 갈라짐. 하루 약 1,800건 체결</div>
+      <div><b>기존 접근</b>봉 기반 평가는 체결 과정을 생성하지 않아 두 원인을 구분하는 Feedback을 줄 수 없음</div>
+    </div>
+    <div class="axis"><span>Coarse-grained</span><i></i><b>Feedback granularity</b><i></i><span>Fine-grained</span></div>
+    <div class="cols3 eqh hi2">
+      <div><h3>종합 지표</h3><figure><img src="tab7_metrics.png" alt="표 7의 종합 지표 행: 계좌 수익률 7.87%, MDD 0.48%, Sharpe 2.83, IR 0.79."><figcaption>Coarse-grained. 표 7 중 종합 지표 행</figcaption></figure><p>수천 건의 거래를 계좌 단위로 집계한 값이다. <b>손실이 진입 조건, 체결 지연, 청산 중 어디에서 발생했는지 추론할 수 없다.</b></p></div>
+      <div><h3>수익 거래와 손실 거래의 대조</h3><figure><img src="fig5_contrast.png" alt="그림 5의 진입 feature 비교표. 수익 거래와 손실 거래의 평균, 표준화 차이, 수정 방향."><figcaption>Intermediate granularity. 그림 5 중 feature 비교</figcaption></figure><p>거래를 수익·손실 두 집단으로 나누어 진입 상태, 체결 후 feature 변화, 가격 경로를 비교한다. <b>집단 간 차이가 조건식의 수정 대상을 가리킨다.</b></p></div>
+      <div><h3>개별 거래 기록</h3><figure><img src="fig5_trade.png?v=2" alt="그림 5의 개별 거래 한 건. 진입 주문, 체결, 청산 주문, 청산 시각과 호가 경로."><figcaption>Fine-grained. 그림 5 중 개별 거래</figcaption></figure><p>주문·체결·청산의 모든 정보를 포함하지만 거래마다 개별 변동이 섞여 있다. <b>수천 건에서 공통 원인을 분리하는 일이 Agent에게 남는다.</b></p></div>
+    </div>
+  </div>
+  <div class="foot"><span>동국대학교 컴퓨터·AI학과 DAMI Lab</span><span>9</span></div>
+</section>
+</body>
+</html>

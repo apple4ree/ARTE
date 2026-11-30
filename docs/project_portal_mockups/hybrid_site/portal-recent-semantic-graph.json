@@ -1,0 +1,1119 @@
+{
+  "schema": "portal_semantic_graph.v1",
+  "window": {
+    "from": "2026-07-30",
+    "to": "2026-08-13",
+    "basis": "생성일 기준 최근 2주"
+  },
+  "source": "portal-weekly-pages.json(created_date) + 각 페이지 본문 링크·내용",
+  "node_count": 37,
+  "edge_count": 68,
+  "clusters": [
+    {
+      "id": "C1-core3-guard",
+      "label": "Core3 진입 실패 · guard 전이",
+      "period": "2026-07-30 ~ 07-31",
+      "question": "이미 동결된 알고리즘의 손실 체결은 진입 시점에 무엇이 달랐나"
+    },
+    {
+      "id": "C2-prior-day-atlas",
+      "label": "전일 백분위 인과 재평가 (Atlas1 · MK01/04/06)",
+      "period": "2026-07-31 ~ 08-03",
+      "question": "백분위 기준을 전일로 바꿔 미래참조를 없애면 결과가 유지되나"
+    },
+    {
+      "id": "C3-atlas2",
+      "label": "Atlas2 신규 종목군 확장 (MK02/05/07)",
+      "period": "2026-08-03",
+      "question": "같은 절차를 새 종목군에 옮기면 0/63을 벗어날 수 있나"
+    },
+    {
+      "id": "C4-feature-profile",
+      "label": "Feature Profile → 수익구간 → 가설 생성",
+      "period": "2026-08-04 ~ 08-13",
+      "question": "사후로 좋았던 가격 구간에서 시장 가설을 만들 수 있나"
+    },
+    {
+      "id": "C5-hypothesis-code",
+      "label": "가설 → 코드 정합성 · 실행 계약",
+      "period": "2026-08-04 ~ 08-06",
+      "question": "같은 가설을 여러 Agent가 코딩해도 같은 거래가 나오나"
+    },
+    {
+      "id": "C6-integration",
+      "label": "통합 미팅 · Exit 학습",
+      "period": "2026-08-06 ~ 08-13",
+      "question": "전체 파이프라인이 실제로 돈이 됐나, exit는 무엇을 배웠나"
+    }
+  ],
+  "edge_types": {
+    "next_step": "선행 실험의 결론이 다음 실험을 만든다",
+    "evidence_for": "원장·정의가 결론 페이지의 근거다",
+    "summarizes": "허브/미팅 페이지가 하위 단계를 묶는다",
+    "summarized_by": "이 페이지가 상위 허브에 묶인다",
+    "compares": "같은 질문을 다른 arm으로 대조한다",
+    "revises": "앞 페이지의 정의·정답지를 고쳐 쓴다",
+    "audits": "독립 Agent가 대상 페이지의 근거를 감사한다",
+    "same_method": "방법·계약이 같고 대상만 다르다",
+    "same_method_other_universe": "같은 절차를 다른 종목군으로 이식",
+    "superseded_by": "뒤 페이지가 앞 실험을 대체한다",
+    "gates": "조건 미충족으로 승격·주장 자체를 막는다",
+    "spec_for": "규약이 대상의 판정 기준이다",
+    "stores": "실행 산출물을 보관한다",
+    "diagnoses": "대상의 실패 구조를 진단한다",
+    "feeds": "산출 후보가 다음 논의의 안건이 된다",
+    "precedes": "계보상 앞선다",
+    "motivates": "결과가 다음 설계의 동기다"
+  },
+  "nodes": [
+    {
+      "id": "core3-entry-adverse-analysis.html",
+      "title": "KRX Portal · Core3 단일 동결 알고리즘 손실·수익 feature 분석",
+      "cluster": "C1-core3-guard",
+      "role": "diagnosis",
+      "created_date": "2026-07-30",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "최고 BID조차 음수였던 손실(B)과 나머지를 matched로 대조한 진입 feature 분석",
+      "verdict": "진입 시점 차이 후보 feature 추출",
+      "degree_in": 1,
+      "degree_out": 2,
+      "external_anchors": [
+        "profile38-entry-loss-trades.html"
+      ]
+    },
+    {
+      "id": "core3-oos-trade-ledger.html",
+      "title": "모든 OOS 체결의 진입 이후 가격 경로",
+      "cluster": "C1-core3-guard",
+      "role": "ledger",
+      "created_date": "2026-07-30",
+      "date_source": "core3-oos-trade-ledger.json:generated_at",
+      "meaning": "동결 알고리즘 113개의 모든 OOS 체결을 BID/ASK 가격 경로로 펼친 원장",
+      "verdict": "손실 진단의 원자료",
+      "degree_in": 1,
+      "degree_out": 2,
+      "external_anchors": [
+        "profile38-entry-loss-trades.html",
+        "profile38-entry-profit-trades.html"
+      ]
+    },
+    {
+      "id": "core3-positive-algorithms.html",
+      "title": "핵심 3종목군의 양수 알고리즘 지도",
+      "cluster": "C1-core3-guard",
+      "role": "map",
+      "created_date": "2026-07-30",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "핵심 3종목군 대표 종목만으로 3·4조건을 다시 탐색한 양수/비양수 전수 지도",
+      "verdict": "OOS 양수 6 / 비양수 107 전부 보존",
+      "degree_in": 2,
+      "degree_out": 1,
+      "external_anchors": [
+        "evaluation-agent-team.html",
+        "microstructure-cluster-atlas.html",
+        "profile38-two-cluster-positive-algorithms.html"
+      ]
+    },
+    {
+      "id": "profile38-entry-guard-research-journey.html",
+      "title": "KRX Portal · Profile38 추가 진입 조건 연구 흐름",
+      "cluster": "C1-core3-guard",
+      "role": "hub",
+      "created_date": "2026-07-31",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "445b 실패 진입 분석 → guard 후보 발굴 → 전이성 검증까지의 흐름 허브",
+      "verdict": "흐름 요약",
+      "degree_in": 0,
+      "degree_out": 2,
+      "external_anchors": [
+        "profile38-entry-guard-all-loss-transfer.html",
+        "profile38-entry-guard-improvement.html",
+        "profile38-two-cluster-positive-algorithms.html"
+      ]
+    },
+    {
+      "id": "prior-day-loss-trades.html",
+      "title": "새 백분위에서 손실로 남은 체결",
+      "cluster": "C2-prior-day-atlas",
+      "role": "ledger",
+      "created_date": "2026-07-31",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "새 백분위에서 비양수로 전환된 13개 알고리즘의 음수 체결 가격 경로",
+      "verdict": "전환 손실의 실물 증거",
+      "degree_in": 1,
+      "degree_out": 0,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-percentile-retest.html",
+      "title": "전일·종목별 백분위 재평가",
+      "cluster": "C2-prior-day-atlas",
+      "role": "experiment",
+      "created_date": "2026-07-31",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "규칙·날짜를 고정한 채 백분위 기준만 종목별 전일로 바꿔 lifecycle 재계산",
+      "verdict": "고정 수익 14개 중 13개가 비양수로 전환",
+      "degree_in": 1,
+      "degree_out": 2,
+      "external_anchors": [
+        "evaluation-agent-team.html",
+        "evaluation-trade-replay.html",
+        "framework-clustering-guide.html",
+        "microstructure-cluster-atlas.html"
+      ]
+    },
+    {
+      "id": "per-symbol-fixed-q-trade-ledger.html",
+      "title": "종목별 고정 Q의 모든 체결 가격 경로",
+      "cluster": "C2-prior-day-atlas",
+      "role": "ledger",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "종목별 고정 Q arm 180개 패키지를 같은 규칙으로 사후 장부화",
+      "verdict": "arity 비교의 기술 진단",
+      "degree_in": 0,
+      "degree_out": 2,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas-cluster-guard-backtest.html",
+      "title": "종목군마다 다른 조건을 하나씩만 추가했습니다",
+      "cluster": "C2-prior-day-atlas",
+      "role": "experiment",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "종목군마다 서로 다른 q50 조건 하나만 사전 고정해 추가한 재생 백테스트",
+      "verdict": "baseline 대비 부분 결과",
+      "degree_in": 2,
+      "degree_out": 1,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas-cluster-guard-results.html",
+      "title": "종목군별 한 조건은 공통 조건보다 나았나",
+      "cluster": "C2-prior-day-atlas",
+      "role": "experiment",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "종목군별 guard의 paired 최종 비교(피한 손실 vs 포기한 수익)",
+      "verdict": "양수·비양수 54개 전수 보존",
+      "degree_in": 3,
+      "degree_out": 1,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas-codex-agent.html",
+      "title": "Agent는 가격 경로와 조건의 의미를 이해했나?",
+      "cluster": "C2-prior-day-atlas",
+      "role": "agent-audit",
+      "created_date": "2026-08-03",
+      "date_source": "prior-day-atlas-codex-agent.json:generated_at",
+      "meaning": "페이지 문구가 아니라 구조화 근거만 읽은 독립 Codex Agent의 해석 감사",
+      "verdict": "Agent 첫 응답과 실제 다음 실험은 달랐음",
+      "degree_in": 1,
+      "degree_out": 3,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas-flow-guard-results.html",
+      "title": "공통 signed-flow 조건은 전체 패키지를 개선했나",
+      "cluster": "C2-prior-day-atlas",
+      "role": "experiment",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "종목군별 대신 공통 signed-flow 조건 하나만 넣은 대조 arm",
+      "verdict": "공통 조건 arm 판정",
+      "degree_in": 3,
+      "degree_out": 0,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas-sweep-results.html",
+      "title": "전일 백분위로 다시 찾으니 24회 중 15회는 후보 없음",
+      "cluster": "C2-prior-day-atlas",
+      "role": "experiment",
+      "created_date": "2026-08-03",
+      "date_source": "prior-day-atlas-sweep-results.json:created_at",
+      "meaning": "전일 Q로 MK01·MK04·MK06을 5+5 재발굴한 24개 창 스윕",
+      "verdict": "24회 중 15회 후보 없음, 전체 OOS 여전히 음수",
+      "degree_in": 5,
+      "degree_out": 2,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas-total-analysis.html",
+      "title": "KRX Portal · 전일 백분위 Atlas 연구 흐름",
+      "cluster": "C2-prior-day-atlas",
+      "role": "hub",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "미래참조 발견 → 전일 Q 재발굴 → 장부 분석 → 조건 봉인·재생 전 과정 시간순 허브",
+      "verdict": "흐름 요약",
+      "degree_in": 0,
+      "degree_out": 7,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas-trade-ledger.html",
+      "title": "수익·비수익 알고리즘의 모든 체결 가격 경로",
+      "cluster": "C2-prior-day-atlas",
+      "role": "ledger",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "Atlas1 동결 알고리즘 54개의 전체 체결 경로 + B분류·방향투표·중복제거 3단 분석",
+      "verdict": "다음 조건 후보를 남기는 필터",
+      "degree_in": 6,
+      "degree_out": 3,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-causal-reevaluation-meeting.html",
+      "title": "KRX Portal · 전일 백분위 3단계 연구 흐름",
+      "cluster": "C2-prior-day-atlas",
+      "role": "meeting",
+      "created_date": "2026-08-03",
+      "date_source": "prior-day-causal-reevaluation-meeting.json:generated_at",
+      "meaning": "연구축 B의 세 실험(재검사·재탐색·진단개선)을 회의 단위로 묶은 미팅 페이지",
+      "verdict": "세 실험 종합 판정",
+      "degree_in": 2,
+      "degree_out": 4,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-threshold-arity-comparison.html",
+      "title": "백분위 방식과 조건 수를 같은 기회로 비교했습니다",
+      "cluster": "C2-prior-day-atlas",
+      "role": "experiment",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "pooled·종목별고정·전일갱신 × 3조건/4조건을 같은 Top-K 기회로 봉인 후 1회 개봉",
+      "verdict": "정책×조건수 공정 비교 540개",
+      "degree_in": 1,
+      "degree_out": 1,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas2-cluster-guard-results.html",
+      "title": "종목군별 한 조건은 0/63을 얼마나 바꿨나",
+      "cluster": "C3-atlas2",
+      "role": "experiment",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "MK02·MK07만 조건 추가, MK05는 ABSTAIN한 종목군별 guard 비교",
+      "verdict": "0/63을 얼마나 바꿨나",
+      "degree_in": 2,
+      "degree_out": 1,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas2-codex-agent.html",
+      "title": "0/63을 읽고 무엇을 바꿀 것인가?",
+      "cluster": "C3-atlas2",
+      "role": "agent-audit",
+      "created_date": "2026-08-03",
+      "date_source": "prior-day-atlas2-codex-agent.json:generated_at",
+      "meaning": "0/63 원장을 읽고 종목군별로 하나만 고르거나 ABSTAIN한 read-only Agent 감사",
+      "verdict": "pooled 차이를 공통 규칙으로 만들지 않음",
+      "degree_in": 2,
+      "degree_out": 1,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas2-independent-oos.html",
+      "title": "독립 OOS 성능은 아직 계산할 수 없습니다",
+      "cluster": "C3-atlas2",
+      "role": "gate",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "875개 필수 셀 커버리지 계약을 통과해야만 1회 개봉되는 독립 OOS 게이트",
+      "verdict": "현재 미통과 → 성능 계산 불가",
+      "degree_in": 2,
+      "degree_out": 1,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas2-refinement-results.html",
+      "title": "q50에서 prior-day replacement까지 무엇이 실제로 바뀌었나",
+      "cluster": "C3-atlas2",
+      "role": "experiment",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "q50 → tail → full-block-rank secondary → 전일 숫자문턱 대체 네 사이클 비교",
+      "verdict": "뒤 두 사이클은 명시적 표본내 적합",
+      "degree_in": 3,
+      "degree_out": 1,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas2-research-journey.html",
+      "title": "KRX Portal · 전일 Atlas 2 개선 연구 흐름",
+      "cluster": "C3-atlas2",
+      "role": "hub",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "0/63에서 시작한 종목군별 개선 네 사이클의 증거 역할 분리 허브",
+      "verdict": "흐름 요약",
+      "degree_in": 1,
+      "degree_out": 5,
+      "external_anchors": []
+    },
+    {
+      "id": "prior-day-atlas2-trade-ledger.html",
+      "title": "새 세 종목군의 전체 체결 가격 경로",
+      "cluster": "C3-atlas2",
+      "role": "ledger",
+      "created_date": "2026-08-03",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "MK02·MK05·MK07 동결 알고리즘 63개의 전체 체결 경로(현재 양수 0)",
+      "verdict": "0/63 출발점",
+      "degree_in": 4,
+      "degree_out": 1,
+      "external_anchors": []
+    },
+    {
+      "id": "feature-profile-generation-agent.html",
+      "title": "일곱 시야를 함께 보고 시장 가설만 생성",
+      "cluster": "C4-feature-profile",
+      "role": "agent",
+      "created_date": "2026-08-04",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "T100 + S30~S240 일곱 horizon Profile을 한 묶음으로 넣어 시장 가설만 생성",
+      "verdict": "진입 수치·코드는 만들지 않음",
+      "degree_in": 2,
+      "degree_out": 2,
+      "external_anchors": [
+        "evaluation-agent-team.html"
+      ]
+    },
+    {
+      "id": "feature-profile-generation-runs.html",
+      "title": "가설 생성 결과 저장소",
+      "cluster": "C4-feature-profile",
+      "role": "store",
+      "created_date": "2026-08-04",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "아이디어 단계 가설 실행 기록 + 역할분리 전 StrategySpec 262개 보존 저장소",
+      "verdict": "실행 원장",
+      "degree_in": 1,
+      "degree_out": 3,
+      "external_anchors": [
+        "evaluation-agent-team.html",
+        "evaluation-trade-replay.html",
+        "framework-clustering-guide.html",
+        "three-stage-agentic-research-meeting.html"
+      ]
+    },
+    {
+      "id": "feature-profile-profit-window-research.html",
+      "title": "Feature Profile에서 100틱–4분 수익경로 까지",
+      "cluster": "C4-feature-profile",
+      "role": "hub",
+      "created_date": "2026-08-04",
+      "date_source": "feature-profile-profit-window-research.json:created_at",
+      "meaning": "Profile 생성 흐름 복원 + 508종목 100틱~4분 수익경로 재계산의 통합 연구 지도",
+      "verdict": "무엇을 캐시하고 다음 Agent에 어떤 형식으로 넣을지",
+      "degree_in": 0,
+      "degree_out": 3,
+      "external_anchors": [
+        "evaluation-agent-team.html",
+        "evaluation-trade-replay.html",
+        "framework-clustering-guide.html",
+        "three-stage-agentic-research-meeting.html"
+      ]
+    },
+    {
+      "id": "feature-profile-quality-profit-generation.html",
+      "title": "가설 원문과 우리의 해석을 분리",
+      "cluster": "C4-feature-profile",
+      "role": "agent",
+      "created_date": "2026-08-06",
+      "date_source": "feature-profile-quality-profit-generation.json:generated_at",
+      "meaning": "quality-Profit Profile을 terra에 넣어 MK01~MK07 가설 생성, 원문과 해석을 분리",
+      "verdict": "가설 수보다 반복되는 가족이 중요",
+      "degree_in": 3,
+      "degree_out": 1,
+      "external_anchors": []
+    },
+    {
+      "id": "feature-profile-quality-profit-paths.html",
+      "title": "잠깐의 양수가 아니라 +10bp를 10틱 버틴 구간",
+      "cluster": "C4-feature-profile",
+      "role": "definition",
+      "created_date": "2026-08-06",
+      "date_source": "feature-profile-quality-profit-paths.json:generated_at",
+      "meaning": "비용 차감 후 +10bp가 10틱 유지되고 저점 −60bp를 안 깬 구간만 Profit으로 정의",
+      "verdict": "Profit 정답지 정의 + 가격 경로",
+      "degree_in": 2,
+      "degree_out": 2,
+      "external_anchors": []
+    },
+    {
+      "id": "feature-profile-quality-profit-clean-safe-comparison.html",
+      "title": "근거는 크게 바뀌고, 큰 이야기는 조금 바뀜",
+      "cluster": "C4-feature-profile",
+      "role": "experiment",
+      "created_date": "2026-08-13",
+      "date_source": "filesystem:mtime(신규)",
+      "meaning": "ETF·MK05 제외 + 하락/확인속도/끝수익 통과 Profit만 남긴 clean-safe 전후 비교",
+      "verdict": "근거는 크게, 큰 이야기는 조금 바뀜",
+      "degree_in": 0,
+      "degree_out": 3,
+      "external_anchors": []
+    },
+    {
+      "id": "hypothesis-contract-lab.html",
+      "title": "가설의 문장을 같은 실행 의미 로 고정합니다.",
+      "cluster": "C5-hypothesis-code",
+      "role": "spec",
+      "created_date": "2026-08-04",
+      "date_source": "hypothesis-contract-lab.json:generated_at",
+      "meaning": "자연어 가설을 시간·상태·주문 공통규약으로 정형화하고 첫 분기 tick을 추적",
+      "verdict": "수익보다 같은 tick을 내는지 먼저",
+      "degree_in": 1,
+      "degree_out": 2,
+      "external_anchors": [
+        "evaluation-agent-team.html",
+        "three-stage-agentic-research-meeting.html"
+      ]
+    },
+    {
+      "id": "hypothesis-code-agent-runs.html",
+      "title": "같은 가설을 다섯 코드로 만들면 같은 거래가 나올까?",
+      "cluster": "C5-hypothesis-code",
+      "role": "experiment",
+      "created_date": "2026-08-05",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "같은 가설을 5개 독립 Code Agent가 구현해 다음 주 OOS 장부 중첩을 비교",
+      "verdict": "코드 먼저 봉인, 가격은 나중에 개봉",
+      "degree_in": 2,
+      "degree_out": 2,
+      "external_anchors": []
+    },
+    {
+      "id": "hypothesis-code-alignment.html",
+      "title": "가설과 코드는 같아졌나? 그래서 돈이 되나?",
+      "cluster": "C5-hypothesis-code",
+      "role": "experiment",
+      "created_date": "2026-08-05",
+      "date_source": "hypothesis-code-alignment.json:generated_at",
+      "meaning": "가설 절 단위 계약 대비 5개 코드의 누락·변형·추가를 찾고 ASK1/BID1로 반증",
+      "verdict": "정합성 + 경제성 동시 판정",
+      "degree_in": 2,
+      "degree_out": 1,
+      "external_anchors": []
+    },
+    {
+      "id": "hypothesis-validation-runs.html",
+      "title": "가설이 실제 가격과 체결 앞에서 버티는지",
+      "cluster": "C5-hypothesis-code",
+      "role": "store",
+      "created_date": "2026-08-05",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "경제성 심사 → 시장 반응 → 주문·체결 → 조건 제거 → 반증 판정의 검증 실행 원장",
+      "verdict": "체결·비용 통과 못하면 탈락",
+      "degree_in": 2,
+      "degree_out": 1,
+      "external_anchors": [
+        "evaluation-agent-team.html",
+        "evaluation-trade-replay.html",
+        "three-stage-agentic-research-meeting.html"
+      ]
+    },
+    {
+      "id": "agentic-hypothesis-code-v2.html",
+      "title": "가설을 온전히 코드로. 수익은 정직하게 반증.",
+      "cluster": "C5-hypothesis-code",
+      "role": "experiment",
+      "created_date": "2026-08-06",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "Agent 판단과 결정적 Python 계산을 분리해 다시 돌린 v2 (계약·Golden·mask·가격장부)",
+      "verdict": "Agent 자유가 Python 의미로 새지 못하게",
+      "degree_in": 2,
+      "degree_out": 3,
+      "external_anchors": []
+    },
+    {
+      "id": "hypothesis-code-refinement-same-tick-ablation.html",
+      "title": "Same-tick Filter Ablation",
+      "cluster": "C5-hypothesis-code",
+      "role": "experiment",
+      "created_date": "2026-08-06",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "refinement의 same-tick filter를 떼고 본 ablation",
+      "verdict": "미연결(고아) 페이지",
+      "degree_in": 1,
+      "degree_out": 0,
+      "external_anchors": []
+    },
+    {
+      "id": "hypothesis-code-refinement.html",
+      "title": "Hypothesis Code Refinement",
+      "cluster": "C5-hypothesis-code",
+      "role": "experiment",
+      "created_date": "2026-08-06",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "동결 Parent → 장부 진단 → 진입 확인 하나만 바꾼 Child → S30 쌍대 검증",
+      "verdict": "미연결(고아) 페이지",
+      "degree_in": 1,
+      "degree_out": 1,
+      "external_anchors": []
+    },
+    {
+      "id": "profit-region-to-oos-meeting.html",
+      "title": "수익구간에서 실행 코드까지",
+      "cluster": "C6-integration",
+      "role": "meeting",
+      "created_date": "2026-08-06",
+      "date_source": "filesystem:first-catalog-mtime",
+      "meaning": "미시구조 군집 → 수익구간 → 가설 → 코드 → 가격 재생 → OOS까지 1~23단계 종합",
+      "verdict": "실행 구조는 완주, 22코드×7horizon 154셀 전부 비용 후 음수",
+      "degree_in": 3,
+      "degree_out": 1,
+      "external_anchors": [
+        "advisor.html",
+        "framework-clustering-guide.html"
+      ]
+    },
+    {
+      "id": "optimal-stopping-exit-learning.html",
+      "title": "Exit는 정말 무엇을 학습했나",
+      "cluster": "C6-integration",
+      "role": "experiment",
+      "created_date": "2026-08-13",
+      "date_source": "filesystem:mtime(신규)",
+      "meaning": "보유 tick oracle label → 216개 전이형 exit 규칙, 그리고 하루 첫 N번 진입 제한 분해",
+      "verdict": "실행 가능하나 경제적 edge 입증은 아직",
+      "degree_in": 3,
+      "degree_out": 0,
+      "external_anchors": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "profile38-entry-guard-research-journey.html",
+      "to": "core3-positive-algorithms.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "흐름 허브가 대표 지도를 단계로 포함"
+    },
+    {
+      "from": "core3-positive-algorithms.html",
+      "to": "core3-oos-trade-ledger.html",
+      "type": "next_step",
+      "evidence": "body-link",
+      "why": "양수/비양수 지도를 전 체결 원장으로 펼침"
+    },
+    {
+      "from": "core3-oos-trade-ledger.html",
+      "to": "core3-entry-adverse-analysis.html",
+      "type": "evidence_for",
+      "evidence": "body-link",
+      "why": "원장이 진입 feature 대조의 입력"
+    },
+    {
+      "from": "core3-entry-adverse-analysis.html",
+      "to": "core3-positive-algorithms.html",
+      "type": "diagnoses",
+      "evidence": "body-link",
+      "why": "지도 위 알고리즘의 손실 구조를 진단"
+    },
+    {
+      "from": "core3-oos-trade-ledger.html",
+      "to": "prior-day-atlas-trade-ledger.html",
+      "type": "same_method",
+      "evidence": "content",
+      "why": "B분류·백분위 정규화·중복제거 장부 방법 동일"
+    },
+    {
+      "from": "core3-entry-adverse-analysis.html",
+      "to": "prior-day-causal-reevaluation-meeting.html",
+      "type": "feeds",
+      "evidence": "content",
+      "why": "손실 진단에서 나온 22개 진입 후보가 회의 안건"
+    },
+    {
+      "from": "prior-day-percentile-retest.html",
+      "to": "prior-day-loss-trades.html",
+      "type": "evidence_for",
+      "evidence": "body-link",
+      "why": "재평가에서 비양수 전환된 체결만 따로 장부화"
+    },
+    {
+      "from": "prior-day-percentile-retest.html",
+      "to": "prior-day-atlas-sweep-results.html",
+      "type": "next_step",
+      "evidence": "body-link",
+      "why": "재평가 결과가 전일 Q 재발굴로 이어짐"
+    },
+    {
+      "from": "prior-day-atlas-sweep-results.html",
+      "to": "prior-day-atlas-trade-ledger.html",
+      "type": "next_step",
+      "evidence": "body-link",
+      "why": "스윕 산출 54개를 전 체결 경로로 펼침"
+    },
+    {
+      "from": "prior-day-atlas-trade-ledger.html",
+      "to": "prior-day-atlas-cluster-guard-backtest.html",
+      "type": "evidence_for",
+      "evidence": "body-link",
+      "why": "장부 feature 분석이 q50 조건 선택 근거"
+    },
+    {
+      "from": "prior-day-atlas-cluster-guard-backtest.html",
+      "to": "prior-day-atlas-cluster-guard-results.html",
+      "type": "next_step",
+      "evidence": "body-link",
+      "why": "부분 재생 → paired 최종 비교"
+    },
+    {
+      "from": "prior-day-atlas-trade-ledger.html",
+      "to": "prior-day-atlas-flow-guard-results.html",
+      "type": "evidence_for",
+      "evidence": "body-link",
+      "why": "같은 장부에서 공통 flow 조건 arm 도출"
+    },
+    {
+      "from": "prior-day-atlas-cluster-guard-results.html",
+      "to": "prior-day-atlas-flow-guard-results.html",
+      "type": "compares",
+      "evidence": "content",
+      "why": "종목군별 조건 arm vs 공통 조건 arm 대조"
+    },
+    {
+      "from": "prior-day-atlas-codex-agent.html",
+      "to": "prior-day-atlas-trade-ledger.html",
+      "type": "audits",
+      "evidence": "body-link",
+      "why": "장부 구조화 근거만 읽고 독립 해석"
+    },
+    {
+      "from": "prior-day-atlas-codex-agent.html",
+      "to": "prior-day-atlas-sweep-results.html",
+      "type": "audits",
+      "evidence": "body-link",
+      "why": "스윕 결과 해석을 Agent가 재확인"
+    },
+    {
+      "from": "prior-day-threshold-arity-comparison.html",
+      "to": "prior-day-atlas-sweep-results.html",
+      "type": "compares",
+      "evidence": "body-link",
+      "why": "백분위 정책×조건 수를 같은 기회로 재비교"
+    },
+    {
+      "from": "per-symbol-fixed-q-trade-ledger.html",
+      "to": "prior-day-threshold-arity-comparison.html",
+      "type": "evidence_for",
+      "evidence": "body-link",
+      "why": "arity 비교 arm의 사후 장부"
+    },
+    {
+      "from": "per-symbol-fixed-q-trade-ledger.html",
+      "to": "prior-day-atlas-trade-ledger.html",
+      "type": "same_method",
+      "evidence": "body-link",
+      "why": "전일 갱신 Q 장부와 같은 방식"
+    },
+    {
+      "from": "prior-day-atlas-total-analysis.html",
+      "to": "prior-day-atlas-sweep-results.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "허브가 단계로 포함"
+    },
+    {
+      "from": "prior-day-atlas-total-analysis.html",
+      "to": "prior-day-atlas-trade-ledger.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "허브가 단계로 포함"
+    },
+    {
+      "from": "prior-day-atlas-total-analysis.html",
+      "to": "prior-day-atlas-codex-agent.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "허브가 단계로 포함"
+    },
+    {
+      "from": "prior-day-atlas-total-analysis.html",
+      "to": "prior-day-atlas-cluster-guard-backtest.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "허브가 단계로 포함"
+    },
+    {
+      "from": "prior-day-atlas-total-analysis.html",
+      "to": "prior-day-atlas-cluster-guard-results.html",
+      "type": "summarizes",
+      "evidence": "content",
+      "why": "guard 최종 비교가 허브 마지막 단계"
+    },
+    {
+      "from": "prior-day-atlas-total-analysis.html",
+      "to": "prior-day-atlas-flow-guard-results.html",
+      "type": "summarizes",
+      "evidence": "content",
+      "why": "공통 flow arm이 허브 마지막 단계"
+    },
+    {
+      "from": "prior-day-atlas-total-analysis.html",
+      "to": "prior-day-causal-reevaluation-meeting.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "허브와 회의가 상호 참조"
+    },
+    {
+      "from": "prior-day-causal-reevaluation-meeting.html",
+      "to": "prior-day-percentile-retest.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "회의가 실험1로 연결"
+    },
+    {
+      "from": "prior-day-causal-reevaluation-meeting.html",
+      "to": "prior-day-atlas-sweep-results.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "회의가 실험2로 연결"
+    },
+    {
+      "from": "prior-day-causal-reevaluation-meeting.html",
+      "to": "prior-day-atlas-trade-ledger.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "회의가 실험3으로 연결"
+    },
+    {
+      "from": "prior-day-causal-reevaluation-meeting.html",
+      "to": "prior-day-atlas-cluster-guard-results.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "회의가 조건 재생 결과로 연결"
+    },
+    {
+      "from": "prior-day-atlas-sweep-results.html",
+      "to": "prior-day-atlas2-trade-ledger.html",
+      "type": "same_method_other_universe",
+      "evidence": "content",
+      "why": "MK01/04/06 절차를 MK02/05/07로 이식"
+    },
+    {
+      "from": "prior-day-atlas-trade-ledger.html",
+      "to": "prior-day-atlas2-trade-ledger.html",
+      "type": "same_method_other_universe",
+      "evidence": "body-link",
+      "why": "장부 계약 그대로, 입력 종목군만 교체"
+    },
+    {
+      "from": "prior-day-atlas-codex-agent.html",
+      "to": "prior-day-atlas2-codex-agent.html",
+      "type": "same_method_other_universe",
+      "evidence": "body-link",
+      "why": "Agent 감사 설계 재사용"
+    },
+    {
+      "from": "profile38-entry-guard-research-journey.html",
+      "to": "prior-day-atlas2-research-journey.html",
+      "type": "precedes",
+      "evidence": "body-link",
+      "why": "guard 연구 흐름이 Atlas2 흐름의 선행 계보"
+    },
+    {
+      "from": "prior-day-atlas2-trade-ledger.html",
+      "to": "prior-day-atlas2-cluster-guard-results.html",
+      "type": "evidence_for",
+      "evidence": "body-link",
+      "why": "0/63 장부가 조건 선택 근거"
+    },
+    {
+      "from": "prior-day-atlas2-codex-agent.html",
+      "to": "prior-day-atlas2-trade-ledger.html",
+      "type": "audits",
+      "evidence": "body-link",
+      "why": "원장·손실경로를 구조화 JSON으로 감사"
+    },
+    {
+      "from": "prior-day-atlas2-cluster-guard-results.html",
+      "to": "prior-day-atlas2-refinement-results.html",
+      "type": "next_step",
+      "evidence": "body-link",
+      "why": "q50 1사이클 → 네 사이클 개선"
+    },
+    {
+      "from": "prior-day-atlas2-refinement-results.html",
+      "to": "prior-day-atlas2-independent-oos.html",
+      "type": "next_step",
+      "evidence": "body-link",
+      "why": "표본내 적합 뒤 독립 OOS 요구"
+    },
+    {
+      "from": "prior-day-atlas2-independent-oos.html",
+      "to": "prior-day-atlas2-refinement-results.html",
+      "type": "gates",
+      "evidence": "content",
+      "why": "커버리지 미달로 승격·성능 주장 차단"
+    },
+    {
+      "from": "prior-day-atlas2-research-journey.html",
+      "to": "prior-day-atlas2-trade-ledger.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "허브가 단계로 포함"
+    },
+    {
+      "from": "prior-day-atlas2-research-journey.html",
+      "to": "prior-day-atlas2-codex-agent.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "허브가 단계로 포함"
+    },
+    {
+      "from": "prior-day-atlas2-research-journey.html",
+      "to": "prior-day-atlas2-refinement-results.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "허브가 단계로 포함"
+    },
+    {
+      "from": "prior-day-atlas2-research-journey.html",
+      "to": "prior-day-atlas2-independent-oos.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "허브가 단계로 포함"
+    },
+    {
+      "from": "prior-day-atlas2-research-journey.html",
+      "to": "prior-day-atlas2-cluster-guard-results.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "허브가 단계로 포함"
+    },
+    {
+      "from": "feature-profile-profit-window-research.html",
+      "to": "feature-profile-generation-agent.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "연구 지도가 생성 Agent 설계를 포함"
+    },
+    {
+      "from": "feature-profile-profit-window-research.html",
+      "to": "feature-profile-generation-runs.html",
+      "type": "summarizes",
+      "evidence": "body-link",
+      "why": "연구 지도가 실행 저장소로 연결"
+    },
+    {
+      "from": "feature-profile-profit-window-research.html",
+      "to": "feature-profile-quality-profit-paths.html",
+      "type": "next_step",
+      "evidence": "content",
+      "why": "다중 horizon 수익경로 재설계가 quality-Profit 정의로 이어짐"
+    },
+    {
+      "from": "feature-profile-quality-profit-paths.html",
+      "to": "feature-profile-quality-profit-generation.html",
+      "type": "evidence_for",
+      "evidence": "body-link",
+      "why": "Profit 정답지가 가설 생성의 입력 Profile"
+    },
+    {
+      "from": "feature-profile-generation-agent.html",
+      "to": "feature-profile-quality-profit-generation.html",
+      "type": "same_method",
+      "evidence": "body-link",
+      "why": "같은 Generation Agent를 새 Profile로 재실행"
+    },
+    {
+      "from": "feature-profile-generation-runs.html",
+      "to": "feature-profile-generation-agent.html",
+      "type": "stores",
+      "evidence": "body-link",
+      "why": "생성 Agent 실행 결과 보관"
+    },
+    {
+      "from": "feature-profile-quality-profit-clean-safe-comparison.html",
+      "to": "feature-profile-quality-profit-generation.html",
+      "type": "compares",
+      "evidence": "body-link",
+      "why": "같은 Agent · 이전 Profile ↔ clean-safe Profile 전후"
+    },
+    {
+      "from": "feature-profile-quality-profit-clean-safe-comparison.html",
+      "to": "feature-profile-quality-profit-paths.html",
+      "type": "revises",
+      "evidence": "body-link",
+      "why": "ETF·MK05 제외 등으로 Profit 정답지 자체를 좁힘"
+    },
+    {
+      "from": "feature-profile-generation-agent.html",
+      "to": "hypothesis-code-agent-runs.html",
+      "type": "next_step",
+      "evidence": "body-link",
+      "why": "생성된 가설이 코드 Agent 입력으로"
+    },
+    {
+      "from": "feature-profile-generation-runs.html",
+      "to": "hypothesis-contract-lab.html",
+      "type": "evidence_for",
+      "evidence": "body-link",
+      "why": "StrategySpec 262개 corpus가 규약 연구의 표본"
+    },
+    {
+      "from": "feature-profile-generation-runs.html",
+      "to": "hypothesis-validation-runs.html",
+      "type": "next_step",
+      "evidence": "body-link",
+      "why": "생성 결과가 검증 원장으로 넘어감"
+    },
+    {
+      "from": "hypothesis-contract-lab.html",
+      "to": "hypothesis-validation-runs.html",
+      "type": "spec_for",
+      "evidence": "body-link",
+      "why": "규약이 검증 원장의 판정 기준"
+    },
+    {
+      "from": "hypothesis-contract-lab.html",
+      "to": "hypothesis-code-agent-runs.html",
+      "type": "spec_for",
+      "evidence": "content",
+      "why": "코드 생성 전 의미 계약을 먼저 고정"
+    },
+    {
+      "from": "hypothesis-code-agent-runs.html",
+      "to": "hypothesis-code-alignment.html",
+      "type": "evidence_for",
+      "evidence": "body-link",
+      "why": "5코드 장부가 정합성·경제성 판정의 자료"
+    },
+    {
+      "from": "hypothesis-validation-runs.html",
+      "to": "hypothesis-code-alignment.html",
+      "type": "evidence_for",
+      "evidence": "content",
+      "why": "체결·비용 반증 결과가 경제성 판정에 들어감"
+    },
+    {
+      "from": "hypothesis-code-alignment.html",
+      "to": "agentic-hypothesis-code-v2.html",
+      "type": "superseded_by",
+      "evidence": "body-link",
+      "why": "v2가 Agent/Python 역할을 다시 분리해 재실험"
+    },
+    {
+      "from": "hypothesis-code-agent-runs.html",
+      "to": "agentic-hypothesis-code-v2.html",
+      "type": "superseded_by",
+      "evidence": "body-link",
+      "why": "깨진 v1 실행을 v2 구조로 대체"
+    },
+    {
+      "from": "agentic-hypothesis-code-v2.html",
+      "to": "hypothesis-code-refinement.html",
+      "type": "next_step",
+      "evidence": "content",
+      "why": "동결 Parent → Child 개선이 v2 산출물 후속 (링크 없음·추정)"
+    },
+    {
+      "from": "hypothesis-code-refinement.html",
+      "to": "hypothesis-code-refinement-same-tick-ablation.html",
+      "type": "next_step",
+      "evidence": "content",
+      "why": "refinement의 same-tick filter만 떼낸 ablation (링크 없음·추정)"
+    },
+    {
+      "from": "feature-profile-quality-profit-paths.html",
+      "to": "profit-region-to-oos-meeting.html",
+      "type": "summarized_by",
+      "evidence": "body-link",
+      "why": "수익구간이 통합 미팅의 앞단"
+    },
+    {
+      "from": "feature-profile-quality-profit-generation.html",
+      "to": "profit-region-to-oos-meeting.html",
+      "type": "summarized_by",
+      "evidence": "body-link",
+      "why": "가설 생성이 통합 미팅의 중간 단"
+    },
+    {
+      "from": "agentic-hypothesis-code-v2.html",
+      "to": "profit-region-to-oos-meeting.html",
+      "type": "summarized_by",
+      "evidence": "content",
+      "why": "22 Variant 컴파일·가격 재생 결과가 미팅 뒷단"
+    },
+    {
+      "from": "agentic-hypothesis-code-v2.html",
+      "to": "optimal-stopping-exit-learning.html",
+      "type": "next_step",
+      "evidence": "body-link",
+      "why": "진입 계약 다음 질문으로 exit 학습"
+    },
+    {
+      "from": "feature-profile-quality-profit-clean-safe-comparison.html",
+      "to": "optimal-stopping-exit-learning.html",
+      "type": "next_step",
+      "evidence": "body-link",
+      "why": "clean-safe 정답지 다음 단계가 exit 규칙 학습"
+    },
+    {
+      "from": "profit-region-to-oos-meeting.html",
+      "to": "optimal-stopping-exit-learning.html",
+      "type": "motivates",
+      "evidence": "content",
+      "why": "154셀 전부 음수라는 결과가 exit 재설계 동기"
+    }
+  ],
+  "external_anchors": [
+    {
+      "id": "advisor.html",
+      "meaning": "미팅 보드"
+    },
+    {
+      "id": "evaluation-agent-team.html",
+      "meaning": "평가 Agent 팀"
+    },
+    {
+      "id": "evaluation-trade-replay.html",
+      "meaning": "평가 거래 리플레이"
+    },
+    {
+      "id": "framework-clustering-guide.html",
+      "meaning": "종목군 클러스터링 방법 정본"
+    },
+    {
+      "id": "microstructure-cluster-atlas.html",
+      "meaning": "2,668종목 미시구조 군집 지도 (모든 MK 정의의 뿌리)"
+    },
+    {
+      "id": "profile38-entry-guard-all-loss-transfer.html",
+      "meaning": "전체 손실 guard 전이성 검증"
+    },
+    {
+      "id": "profile38-entry-guard-improvement.html",
+      "meaning": "대표식 진입 개선 기록"
+    },
+    {
+      "id": "profile38-entry-guard-transfer.html",
+      "meaning": "진입 guard 전이성 검증"
+    },
+    {
+      "id": "profile38-entry-loss-trades.html",
+      "meaning": "Profile38 손실 체결 장부"
+    },
+    {
+      "id": "profile38-entry-profit-trades.html",
+      "meaning": "Profile38 수익 체결 장부"
+    },
+    {
+      "id": "profile38-two-cluster-positive-algorithms.html",
+      "meaning": "두 종목군 양수 알고리즘 지도 (Core3 이전 세대)"
+    },
+    {
+      "id": "three-stage-agentic-research-meeting.html",
+      "meaning": "정본 3단계 프레임워크"
+    }
+  ]
+}

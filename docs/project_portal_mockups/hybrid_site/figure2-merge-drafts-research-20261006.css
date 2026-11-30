@@ -1,0 +1,28 @@
+/* Figure 2 통합 시안 비교. report-chart-first.css 위에 얹는다. */
+
+/* Layout: one draft at a time, full width, with a short verdict strip; tabs switch drafts. */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --fg: #18191c; --muted: #5a6780; --line: #d4dbe6;
+  --accent: #0b63ce; --accent-fg: #ffffff; --pro: #1d6b4f; --con: #a3452f;
+  --font-body: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+body.f2m { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 1500px; margin: 0 auto; padding-block: 20px 48px; padding-inline: 16px; display: grid; gap: 14px; }
+header h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); max-width: 80ch; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.figwrap { overflow-x: auto; background: #ffffff; }
+.figwrap img { display: block; width: 100%; min-width: 900px; height: auto; }
+.notes { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 18px; padding: 14px 18px; border-top: 1px solid var(--line); }
+.notes h2 { margin: 0 0 4px; font-size: 16px; }
+.notes h3 { margin: 0 0 4px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+.notes ul { margin: 0; padding-left: 18px; }
+.pro h3 { color: var(--pro); } .con h3 { color: var(--con); }
+.flow { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+@media (max-width: 760px) { .notes { grid-template-columns: minmax(0, 1fr); } }

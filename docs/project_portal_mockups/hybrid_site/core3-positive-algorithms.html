@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · 핵심 3종목군 양수 알고리즘 지도</title>
+  <link rel="stylesheet" href="framework-stage-guide.css?v=20260721-three-stage-plan">
+  <link rel="stylesheet" href="profile38-two-cluster-positive-algorithms.css?v=20260729-outcome-path-v2">
+  <link rel="stylesheet" href="core3-positive-algorithms.css?v=20260730-core3-v2">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body>
+<main class="visual-report">
+  <div class="toplinks">
+    <a class="toplink" href="index.html">KRX Portal 홈</a>
+    <a class="toplink" href="profile38-two-cluster-positive-algorithms.html">기존 양수 알고리즘 지도</a>
+    <a class="toplink" href="microstructure-cluster-atlas.html">종목군 지도</a>
+    공용 Evaluator 계약
+  </div>
+
+  <header class="visual-hero">
+    <div>
+      <span class="eyebrow">Complete sweep · core representatives · 5-day discovery + 5-day OOS</span>
+      <h1>핵심 3종목군의<br><em>양수 알고리즘 지도</em></h1>
+      <p>각 군의 경계 종목을 덜어내고 군 특성이 선명한 핵심 대표 종목만 사용한 3·4조건 탐색 결과입니다. 24개 창의 양수·음수·승격 없음과 OOS 패키지 원장을 한 화면에 보존합니다.</p>
+      <div class="scope-pills">
+        <span>대표 종목 226개</span>
+        <span>3종목군 × 8창</span>
+        <span>발굴 5일 · OOS 5일</span>
+        <span>3·4조건 탐색</span>
+        <span>실거래 증명 아님</span>
+      </div>
+    </div>
+    <div id="heroScore" class="hero-score three" aria-label="종목군별 양수 OOS 패키지"></div>
+  </header>
+
+  <aside class="scope-alert">
+    <b>정확한 단위</b>
+    <span><strong>양수 알고리즘 6개</strong>는 서로 독립적인 경제 아이디어 수가 아니라, 특정 종목군 × 윈도우에서 동결 entry/exit를 OOS 재생한 <strong>positive package observations</strong>입니다. 미체결 시도는 0bps이며, 겹치는 창은 독립 표본이 아닙니다.</span>
+  </aside>
+
+  <nav class="visual-nav" aria-label="페이지 섹션">
+    <a href="#overview"><span>01</span>24개 창</a>
+    <a href="#algorithms"><span>02</span>양수 6개</a>
+    <a href="#representative"><span>03</span>대표 규칙</a>
+    <a href="#price-replay"><span>04</span>진입·청산</a>
+    <a href="#evaluator"><span>05</span>Evaluator</a>
+  </nav>
+
+  <section class="visual-section" id="overview">
+    <div class="section-heading">
+      <div><span>01 · Complete window map</span><h2>24개 창은 어디까지 살아남았나</h2></div>
+      <p>발굴 후보 선택 → 내부 승격 → exit 패키지 조립 → 최종 5일 OOS의 흐름을 종목군과 창별로 나눴습니다.</p>
+    </div>
+
+    <div class="comparison-grid core-comparison">
+      <article class="chart-card">
+        <header><span>OOS package survival</span><b>종목군별 양수 / 평가</b></header>
+        <div id="groupDonuts" class="donut-row three"></div>
+      </article>
+      <article class="chart-card">
+        <header><span>Window outcome</span><b>3종목군 × 8개 창</b></header>
+        <div class="window-legend">
+          <span><i class="profit"></i>양수 패키지 있음</span>
+          <span><i class="loss"></i>OOS 전부 비양수</span>
+          <span><i class="none"></i>승격 후보 없음</span>
+        </div>
+        <div id="windowMatrix" class="window-matrix"></div>
+      </article>
+    </div>
+
+    <article class="chart-card package-chart-card">
+      <header><span>All retained evidence</span><b>OOS 평가 패키지 113개의 시도당 net bps</b></header>
+      <div class="legend">
+        <span><i class="swatch green"></i>양수</span>
+        <span><i class="swatch red"></i>비양수</span>
+        <span><i class="swatch line"></i>0 bps</span>
+      </div>
+      <div class="package-scroll"><div id="allPackageBars" class="package-bars all-packages"></div></div>
+    </article>
+  </section>
+
+  <section class="visual-section dark-section" id="algorithms">
+    <div class="section-heading">
+      <div><span>02 · Positive OOS package observations</span><h2>양수 6개를 전부 남겼다</h2></div>
+      <p>최종 승자 하나만 남기지 않고 OOS 판정이 양수였던 패키지 6개와 비양수 107개를 동일 원장에 보존했습니다.</p>
+    </div>
+
+    <div id="algorithmSummary" class="algorithm-summary"></div>
+
+    <div class="dark-grid">
+      <article class="chart-card ink-card">
+        <header><span>Positive condition ecology</span><b>6개 규칙의 feature 빈도</b></header>
+        <div id="featureFrequency" class="feature-bars"></div>
+      </article>
+      <article class="chart-card ink-card">
+        <header><span>Positive package map</span><b>시도당 net × 체결수</b></header>
+        <div id="positiveScatter" class="scatter-wrap"></div>
+      </article>
+    </div>
+
+    <div id="positiveCards" class="positive-card-grid"></div>
+
+    <details class="negative-drawer">
+      <summary><b>비양수 패키지 107개도 삭제하지 않았습니다</b> — 종목군·창별 보존 수 보기</summary>
+      <div id="retainedNegativeSummary" class="negative-list"></div>
+    </details>
+  </section>
+
+  <section class="visual-section" id="representative">
+    <div class="section-heading">
+      <div><span>03 · Representative diagnostic</span><h2>대표 규칙 하나를 상세히 본다</h2></div>
+      <p>양수 6개 중 날짜 생존과 체결 표본, 상위 이익 1건 제거 뒤 잔존 수익을 함께 갖춘 한 패키지를 사후 시각 분석 표본으로 선택했습니다.</p>
+    </div>
+
+    <aside id="representativeNote" class="representative-note"></aside>
+
+    <div class="rule-visual">
+      <article class="rule-stage entry">
+        <span>ENTRY · 4 conditions</span>
+        <div id="entryRule" class="condition-chips"></div>
+      </article>
+      <i class="flow-arrow">→</i>
+      <article class="rule-stage execution">
+        <span>EXECUTION</span>
+        <strong>snapshot queue</strong>
+        <small>maker entry · modeled fill</small>
+      </article>
+      <i class="flow-arrow">→</i>
+      <article class="rule-stage exit">
+        <span>EXIT</span>
+        <div id="exitRule" class="condition-chips"></div>
+      </article>
+    </div>
+
+    <div id="representativeKpis" class="metric-ribbon"></div>
+
+    <div class="diagnostic-grid">
+      <article class="chart-card">
+        <header><span>체결과 결과</span><b>attempt → fill → win/loss</b></header>
+        <div id="fillOutcome" class="fill-outcome"></div>
+      </article>
+      <article class="chart-card">
+        <header><span>날짜 생존</span><b>5개 OOS 날짜별 총 net</b></header>
+        <div id="dateBars" class="date-bars"></div>
+      </article>
+      <article class="chart-card">
+        <header><span>꼬리 의존</span><b>상위 이익 제거 뒤 남는 net</b></header>
+        <div id="tailBars" class="tail-bars"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="visual-section price-section" id="price-replay">
+    <div class="section-heading">
+      <div><span>04 · Raw KRX path replay</span><h2>주가 위에 진입과 청산을 표시한다</h2></div>
+      <p>대표 규칙의 최대 손실·중앙값·최대 이익 체결을 원시 KRX bid/ask 경로 위에 다시 그렸습니다. 종목 코드는 보조로 두고 실제 종목명을 앞에 표시합니다.</p>
+    </div>
+    <div class="price-legend">
+      <span><i class="line-sample bid"></i>bid</span>
+      <span><i class="line-sample ask"></i>ask</span>
+      <span><i class="dot signal"></i>신호</span>
+      <span><i class="dot fill"></i>진입 체결</span>
+      <span><i class="dot exit"></i>청산</span>
+    </div>
+    <div id="priceCharts" class="price-charts"></div>
+  </section>
+
+  <section class="visual-section evaluator-section" id="evaluator">
+    <div class="section-heading">
+      <div><span>05 · Common evaluator + Agent team</span><h2>수익과 증거 상태를 분리한다</h2></div>
+      <p>공용 Evaluator Agent 팀은 대표 패키지의 회계·강건성·틱 메커니즘·체결 선택·생애주기·적용 범위를 증거별로 검토하며, 승격 권한은 갖지 않습니다.</p>
+    </div>
+    <div id="evaluatorPanel" class="evaluator-panel">
+      <div class="loading-card"><span class="pulse"></span>Evaluator 산출물을 불러오는 중…</div>
+    </div>
+  </section>
+
+  <aside class="boundary-note">
+    <strong>읽는 법</strong>
+    <p>이 페이지의 양수는 선언된 snapshot-queue 연구 재생 계약 안의 결과입니다. 실제 queue priority·latency·부분체결을 관측한 실거래 증거가 아니며, 사후 대표 표본의 분석 상태를 양수 패키지 6개 전체로 확장할 수 없습니다.</p>
+  </aside>
+
+  <footer class="page-footer">
+    <a href="index.html">KRX Portal 홈</a>
+    <a href="microstructure-cluster-atlas.html">종목군 지도</a>
+    <a href="profile38-two-cluster-positive-algorithms.html">기존 양수 알고리즘 지도</a>
+  </footer>
+</main>
+
+<script src="core3-positive-algorithms.js?v=20260730-core3-v2"></script>
+</body>
+</html>

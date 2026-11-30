@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Dami Lab 알고리즘 성과 상세">
+  <title>알고리즘 상세 · Dami Lab</title>
+  <link rel="stylesheet" href="performance.css?v=20260907-account-v1"><link rel="stylesheet" href="performance-intraday.css?v=20260904-v1">
+</head>
+<body>
+  <header class="cf-topbar">
+    <a class="cf-logo" href="index.html"><span>DL</span>Dami Lab</a>
+    <nav aria-label="포털 카테고리"><a href="index.html">홈</a><a href="meetings.html">미팅 페이지</a><a href="research.html">연구 페이지</a><a class="active" href="performance.html">성과 페이지</a></nav>
+    <div class="cf-actions"><span class="cf-live"><i></i><span id="dataStatus">거래 장부 불러오는 중</span></span></div>
+  </header>
+
+  <main>
+    <section class="cf-kpi-strip" aria-label="선택 알고리즘 핵심 성과">
+      <article class="primary"><span>NET</span><strong id="kpiNet">—</strong><small id="kpiNetCaption">sum queue net bps</small></article>
+      <article><span>ATTEMPTS</span><strong id="kpiAttempts">—</strong><small>signal attempts</small></article>
+      <article><span>FILLS</span><strong id="kpiFills">—</strong><small id="kpiFillRate">modeled entry fills</small></article>
+      <article><span>WIN RATE</span><strong id="kpiWinRate">—</strong><small id="kpiWins">filled trades only</small></article>
+      <article><span>PROFIT FACTOR</span><strong id="kpiProfitFactor">—</strong><small>실행 장부</small></article>
+      <article><span>EXIT MIX</span><strong id="kpiExitMix">—</strong><small>maker / taker</small></article>
+    </section>
+
+    <section class="cf-workspace">
+      <article class="cf-panel cf-coverage-panel">
+        <header class="cf-panel-head"><div><p class="cf-overline">사용 범위</p><h2>사용 종목과 날짜</h2></div><div><a class="cf-panel-link" id="replayLink" href="evaluation-trade-replay.html">거래 리플레이 보기 ↗</a><a class="cf-panel-link" id="conditionDownloadLink" hidden download>전체 모델 조건 JSON 다운로드 ↧</a><a class="cf-panel-link" id="ledgerDownloadLink" hidden download>개별 체결 장부 다운로드 ↧</a><a class="cf-panel-link" id="decisionLedgerDownloadLink" hidden download>전체 주문 시도 장부 다운로드 ↧</a></div></header>
+        <dl class="cf-coverage">
+          <div><dt id="coveragePeriodLabel">OOS 날짜</dt><dd id="coverageOosDates">—</dd></div>
+          <div><dt>발굴 날짜</dt><dd id="coverageDiscoveryDates">—</dd></div>
+          <div><dt>사용 종목</dt><dd><strong id="coverageSymbolCount">—</strong><span id="coverageSymbols">—</span></dd></div>
+          <div><dt>출처</dt><dd id="coverageSource">—</dd></div>
+        </dl>
+      </article>
+    </section>
+
+    <section class="cf-stage-metrics cf-account" id="accountMetrics" aria-labelledby="accountTitle">
+      <header><div><p class="cf-overline">금액 성과</p><h2 id="accountTitle">금액 기준 성과</h2></div><p id="accountSettings">초기자금 1천만원 · 현금 부족 시 매수 제외</p></header>
+      <div class="cf-account-toolbar"><div class="cf-filter" role="group" aria-label="금액 성과 계산 방식"><button type="button" data-performance-basis="compound" class="selected" aria-pressed="true">복리 · 평가금액의 10%</button><button type="button" data-performance-basis="amount" aria-pressed="false">고정 · 거래당 100만원</button></div></div>
+      <div class="cf-account-toolbar"><div class="cf-filter" role="group" aria-label="금액 성과 구간"><button type="button" data-account-stage="discovery" aria-pressed="false">발굴</button><button type="button" data-account-stage="validation" aria-pressed="false">Val</button><button class="selected" type="button" data-account-stage="oos" aria-pressed="true">OOS</button></div><p id="accountDates">OOS 금액 기준 결과 불러오는 중</p></div>
+      <div class="cf-account-grid" id="accountMetricsGrid" aria-live="polite"></div>
+      <p class="cf-account-note" id="accountMetricsNote">거래마다 같은 금액을 투입한 비용 차감 후 손익입니다.</p>
+    </section>
+
+    <section class="cf-stage-metrics" id="intraday">
+      <header><p class="cf-overline">INTRADAY</p><h2>장중 누적 net</h2><p id="intradayNote">체결 시각을 5분 칸에 담아 구간별로 누적한 값입니다.</p></header>
+      <div class="cf-static-chart"><svg id="intradayChart" viewBox="0 0 1000 420" role="img" aria-label="장중 시간대별 누적 net"></svg></div>
+      <div class="cf-chart-caption"><span id="intradayLegend"></span><span id="intradayCaption">—</span></div>
+    </section>
+    <section class="cf-stage-metrics" id="stageMetrics">
+      <header><p class="cf-overline">STAGE PERFORMANCE</p><h2>구간 성과</h2><p id="stageMetricsNote">발굴·Val·OOS의 완료 거래 장부를 같은 형식으로 표시합니다.</p></header>
+      <div class="cf-stage-grid" id="stageMetricsGrid"></div>
+    </section>
+
+    <section class="cf-ledger" id="ledger">
+      <header class="cf-section-head"><div><p class="cf-overline">ALGORITHM LEDGER</p><h2>거래 장부</h2></div><div class="cf-ledger-tools"><label class="cf-trade-search"><span>종목 찾기</span><input id="tradeSearch" type="search" placeholder="종목명 또는 코드"></label><div class="cf-filter" aria-label="거래 구간 필터"><button class="selected" type="button" data-trade-stage="all">전체 <b id="allStageTradeCount">—</b></button><button type="button" data-trade-stage="discovery">발굴 <b id="discoveryTradeCount">—</b></button><button type="button" data-trade-stage="validation">Val <b id="validationTradeCount">—</b></button><button type="button" data-trade-stage="oos">OOS <b id="oosTradeCount">—</b></button></div><div class="cf-filter" aria-label="거래 결과 필터"><button class="selected" type="button" data-trade-filter="all">전체 <b id="allTradeCount">—</b></button><button type="button" data-trade-filter="profit">수익 <b id="profitTradeCount">—</b></button><button type="button" data-trade-filter="loss">손실 <b id="lossTradeCount">—</b></button></div><span id="ledgerCaption">—</span></div></header>
+      <div class="cf-ledger-grid"><div class="cf-trade-list" id="tradeList" aria-label="선택 알고리즘의 거래 목록"></div><article class="cf-trade-detail"><header><div><span id="tradeCategory">거래 경로</span><h3><b id="tradeTitle">거래를 불러오는 중</b> <em id="tradeExitMode">—</em></h3></div><div class="cf-trade-result"><span>REALIZED NET</span><strong id="tradeNet">—</strong><small id="tradeNetCaption">—</small></div></header><div class="cf-static-chart cf-candle-chart"><svg id="tradeChart" viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="선택 알고리즘의 실제 거래 가격 흐름"></svg></div><div class="cf-chart-caption cf-trade-caption"><span id="tradeWindowCaption">거래 가격 흐름을 불러오는 중입니다.</span><span id="tradeSource">—</span></div><div class="cf-trade-flow"><div><span id="signalTime">—</span><strong>신호</strong><p>진입 조건이 함께 충족된 시점</p></div><div><span id="fillTime">—</span><strong>모델 체결</strong><p>스냅샷 Queue 계약의 진입 체결</p></div><div><span id="exitTime">—</span><strong>청산</strong><p>선택 거래의 완료 시점</p></div><div><span id="holdTime">—</span><strong>보유</strong><p>신호부터 청산까지의 시간</p></div></div><aside class="cf-why"><span>거래 메모</span><p id="tradeMemo">선택 거래의 가격 경로입니다.</p><dl><div><dt>Entry</dt><dd id="entryPrice">—</dd></div><div><dt>Exit</dt><dd id="exitPrice">—</dd></div><div><dt>Net</dt><dd id="tradeNetDetail">—</dd></div></dl></aside></article></div>
+    </section>
+
+    <section class="cf-rules" id="rules"><div class="cf-rules-intro"><p class="cf-overline">RULES</p><h2>규칙</h2><p>선택 알고리즘에 저장된 실제 진입·청산 조건입니다.</p></div><ol id="ruleList"></ol><aside class="cf-hypothesis"><p class="cf-overline">가설</p><h3>가설 설명</h3><p id="hypothesisSummary">진입 조건을 불러오는 중입니다.</p></aside></section>
+  </main>
+  <footer class="cf-footer"><a href="performance.html">← 성과 아카이브</a><span>알고리즘 상세 · 거래 리플레이</span><span id="footerStatus">Dami Lab</span></footer>
+  <script src="performance.js?v=20260907-cash-fixed-v1"></script>
+</body>
+</html>

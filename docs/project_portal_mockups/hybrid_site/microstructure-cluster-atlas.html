@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · 2,668종목 미시구조 지도</title>
+  <link rel="stylesheet" href="framework-stage-guide.css?v=20260721-three-stage-plan">
+  <link rel="stylesheet" href="microstructure-cluster-atlas.css?v=20260729-profile-cards-v3">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body>
+<main class="atlas">
+  <div class="toplinks">
+    <a class="toplink" href="index.html">KRX Portal 홈</a>
+    클러스터링 설명서
+    계산식·재생성 절차
+    <a class="toplink" href="profile38-two-cluster-positive-algorithms.html">양수 알고리즘 지도</a>
+  </div>
+
+  <header class="atlas-hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Canonical microstructure atlas · 2026-07-28 cache</span>
+      <h1>2,668종목을<br><em>시장 행동</em>으로 읽는다</h1>
+      <p>수익률이나 PnL이 아니라 L10 호가·체결에서 계산한 실행 유동성, 비용, 변동성, 활동성, 매도호가 취약성, 호가 이동성으로 전 종목을 한 번씩 배정했습니다.</p>
+      <div class="scope-pills">
+        <span>상위 종목군 7개</span>
+        <span>내부 세부군 19개</span>
+        <span id="heroCore">핵심 대표 508개</span>
+        <span>누락·중복 배정 0</span>
+        <span>수익 label 미사용</span>
+      </div>
+    </div>
+    <div class="hero-visual" aria-label="현재 종목군 범위">
+      <article class="hero-number primary"><strong id="heroSymbols">2,668</strong><span>적격 종목 전량</span></article>
+      <article class="hero-number"><strong id="heroGroups">7</strong><span>상위 종목군</span></article>
+      <article class="hero-number"><strong id="heroSubgroups">19</strong><span>내부 세부군</span></article>
+      <div class="hero-axis-orbit" aria-hidden="true">
+        <i style="--i:0">유동성</i><i style="--i:1">비용</i><i style="--i:2">변동성</i>
+        <i style="--i:3">활동성</i><i style="--i:4">호가취약</i><i style="--i:5">호가이동</i>
+        <b>6축</b>
+      </div>
+    </div>
+  </header>
+
+  <aside class="scope-alert">
+    <b>정확한 범위</b>
+    <span>“2,668종목 전량”은 원천 파일에 등장한 모든 코드가 아니라 <strong>L10 feature 품질 조건을 만족한 적격 종목 전량</strong>입니다. 사용 기간은 2026-03-16~2026-04-24이며 종목마다 유효한 거래일 수가 다릅니다.</span>
+  </aside>
+
+  <nav class="atlas-nav" aria-label="페이지 섹션">
+    <a href="#landscape"><span>01</span>전체 지형</a>
+    <a href="#filtered-analysis"><span>02</span>필터 통과 7군</a>
+    <a href="#groups"><span>03</span>7개 군</a>
+    <a href="#explorer"><span>04</span>2,668종목 찾기</a>
+    <a href="#contract"><span>05</span>읽는 법</a>
+  </nav>
+
+  <section class="atlas-section" id="landscape">
+    <div class="section-heading">
+      <div><span>01 · Universe landscape</span><h2>크기, 위치, 성격을 한눈에</h2></div>
+      <p>면적은 종목 수, 점은 실제 종목, 색은 설명용 종목군입니다. 같은 색 안에서도 거리가 있으므로 아래 내부 세부군까지 함께 봅니다.</p>
+    </div>
+
+    <div class="overview-grid">
+      <article class="chart-card distribution-card">
+        <header><span>Universe share</span><b>군별 종목 수</b></header>
+        <div id="distributionDonut" class="distribution-wrap"></div>
+      </article>
+      <article class="chart-card pca-card">
+        <header><span>Actual PCA projection</span><b>2,668개 종목의 6축 위치</b></header>
+        <div class="map-toolbar">
+          <label>종목군<select id="mapGroupFilter"><option value="">전체 종목군</option></select></label>
+          <label>대표성<select id="mapTierFilter"><option value="">전체 종목</option><option value="CORE_REPRESENTATIVE">핵심 대표</option><option value="INTERIOR">군 내부</option><option value="BOUNDARY_ADJACENT">경계 인접</option></select></label>
+          <label>종목명·코드<input id="mapSymbolSearch" placeholder="예: 삼성전자 또는 005930"></label>
+          <button id="mapReset" type="button">초기화</button>
+          <span id="mapCount">2,668 points</span>
+        </div>
+        <div id="pcaMap" class="pca-map">
+          <canvas aria-label="2,668개 종목의 PCA 산점도"></canvas>
+          <div class="map-tip" hidden></div>
+        </div>
+        <p class="chart-note">PCA 2축은 6개 표준화 축 분산의 <strong id="pcaExplained">71.54%</strong>를 요약합니다. 점 사이 거리는 시각적 근사이며 종목군 판정 자체는 6차원 K-means 결과입니다.</p>
+      </article>
+    </div>
+
+    <article class="chart-card heatmap-card">
+      <header><span>Cluster fingerprint</span><b>전체 중앙 대비 6축 중심값</b></header>
+      <div id="clusterHeatmap" class="heatmap-wrap"></div>
+      <div class="heat-legend"><span>낮음</span><i></i><span>전체 중앙 0</span><i></i><span>높음</span></div>
+    </article>
+
+    <article class="chart-card coverage-card">
+      <header><span>Evidence depth</span><b>종목별 유효 사용일수 분포</b></header>
+      <div id="coverageChart" class="coverage-chart"></div>
+      <p class="chart-note">선은 10~90분위, 굵은 막대는 25~75분위, 점은 중앙값입니다. 사용일수는 군의 정의 축이 아니라 데이터 증거 깊이를 확인하는 보조값입니다.</p>
+    </article>
+
+    <article class="chart-card core-card">
+      <header><span>Core membership</span><b>핵심 대표 · 군 내부 · 경계 인접</b></header>
+      <div class="core-method">
+        <article><strong>1</strong><div><b>자기 군 중심에 가깝다</b><span>6차원 표준화 공간의 centroid distance</span></div></article>
+        <article><strong>2</strong><div><b>다음 군과 거리가 있다</b><span>차순위 중심 대비 경계 여유 20% 이상</span></div></article>
+        <article><strong>3</strong><div><b>주변 종목도 같은 군이다</b><span>개별 silhouette가 0보다 큰 종목</span></div></article>
+      </div>
+      <div id="coreBars" class="core-bars"></div>
+      <p class="chart-note">전체 종목을 그대로 보존하면서 군별 상위 약 20%를 50~100개 범위로 선택했습니다. 사용일수와 수익 성과는 이 선정 점수에 넣지 않았습니다.</p>
+    </article>
+  </section>
+
+  <section class="atlas-section filtered-section" id="filtered-analysis">
+    <div class="section-heading">
+      <div><span>02 · Filtered seven-group analysis</span><h2>핵심 대표 508개로<br>7군을 다시 읽는다</h2></div>
+      <p>중심 근접성·다음 군과의 경계 여유·개별 silhouette를 통과한 대표 종목만 남긴 뒤, 6축 중심값과 군내 응집도·군간 중심 거리를 다시 계산했습니다.</p>
+    </div>
+
+    <aside class="filtered-scope">
+      <b>선정 조건부 진단</b>
+      <span>중심부 종목을 골라 다시 계산했으므로 silhouette 상승은 예상된 결과입니다. 이 구간은 <strong>7군의 전형적 형태를 선명하게 보는 분석</strong>이며, 새 기간·미사용 종목에서의 독립 검증은 아닙니다.</span>
+    </aside>
+
+    <div class="filtered-kpis">
+      <article><span>선택 전 → 선택 후</span><strong><i id="coreFullSilhouette">0.220</i> → <em id="coreFilteredSilhouette">0.526</em></strong><small>7군 silhouette</small></article>
+      <article><span>경계 충돌</span><strong id="coreNegativeCount">3</strong><small>음수 silhouette / 508</small></article>
+      <article><span>가장 가까운 두 중심</span><strong id="coreMinDistance">1.840</strong><small>표준화 6차원 거리</small></article>
+      <article><span>가장 먼 두 중심</span><strong id="coreMaxDistance">6.846</strong><small>표준화 6차원 거리</small></article>
+    </div>
+
+    <article class="chart-card filtered-heat-card">
+      <header><span>Core-only fingerprint</span><b>필터 통과 종목의 6축 중앙값 · 원군 대비 변화</b></header>
+      <div id="coreAxisHeatmap" class="heatmap-wrap"></div>
+      <p class="chart-note">큰 숫자는 핵심 대표의 축 중앙값, 아래 작은 숫자는 2,668종목 원군 중앙값에서 얼마나 이동했는지 보여줍니다.</p>
+    </article>
+
+    <div class="filtered-visual-grid">
+      <article class="chart-card filtered-distance-card">
+        <header><span>Core centroid distance</span><b>필터 통과 7군 중심 사이 거리</b></header>
+        <div id="coreDistanceMatrix" class="distance-wrap"></div>
+        <p class="chart-note">작은 값일수록 두 군의 전형적 중심이 가깝습니다. 행·열의 약칭은 아래 군별 분석 카드와 같은 색을 사용합니다.</p>
+      </article>
+      <article class="chart-card filtered-diagnostic-card">
+        <header><span>Separation diagnostics</span><b>군별 응집도와 경계 여유</b></header>
+        <div id="coreDiagnosticBars" class="filtered-diagnostics"></div>
+        <p class="chart-note">silhouette와 경계 여유는 클수록 분리가 또렷합니다. 군내 폭은 작을수록 핵심 대표가 조밀합니다.</p>
+      </article>
+    </div>
+
+    <div id="coreAnalysisCards" class="core-analysis-cards"></div>
+  </section>
+
+  <section class="atlas-section group-section" id="groups">
+    <div class="section-heading">
+      <div><span>03 · 7개 종목군 상세 프로필</span><h2>7개 시장 환경을<br><em>한 장씩 해부한다</em></h2></div>
+      <p>각 카드는 전체 종목군의 규모와 6축 중심, 내부 세부군, 핵심 대표 종목을 한 흐름으로 묶습니다. 명칭은 우열이 아니라 서로 다른 체결·비용·가격 이동 환경을 뜻합니다.</p>
+    </div>
+    <div class="group-reading-guide" aria-label="종목군 프로필 읽는 순서">
+      <article><i>1</i><div><b>규모와 이름</b><span>전체에서 차지하는 비중과 설명형 군명</span></div></article>
+      <article><i>2</i><div><b>6축 레이더</b><span>전체 중앙 0에서 어느 방향으로 다른지</span></div></article>
+      <article><i>3</i><div><b>내부 세부군</b><span>같은 군 안에 남은 상대적 이질성</span></div></article>
+      <article><i>4</i><div><b>핵심 대표</b><span>수익 대표가 아닌 군 중심부 종목</span></div></article>
+    </div>
+    <div id="groupCards" class="group-cards"></div>
+  </section>
+
+  <section class="atlas-section explorer-section" id="explorer">
+    <div class="section-heading">
+      <div><span>04 · Full symbol explorer</span><h2>2,668종목을 직접 찾는다</h2></div>
+      <p>실제 종목명을 주표기로, 6자리 코드를 보조 표기로 보여줍니다. 내부 join용 군 번호는 화면에서 사용하지 않습니다.</p>
+    </div>
+    <div class="explorer-toolbar">
+      <label>종목명·코드 검색<input id="symbolSearch" placeholder="예: 삼성전자 또는 005930"></label>
+      <label>종목군<select id="symbolGroupFilter"><option value="">전체 7개 군</option></select></label>
+      <label>내부 세부군<select id="symbolSubgroupFilter"><option value="">전체 세부군</option></select></label>
+      <label>소속 상태<select id="symbolTierFilter"><option value="">전체 상태</option><option value="CORE_REPRESENTATIVE">핵심 대표</option><option value="INTERIOR">군 내부</option><option value="BOUNDARY_ADJACENT">경계 인접</option></select></label>
+      <button id="symbolReset" type="button">필터 초기화</button>
+      <strong id="symbolResultCount">2,668종목</strong>
+    </div>
+    <div class="symbol-table-wrap">
+      <table class="symbol-table">
+        <thead><tr><th>종목명 / 코드</th><th>설명형 종목군</th><th>소속 상태</th><th>군 내부 상대 유형</th><th>유효일 / 범위</th><th>spread</th><th>20tick RV</th><th>ask1 잔량</th><th>ask 상승 / 1k</th></tr></thead>
+        <tbody id="symbolRows"></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button id="pagePrev" type="button">← 이전</button>
+      <span id="pageStatus">1 / 1</span>
+      <button id="pageNext" type="button">다음 →</button>
+    </div>
+  </section>
+
+  <section class="atlas-section contract-section" id="contract">
+    <div class="section-heading">
+      <div><span>05 · Interpretation contract</span><h2>이 지도를 과대해석하지 않는 법</h2></div>
+      <p>군집은 전략 승격 판정이나 수익 알고리즘이 아닙니다. 실험 범위와 작동 환경을 설명하는 비지도 segmentation입니다.</p>
+    </div>
+    <div class="contract-flow">
+      <article><i>1</i><div><span>입력</span><b>L10 호가·체결 feature</b><p>유효 48,747 symbol-day를 종목 단위로 집계했습니다.</p></div></article>
+      <article><i>2</i><div><span>표준화</span><b>6개 미시구조 축</b><p>유동성·비용·변동성·활동성·ask 취약성·호가 이동성을 같은 척도로 맞췄습니다.</p></div></article>
+      <article><i>3</i><div><span>상위 분할</span><b>K-means 7군</b><p>k=6~20 중 silhouette 최대값으로 7개를 정본으로 선택했습니다.</p></div></article>
+      <article><i>4</i><div><span>내부 분할</span><b>군별 2~4개, 총 19개</b><p>각 군 안에서 다시 표준화하고 크기·안정성 조건을 통과한 최소 k를 선택했습니다.</p></div></article>
+    </div>
+    <div class="boundary-grid">
+      <article class="boundary-good"><span>이 페이지가 말하는 것</span><p>어떤 종목들이 비슷한 미시구조 환경을 공유하는지, 각 군의 중심 특성과 내부 이질성이 어느 정도인지 보여줍니다.</p></article>
+      <article class="boundary-warn"><span>이 페이지가 말하지 않는 것</span><p>어느 군이 수익성이 높은지, 실거래 체결이 가능한지, 미래에도 같은 구성인지 증명하지 않습니다.</p></article>
+      <article class="boundary-data"><span>현재 정본 상태</span><p><b>2,668종목 · 7군 · 19세부군</b><br><span id="contractMeta">manifest를 불러오는 중…</span></p></article>
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    <a href="index.html">KRX Portal 홈</a>
+    방법론 설명
+    재생성 상세
+  </footer>
+</main>
+<script src="microstructure-cluster-atlas.js?v=20260729-profile-cards-v3"></script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="기존 feature 기반 손실 장부 보완의 문제를 평가하고, 시장 사건·재시도·체결·청산 장부로 어떻게 고도화했는지 실제 가격경로로 설명합니다.">
+  <title>Feature 기반 손실 장부 보완 연구 · KRX Portal</title>
+  <link rel="stylesheet" href="style.css?v=20260724-legacy-restore1">
+  <link rel="stylesheet" href="feature-loss-ledger-research.css?v=20260813-v7">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body>
+  <header class="fl-topbar">
+    <a class="fl-brand" href="index.html">KRX Portal <small>w Damilab</small></a>
+    <nav aria-label="페이지 이동">
+      <a href="weekly-research-advisor-meeting.html">종합 미팅</a>
+      <a href="profit-region-to-oos-meeting.html">1~33단계 미팅</a>
+      <a href="agentic-discovery-workflow.html#experiment-atlas">실험 지도</a>
+      <a href="mk03-h3-m3-price-path.html">가격경로 원장</a>
+    </nav>
+  </header>
+
+  <main class="fl-page">
+    <div class="fl-crumbs"><a href="index.html">홈</a><span>›</span><a href="profit-region-to-oos-meeting.html">수익구간 → OOS</a><span>›</span><b>Feature 손실 장부 보완 연구</b></div>
+
+    <section class="fl-hero" id="top">
+      <div class="fl-hero-copy">
+        <span class="fl-eyebrow">FULL AUDIT · 2026-07-29 → 2026-08-13</span>
+        <h1>Feature에서<br><em>사건</em>으로</h1>
+        <p>손실 때 달랐던 feature를 찾아 진입 조건 하나를 더 붙이는 방법은 <b>어디가 수상한지</b> 보여줬음. 하지만 왜 손해인지, 같은 사건의 몇 번째 주문인지, 체결과 청산 중 어디서 무너졌는지는 못 알려줌.</p>
+        <div class="fl-hero-answer">
+          <span>보완의 핵심</span>
+          <strong>한 거래행 → 시장 사건 → 주문 시도 → 대기 → 체결 → 청산</strong>
+          <small>정적 순간값 비교를 시간·상태·실행 순서가 있는 장부로 확장.</small>
+        </div>
+      </div>
+      <div class="fl-hero-metrics" aria-label="핵심 숫자">
+        <article><small>고도화한 장부</small><strong>7</strong><span>신호부터 비용 후 손익까지</span></article>
+        <article><small>기존 관측</small><strong>22</strong><span>진입 feature</span></article>
+        <article class="focal"><small>기존 전이 결과</small><strong>1/3 ↔ 3/4</strong><span>손실 정의 따라 변함</span></article>
+        <article><small>보완 후 산출물</small><strong>2</strong><span>비용 후 양수 연구 알고리즘</span></article>
+      </div>
+      <p class="fl-hero-boundary"><b>뜻의 경계</b> 두 알고리즘은 저장된 snapshot queue에서 나온 연구 후보. March는 과거 방향 진단, April later는 이미 본 기간. 새 독립 OOS·실거래 수익 증명은 0개.</p>
+    </section>
+
+    <nav class="fl-section-nav" aria-label="보고서 바로가기">
+      <a href="#problem"><span>01</span><b>기존 보완의 문제</b></a>
+      <a href="#diagnosis"><span>02</span><b>문제 파악 실험</b></a>
+      <a href="#upgrade"><span>03</span><b>고도화 아이디어</b></a>
+      <a href="#result"><span>04</span><b>실험과 결과</b></a>
+    </nav>
+
+    <section class="fl-section" id="problem">
+      <header class="fl-section-head">
+        <div><span>01 · PROBLEM</span><h2>기존 손실 장부 기반 보완의 문제점</h2></div>
+        <p>기존에는 손실 때 달랐던 feature를 찾아 추가 진입 조건으로 막았음. 어디가 수상한지는 보였지만, 손실이 생긴 진짜 이유와 순서는 구별하지 못했음.</p>
+      </header>
+
+      <div class="fl-subhead"><span>01-1 · 기존 보완 방식</span><h3>손실 feature 하나를 찾아 다음 구간에서 막는 구조</h3></div>
+
+      <figure class="fl-diagram fl-process-diagram">
+        <svg viewBox="0 0 1120 360" role="img" aria-labelledby="old-process-title old-process-desc">
+          <title id="old-process-title">기존 feature 기반 손실 장부 분석 과정</title>
+          <desc id="old-process-desc">거래 장부에서 손실을 가격 경로로 분류하고, 세 시점의 feature 차이를 찾아 추가 진입 조건으로 바꾼 뒤 고정 재생하는 다섯 단계입니다.</desc>
+          <defs>
+            <marker id="old-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#69786f"/></marker>
+            <marker id="old-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#176a4b"/></marker>
+          </defs>
+          <g class="diagram-step-labels">
+            <text x="128" y="32">1 · 거래장부</text><text x="344" y="32">2 · 손실 분류</text><text x="560" y="32">3 · Feature 비교</text><text x="776" y="32">4 · Guard 변환</text><text x="992" y="32">5 · 다음 구간 재생</text>
+          </g>
+          <g class="diagram-arrows">
+            <path d="M220 132 H244 Q252 132 252 140 V166" marker-end="url(#old-arrow)"/>
+            <path d="M436 198 H460 Q468 198 468 190 V140" marker-end="url(#old-arrow)"/>
+            <path d="M652 132 H676 Q684 132 684 140 V166" marker-end="url(#old-arrow-accent)"/>
+            <path d="M868 198 H892 Q900 198 900 190 V140" marker-end="url(#old-arrow-accent)"/>
+          </g>
+          <g class="diagram-node">
+            <rect x="36" y="72" width="184" height="120"/><text class="tag" x="52" y="92">LEDGER</text><text class="name" x="128" y="124">체결별 순손익</text><text class="sub" x="128" y="150">signal · fill · exit</text><text class="tool" x="128" y="174">parquet + 가격 window</text>
+            <rect x="252" y="138" width="184" height="120"/><text class="tag" x="268" y="158">LABEL</text><text class="name" x="344" y="190">3개 손익 그룹</text><text class="sub" x="344" y="216">최고 BID 음수 / 기타 / 수익</text><text class="tool" x="344" y="240">미래 가격경로 진단</text>
+            <rect x="468" y="72" width="184" height="120"/><text class="tag" x="484" y="92">COMPARE</text><text class="name" x="560" y="124">22개 백분위</text><text class="sub" x="560" y="150">pre20 → signal → fill</text><text class="tool" x="560" y="174">pooled + matched</text>
+            <rect class="focal-node" x="684" y="138" width="184" height="120"/><text class="tag focal-tag" x="700" y="158">POLICY</text><text class="name" x="776" y="190">꼬리 10~50% 차단</text><text class="sub" x="776" y="216">feature &gt; q 또는 &lt; q</text><text class="tool" x="776" y="240">추가 진입 조건 1개</text>
+            <rect x="900" y="72" width="184" height="120"/><text class="tag" x="916" y="92">REPLAY</text><text class="name" x="992" y="124">같은 실행로 재생</text><text class="sub" x="992" y="150">시도 · 체결 · 순손익</text><text class="tool" x="992" y="174">2026-04-20~24</text>
+          </g>
+          <line class="legend-rule" x1="36" y1="304" x2="1084" y2="304"/>
+          <g class="diagram-legend"><text x="36" y="332">LEGEND</text><rect x="128" y="320" width="20" height="12"/><text x="158" y="331">저장 산출물</text><rect class="focal-node" x="284" y="320" width="20" height="12"/><text x="314" y="331">선택·변경 지점</text><text x="480" y="331">색은 뜻을 보조하며 모든 단계는 원본 파일로 추적</text></g>
+        </svg>
+        <figcaption><b>핵심 장점</b> 손실 거래를 한 덩어리로 보지 않고, “한 번도 유리하지 않았던 손실”을 따로 분리한 첫 구조.</figcaption>
+      </figure>
+
+      <div class="fl-cohort-cards" id="cohortDefinitions" aria-label="손익 그룹 정의"></div>
+    </section>
+
+    <section class="fl-section fl-subsection" id="evaluation">
+      <header class="fl-section-head">
+        <div><span>01-2 · EVALUATION</span><h2>관측된 차이를 곧바로 원인과 처방으로 바꾼 것</h2></div>
+        <p>실제 결과를 통계적 연관성·효과 이질성·표본 독립성·개입 타당성·외적 타당성으로 다시 판정. 결론은 “feature 차이가 없었다”가 아님.</p>
+      </header>
+
+      <div id="academicVerdict" class="fl-academic-verdict"></div>
+      <div id="academicEvidence" class="fl-academic-evidence" aria-label="기존 손실 장부 보완의 학술적 평가"></div>
+
+      <div class="fl-inference-chain" aria-label="관측에서 처방까지의 증거 단계">
+        <article><small>관측</small><strong>손실과 함께 나타나는 feature</strong><b>확인됨</b></article>
+        <i>→</i>
+        <article><small>원인</small><strong>그 feature 때문에 손실 발생</strong><b class="no">미확인</b></article>
+        <i>→</i>
+        <article><small>개입</small><strong>feature를 막으면 경제성 개선</strong><b class="no">일관되지 않음</b></article>
+        <i>→</i>
+        <article class="focal"><small>판정</small><strong>진단 표식으로만 사용</strong><b>정책 근거로 부족</b></article>
+      </div>
+
+      <figure class="fl-diagram fl-layer-diagram">
+        <svg viewBox="0 0 1120 420" role="img" aria-labelledby="limits-title limits-desc">
+          <title id="limits-title">Feature 비교가 여러 실패 원인을 한 상자에 섞는 문제</title>
+          <desc id="limits-desc">같은 손실 feature 차이 안에 신호 자체의 실패, 사건 반복, 주문 대기, 체결 후 역선택, 청산과 비용 문제가 섞일 수 있음을 보여줍니다.</desc>
+          <defs><marker id="layer-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#69786f"/></marker></defs>
+          <g class="layer-arrows">
+            <path d="M264 116 H332" marker-end="url(#layer-arrow)"/><path d="M264 204 H332" marker-end="url(#layer-arrow)"/><path d="M264 292 H332" marker-end="url(#layer-arrow)"/>
+            <path d="M788 204 H856" marker-end="url(#layer-arrow)"/>
+          </g>
+          <g class="layer-inputs">
+            <rect x="40" y="80" width="224" height="72"/><text class="name" x="152" y="110">최고 BID 음수 손실</text><text class="sub" x="152" y="132">미래 가격경로 label</text>
+            <rect x="40" y="168" width="224" height="72"/><text class="name" x="152" y="198">나머지 손실</text><text class="sub" x="152" y="220">기회는 있었지만 실현 손실</text>
+            <rect x="40" y="256" width="224" height="72"/><text class="name" x="152" y="286">수익 거래</text><text class="sub" x="152" y="308">비용 후 순손익 양수</text>
+          </g>
+          <g class="mixed-box">
+            <rect x="332" y="56" width="456" height="296"/><text class="tag" x="356" y="82">ONE FEATURE DIFFERENCE</text><text class="headline" x="560" y="116">백분위 차이 하나 안에 섞인 원인</text>
+            <g><rect x="364" y="144" width="184" height="64"/><text x="456" y="174">신호 alpha 없음</text><text class="sub" x="456" y="194">SIGNAL</text></g>
+            <g><rect x="572" y="144" width="184" height="64"/><text x="664" y="174">같은 사건 재진입</text><text class="sub" x="664" y="194">EPISODE</text></g>
+            <g><rect x="364" y="232" width="184" height="64"/><text x="456" y="262">체결 선택·대기</text><text class="sub" x="456" y="282">QUEUE / FILL</text></g>
+            <g><rect x="572" y="232" width="184" height="64"/><text x="664" y="262">청산·23bp 비용</text><text class="sub" x="664" y="282">EXIT / NET</text></g>
+          </g>
+          <g class="output-box"><rect class="focal-node" x="856" y="148" width="224" height="112"/><text class="tag focal-tag" x="876" y="172">OLD ACTION</text><text class="name" x="968" y="204">진입 조건 하나 추가</text><text class="sub" x="968" y="230">좋은 기회도 함께 제거 가능</text></g>
+          <line class="legend-rule" x1="40" y1="376" x2="1080" y2="376"/><g class="diagram-legend"><text x="40" y="404">POINT</text><text x="128" y="404">feature는 손실의 표식일 수 있지만, 손실의 발생 층을 스스로 구별하지 못함.</text></g>
+        </svg>
+      </figure>
+
+      <div class="fl-guard-panel">
+        <header><div><span>OUTCOME DEFINITION SENSITIVITY</span><h3>손실을 어떻게 정의하느냐에 따라 결론이 바뀜</h3></div><p>최고 BID 음수 손실과 전체 손실은 서로 다른 feature guard를 선택. 진한 막대 = 고정한 비교 구간에서 총손익 개선.</p></header>
+        <div id="guardTransferChart" class="fl-guard-chart"></div>
+        <div id="guardDetail" class="fl-guard-detail"></div>
+      </div>
+
+      <div class="fl-cycle-panel">
+        <header><div><span>ECONOMIC INTERVENTION RESULTS</span><h3>총손실이 줄어도 알고리즘이 좋아진 것은 아니었음</h3></div><p>점 = 양수 알고리즘 관측 수. 왼쪽 빈 점은 baseline, 오른쪽 색 점은 guard 뒤 결과. 총손익·시도당 손익·날짜 노출을 함께 읽어야 함.</p></header>
+        <div id="featureCycleChart" class="fl-cycle-chart"></div>
+        <div id="featureCycleDetail" class="fl-cycle-detail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="fl-section" id="diagnosis">
+      <header class="fl-section-head">
+        <div><span>02 · DIAGNOSIS</span><h2>실제 문제점 파악을 위한 분석 및 실험</h2></div>
+        <p>문제는 단순히 “후반 신호가 약하다”가 아니었음. 같은 실패 사건의 둘째·셋째 주문을 계속 새 기회처럼 센 것이 핵심. 이를 정적 강도·사건 출생·재시도 선별·주문 대기로 나눠 확인.</p>
+      </header>
+
+      <div class="fl-diagnosis-start" aria-label="인과 기준 재검사 결과">
+        <div><small>기존 보고값</small><strong>+6,041bp</strong><span>같은 날 백분위 포함</span></div>
+        <i>→</i>
+        <div class="loss"><small>전일 기준 재검사</small><strong>-2,617bp</strong><span>strictly prior-valid-day</span></div>
+        <p><b>출발점</b> 숫자가 나빠진 것보다, 정적 feature 하나가 원인이라는 설명이 무너진 게 중요.</p>
+      </div>
+
+      <div class="fl-diagnosis-verdict">
+        <header><span>WHAT WAS ACTUALLY WRONG</span><h3 id="diagnosisHeadline"></h3></header>
+        <div id="diagnosisSummary" class="fl-diagnosis-summary"></div>
+        <p id="diagnosisInterpretation"></p>
+      </div>
+
+      <div class="fl-experiment-panel">
+        <header>
+          <div><span>E10–E14 · CAUSAL COMPETITION</span><h3>가능한 원인을 하나씩 갈라서 시험</h3></div>
+          <p>각 행은 “질문 → 실제 비교 → 관측값 → 판단 → 장부 변경” 순서. 결과 숫자가 어떤 설계 변경으로 이어졌는지 바로 연결.</p>
+        </header>
+        <div id="diagnosisExperiments" class="fl-experiment-table"></div>
+      </div>
+
+      <div class="fl-research-questions">
+        <header><span>TWO RESEARCH QUESTIONS</span><h3>한 가설의 진화가 아니라, 질문이 바뀐 과정</h3><p>정적 시장 상태와 반복 주문 손실은 성질이 다름. 기존 저장 ID H0~H3는 출처 추적용으로만 남기고, 발표에서는 두 질문의 가설 쌍으로 구분.</p></header>
+        <div class="fl-rq-grid">
+          <article><small>RQ1 · 어떤 시장 상태가 반등하는가?</small><h4>정적 극단 상태만으로 충분한가</h4><div><b>RQ1-H0 <em>source H0</em></b><p>매수 우위·얇은 매도 잔량·넓은 spread면 반등.</p></div><div class="focal"><b>RQ1-H1 <em>source H1</em></b><p>정적 상태에 활동성·흡수 같은 동적 정보가 함께 필요. 부분 지지.</p></div></article>
+          <i>질문 전환 →</i>
+          <article><small>RQ2 · 왜 뒤 시도가 약해지는가?</small><h4>시간 노후화인가, 사건·재시도 선택인가</h4><div><b>RQ2-H0 <em>source H2</em></b><p>같은 신호가 오래될수록 자연히 약해진다는 설명은 불충분.</p></div><div class="focal"><b>RQ2-H1 <em>source H3</em></b><p>약한 사건은 처음부터 약하고 반복 주문은 더 불리한 경로를 고름. 부분 지지.</p></div></article>
+        </div>
+      </div>
+
+      <div class="fl-retry-grid">
+        <article class="fl-chart-card"><header><span>MARCH BACKWARD DIAGNOSTIC</span><h3>사건 안의 시도 순번별 순손익</h3></header><div id="retryEconomicsChart" class="fl-retry-chart"></div></article>
+        <article class="fl-execution-card">
+          <header><span>FIRST ATTEMPT · M10</span><h3>방향 우위가 비용 후 손익이 되기까지</h3></header>
+          <div class="execution-waterfall">
+            <div><small>신호 뒤 60초</small><strong>+28.80bp</strong></div><i>→</i><div class="loss"><small>신호→체결</small><strong>-21.00bp</strong></div><i>→</i><div><small>체결 뒤 60초</small><strong>+24.76bp</strong></div><i>→</i><div class="focal"><small>실제 순손익/체결</small><strong>+8.92bp</strong></div>
+          </div>
+          <p>첫 시도에는 약한 방향 우위가 남았지만, 둘째부터 급격히 무너짐. 핵심 문제는 feature 강도보다 같은 사건의 반복 주문 선별.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="fl-section" id="upgrade">
+      <header class="fl-section-head">
+        <div><span>03 · UPGRADE IDEA</span><h2>문제 파악 후 손실 장부 보완을 고도화한 아이디어</h2></div>
+        <p>feature를 버린 게 아님. feature를 “막을 조건”에서 “사건을 설명하는 관측값”으로 내리고, 장부의 기본 단위를 체결 1행에서 <b>시장 사건 → 주문 순번 → 실행 경로</b>로 바꿈.</p>
+      </header>
+
+      <div class="fl-before-after-panel">
+        <header><span>OLD → NEW LEDGER</span><h3>무엇을 어떻게 바꿨는가</h3></header>
+        <div id="upgradeBeforeAfter" class="fl-before-after"></div>
+      </div>
+
+      <div class="fl-design-panel">
+        <header>
+          <div><span>PROBLEM → IDEA → IMPLEMENTATION</span><h3>문제마다 붙인 구체적인 설계</h3></div>
+          <p>아이디어 이름만 나열하지 않고, 장부에 실제로 추가한 값과 정책까지 표시.</p>
+        </header>
+        <div id="upgradeDecisionMap" class="fl-decision-map"></div>
+      </div>
+
+      <div class="fl-ledger-layers" id="ledgerLayers" aria-label="보완된 손실 장부 계층"></div>
+
+      <div class="fl-contract-panel">
+        <header><span>RQ2-H1 · SOURCE H3 · EXACT CONTRACT</span><h3>반복 주문 질문에서 실제로 만든 규칙</h3><p>q는 전일 데이터로 동결한 백분위 기준. H3는 저장 산출물의 원래 ID.</p></header>
+        <div id="candidateContract" class="fl-contract-flow"></div>
+        <p id="candidateBoundary" class="fl-contract-boundary"></p>
+      </div>
+
+      <div class="fl-two-state">
+        <article>
+          <header><span>MARKET EVENT</span><h3>시장 사건의 상태</h3></header>
+          <div id="marketStateMachine" class="fl-state-machine"></div>
+          <p>신호가 잠깐 꺼졌다는 이유만으로 새 사건으로 세지 않음. 중립 상태가 확인돼야 reset.</p>
+        </article>
+        <article>
+          <header><span>ORDER POLICY</span><h3>주문 관리의 상태</h3></header>
+          <div id="orderStateMachine" class="fl-state-machine"></div>
+          <p>미체결 timeout은 시장 사건 종료가 아님. cooldown·retry·cap은 주문 관리 문제.</p>
+        </article>
+      </div>
+
+      <div class="fl-upgrade-rule">
+        <span>한 줄 요약</span><b>진입 feature는 유지</b><i>→</i><b>중립 회복 전까지 같은 사건</b><i>→</i><b>사건당 첫 주문 1회</b><i>→</i><b>BID 지정가 M10·M3 비교</b>
+      </div>
+    </section>
+
+    <section class="fl-section" id="result">
+      <header class="fl-section-head">
+        <div><span>04 · EXPERIMENT &amp; RESULT</span><h2>고도화 아이디어 실험 및 결과 분석</h2></div>
+        <p>시장 사건 경계·사건당 주문 횟수·체결 대기 방식을 고정 조합으로 비교. 실제 ASK·BID 경로와 비용 후 손익으로 결과를 확인.</p>
+      </header>
+
+      <div class="fl-subhead"><span>04-1 · ACTUAL PRICE PATH</span><h3>연구 후보의 실제 가격은 어떻게 움직였나</h3><p>M3 후보의 원시 호가 표본. 저장된 틱을 매끈하게 만들지 않고 그대로 연결.</p></div>
+
+      <div class="fl-path-panel">
+        <header>
+          <div id="pathTabs" class="fl-tab-list path-tabs" role="tablist" aria-label="대표 가격경로"></div>
+          <a href="mk03-h3-m3-price-path.html">170개 snapshot 재생 체결 가격경로 →</a>
+        </header>
+        <div id="pathMeta" class="fl-path-meta"></div>
+        <div class="fl-chart-shell">
+          <svg id="pricePathChart" viewBox="0 0 1040 500" role="img" aria-labelledby="price-chart-title price-chart-desc">
+            <title id="price-chart-title">선택한 실제 거래의 ASK, BID, 중간가격 경로</title>
+            <desc id="price-chart-desc">신호 시각을 0초로 맞춘 실제 호가 경로와 체결·청산 위치를 보여줍니다.</desc>
+          </svg>
+          <div id="pathTooltip" class="fl-tooltip" hidden></div>
+        </div>
+      </div>
+
+      <div class="fl-aggregate-grid">
+        <article class="fl-chart-card">
+          <header><span>170 SNAPSHOT FILLS</span><h3>체결 뒤 수익·손실 경로가 갈라지는 시점</h3></header>
+          <svg id="aggregatePathChart" viewBox="0 0 760 420" role="img" aria-labelledby="aggregate-title aggregate-desc"><title id="aggregate-title">M3 snapshot 재생 체결 170개의 수익과 손실 평균 중간가격 경로</title><desc id="aggregate-desc">체결 시각부터 300초까지 수익 거래와 손실 거래의 평균 중간가격을 비교합니다.</desc></svg>
+        </article>
+        <article class="fl-chart-card">
+          <header><span>19 DAYS</span><h3>날짜별 비용 후 순손익</h3></header>
+          <div id="dailyPnlChart" class="fl-daily-chart"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="fl-section fl-result-summary" id="result-summary">
+      <header class="fl-section-head">
+        <div><span>04-2 · RESULT ANALYSIS</span><h2>12개 규칙에서 연구 후보 2개로</h2></div>
+        <p>같은 사건에서는 한 번만 주문하는 cap1과 BID 지정가 대기 방식이 남음. 다만 같은 메커니즘의 실행형 두 개이며 새 독립 OOS 결과는 아님.</p>
+      </header>
+
+      <figure class="fl-diagram fl-funnel-diagram">
+        <svg viewBox="0 0 1120 308" role="img" aria-labelledby="funnel-title funnel-desc">
+          <title id="funnel-title">사건 기반 거래 규칙 후보가 두 연구 알고리즘으로 좁혀진 과정</title>
+          <desc id="funnel-desc">시장 사건 정의, 사건당 주문 수, 실행 방식 조합 12개 중 April에서 9개가 양수였고 March 과거 방향 진단에서도 양수인 두 실행형만 남았습니다.</desc>
+          <defs><marker id="funnel-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#69786f"/></marker><marker id="funnel-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#176a4b"/></marker></defs>
+          <g class="diagram-arrows"><path d="M284 144 H376" marker-end="url(#funnel-arrow)"/><path d="M744 144 H836" marker-end="url(#funnel-arrow-accent)"/></g>
+          <g class="funnel-node"><rect x="36" y="72" width="248" height="144"/><text class="tag" x="56" y="96">FIXED GRID</text><text class="big" x="160" y="144">12</text><text class="name" x="160" y="174">사건 기반 거래 규칙</text><text class="sub" x="160" y="198">episode cap × 주문 방식</text>
+          <rect x="376" y="72" width="368" height="144"/><text class="tag" x="396" y="96">APRIL OBSERVED</text><text class="big" x="560" y="144">9</text><text class="name" x="560" y="174">비용 후 양수 후보</text><text class="sub" x="560" y="198">같은 발굴·노출 기간에서 선택</text>
+          <rect class="focal-node" x="836" y="72" width="248" height="144"/><text class="tag focal-tag" x="856" y="96">MARCH BACKWARD</text><text class="big" x="960" y="144">2</text><text class="name" x="960" y="174">M10 · M3 cap1</text><text class="sub" x="960" y="198">같은 메커니즘의 실행형 2개</text></g>
+          <line class="legend-rule" x1="36" y1="252" x2="1084" y2="252"/><g class="diagram-legend"><text x="36" y="280">BOUNDARY</text><text x="132" y="280">독립 OOS 0 · 실거래 0 · 수익 보장 0</text></g>
+        </svg>
+      </figure>
+
+      <div id="positiveAlgorithmCards" class="fl-algorithm-cards"></div>
+
+      <div class="fl-evidence-periods">
+        <header><span>DATE · EXPOSURE · EVIDENCE</span><h3>같은 양수라도 증거 역할은 다름</h3></header>
+        <div class="fl-evidence-row head"><b>구간</b><b>날짜</b><b>역할</b><b>해석</b></div>
+        <div class="fl-evidence-row"><span>March backward</span><span>03/23–03/31 · 7일</span><span>과거 방향 진단</span><span>시간을 거꾸로 본 진단. 독립 OOS 아님.</span></div>
+        <div class="fl-evidence-row"><span>April discovery</span><span>04/09–04/17 · 7일</span><span>후보 발굴</span><span>가설과 규칙을 고른 기간.</span></div>
+        <div class="fl-evidence-row"><span>April exposed later</span><span>04/20–04/24 · 5일</span><span>후속 관측 · 노출됨</span><span>나중 날짜지만 fresh OOS는 아님.</span></div>
+        <div class="fl-evidence-row"><span>Fresh OOS / live</span><span>없음</span><span>미수행</span><span>배치 가능성·수익 보장 근거 없음.</span></div>
+      </div>
+
+      <div class="fl-agent-panel">
+        <header><span>AGENT ROLE</span><h3>자유 정책 생성보다 정해진 원인 서랍 안의 진단이 더 안정적</h3></header>
+        <div class="fl-agent-comparison">
+          <article><small>자유형</small><strong>0 / 4</strong><b>숨김 두 구간 동시 양수</b><p>cap1·M10 방향은 맞혔지만 짧은 False마다 같은 사건을 새 사건으로 잘못 분리.</p></article>
+          <i>→</i>
+          <article class="focal"><small>원인 분류표 제공</small><strong>7 / 7</strong><b>손실 위치·원인·행동</b><p>C01~C07 안에서는 원인을 뭉개지 않고 구별. 구별 실험은 6/7.</p></article>
+          <i>→</i>
+          <article><small>현재 권한</small><strong>후보만</strong><b>설명·실험·규칙 초안</b><p>채택과 손익 계산은 결정론적 실행기. Agent가 수익 알고리즘을 확정하지 않음.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="fl-conclusion">
+      <span>ANSWER</span>
+      <h2>보완한 것은 feature 수가 아니라 <em>손실을 보는 단위</em>.</h2>
+      <div class="fl-conclusion-grid">
+        <article><small>이전</small><b>“손실 때 낮았던 feature를 막자”</b><p>빠르고 설명 가능. 그러나 상관과 원인, 시장 사건과 주문 실패를 섞음.</p></article>
+        <article class="focal"><small>현재</small><b>“어느 사건의 몇 번째 주문이 어디서 무너졌나”</b><p>신호·사건·재시도·대기·체결·청산·비용을 따로 저장하고 경쟁 원인을 직접 비교.</p></article>
+        <article><small>남은 것</small><b>새 독립 OOS와 실제 체결</b><p>양수 후보 2개는 연구 산출물. 전략 승격이나 수익 보장은 아직 아님.</p></article>
+      </div>
+    </section>
+
+    <section class="fl-sources">
+      <header><div><span>EVIDENCE MAP</span><h2>원본 산출물 바로가기</h2></div><p id="sourceStamp">저장된 원본 해시 읽는 중</p></header>
+      <div id="sourceLinks" class="fl-source-links"></div>
+      <details><summary>이번 보고서가 직접 읽은 파일과 SHA-256</summary><div id="sourceLedger" class="fl-source-ledger"></div></details>
+    </section>
+  </main>
+
+  <footer class="fl-footer">
+    <span>KRX Tick Research Portal</span>
+    <span>시각 문법: <a href="https://github.com/cathrynlavery/diagram-design">diagram-design</a> · Process · State · Line</span>
+    <a href="profit-region-to-oos-meeting.html">1~33단계로 돌아가기</a>
+  </footer>
+  <script src="feature-loss-ledger-research.js?v=20260813-v7"></script>
+</body>
+</html>

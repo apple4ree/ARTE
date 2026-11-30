@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 실험 설정</title>
+<link rel="stylesheet" href="slides.css?v=107">
+</head>
+<body>
+<section class="slide page">
+  <img class="mark" src="logo.png" alt="DAMI Lab">
+  <div class="sec">04&nbsp; Experiments</div>
+  <h1>실험 설정</h1>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="lr" style="grid-template-columns: 39.5cqw 1fr;">
+      <div>
+        <ul class="pts"><li><b>데이터 분할.</b> NASDAQ 10종목 15거래일을 시간순으로 Discovery, Validation, Test 각 5거래일로 분할</li></ul>
+        <figure><img src="table2.png" alt="표 2. NASDAQ 10종목, 초기 자본 100만 달러, 주문 단위 10만 달러, Discovery 8월 17–21일, Validation 8월 24–28일, Test 8월 31일–9월 4일."><figcaption>표 2. 데이터, 계좌 설정, 평가 구간</figcaption></figure>
+      </div>
+      <div>
+        <ul class="pts"><li><b>비교 방법 11가지.</b> 미시구조 규칙(OFI, OBI), 탐색(무작위 탐색, GP), ML·RL(Linear, PatchTST, DQN, AlphaForge), LLM Agent(FaVOR, R&amp;D-Agent-Quant, AlphaAgent)</li><li><b>공정성.</b> 무작위 탐색과 GP는 ARTE와 같은 feature·연산자 공간과 평가 예산을 사용</li><li><b>체결과 비용.</b> 왕복 비용 종목별 0.0035–0.0185%, 15:55 신규 진입 중단 후 15:59까지 청산, 시장충격 미반영</li></ul>
+        <figure style="width: 33cqw;"><img src="table4.png" alt="표 4. 모델 Luna, 추론 강도 Medium, 초기 조건식 4, 가설당 진입 형태 2, 조건식당 초기 시도 최대 24, 청산 설정 7, 최대 개선 라운드 2, 분기당 제안 최대 2, 최소 완료 거래 30."><figcaption>표 4. Agent와 탐색 설정</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>동국대학교 컴퓨터·AI학과 DAMI Lab</span><span>20</span></div>
+</section>
+</body>
+</html>

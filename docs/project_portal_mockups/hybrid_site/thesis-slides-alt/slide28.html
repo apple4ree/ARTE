@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>28 결론</title>
+<link rel="stylesheet" href="slides.css?v=107">
+</head>
+<body>
+<section class="slide page">
+  <img class="mark" src="logo.png" alt="DAMI Lab">
+  <div class="sec">05&nbsp; Conclusion</div>
+  <h1>결론</h1>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="key">틱 단위 시장에서 Execution Feedback으로 진입 조건식을 반복 개선하는 프레임워크 ARTE를 제안하였다.</div>
+    <div class="cols3 num">
+      <div>
+        <h3>Representation</h3>
+        <p>호가 단계 간 관계와 시간적 변화를 실행 가능한 진입 조건식으로 표현하였다. LLM은 원시 이력을 읽지 않고 조건식을 생성하며, 조건식은 전체 이력에서 평가된다.</p>
+        <p><b>봉 기반 수식으로 표현할 수 없던 가설을 feature·연산자 조합으로 표현</b></p>
+      </div>
+      <div>
+        <h3>Fidelity</h3>
+        <p>대기열 소진, 부분 체결, 주문 만료, 비용을 반영한 모의 체결로 조건식을 평가하였다. 미체결 주문도 실행 장부에 남긴다.</p>
+        <p><b>체결 가정에 의존하는 신호와 실제 체결 조건을 충족하는 진입을 구분</b></p>
+      </div>
+      <div>
+        <h3>Diagnosis</h3>
+        <p>수익 거래와 손실 거래를 대조한 거래 요약을 Feedback Agent가 해석하고, Refinement Agent가 조건식을 수정하였다. 진단과 수정을 분리하였다.</p>
+        <p><b>동일 조건에서 Feedback 형태에 따라 수익률 5.63% → 13.92%</b></p>
+      </div>
+    </div>
+    <div class="stats" style="margin-top: 1.6cqw;">
+      <div><b>13.92%</b><span>Test 5거래일 계좌 수익률 (5회 평균). 수익률, Sharpe, IR 최고, MDD 최저</span></div>
+      <div><b>5.63% → 13.92%</b><span>동일 조건에서 Feedback 형태에 따른 수익률 범위</span></div>
+      <div><b>+2.37%p</b><span>Feedback Agent 추가에 따른 수익률 증가</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>동국대학교 컴퓨터·AI학과 DAMI Lab</span><span>28</span></div>
+</section>
+</body>
+</html>

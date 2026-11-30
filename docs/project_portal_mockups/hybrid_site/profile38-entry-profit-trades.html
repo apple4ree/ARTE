@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · 수익 거래 423건 진입 이후 가격 경로</title>
+  <link rel="stylesheet" href="profile38-entry-loss-trades.css?v=20260729-preentry-v3">
+  <link rel="stylesheet" href="profile38-entry-profit-trades.css?v=20260729-preentry-v3">
+</head>
+<body class="profit-page" data-outcome="profit" data-catalog="profile38-entry-profit-trades.json?v=20260729-preentry-v3">
+<main class="loss-report">
+  <nav class="toplinks" aria-label="상위 페이지">
+    <a href="profile38-two-cluster-positive-algorithms.html#price-replay">← 두 종목군 알고리즘 지도</a>
+    <a href="index.html">KRX Portal 홈</a>
+  </nav>
+
+  <header class="loss-hero">
+    <div>
+      <span class="eyebrow">Representative package · Profit fills</span>
+      <h1>수익 거래 423건의<br><em>진입 이후 가격 경로</em></h1>
+      <p>대표 패키지에서 수익으로 끝난 체결만 모았습니다. 각 그래프는 모델 진입 체결을 0초로 두고, 그 뒤 BID와 ASK가 어떻게 움직였는지 보여줍니다.</p>
+    </div>
+    <div id="heroCount" class="hero-count">
+      <span>PROFIT FILLS</span>
+      <strong>423</strong>
+      <small>불러오는 중…</small>
+    </div>
+  </header>
+
+  <section id="summaryMetrics" class="summary-metrics" aria-label="수익 거래 요약"></section>
+
+  <aside class="reading-note">
+    <b>그래프 범위</b>
+    <span>그래프는 진입 신호 80틱 전부터 시작하며 보라색 세로선의 진입 체결을 0초로 둡니다. 점선은 진입 가격, 주황색 세로선과 점은 저장 원장 기준 청산입니다. 청산이 기본 1,200틱·900초보다 늦으면 청산 시점까지 확장합니다.</span>
+  </aside>
+
+  <section class="trade-section">
+    <div class="section-heading">
+      <div>
+        <span>POST-ENTRY PRICE PATHS</span>
+        <h2>수익 거래별 BID / ASK</h2>
+      </div>
+      <p id="resultSummary">거래 목록을 불러오는 중…</p>
+    </div>
+
+    <form class="trade-controls" aria-label="거래 필터">
+      <label>
+        <span>종목</span>
+        <select id="symbolFilter"><option value="">전체 종목</option></select>
+      </label>
+      <label>
+        <span>OOS 날짜</span>
+        <select id="dateFilter"><option value="">전체 날짜</option></select>
+      </label>
+      <label>
+        <span>정렬</span>
+        <select id="sortOrder">
+          <option value="profit">수익 큰 순</option>
+          <option value="date">날짜·시간 순</option>
+          <option value="symbol">종목 순</option>
+          <option value="recovery">진입 후 최고 상승 순</option>
+        </select>
+      </label>
+      <button id="resetFilters" type="button">필터 초기화</button>
+    </form>
+
+    <div class="price-legend" aria-label="그래프 범례">
+      <span><i class="line bid"></i>BID</span>
+      <span><i class="line ask"></i>ASK</span>
+      <span><i class="line entry"></i>진입 가격</span>
+      <span><i class="entry-pin"></i>진입 체결</span>
+      <span><i class="exit-pin"></i>청산</span>
+    </div>
+
+    <div id="tradeGrid" class="trade-grid" aria-live="polite"></div>
+    <nav class="pagination" aria-label="거래 페이지">
+      <button id="previousPage" type="button">← 이전 12건</button>
+      <span id="pageStatus">1 / 1</span>
+      <button id="nextPage" type="button">다음 12건 →</button>
+    </nav>
+  </section>
+
+  <footer>
+    <a href="profile38-two-cluster-positive-algorithms.html#price-replay">두 종목군 알고리즘 지도로 돌아가기</a>
+    <span>Algorithm package <code id="algorithmId">—</code></span>
+  </footer>
+</main>
+
+<script src="profile38-entry-loss-trades.js?v=20260729-preentry-v4"></script>
+</body>
+</html>

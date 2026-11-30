@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · Core3 단일 동결 알고리즘 손실·수익 feature 분석</title>
+  <link rel="stylesheet" href="profile38-entry-loss-trades.css?v=20260729-adverse-features-v5">
+  <link rel="stylesheet" href="profile38-entry-adverse-feature-analysis.css?v=20260729-adverse-features-v5">
+  <link rel="stylesheet" href="core3-entry-adverse-analysis.css?v=20260730-core3-adverse-detail-v20">
+</head>
+<body data-analysis="core3-mk03-w1-69c83ba5-adverse-feature-analysis.json?v=20260730-core3-single-algorithm-v2" data-ledger="core3-oos-trade-ledger.json?v=20260730-core3-algorithm-v3">
+<main class="loss-report adverse-detail-report">
+  <nav class="toplinks" aria-label="상위 페이지">
+    <a href="core3-oos-trade-ledger.html">← Core3 전체 OOS 체결 장부</a>
+    <a href="core3-positive-algorithms.html">핵심 3종목군 결과</a>
+    <a href="index.html">KRX Portal 홈</a>
+    <a href="profile38-entry-loss-trades.html">기존 대표식 손해 거래</a>
+  </nav>
+
+  <section class="case-algorithm-context case-algorithm-overview" aria-label="선정 알고리즘과 OOS 수익 구조">
+    <div id="algorithmExplainer"><div class="feature-analysis-loader">알고리즘 설명을 불러오는 중…</div></div>
+    <section class="mechanism-section" id="mechanismNarrative">
+      <div class="combined-mechanism-bridge">
+        <span>FROM HYPOTHESIS TO OOS OUTCOME</span>
+        <h2>위 알고리즘은<br>어디에서 수익이 나야 했나</h2>
+        <p>호가·체결 흐름의 정렬이 체결 뒤에도 이어지고, 깊은 매수 지지가 무너지기 전에 청산하면 수익이 난다는 가설을 OOS 손익 구조까지 연결해 읽습니다.</p>
+      </div>
+      <div id="mechanismFlow" class="mechanism-flow"><div class="feature-analysis-loader">알고리즘 메커니즘을 불러오는 중…</div></div>
+      <div id="profitStructure" class="profit-structure"><div class="feature-analysis-loader">OOS 손익 구조를 불러오는 중…</div></div>
+      <div id="mechanismInterpretation" class="section-interpretation"><div class="feature-analysis-loader">메커니즘 해석을 정리하는 중…</div></div>
+    </section>
+  </section>
+  <section id="summaryMetrics" class="summary-metrics" aria-label="상세 분석 요약"></section>
+  <section id="caseStudyBanner" class="case-study-banner" aria-label="선정 알고리즘 계약"><div class="feature-analysis-loader">선정 알고리즘 계약을 불러오는 중…</div></section>
+
+  <aside class="reading-note">
+    <b>해석 경계</b>
+    <span>분석 단위는 <strong>선정한 동결 알고리즘 하나에서 체결된 entry attempt 하나</strong>입니다. 알고리즘 간 구성이 섞이지 않지만, 같은 종목·날짜의 반복 기회와 snapshot-queue 체결 근사는 남습니다. 따라서 p/q 값은 관측된 feature 위치 차이지 인과 효과나 실거래 수익 보증이 아닙니다.</span>
+  </aside>
+
+  <section class="trade-section detail-section visual-dashboard" id="visualDashboard">
+    <div class="section-heading">
+      <div>
+        <span>VISUAL OVERVIEW</span>
+        <h2>숫자표를 열기 전에<br>패턴부터 보기</h2>
+      </div>
+      <p>모든 차트는 선택한 동결 알고리즘의 체결 원장만 사용합니다. 막대·점 위에 마우스를 올리면 정확한 값을 확인할 수 있습니다.</p>
+    </div>
+    <div class="visual-grid">
+      <article class="visual-card wide-card">
+        <header><span>RECOVERY ENVELOPE</span><h3>진입 뒤 BID 범위와 끝 지점</h3><p>가로 막대는 각 그룹의 중앙값 ‘최저 BID → 최고 BID’ 범위, 점은 표시 구간 끝 BID입니다. 시간 순서 그래프가 아닙니다.</p></header>
+        <div id="recoveryChart" class="svg-chart-loader">가격 경로를 그리는 중…</div>
+      </article>
+      <article class="visual-card">
+        <header><span>EXIT MIX</span><h3>청산 방식의 구성</h3><p>저장된 maker/taker 청산 비중입니다.</p></header>
+        <div id="exitMixChart" class="exit-mix-chart"><div class="feature-analysis-loader">청산 구성을 그리는 중…</div></div>
+      </article>
+      <article class="visual-card">
+        <header><span>FOCUS SHARE</span><h3>손실 중 집중군 비중</h3><p>체결 종목·OOS 날짜별로 토글합니다.</p></header>
+        <div id="focusShareChart" class="focus-share-chart"><div class="feature-analysis-loader">집중도를 그리는 중…</div></div>
+      </article>
+      <article class="visual-card wide-card effect-card">
+        <header>
+          <div><span>FEATURE EFFECT MAP</span><h3>어떤 feature 차이가 같은 맥락에서도 남는가</h3><p>막대는 집중군 신호 percentile의 중앙값 차이입니다. 채운 점은 22개 feature BH 보정 후 q&lt;0.05입니다.</p></div>
+          <div class="chart-switches" aria-label="feature effect chart controls">
+            <button type="button" data-effect-contrast="profit" class="is-active">대 수익 거래</button>
+            <button type="button" data-effect-contrast="other_loss">대 나머지 손실</button>
+            <button type="button" data-effect-family="matched_algorithm_symbol_date" class="is-active">같은 맥락 matched</button>
+            <button type="button" data-effect-family="pooled">전체 대조</button>
+          </div>
+        </header>
+        <div id="featureEffectChart" class="svg-chart-loader">feature 효과를 그리는 중…</div>
+      </article>
+    </div>
+    <div id="visualInterpretation" class="section-interpretation"><div class="feature-analysis-loader">시각 요약의 결과를 정리하는 중…</div></div>
+  </section>
+
+  <section class="trade-section detail-section" id="researchContract">
+    <div class="section-heading">
+      <div>
+        <span>RESEARCH CONTRACT</span>
+        <h2>무엇을 같은 것으로<br>맞춰 비교했나</h2>
+      </div>
+      <p>원시 feature 값을 섞지 않고, 각 동결 알고리즘·종목 안의 OOS 진입 시도 분포에서 percentile 위치로 바꿉니다.</p>
+    </div>
+    <div id="contractGrid" class="contract-grid"><div class="feature-analysis-loader">분석 계약을 불러오는 중…</div></div>
+    <div id="contractInterpretation" class="section-interpretation contract-interpretation"><div class="feature-analysis-loader">해석 경계를 정리하는 중…</div></div>
+  </section>
+
+  <section class="trade-section detail-section" id="featureInference">
+    <div class="section-heading">
+      <div>
+        <span>FEATURE INFERENCE · 22 FEATURES</span>
+        <h2>전체 대조와<br>같은 맥락 대조를 나란히</h2>
+      </div>
+      <p>전체 대조는 모든 체결 관측을 합칩니다. matched 대조는 같은 동결 알고리즘·종목·OOS 날짜 안에서 비교군 중앙값과 대조합니다.</p>
+    </div>
+    <div id="inferenceReadout" class="adverse-observations"><div class="feature-analysis-loader">통계 대조를 정리하는 중…</div></div>
+    <div id="inferenceTables" class="inference-tables"></div>
+    <div id="featureInterpretation" class="section-interpretation"><div class="feature-analysis-loader">feature 대조의 결과를 정리하는 중…</div></div>
+  </section>
+
+  <section class="trade-section detail-section" id="pathExecution">
+    <div class="section-heading">
+      <div>
+        <span>POST-ENTRY PATH · EXECUTION</span>
+        <h2>진입 뒤 경로와<br>청산은 어떻게 달랐나</h2>
+      </div>
+      <p>먼저 실제 장부의 대표 체결 BID/ASK 경로를 보고, 아래에서 그룹 전체의 중앙값·IQR을 확인합니다. <a href="core3-oos-trade-ledger.html">전체 가격 경로 장부 열기 →</a></p>
+    </div>
+    <div class="path-representative-intro"><b>REPRESENTATIVE LEDGER PATHS</b><span>각 그래프는 합성 평균이 아닌 실제 체결 1건입니다. 세 비교군 안에서 저장 queue net 중앙값에 가장 가까운 행을 고정해, 진입 뒤 BID/ASK·청산을 같은 형식으로 대조합니다.</span></div>
+    <div class="price-legend path-price-legend" aria-label="대표 가격 경로 그래프 범례">
+      <span><i class="line bid"></i>BID</span>
+      <span><i class="line ask"></i>ASK</span>
+      <span><i class="line entry"></i>진입 가격</span>
+      <span><i class="entry-pin"></i>queue 체결</span>
+      <span><i class="exit-pin"></i>저장 원장과 일치한 청산</span>
+    </div>
+    <div id="pathRepresentativeCharts" class="path-representative-charts"><div class="feature-analysis-loader">대표 체결 가격 경로를 불러오는 중…</div></div>
+    <div id="pathInterpretation" class="section-interpretation"><div class="feature-analysis-loader">가격 경로의 결과를 정리하는 중…</div></div>
+  </section>
+
+  <section class="trade-section detail-section" id="concentration">
+    <div class="section-heading">
+      <div>
+        <span>CONCENTRATION CHECK</span>
+        <h2>같은 알고리즘 안에서<br>어느 종목·날짜에 몰렸나</h2>
+      </div>
+      <p>먼저 최고 BID 음수 손실이 특정 종목·날짜에 집중됐는지, 같은 종목에서 수익 대조군도 나왔는지를 시각적으로 확인합니다. 원시 표는 아래에서 펼칩니다.</p>
+    </div>
+    <div id="concentrationVisual" class="concentration-visual"><div class="feature-analysis-loader">종목·날짜 집중도를 분석하는 중…</div></div>
+    <details class="concentration-explorer">
+      <summary>
+        <span>DETAIL LEDGER · COLLAPSED</span>
+        <strong>종목·OOS 날짜별 원시 집계 펼치기</strong>
+        <small>위 시각화에 사용한 체결 수·그룹별 건수·표시 체결 평균 queue net을 표로 확인</small>
+      </summary>
+      <div id="concentrationTables" class="concentration-tables"><div class="feature-analysis-loader">집중도 원장을 불러오는 중…</div></div>
+    </details>
+    <div id="concentrationInterpretation" class="section-interpretation"><div class="feature-analysis-loader">집중도 분석의 결과를 정리하는 중…</div></div>
+  </section>
+
+  <section class="trade-section detail-section" id="symbolComposition">
+    <div class="section-heading">
+      <div>
+        <span>SYMBOL OVERLAP · ORIGINAL CLUSTER</span>
+        <h2>같은 종목에서 갈렸나,<br>서로 다른 종목이었나</h2>
+      </div>
+      <p>먼저 전체 고유 종목을 분모로 한 비율·교집합 그래프를 보고, 아래 표에서 개별 종목과 원래 종목군을 탐색합니다. 종목 하나는 체결된 알고리즘-거래가 하나 이상 있을 때 한 번만 셉니다.</p>
+    </div>
+    <div id="symbolOverlapMap" class="symbol-overlap-map"><div class="feature-analysis-loader">종목 교집합을 계산하는 중…</div></div>
+    <details class="symbol-explorer">
+      <summary>
+        <span>DETAIL EXPLORER · COLLAPSED</span>
+        <strong>개별 종목·상세표·해석 펼치기</strong>
+        <small>필터로 이 알고리즘에서 체결된 전체 종목의 관계와 원래 종목군을 탐색</small>
+      </summary>
+      <div class="symbol-explorer-body">
+        <form class="symbol-controls" aria-label="종목 구성 필터">
+          <label><span>종목 관계</span><select id="symbolPresenceFilter"><option value="">전체 종목</option><option value="focus">집중 손실 포함</option><option value="all_three">세 그룹 모두</option><option value="focus_only">집중 손실만</option><option value="focus_other">집중 손실 + 나머지 손실</option><option value="focus_profit">집중 손실 + 수익</option><option value="control_only">대조군만</option></select></label>
+          <label><span>원래 종목군</span><select id="symbolClusterFilter"><option value="">전체 종목군</option></select></label>
+          <label><span>정렬</span><select id="symbolSort"><option value="focusDesc">집중 손실 건수 큰 순</option><option value="tradesDesc">체결 관측 큰 순</option><option value="symbol">종목 코드 순</option></select></label>
+        </form>
+        <div id="symbolTable" class="symbol-table-wrap"><div class="feature-analysis-loader">종목 표를 불러오는 중…</div></div>
+        <div id="symbolInterpretation" class="section-interpretation"><div class="feature-analysis-loader">종목 분석의 결과를 정리하는 중…</div></div>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <a href="core3-oos-trade-ledger.html#entry-feature-contrast">요약 feature 대조로 돌아가기</a>
+    <span>읽기 전용 OOS 원장 · snapshot-queue 연구 재생</span>
+  </footer>
+</main>
+<script src="core3-entry-adverse-analysis.js?v=20260730-core3-adverse-detail-v19"></script>
+</body>
+</html>

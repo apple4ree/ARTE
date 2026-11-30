@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>호가 기반 연구 프레임워크 · 외부 검토용 방법론 보고서</title>
+<style>
+:root{--ink:#172434;--muted:#5f7184;--line:#d9e3ec;--navy:#123b64;--blue:#176eae;--teal:#087a73;--amber:#966100;--red:#a13939;--paper:#fff;--bg:#f4f7fa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.84 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Arial,sans-serif}header{padding:78px max(24px,calc((100vw - 1120px)/2));color:#fff;background:radial-gradient(circle at 84% 0,#2f7cbd,#173e67 46%,#0d2945)}main{max-width:1120px;margin:auto;padding:40px 24px 88px}h1,h2,h3{line-height:1.3;letter-spacing:-.028em}h1{max-width:850px;margin:14px 0 20px;font-size:clamp(2.2rem,5vw,3.8rem)}h2{margin:0 0 20px;color:var(--navy);font-size:1.62rem}h3{margin:0 0 10px;font-size:1.03rem}p{margin:0 0 17px}.eyebrow,.tag{font-size:.75rem;font-weight:800;letter-spacing:.105em}.eyebrow{color:#b9def9}.tag{display:block;margin-bottom:11px;color:var(--blue)}.subtitle{max-width:800px;color:#dcecfb;font-size:1.08rem}.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:27px}.pill{padding:5px 11px;border:1px solid #8eb7d7;border-radius:20px;font-size:.82rem}nav{position:sticky;top:0;z-index:3;display:flex;gap:18px;overflow:auto;padding:13px max(24px,calc((100vw - 1120px)/2));background:#fffffff0;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}nav a{white-space:nowrap;color:var(--muted);font-size:.84rem;font-weight:750;text-decoration:none}nav a:hover{color:var(--blue)}section{margin:0 0 30px;padding:38px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:0 8px 26px #103a6210}.lead{font-size:1.08rem}.notice{margin-top:22px;padding:18px 20px;border-left:5px solid var(--amber);border-radius:0 9px 9px 0;background:#fff8e7}.warning{border-color:var(--red);background:#fff3f2}.grid{display:grid;gap:19px;margin-top:20px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{padding:22px;border:1px solid var(--line);border-radius:11px}.blue{border-top:4px solid var(--blue)}.teal{border-top:4px solid var(--teal)}.amber{border-top:4px solid var(--amber)}.yes{background:#edfaf5;border-color:#c2e7d8}.no{background:#fff4f3;border-color:#f0d0cc}.flow{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:13px;margin-top:22px}.node{min-height:126px;padding:17px;border:1px solid #c8ddea;border-radius:11px;background:#eff6fc;font-weight:800;line-height:1.5}.node small{display:block;margin-top:8px;color:var(--muted);font-size:.75rem;font-weight:500;line-height:1.65}.node.gate{background:#fff7e7;border-color:#efdaac}.node.fixed{background:#edf8f6;border-color:#bee2d9}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.9rem;line-height:1.7}th,td{padding:14px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--navy);background:#f1f6fa;font-size:.8rem}tr:last-child td{border-bottom:0}ul,ol{margin:10px 0 0;padding-left:22px}li{margin:7px 0}.formula{margin:19px 0;padding:18px 20px;border-radius:8px;background:#eef4f9;color:#274c70;font:.9rem/1.82 ui-monospace,SFMono-Regular,Consolas,monospace}.timeline{display:flex;overflow:auto;margin-top:19px}.time{min-width:155px;padding:16px;border-top:4px solid var(--blue);background:#f4f8fc;border-right:2px solid #fff;line-height:1.62}.time:nth-child(2){border-color:#6c4cb0}.time:nth-child(3){border-color:var(--teal)}.time:nth-child(4){border-color:var(--amber)}.time:nth-child(5){border-color:var(--red)}.time strong{display:block;color:var(--navy);margin-bottom:5px}.time small{color:var(--muted);line-height:1.6}.role{display:grid;grid-template-columns:180px 1fr 1.15fr;margin-top:14px;overflow:hidden;border:1px solid var(--line);border-radius:10px;line-height:1.72}.role>div{padding:16px;border-right:1px solid var(--line)}.role>div:last-child{border:0}.role .name{font-weight:800;color:var(--navy);background:#f2f6fa}.source{margin-top:23px;color:var(--muted);font-size:.83rem;line-height:1.75}@media(max-width:820px){.two,.three{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,1fr)}.role{grid-template-columns:1fr}.role>div{border-right:0;border-bottom:1px solid var(--line)}.role>div:last-child{border-bottom:0}section{padding:27px 20px}}
+</style>
+<style>
+.framework-figure{margin:26px 0 22px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#fbfdff}.framework-figure img{display:block;width:100%;height:auto;border-radius:8px;background:#fff}.framework-figure figcaption{padding:13px 7px 2px;color:var(--muted);font-size:.88rem;line-height:1.7}.architecture-map{overflow-x:auto}.architecture-map svg{display:block;width:100%;min-width:980px;height:auto;border-radius:8px;background:#fff}.feature-profile-map{overflow:hidden}.feature-profile-map svg{display:block;width:100%;height:auto;margin:0 auto;border-radius:8px;background:#fff}.feature-profile-map .fp-desktop{min-width:0}.feature-profile-map .fp-mobile{display:none}@media(max-width:760px){.feature-profile-map{padding:8px}.feature-profile-map .fp-desktop{display:none}.feature-profile-map .fp-mobile{display:block;min-width:0}}
+.case-strip{display:grid;grid-template-columns:1.15fr 1.05fr 1fr;gap:10px;margin:13px 7px 3px}.case-strip>div{padding:11px 13px;border:1px solid #d7e2eb;border-radius:8px;background:#fff;color:var(--ink);font-size:.78rem;line-height:1.58}.case-strip strong{display:block;color:var(--navy);font-size:.82rem}.case-strip .case-good{border-top:3px solid var(--teal)}.case-strip .case-caution{border-top:3px solid var(--amber)}.case-strip .case-path{border-top:3px solid var(--blue)}.case-label{display:inline-block;margin-bottom:4px;color:var(--muted);font-size:.7rem;font-weight:800;letter-spacing:.05em}@media(max-width:820px){.case-strip{grid-template-columns:1fr}}
+.hypothesis-example-table{font-size:.78rem;line-height:1.58}.hypothesis-example-table th,.hypothesis-example-table td{padding:10px 11px}.hypothesis-example-table .formula{margin:4px 0;padding:10px 12px;font-size:.76rem;line-height:1.55}
+#architecture{display:flex;flex-direction:column}#architecture>.tag{order:1}#architecture>h2{order:2}#architecture>.framework-figure{order:3}#architecture>.scroll{order:4}#architecture>.notice{order:5}#architecture>.architecture-worked-example{order:6}
+.worked-example-map{overflow:hidden}.worked-example-map svg{display:block;width:100%;min-width:0;height:auto;border-radius:8px;background:#fff}.worked-example-map .we-stage{font-family:Arial,'Noto Sans KR',sans-serif;fill:#102c5d}.worked-example-map .we-card{fill:#fff;stroke:#153d78;stroke-width:2}.worked-example-map .we-card-evidence{fill:#f7fbff;stroke:#176eae;stroke-width:2}.worked-example-map .we-card-lock{fill:#f5fcfa;stroke:#087a73;stroke-width:2}.worked-example-map .we-card-caution{fill:#fffaf0;stroke:#966100;stroke-width:2}.worked-example-map .we-num{font-size:11px;font-weight:800;fill:#176eae;letter-spacing:.8px}.worked-example-map .we-title{font-size:16px;font-weight:700}.worked-example-map .we-copy{font-size:11.5px;fill:#384b60}.worked-example-map .we-note{font-size:10.5px;fill:#637588}.worked-example-map .we-arrow{fill:none;stroke:#143a72;stroke-width:2.8;marker-end:url(#we-arrow)}.worked-example-map .we-branch{fill:none;stroke:#b07100;stroke-width:2.8;stroke-dasharray:7 5;marker-end:url(#we-amber)}.worked-example-map .we-rule{stroke:#d8e2eb;stroke-width:1}.worked-example-map .we-band{fill:#eef5fa;stroke:#c7d9e8;stroke-width:1}.worked-example-map .we-tag{font-size:10px;font-weight:800;letter-spacing:.5px;fill:#087a73}.worked-example-map .we-warn{font-size:10px;font-weight:800;letter-spacing:.4px;fill:#966100}
+.median-figure{margin:22px 0 0;padding:24px;border:1px solid var(--line);border-radius:13px;background:#fbfdff}.median-figure figcaption{margin:18px 0 0;color:var(--muted);font-size:.82rem;line-height:1.72}.median-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.metric-card{padding:16px;border:1px solid #d6e1e9;border-radius:10px;background:#fff}.metric-name{display:flex;justify-content:space-between;gap:8px;color:var(--navy);font-size:.84rem;font-weight:800;line-height:1.45}.metric-name small{color:var(--muted);font-size:.72rem;font-weight:650;white-space:nowrap}.median-values{display:flex;justify-content:space-between;gap:12px;margin:13px 0 10px;font-size:.76rem;color:var(--muted)}.median-values b{display:block;color:var(--ink);font-size:1rem;line-height:1.35}.median-values .profit{text-align:right}.median-track{position:relative;height:28px;margin:2px 3px 11px}.median-track:before{content:"";position:absolute;top:13px;right:0;left:0;height:2px;background:#cad5dd}.median-dot{position:absolute;top:7px;left:var(--pos);width:14px;height:14px;border:3px solid #fff;border-radius:50%;transform:translateX(-50%);box-shadow:0 0 0 1px currentColor}.median-dot.loss{color:#b65c55;background:#b65c55}.median-dot.profit{color:#168274;background:#168274}.metric-delta{padding-top:9px;border-top:1px solid #edf1f4;color:var(--muted);font-size:.73rem;line-height:1.58}.metric-delta strong{color:var(--ink)}.metric-delta .stable{color:#087a73;font-weight:800}.metric-delta .mixed{color:#8a6820;font-weight:800}@media(max-width:820px){.median-grid{grid-template-columns:1fr}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]'],['$$','$$']]},chtml:{displayAlign:'left'}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<header>
+  <div class="eyebrow">METHODS REPORT · KRX TICK RESEARCH</div>
+  <h1>호가 기반 후보 규칙 연구를<br>어떻게 처리하는가</h1>
+  <p class="subtitle">외부 연구자가 코드 저장소를 열어 보지 않아도, 무엇을 관측하고 어떤 추론을 거쳐 무엇을 검증하는지 이해할 수 있도록 정리한 방법론 보고서</p>
+  <div class="meta">
+<span class="pill">공통 주문·체결 가정</span>
+<span class="pill">기준: 2026-08-26</span>
+<span class="pill">외부 검토용</span>
+</div>
+</header>
+<nav>
+<a href="#architecture">프레임워크</a>
+<a href="#feature-profile">Feature Profile</a>
+<a href="#catalog">표현 어휘</a>
+<a href="#evidence">근거</a>
+<a href="#reasoning">가설</a>
+<a href="#refinement">보완·잠금</a>
+<a href="#validation">검증</a>
+<a href="#ai">청산·백테스트</a>
+<a href="#worked-example">실제 사례</a>
+<a href="#hypothesis-patterns">가설 양상</a>
+</nav>
+<main>
+<section id="architecture">
+<span class="tag">01 · CURRENT FRAMEWORK: WORK, OUTPUT, AND GUARDS</span>
+<h2>현재 프레임워크: 단계별 작업, 산출물, 그리고 지켜야 할 경계</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Work</th>
+<th>Output</th>
+<th>Guard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<strong>FeatureProfile</strong>
+</td>
+<td>사전 정의 사건을 고정 진입·청산 계약으로 독립 재생하고, 사건 직전 feature 경로를 결과별로 저장한다.</td>
+<td>라벨된 anchor와 사전 관측 경로</td>
+<td>사후 결과 라벨은 탐색용 구분일 뿐, 실시간 신호나 전략 손익의 증거가 아니다.</td>
+</tr>
+<tr>
+<td>
+<strong>Evidence Stage</strong>
+</td>
+<td>사례 간 차이, 시간적 안정성, 결측, 동시발생을 비교한다.</td>
+<td>근거 묶음</td>
+<td>근거 부족도 결과로 남기며, 이 단계에서 기준값·주문 규칙을 고르지 않는다.</td>
+</tr>
+<tr>
+<td>
+<strong>Hypothesis Agent</strong>
+</td>
+<td>근거에 맞는 설명, 대안 설명, 반증 가능 예측을 제안한다.</td>
+<td>가설 집합</td>
+<td>새 feature·기준값·주문 방식·미래 성과를 만들어 내지 않는다.</td>
+</tr>
+<tr>
+<td>
+<strong>Grounding Agent</strong>
+</td>
+<td>관측 상태, 가정한 메커니즘, 나중에 확인할 예측을 분리한다.</td>
+<td>근거화된 가설</td>
+<td>직접 관측된 상태만 주문 조건 후보가 될 수 있다.</td>
+</tr>
+<tr>
+<td>
+<strong>ValidationPlan</strong>
+</td>
+<td>예측과 이후 반증·확인 기준을 연결해 기록한다.</td>
+<td>예측 검증 계획</td>
+<td>그 자체가 주문 규칙이나 성과 결과는 아니다.</td>
+</tr>
+<tr>
+<td>
+<strong>Executable Specification Stage</strong>
+</td>
+<td>허용된 관측 조건을 계산 가능한 논리와 미정 기준값으로 옮긴다.</td>
+<td>후보 규칙 명세</td>
+<td>관측 불가능한 상태, 새 청산 규칙, 근거 밖의 조건을 넣지 않는다.</td>
+</tr>
+<tr>
+<td>
+<strong>Implementation Stage</strong>
+</td>
+<td>명세를 주문·계산 계약으로 옮기고 기존 계약과의 동치를 확인한다.</td>
+<td>실행 계약</td>
+<td>새 경제적 설명·진입 조건을 추가하지 않으며, 같은 계약을 새 규칙으로 중복 집계하지 않는다.</td>
+</tr>
+<tr>
+<td>
+<strong>Entry Refinement Stage</strong>
+</td>
+<td>Discovery 손실 장부를 읽어 허용된 진입 조건의 추가·교체·삭제를 재생한다.</td>
+<td>진입 보완안</td>
+<td>청산·비용·체결 가정은 고정하며, 허용 범위 밖의 새 어휘를 추가하지 않는다.</td>
+</tr>
+<tr>
+<td>
+<strong>Parameter Search / Lock Stage</strong>
+</td>
+<td>사전에 정한 하나의 기준값 축에서 선택·확인하고 하나를 잠근다.</td>
+<td>잠긴 기준값과 계약</td>
+<td>잠금 뒤에는 검증·최종 평가 결과를 보고 기준값을 다시 열지 않는다.</td>
+</tr>
+<tr>
+<td>
+<strong>Validation Backtest Stage</strong>
+</td>
+<td>잠긴 규칙을 새 날짜에서 공통 주문·청산 가정으로 재생한다.</td>
+<td>검증 장부와 지지 여부</td>
+<td>같은 후보를 이 결과에 맞춰 수정하지 않는다. 미지지 시에는 새 후보용 Discovery refinement 분기만 연다.</td>
+</tr>
+<tr>
+<td>
+<strong>Final Backtest Stage</strong>
+</td>
+<td>지지된 규칙 또는 후속 후보의 새 잠금 계약을 최종 날짜에서 처음 평가한다.</td>
+<td>최종 평가 장부</td>
+<td>최종 결과는 이전 단계의 선택·보완에 되돌려 쓰지 않는다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="framework-figure architecture-map">
+<svg viewBox="0 0 1200 780" role="img" aria-labelledby="architecture-svg-title architecture-svg-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="architecture-svg-title">정본 프레임워크의 11단계와 Validation Backtest 이후 분기</title>
+<desc id="architecture-svg-desc">상단의 Discovery 다섯 단계, 하단의 명세·구현·진입 보완·기준값 잠금·검증·최종 평가 단계, 그리고 검증 미지지 시 Discovery refinement를 거쳐 새 후보를 최종 평가로 보내는 흐름을 보인다.</desc>
+<style>.t{font-family:Arial,'Noto Sans KR',sans-serif;fill:#152d5a}.small{font-size:11px;fill:#5c6c7f}.label{font-size:10px;font-weight:700;letter-spacing:.7px}.work{fill:#126f79}.output{fill:#235aa3}.guard{fill:#8a5c3c}.stage{fill:#fff;stroke:#173f7a;stroke-width:1.8}.stage-title{font-size:15px;font-weight:700}.stage-copy{font-size:11px;fill:#3e4c5f}.row-rule{stroke:#d9e2e9;stroke-width:1}.arrow{fill:none;stroke:#173f7a;stroke-width:2.2;marker-end:url(#arrow)}.feedback{fill:none;stroke:#c47c00;stroke-width:2.2;stroke-dasharray:6 5;marker-end:url(#amberArrow)}.support{fill:none;stroke:#18845d;stroke-width:2.5;marker-end:url(#greenArrow)}.band{stroke-width:1.2}.note{font-size:11px;font-weight:700}.phase{font-size:12px;font-weight:700;letter-spacing:.5px}.branch{fill:#fffaf1;stroke:#d79420;stroke-width:1.5}.anchor{fill:#fff;stroke:#0f7378;stroke-width:1.5}</style>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#173f7a"/>
+</marker>
+<marker id="amberArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#c47c00"/>
+</marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#18845d"/>
+</marker>
+</defs>
+<rect width="1200" height="780" fill="#fff"/>
+<text x="34" y="34" class="t" font-size="19" font-weight="700">정본 프레임워크의 단계 연결과 검증 후 분기</text>
+<text x="34" y="55" class="small">각 카드의 Work · Output · Guard는 읽기용 요약이며, 세부 계약은 위 표에 남겨 둔다.</text>
+<!-- discovery row -->
+<rect x="30" y="78" width="1140" height="30" rx="5" fill="#edf4ff" stroke="#bdd0ea" class="band"/>
+<text x="48" y="98" class="t phase">DISCOVERY · 관측에서 반증 가능한 후보까지</text>
+<path class="arrow" d="M246 189H262M472 189H488M698 189H714M924 189H940"/>
+<g transform="translate(30 124)">
+<rect class="stage" width="216" height="180" rx="10"/>
+<text x="16" y="27" class="t stage-title">1. FeatureProfile</text>
+<line x1="16" y1="40" x2="200" y2="40" class="row-rule"/>
+<text x="16" y="61" class="label work">WORK</text>
+<text x="62" y="61" class="stage-copy">사건·실행 재생, 사전 상태 저장</text>
+<text x="16" y="91" class="label output">OUTPUT</text>
+<text x="62" y="91" class="stage-copy">라벨된 anchor와 feature 경로</text>
+<text x="16" y="121" class="label guard">GUARD</text>
+<text x="62" y="121" class="stage-copy">사후 라벨은 전략 성과가 아님</text>
+<line x1="16" y1="141" x2="200" y2="141" class="row-rule"/>
+<text x="16" y="164" class="small">고정 실행 계약 · 비교 표본</text>
+</g>
+<g transform="translate(262 124)">
+<rect class="stage" width="210" height="180" rx="10"/>
+<text x="16" y="27" class="t stage-title">2. Evidence Stage</text>
+<line x1="16" y1="40" x2="194" y2="40" class="row-rule"/>
+<text x="16" y="61" class="label work">WORK</text>
+<text x="62" y="61" class="stage-copy">차이·안정성·공존성 비교</text>
+<text x="16" y="91" class="label output">OUTPUT</text>
+<text x="62" y="91" class="stage-copy">근거 묶음</text>
+<text x="16" y="121" class="label guard">GUARD</text>
+<text x="62" y="121" class="stage-copy">기준값·주문 규칙을 고르지 않음</text>
+<line x1="16" y1="141" x2="194" y2="141" class="row-rule"/>
+<text x="16" y="164" class="small">관측 패턴의 제한된 요약</text>
+</g>
+<g transform="translate(488 124)">
+<rect class="stage" width="210" height="180" rx="10"/>
+<text x="16" y="27" class="t stage-title">3. Hypothesis Agent</text>
+<line x1="16" y1="40" x2="194" y2="40" class="row-rule"/>
+<text x="16" y="61" class="label work">WORK</text>
+<text x="62" y="61" class="stage-copy">설명·대안·예측 제안</text>
+<text x="16" y="91" class="label output">OUTPUT</text>
+<text x="62" y="91" class="stage-copy">가설 집합</text>
+<text x="16" y="121" class="label guard">GUARD</text>
+<text x="62" y="121" class="stage-copy">새 feature·주문 방식 금지</text>
+<line x1="16" y1="141" x2="194" y2="141" class="row-rule"/>
+<text x="16" y="164" class="small">근거를 설명 후보로 변환</text>
+</g>
+<g transform="translate(714 124)">
+<rect class="stage" width="210" height="180" rx="10"/>
+<text x="16" y="27" class="t stage-title">4. Grounding Agent</text>
+<line x1="16" y1="40" x2="194" y2="40" class="row-rule"/>
+<text x="16" y="61" class="label work">WORK</text>
+<text x="62" y="61" class="stage-copy">관측·가정·예측을 분리</text>
+<text x="16" y="91" class="label output">OUTPUT</text>
+<text x="62" y="91" class="stage-copy">근거화 가설</text>
+<text x="16" y="121" class="label guard">GUARD</text>
+<text x="62" y="121" class="stage-copy">관측 상태만 조건 후보</text>
+<line x1="16" y1="141" x2="194" y2="141" class="row-rule"/>
+<text x="16" y="164" class="small">추론의 적용 범위 고정</text>
+</g>
+<g transform="translate(940 124)">
+<rect class="stage" width="230" height="180" rx="10"/>
+<text x="16" y="27" class="t stage-title">5. ValidationPlan</text>
+<line x1="16" y1="40" x2="214" y2="40" class="row-rule"/>
+<text x="16" y="61" class="label work">WORK</text>
+<text x="62" y="61" class="stage-copy">예측과 반증 기준 연결</text>
+<text x="16" y="91" class="label output">OUTPUT</text>
+<text x="62" y="91" class="stage-copy">예측 검증 계획</text>
+<text x="16" y="121" class="label guard">GUARD</text>
+<text x="62" y="121" class="stage-copy">주문 규칙·성과 평가가 아님</text>
+<line x1="16" y1="141" x2="214" y2="141" class="row-rule"/>
+<text x="16" y="164" class="small">실행 가능한 검증 질문</text>
+</g>
+<!-- transition -->
+<path class="arrow" d="M1055 304V342H120V378"/>
+<text x="923" y="333" class="small">실행 조건</text>
+<!-- execution row -->
+<g transform="translate(30 378)">
+<rect class="stage" width="178" height="178" rx="10"/>
+<text x="15" y="25" class="t stage-title">6. Executable</text>
+<text x="15" y="43" class="t stage-title">Specification</text>
+<line x1="15" y1="53" x2="163" y2="53" class="row-rule"/>
+<text x="15" y="75" class="label work">WORK</text>
+<text x="15" y="91" class="stage-copy">규칙을 고정 명세로 번역</text>
+<text x="15" y="116" class="label output">OUTPUT</text>
+<text x="15" y="132" class="stage-copy">실행 계약</text>
+<text x="15" y="157" class="label guard">GUARD · 새 아이디어 금지</text>
+</g>
+<path class="arrow" d="M208 467H222"/>
+<g transform="translate(222 378)">
+<rect class="stage" width="178" height="178" rx="10"/>
+<text x="15" y="25" class="t stage-title">7. Implementation</text>
+<line x1="15" y1="53" x2="163" y2="53" class="row-rule"/>
+<text x="15" y="75" class="label work">WORK</text>
+<text x="15" y="91" class="stage-copy">명세를 주문·계산으로 구현</text>
+<text x="15" y="116" class="label output">OUTPUT</text>
+<text x="15" y="132" class="stage-copy">동치 구현</text>
+<text x="15" y="157" class="label guard">GUARD · 계약 변경 금지</text>
+</g>
+<path class="arrow" d="M400 467H414"/>
+<g transform="translate(414 378)">
+<rect class="stage" width="178" height="178" rx="10"/>
+<text x="15" y="25" class="t stage-title">8. Entry Refinement</text>
+<line x1="15" y1="53" x2="163" y2="53" class="row-rule"/>
+<text x="15" y="75" class="label work">WORK</text>
+<text x="15" y="91" class="stage-copy">진입 조건 수정·교체·추가</text>
+<text x="15" y="116" class="label output">OUTPUT</text>
+<text x="15" y="132" class="stage-copy">후보 진입 규칙</text>
+<text x="15" y="157" class="label guard">GUARD · 종료·규모 불변</text>
+</g>
+<path class="arrow" d="M592 467H606"/>
+<g transform="translate(606 378)">
+<rect class="stage" width="178" height="178" rx="10"/>
+<text x="15" y="25" class="t stage-title">9. Parameter Search</text>
+<text x="15" y="43" class="t stage-title">/ Lock</text>
+<line x1="15" y1="53" x2="163" y2="53" class="row-rule"/>
+<text x="15" y="75" class="label work">WORK</text>
+<text x="15" y="91" class="stage-copy">기준값 탐색 후 잠금</text>
+<text x="15" y="116" class="label output">OUTPUT</text>
+<text x="15" y="132" class="stage-copy">잠긴 파라미터</text>
+<text x="15" y="157" class="label guard">GUARD · 검증 결과 비공개</text>
+</g>
+<path class="arrow" d="M784 467H798"/>
+<g transform="translate(798 378)">
+<rect class="stage" width="178" height="178" rx="10"/>
+<text x="15" y="25" class="t stage-title">10. Validation</text>
+<text x="15" y="43" class="t stage-title">Backtest</text>
+<line x1="15" y1="53" x2="163" y2="53" class="row-rule"/>
+<text x="15" y="75" class="label work">WORK</text>
+<text x="15" y="91" class="stage-copy">잠긴 계약을 검증 날짜에 평가</text>
+<text x="15" y="116" class="label output">OUTPUT</text>
+<text x="15" y="132" class="stage-copy">지지 / 미지지</text>
+<text x="15" y="157" class="label guard">GUARD · 재탐색 금지</text>
+</g>
+<path class="support" d="M976 467H990"/>
+<text x="978" y="452" font-size="11" font-weight="700" fill="#18845d">지지</text>
+<g transform="translate(990 378)">
+<rect class="stage" width="180" height="178" rx="10"/>
+<text x="15" y="25" class="t stage-title">11. Final Backtest</text>
+<line x1="15" y1="53" x2="165" y2="53" class="row-rule"/>
+<text x="15" y="75" class="label work">WORK</text>
+<text x="15" y="91" class="stage-copy">최종 날짜에서 처음 평가</text>
+<text x="15" y="116" class="label output">OUTPUT</text>
+<text x="15" y="132" class="stage-copy">최종 평가 장부</text>
+<text x="15" y="157" class="label guard">GUARD · 결과 역류 금지</text>
+</g>
+<!-- refinement branch -->
+<path class="feedback" d="M887 556V590H700V625"/>
+<text x="847" y="583" font-size="11" font-weight="700" fill="#b56d00">미지지</text>
+<rect x="450" y="625" width="500" height="71" rx="10" class="branch"/>
+<text x="470" y="651" class="t" font-size="14" font-weight="700">Discovery refinement</text>
+<text x="470" y="675" class="small">새 후보 생성 → 새 명세 · 구현 · 진입 보완 · 기준값 잠금</text>
+<path class="feedback" d="M950 660H1080V556"/>
+<text x="960" y="644" font-size="11" font-weight="700" fill="#b56d00">새 잠금 계약</text>
+<circle cx="429" cy="660" r="8" class="anchor"/>
+<line x1="437" y1="660" x2="450" y2="660" stroke="#0f7378" stroke-width="2"/>
+<text x="30" y="644" class="small">검증 미지지 후보만</text>
+<text x="30" y="661" class="small">후속 Discovery로 연결</text>
+<text x="30" y="678" class="small">(부모 후보의 Final 결과는 읽지 않음)</text>
+<!-- phase bands -->
+<rect x="30" y="722" width="562" height="30" fill="#edf4ff" stroke="#bdd0ea" class="band"/>
+<text x="273" y="742" text-anchor="middle" class="t phase">FIT</text>
+<rect x="606" y="722" width="178" height="30" fill="#f5f1e7" stroke="#d8cba5" class="band"/>
+<text x="695" y="742" text-anchor="middle" class="t phase">CONFIRM</text>
+<rect x="798" y="722" width="178" height="30" fill="#eef8f5" stroke="#b7d8cf" class="band"/>
+<text x="887" y="742" text-anchor="middle" class="t phase">VALIDATION</text>
+<rect x="990" y="722" width="180" height="30" fill="#f2f0fa" stroke="#c9c1e0" class="band"/>
+<text x="1080" y="742" text-anchor="middle" class="t phase">FINAL</text>
+</svg>
+<figcaption>
+<strong>정본 흐름과 후속 분기.</strong> 아래는 보관된 실행 장부 하나를 이 흐름에 대응시킨 예시다. 이 사례는 현재 V8 계약의 성과 증명이 아니라, 과거 후보가 어떤 산출물과 평가 구간을 남겼는지 보여 주는 이력이다.
+<div class="case-strip">
+<div class="case-path"><span class="case-label">DISCOVERY → SPECIFICATION</span><strong>improved-continuation-microprice-midband.v1</strong>호가 공백·20틱 수익률·호가 불균형·microprice 편차의 다섯 조건을 전일 분위수 기준으로 조합한 후보가 입력 명세로 보관되어 있다.</div>
+<div class="case-good"><span class="case-label">VALIDATION</span><strong>22건 · 평균 +24.84bp</strong>2026-03-30의 검증 장부에는 체결 13건, 미체결 9건과 함께 거래별 진입·청산 시각, 가격, 순수익이 남아 있다.</div>
+<div class="case-caution"><span class="case-label">OOS / FOLLOW-UP</span><strong>33건 · 평균 +0.14bp</strong>후속 OOS에서는 중앙값 −23.00bp, 승 13·패 20이었다. 그래서 양수 검증만으로 Final을 주장하지 않고, 후속 점검·보완의 입력으로 읽는다.</div>
+</div></figcaption>
+</figure>
+<div class="notice">
+<strong>Implementation Stage의 의미.</strong> 이 단계는 AI가 새 아이디어를 더하는 곳이 아니다. <strong>Executable Specification Stage</strong>의 명세를 실제 주문·계산 계약으로 옮기고, 이미 존재하는 계약과 같은지 확인한다. 같은 계약이면 이를 새 규칙으로 중복 집계하지 않는다.</div>
+<div class="notice">
+<strong>Discovery refinement의 위치.</strong> <strong>Validation Backtest Stage 다음</strong>에 수행되는 미지지 후보용 후속 분기다. 초기 <strong>Entry Refinement Stage</strong>의 다음 순서가 아니다. 검증에서 지지되지 않은 경우에만, 그 후보의 최신 Discovery 손실 장부와 검증 실패 피드백을 다음 후보를 만드는 개발 입력으로 연결한다. 이 후속 후보는 새 명세·구현·진입 보완·기준값 잠금을 다시 거친 뒤, Final Backtest Stage의 날짜에서 처음 평가한다. 부모 후보의 Final 결과는 이 과정에서 읽지 않는다.</div>
+<figure class="framework-figure worked-example-map architecture-worked-example">
+<svg viewBox="0 0 1440 670" role="img" aria-labelledby="architecture-worked-svg-title architecture-worked-svg-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="architecture-worked-svg-title">보관된 microprice-midband 사례가 프레임워크 단계를 지나는 과정</title>
+<desc id="architecture-worked-svg-desc">046970 종목의 보관된 후보 장부를 예로 들어, Feature Profile에서 관측 차이를 비교하고 다섯 조건의 후보 규칙을 만든 뒤, 명세·구현·고정·검증을 거쳐 OOS 결과를 Discovery refinement로 돌려보내는 과정과 각 단계의 연구 산출물을 보인다.</desc>
+<defs><marker id="architecture-we-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#143a72"/></marker><marker id="architecture-we-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#b07100"/></marker></defs>
+<rect x="18" y="14" width="1404" height="34" rx="8" class="we-band"/>
+<text x="720" y="36" text-anchor="middle" class="we-stage we-note">보관 사례: 046970 · improved-continuation-microprice-midband · 과거 실행 장부를 단계별 연구 산출물로 읽는 예시</text>
+
+<g class="we-stage">
+<rect x="20" y="76" width="220" height="192" rx="12" class="we-card"/><text x="38" y="101" class="we-num">01 · FEATURE PROFILE</text><text x="38" y="128" class="we-title">사건 직전 상태 묶음</text><line x1="38" y1="143" x2="222" y2="143" class="we-rule"/><text x="38" y="166" class="we-copy">같은 사건의 −10·−5·−2·−1·0초</text><text x="38" y="184" class="we-copy">호가·체결 상태를 한 경로로 저장</text><text x="38" y="221" class="we-note">산출물: 수익·손실 anchor의</text><text x="38" y="237" class="we-note">비교 가능한 사전 관측 경로</text>
+
+<rect x="290" y="76" width="220" height="192" rx="12" class="we-card-evidence"/><text x="308" y="101" class="we-num">02 · EVIDENCE STAGE</text><text x="308" y="128" class="we-title">후보에 남은 관측 조합</text><line x1="308" y1="143" x2="492" y2="143" class="we-rule"/><text x="308" y="166" class="we-copy">ask_vacuum_20 · mid_return_20t</text><text x="308" y="184" class="we-copy">obi_ex_bbo · microprice_dev</text><text x="308" y="221" class="we-note">산출물: 후보 규칙에서 확인할</text><text x="308" y="237" class="we-note">네 관측 축과 방향</text>
+
+<rect x="560" y="76" width="220" height="192" rx="12" class="we-card"/><text x="578" y="101" class="we-num">03 · HYPOTHESIS AGENT</text><text x="578" y="128" class="we-title">상승 지속 후보 설명</text><line x1="578" y1="143" x2="762" y2="143" class="we-rule"/><text x="578" y="166" class="we-copy">매도 측이 얇고 매수 우위가</text><text x="578" y="184" class="we-copy">동시에 나타난 단기 지속 구간</text><text x="578" y="221" class="we-note">산출물: 반증 가능한 경제적</text><text x="578" y="237" class="we-note">해석과 예측 문장</text>
+
+<rect x="830" y="76" width="220" height="192" rx="12" class="we-card"/><text x="848" y="101" class="we-num">04 · GROUNDING AGENT</text><text x="848" y="128" class="we-title">실제 조건식으로 고정</text><line x1="848" y1="143" x2="1032" y2="143" class="we-rule"/><text x="848" y="165" class="we-copy">G(t)=1 ⇔ AV20&gt;Q.80 ∧ R20&gt;Q.80</text><text x="848" y="183" class="we-copy">∧ OBI&gt;Q.70 ∧ Q.70&lt;μdev&lt;Q.80</text><text x="848" y="221" class="we-note">산출물: 네 feature·다섯 비교를</text><text x="848" y="237" class="we-note">포함한 실행 가능한 진입식</text>
+
+<rect x="1100" y="76" width="220" height="192" rx="12" class="we-card-evidence"/><text x="1118" y="101" class="we-num">05 · VALIDATION PLAN</text><text x="1118" y="128" class="we-title">앞으로 확인할 계약</text><line x1="1118" y1="143" x2="1302" y2="143" class="we-rule"/><text x="1118" y="166" class="we-copy">전일 분위수로 기준을 만들고</text><text x="1118" y="184" class="we-copy">별도 날짜에서 주문 재현</text><text x="1118" y="221" class="we-note">산출물: 분리된 날짜·평가 방식·</text><text x="1118" y="237" class="we-note">비교할 지표의 계획</text>
+
+<path d="M240 172 H290 M510 172 H560 M780 172 H830 M1050 172 H1100" class="we-arrow"/>
+<path d="M1210 268 V306 H130 M130 306 V350" class="we-arrow"/>
+
+<rect x="20" y="350" width="220" height="192" rx="12" class="we-card"/><text x="38" y="375" class="we-num">06 · EXECUTABLE SPEC.</text><text x="38" y="402" class="we-title">3월 30일의 실제 기준값</text><line x1="38" y1="417" x2="222" y2="417" class="we-rule"/><text x="38" y="440" class="we-copy">AV20&gt;0.3957 · R20&gt;29.133bp</text><text x="38" y="458" class="we-copy">OBI&gt;0.2209 · 3.819&lt;μdev&lt;5.810bp</text><text x="38" y="495" class="we-note">산출물: 2026-03-27 분포로</text><text x="38" y="511" class="we-note">계산된 3월 30일 진입 규칙</text>
+
+<rect x="290" y="350" width="220" height="192" rx="12" class="we-card"/><text x="308" y="375" class="we-num">07 · IMPLEMENTATION</text><text x="308" y="402" class="we-title">주문 재현 거래 기록</text><line x1="308" y1="417" x2="492" y2="417" class="we-rule"/><text x="308" y="440" class="we-copy">BID1 주문 → 체결/미체결 →</text><text x="308" y="458" class="we-copy">청산 시각·가격·순수익 기록</text><text x="308" y="495" class="we-note">산출물: 신호가 아닌 실제</text><text x="308" y="511" class="we-note">주문 모형 아래의 거래 표본</text>
+
+<rect x="560" y="350" width="220" height="192" rx="12" class="we-card-lock"/><text x="578" y="375" class="we-num">08 · ENTRY REFINEMENT</text><text x="578" y="402" class="we-title">진입 기준을 전일로 고정</text><line x1="578" y1="417" x2="762" y2="417" class="we-rule"/><text x="578" y="440" class="we-copy">당일 결과를 보지 않고 전일</text><text x="578" y="458" class="we-copy">유효 관측치 분위수로 기준 산출</text><text x="578" y="495" class="we-note">산출물: 날짜별로 재현 가능한</text><text x="578" y="511" class="we-note">진입 기준과 적용 순서</text>
+
+<rect x="830" y="350" width="220" height="192" rx="12" class="we-card-lock"/><text x="848" y="375" class="we-num">09 · PARAMETER LOCK</text><text x="848" y="402" class="we-title">청산 계약을 잠금</text><line x1="848" y1="417" x2="1032" y2="417" class="we-rule"/><text x="848" y="440" class="we-copy">손절 −120bp · 추적 −30bp</text><text x="848" y="458" class="we-copy">추적 휴지 60초 · 최대 900초</text><text x="848" y="495" class="we-note">산출물: 이후 평가에서 바꾸지</text><text x="848" y="511" class="we-note">않는 주문·청산 파라미터</text>
+
+<rect x="1100" y="350" width="220" height="192" rx="12" class="we-card-evidence"/><text x="1118" y="375" class="we-num">10 · VALIDATION BACKTEST</text><text x="1118" y="402" class="we-title">분리 구간의 검증 기록</text><line x1="1118" y1="417" x2="1302" y2="417" class="we-rule"/><text x="1118" y="440" class="we-copy">2026-03-30 · 22건 재현</text><text x="1118" y="458" class="we-copy">평균 +24.84bp · 중앙값 +5.53bp</text><text x="1118" y="495" class="we-note">산출물: 날짜·거래별로 추적할</text><text x="1118" y="511" class="we-note">수 있는 검증 결과</text>
+
+<path d="M240 446 H290 M510 446 H560 M780 446 H830 M1050 446 H1100" class="we-arrow"/>
+<path d="M1210 542 V590 H820" class="we-branch"/>
+<rect x="530" y="574" width="580" height="72" rx="11" class="we-card-caution"/><text x="552" y="599" class="we-stage we-warn">11 · FOLLOW-UP / DISCOVERY REFINEMENT</text><text x="552" y="621" class="we-stage we-copy">후속 OOS 33건: 평균 +0.14bp · 중앙값 −23.00bp · 승 13·패 20 → 어떤 관측 조합·범위·청산 가정이 약한지 다시 묻는 보완 질문 생성</text>
+</g>
+</svg>
+<figcaption><strong>실제 사례의 단계별 산출물.</strong> 상단은 관측을 후보 설명과 검증 계획으로 바꾸는 과정, 하단은 이를 고정된 규칙과 주문 재현으로 옮겨 검증하는 과정이다. 마지막 결과는 최종 성과 선언이 아니라, 다음 Discovery refinement에서 보완할 질문으로 돌아간다.</figcaption>
+</figure>
+</section>
+
+<section id="feature-profile">
+<span class="tag">02 · FEATURE PROFILE: EXECUTION-ALIGNED DISCOVERY LABELS</span>
+<h2>Feature Profile 설계 과정</h2>
+<figure class="framework-figure feature-profile-map">
+<svg class="fp-desktop" viewBox="0 0 1400 820" role="img" aria-labelledby="profile-svg-title profile-svg-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="profile-svg-title">Feature Profile 구성 흐름</title>
+<desc id="profile-svg-desc">사건 후보를 BID1 큐 재생으로 진입시키고 Canonical Queue V9 청산 규칙으로 결과 라벨을 부여한 뒤, 선택된 anchor의 직전 시장 상태와 Catalog feature 경로를 저장하는 흐름.</desc>
+<style>.fp-t{font-family:Arial,'Noto Sans KR',sans-serif;fill:#102c5d}.fp-card{fill:#fff;stroke:#153d78;stroke-width:2}.fp-rule{stroke:#d9e1e8;stroke-width:1}.fp-title{font-size:19px;font-weight:700}.fp-copy{font-size:12px;fill:#37485c}.fp-small{font-size:11px;fill:#607083}.fp-label{font-size:10px;font-weight:700;letter-spacing:.6px}.fp-arrow{fill:none;stroke:#143a72;stroke-width:3;marker-end:url(#fp-arrow)}.fp-fill{fill:none;stroke:#143a72;stroke-width:3;marker-end:url(#fp-arrow)}.fp-unfilled{fill:none;stroke:#d47d08;stroke-width:3;marker-end:url(#fp-amber)}.fp-store{fill:#fbffff;stroke:#087178;stroke-width:2}.fp-dash{fill:#fbffff;stroke:#087178;stroke-width:1.6;stroke-dasharray:6 5}.fp-green{fill:#087178}.fp-navy{fill:#143a72}.fp-orange{fill:#c97000}.fp-gray{fill:#737b82}.fp-grid{fill:#fff;stroke:#697582;stroke-width:1}.fp-book{fill:#d6dadd;stroke:#68727a;stroke-width:.8}.fp-path{fill:none;stroke:#143a72;stroke-width:3}.fp-loss{fill:none;stroke:#cb3d2d;stroke-width:2.4;stroke-dasharray:6 5}.fp-profit{fill:none;stroke:#143a72;stroke-width:2.4;stroke-dasharray:6 5}</style>
+<defs>
+<marker id="fp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M0 0L10 5L0 10z" fill="#143a72"/>
+</marker>
+<marker id="fp-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M0 0L10 5L0 10z" fill="#d47d08"/>
+</marker>
+</defs>
+<rect width="1400" height="820" fill="#fff"/>
+<text x="36" y="39" class="fp-t" font-size="21" font-weight="700">Feature Profile 설계: 실행 계약으로 사건을 분류하고, 직전 상태를 경로로 저장</text>
+<text x="36" y="61" class="fp-small">위 행은 라벨 생성용 실행 재생, 아래 행은 선택된 anchor의 사전 상태 저장이다. 상세 설정은 아래 표를 따른다.</text>
+<!-- left snapshots -->
+<g transform="translate(24 102)">
+<rect width="148" height="343" rx="10" class="fp-dash"/>
+<text x="18" y="35" class="fp-t" font-size="16" font-weight="700">사전 관측</text>
+<text x="18" y="55" class="fp-small">저장 시점</text>
+<g transform="translate(18 74)">
+<text x="0" y="22" class="fp-t" font-size="14">−10 s</text>
+<rect x="56" y="0" width="70" height="37" class="fp-grid"/>
+<path d="M92 3V34" stroke="#2d3e50" stroke-dasharray="3 2"/>
+<path d="M59 8H82M59 15H76M59 22H84M102 8H123M108 16H123M100 24H123" stroke="#818b94" stroke-width="3"/>
+</g>
+<g transform="translate(18 132)">
+<text x="0" y="22" class="fp-t" font-size="14">−5 s</text>
+<rect x="56" y="0" width="70" height="37" class="fp-grid"/>
+<path d="M92 3V34" stroke="#2d3e50" stroke-dasharray="3 2"/>
+<path d="M59 8H78M59 16H83M59 24H76M102 9H123M104 17H123M110 25H123" stroke="#818b94" stroke-width="3"/>
+</g>
+<g transform="translate(18 190)">
+<text x="0" y="22" class="fp-t" font-size="14">−2 s</text>
+<rect x="56" y="0" width="70" height="37" class="fp-grid"/>
+<path d="M92 3V34" stroke="#2d3e50" stroke-dasharray="3 2"/>
+<path d="M59 8H82M59 16H75M59 24H84M102 8H123M106 16H123M100 24H123" stroke="#818b94" stroke-width="3"/>
+</g>
+<g transform="translate(18 248)">
+<text x="0" y="22" class="fp-t" font-size="14">−1 s</text>
+<rect x="56" y="0" width="70" height="37" class="fp-grid"/>
+<path d="M92 3V34" stroke="#2d3e50" stroke-dasharray="3 2"/>
+<path d="M59 8H79M59 16H84M59 24H76M102 8H123M108 16H123M103 24H123" stroke="#818b94" stroke-width="3"/>
+</g>
+</g>
+<!-- cards --> <path class="fp-arrow" d="M172 274H205"/>
+<g transform="translate(205 100)">
+<rect width="236" height="345" rx="11" class="fp-card"/>
+<text x="18" y="35" class="fp-t fp-title">1. 관측 사건 후보</text>
+<line x1="18" y1="50" x2="218" y2="50" class="fp-rule"/>
+<text x="18" y="80" class="fp-label fp-green">관측 조건</text>
+<text x="18" y="109" class="fp-t" font-size="16">5틱 중간가격 수익률</text>
+<text x="72" y="136" class="fp-t" font-size="18">0 이하 → 양수 전환</text>
+<text x="18" y="158" class="fp-small">막 반등한 순간을 비교 후보로 기록</text>
+<path d="M35 274L54 254L70 264L89 237L105 247L123 219L142 228L161 198L179 207L202 177" class="fp-path"/>
+<line x1="32" y1="274" x2="206" y2="274" stroke="#6d7781" stroke-width="1.5" stroke-dasharray="6 5"/>
+<circle cx="126" cy="246" r="10" fill="#fff" stroke="#143a72" stroke-width="3"/>
+<line x1="18" y1="299" x2="218" y2="299" class="fp-rule"/>
+<text x="18" y="320" class="fp-label fp-orange">제외</text>
+<text x="54" y="320" class="fp-copy">장 마감 부근의</text>
+<text x="18" y="337" class="fp-copy">실행 불가능 사건은 제외</text>
+</g>
+<path class="fp-arrow" d="M441 274H474"/>
+<g transform="translate(474 100)">
+<rect width="274" height="345" rx="11" class="fp-card"/>
+<text x="18" y="35" class="fp-t fp-title">2. 최우선 매수호가 진입 재현</text>
+<line x1="18" y1="50" x2="256" y2="50" class="fp-rule"/>
+<text x="22" y="83" class="fp-label fp-green">진입 가정</text>
+<text x="22" y="104" class="fp-copy">당시 BID1에 지정가 주문 · 앞선 대기 물량 고려</text>
+<line x1="132" y1="122" x2="132" y2="260" stroke="#253f68" stroke-width="1.3" stroke-dasharray="5 4"/>
+<path d="M33 137H108M33 151H116M33 165H121M33 179H110M33 193H122M33 207H114M33 221H100M33 235H90" stroke="#7b848a" stroke-width="10"/>
+<path d="M154 137H234M161 151H234M171 165H234M163 179H234M175 193H234M181 207H234M192 221H234M200 235H234" stroke="#a1a8ac" stroke-width="10"/>
+<path d="M35 128H115" stroke="#173f7a" stroke-width="2.6" stroke-dasharray="7 5"/>
+<path d="M35 145H115" stroke="#173f7a" stroke-width="2.6" stroke-dasharray="7 5"/>
+<path d="M88 136H116" class="fp-arrow"/>
+<path d="M20 272H252" stroke="#173f7a" stroke-width="1.8"/>
+<path d="M20 272V280M252 272V280" stroke="#173f7a" stroke-width="1.8"/>
+<text x="76" y="303" class="fp-t" font-size="16">10초 | 100틱</text>
+<line x1="18" y1="315" x2="256" y2="315" class="fp-rule"/>
+<text x="18" y="336" class="fp-label fp-orange">판정</text>
+<text x="54" y="336" class="fp-copy">체결 또는 미체결</text>
+</g>
+<path class="fp-fill" d="M748 274H780"/>
+<text x="752" y="257" class="fp-t" font-size="12" font-weight="700">체결</text>
+<g transform="translate(780 100)">
+<rect width="340" height="345" rx="11" class="fp-card"/>
+<text x="18" y="35" class="fp-t fp-title">3. 사전 고정 청산 규칙 재현</text>
+<line x1="18" y1="50" x2="322" y2="50" class="fp-rule"/>
+<text x="20" y="80" class="fp-t" font-size="15" font-weight="700" fill="#173f7a">고수익 기준 ≥ +20 bp</text>
+<circle cx="28" cy="168" r="10" class="fp-navy"/>
+<path d="M38 166L65 122L89 141L111 125L137 145L162 124" class="fp-path"/>
+<path d="M38 166L75 194L105 212L137 262" class="fp-loss"/>
+<path d="M163 124L212 119" class="fp-profit"/>
+<text x="184" y="142" class="fp-copy">이익 경로</text>
+<text x="142" y="226" fill="#c93d2d" font-size="13">−30 bp 후행 청산</text>
+<text x="147" y="250" fill="#c93d2d" font-size="13">−120 bp 손절</text>
+<line x1="280" y1="96" x2="280" y2="258" stroke="#444" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="270" y1="96" x2="292" y2="96" stroke="#444"/>
+<line x1="270" y1="258" x2="292" y2="258" stroke="#444"/>
+<text x="294" y="143" class="fp-copy">최대 900초</text>
+<text x="294" y="159" class="fp-copy">보유</text>
+<text x="294" y="236" class="fp-copy">60초</text>
+<text x="294" y="252" class="fp-copy">주문 대기</text>
+<line x1="18" y1="283" x2="322" y2="283" class="fp-rule"/>
+<text x="18" y="306" class="fp-label fp-orange">청산 계약</text>
+<text x="86" y="306" class="fp-copy">같은 규칙과 왕복 비용을 모든 사건에 적용</text>
+<text x="18" y="330" class="fp-label fp-green">기록</text>
+<text x="54" y="330" class="fp-copy">종료 가격 · 시간 · 사유</text>
+</g>
+<path class="fp-arrow" d="M1120 274H1152"/>
+<g transform="translate(1152 100)">
+<rect width="224" height="345" rx="11" class="fp-card"/>
+<text x="18" y="35" class="fp-t fp-title">4. 결과 라벨</text>
+<line x1="18" y1="50" x2="206" y2="50" class="fp-rule"/>
+<circle cx="30" cy="90" r="12" fill="#fff" stroke="#173f7a" stroke-width="3"/>
+<text x="58" y="86" class="fp-t" font-size="13" font-weight="700">고수익</text>
+<text x="58" y="103" class="fp-copy">≥ +20 bp</text>
+<circle cx="30" cy="147" r="12" fill="#fff" stroke="#d43b2d" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="58" y="143" class="fp-t" font-size="13" font-weight="700">손실 꼬리</text>
+<text x="58" y="160" class="fp-copy">≤ −30 bp 또는 stop</text>
+<circle cx="30" cy="204" r="12" fill="#fff" stroke="#d47d08" stroke-width="3"/>
+<text x="58" y="209" class="fp-t" font-size="13" font-weight="700">중간 결과</text>
+<circle cx="30" cy="251" r="12" fill="#fff" stroke="#737b82" stroke-width="3"/>
+<text x="58" y="256" class="fp-t" font-size="13" font-weight="700">미체결</text>
+<line x1="18" y1="283" x2="206" y2="283" class="fp-rule"/>
+<text x="18" y="306" class="fp-label fp-green">용도</text>
+<text x="54" y="306" class="fp-copy">결과별 비교 anchor 후보</text>
+<text x="18" y="330" class="fp-label fp-orange">주의</text>
+<text x="54" y="330" class="fp-copy">라벨마다 다른 청산 규칙은 없음</text>
+</g>
+<!-- unfilled --> <path class="fp-unfilled" d="M611 445V492H1264V445"/>
+<text x="756" y="478" class="fp-orange" font-size="13" font-weight="700">미체결 · 진입 단계에서만 결과 라벨로 분기</text>
+<!-- store --> <path class="fp-fill" d="M1264 445V548"/>
+<text x="1277" y="510" class="fp-t" font-size="12" font-style="italic">선택된</text>
+<text x="1277" y="526" class="fp-t" font-size="12" font-style="italic">anchor</text>
+<g transform="translate(24 548)">
+<rect width="1352" height="198" rx="12" class="fp-store"/>
+<text x="520" y="34" class="fp-green" font-size="22" font-weight="700">Feature Profile 저장</text>
+<text x="30" y="59" class="fp-small">선택된 사건의 직전 시장 상태를 같은 시간 좌표로 맞춰 비교 가능한 경로로 저장</text>
+<!-- snapshot groups -->
+<g transform="translate(48 84)">
+<text x="35" y="-8" class="fp-green" font-size="15" font-weight="700">−10 s</text>
+<rect width="130" height="58" class="fp-grid"/>
+<path d="M65 5V52" stroke="#263b50" stroke-dasharray="4 3"/>
+<path d="M6 12H51M6 22H42M6 32H56M80 12H123M88 22H123M76 32H123" stroke="#7a858c" stroke-width="5"/>
+<g transform="translate(0 72)">
+<rect width="130" height="31" class="fp-grid"/>
+<path d="M26 0V31M52 0V31M78 0V31M104 0V31M0 15H130" class="fp-rule"/>
+<rect x="26" y="15" width="26" height="16" class="fp-green"/>
+</g>
+</g>
+<path d="M190 113H226" class="fp-fill"/>
+<g transform="translate(238 84)">
+<text x="37" y="-8" class="fp-green" font-size="15" font-weight="700">−5 s</text>
+<rect width="130" height="58" class="fp-grid"/>
+<path d="M65 5V52" stroke="#263b50" stroke-dasharray="4 3"/>
+<path d="M6 12H49M6 22H56M6 32H43M80 12H123M85 22H123M76 32H123" stroke="#7a858c" stroke-width="5"/>
+<g transform="translate(0 72)">
+<rect width="130" height="31" class="fp-grid"/>
+<path d="M26 0V31M52 0V31M78 0V31M104 0V31M0 15H130" class="fp-rule"/>
+<rect x="26" y="0" width="26" height="15" class="fp-green"/>
+<rect x="52" y="15" width="26" height="16" class="fp-green"/>
+</g>
+</g>
+<path d="M380 113H416" class="fp-fill"/>
+<g transform="translate(428 84)">
+<text x="37" y="-8" class="fp-green" font-size="15" font-weight="700">−2 s</text>
+<rect width="130" height="58" class="fp-grid"/>
+<path d="M65 5V52" stroke="#263b50" stroke-dasharray="4 3"/>
+<path d="M6 12H50M6 22H43M6 32H56M80 12H123M86 22H123M76 32H123" stroke="#7a858c" stroke-width="5"/>
+<g transform="translate(0 72)">
+<rect width="130" height="31" class="fp-grid"/>
+<path d="M26 0V31M52 0V31M78 0V31M104 0V31M0 15H130" class="fp-rule"/>
+<rect x="52" y="0" width="26" height="15" class="fp-green"/>
+<rect x="0" y="15" width="26" height="16" class="fp-green"/>
+</g>
+</g>
+<path d="M570 113H606" class="fp-fill"/>
+<g transform="translate(618 84)">
+<text x="40" y="-8" class="fp-green" font-size="15" font-weight="700">−1 s</text>
+<rect width="130" height="58" class="fp-grid"/>
+<path d="M65 5V52" stroke="#263b50" stroke-dasharray="4 3"/>
+<path d="M6 12H50M6 22H57M6 32H42M80 12H123M86 22H123M76 32H123" stroke="#7a858c" stroke-width="5"/>
+<g transform="translate(0 72)">
+<rect width="130" height="31" class="fp-grid"/>
+<path d="M26 0V31M52 0V31M78 0V31M104 0V31M0 15H130" class="fp-rule"/>
+<rect x="52" y="15" width="26" height="16" class="fp-green"/>
+</g>
+</g>
+<path d="M760 113H796" class="fp-fill"/>
+<g transform="translate(808 84)">
+<text x="48" y="-8" class="fp-green" font-size="15" font-weight="700">0 s</text>
+<rect width="130" height="58" class="fp-grid"/>
+<path d="M65 5V52" stroke="#263b50" stroke-dasharray="4 3"/>
+<path d="M6 12H55M6 22H43M6 32H49M80 12H123M86 22H123M76 32H123" stroke="#7a858c" stroke-width="5"/>
+<g transform="translate(0 72)">
+<rect width="130" height="31" class="fp-grid"/>
+<path d="M26 0V31M52 0V31M78 0V31M104 0V31M0 15H130" class="fp-rule"/>
+<rect x="78" y="0" width="26" height="15" class="fp-green"/>
+<rect x="0" y="15" width="26" height="16" class="fp-green"/>
+</g>
+</g>
+<path d="M970 79V153" stroke="#087178" stroke-width="3"/>
+<circle cx="970" cy="79" r="7" class="fp-green"/>
+<circle cx="970" cy="153" r="7" class="fp-green"/>
+<g transform="translate(1024 76)">
+<rect width="282" height="112" rx="9" class="fp-dash"/>
+<text x="18" y="26" class="fp-green" font-size="16" font-weight="700">사전 정의 Feature</text>
+<text x="18" y="46" class="fp-small">각 시점에 계산해 한 사건의 관측 경로로 저장</text>
+<g transform="translate(18 60)">
+<rect width="154" height="36" class="fp-grid"/>
+<path d="M31 0V36M62 0V36M93 0V36M124 0V36M0 18H154" class="fp-rule"/>
+<rect x="62" y="0" width="31" height="18" class="fp-green"/>
+<rect x="0" y="18" width="31" height="18" class="fp-green"/>
+</g>
+<text x="190" y="89" class="fp-t" font-size="18">…</text>
+</g>
+</g>
+<text x="700" y="784" text-anchor="middle" class="fp-small" font-size="13">탐색용 사후 라벨 · 보수적 호가 스냅샷 재현 · 결과 라벨은 같은 실행 계약 아래에서만 해석</text>
+</svg>
+<svg class="fp-mobile" viewBox="0 0 520 1060" role="img" aria-labelledby="profile-mobile-title profile-mobile-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="profile-mobile-title">Feature Profile 구성 흐름, 좁은 화면용</title>
+<desc id="profile-mobile-desc">사전 관측 시점을 갖는 사건 후보를 BID1 큐로 재생하고 Canonical Queue V9으로 청산해 결과 라벨을 만들며, 선택 anchor의 feature 경로를 저장하는 세로 흐름.</desc>
+<style>.m-t{font-family:Arial,'Noto Sans KR',sans-serif;fill:#102c5d}.m-card{fill:#fff;stroke:#153d78;stroke-width:2}.m-rule{stroke:#d9e1e8;stroke-width:1}.m-title{font-size:17px;font-weight:700}.m-copy{font-size:12px;fill:#3b4c5e}.m-small{font-size:10px;fill:#617185}.m-label{font-size:10px;font-weight:700;letter-spacing:.5px}.m-arrow{fill:none;stroke:#143a72;stroke-width:2.6;marker-end:url(#m-arrow)}.m-orange{fill:none;stroke:#d47d08;stroke-width:2.4;stroke-dasharray:6 4;marker-end:url(#m-amber)}.m-store{fill:#fbffff;stroke:#087178;stroke-width:2}.m-grid{fill:#fff;stroke:#77838a;stroke-width:1}</style>
+<defs>
+<marker id="m-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#143a72"/></marker>
+<marker id="m-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d47d08"/></marker>
+</defs>
+<rect width="520" height="1060" fill="#fff"/>
+<text x="22" y="32" class="m-t" font-size="18" font-weight="700">Feature Profile 설계 과정</text>
+<text x="22" y="51" class="m-small">같은 주문·청산 가정으로 결과를 판정하고, 사건 직전 상태를 저장</text>
+<g transform="translate(22 72)">
+<rect width="476" height="65" rx="9" fill="#f8fcfd" stroke="#087178" stroke-width="1.5"/>
+<text x="14" y="21" class="m-t" font-size="13" font-weight="700">사전 관측 시점</text>
+<text x="14" y="42" class="m-small">선택 anchor의 −10 · −5 · −2 · −1 · 0 s</text>
+<g transform="translate(222 13)"><text x="0" y="12" class="m-t" font-size="11">−10</text><text x="51" y="12" class="m-t" font-size="11">−5</text><text x="99" y="12" class="m-t" font-size="11">−2</text><text x="147" y="12" class="m-t" font-size="11">−1</text><text x="195" y="12" class="m-t" font-size="11">0</text><path d="M3 34H224" stroke="#087178" stroke-width="2"/><circle cx="7" cy="34" r="4" fill="#087178"/><circle cx="56" cy="34" r="4" fill="#087178"/><circle cx="104" cy="34" r="4" fill="#087178"/><circle cx="152" cy="34" r="4" fill="#087178"/><circle cx="200" cy="34" r="4" fill="#087178"/></g>
+</g>
+<path class="m-arrow" d="M260 137V160"/>
+<g transform="translate(22 160)">
+<rect width="476" height="137" rx="10" class="m-card"/>
+<text x="17" y="30" class="m-t m-title">1. 관측 사건 후보</text><line x1="17" y1="42" x2="459" y2="42" class="m-rule"/>
+<text x="17" y="67" class="m-label" fill="#087178">관측 조건</text><text x="90" y="67" class="m-t" font-size="15">5틱 중간가격 수익률: 0 이하 → 양수 전환</text>
+<path d="M25 112L51 99L72 105L96 83L119 93L143 72L166 80L190 57" fill="none" stroke="#143a72" stroke-width="2.5"/><line x1="20" y1="112" x2="204" y2="112" stroke="#71808d" stroke-dasharray="5 4"/>
+<text x="224" y="92" class="m-label" fill="#ad6c00">제외</text><text x="224" y="110" class="m-copy">장 마감 부근의 실행 불가능 사건</text>
+</g>
+<path class="m-arrow" d="M260 297V320"/>
+<g transform="translate(22 320)">
+<rect width="476" height="151" rx="10" class="m-card"/>
+<text x="17" y="30" class="m-t m-title">2. 최우선 매수호가 진입 재현</text><line x1="17" y1="42" x2="459" y2="42" class="m-rule"/>
+<text x="17" y="68" class="m-label" fill="#087178">진입 가정</text><text x="90" y="68" class="m-copy">당시 최우선 매수호가에 지정가 주문</text>
+<path d="M28 87H132M28 101H143M28 115H124M28 129H150" stroke="#899298" stroke-width="8"/><path d="M227 87H330M214 101H330M233 115H330M220 129H330" stroke="#a7adb1" stroke-width="8"/><path d="M180 78V140" stroke="#143a72" stroke-dasharray="5 4"/>
+<text x="17" y="146" class="m-label" fill="#ad6c00">판정</text><text x="60" y="146" class="m-copy">10초 또는 100틱 내 체결 / 미체결</text>
+</g>
+<path class="m-arrow" d="M260 471V494"/><text x="273" y="488" class="m-small">체결</text>
+<g transform="translate(22 494)">
+<rect width="476" height="157" rx="10" class="m-card"/>
+<text x="17" y="30" class="m-t m-title">3. 사전 고정 청산 규칙 재현</text><line x1="17" y1="42" x2="459" y2="42" class="m-rule"/>
+<circle cx="30" cy="92" r="8" fill="#143a72"/><path d="M39 92L73 66L96 79L123 61L153 83L188 65" fill="none" stroke="#143a72" stroke-width="2.5"/><path d="M39 92L87 114L132 136L177 142" fill="none" stroke="#cb3d2d" stroke-width="2.2" stroke-dasharray="5 4"/>
+<text x="208" y="77" class="m-copy">고수익: +20 bp 이상</text><text x="208" y="98" class="m-copy">−30 bp 후행 청산 · −120 bp 손절</text><text x="208" y="119" class="m-copy">60초 주문 대기 · 최대 900초 보유</text>
+<text x="17" y="143" class="m-label" fill="#ad6c00">청산 계약</text><text x="92" y="143" class="m-copy">같은 청산 규칙과 왕복 비용 적용</text>
+</g>
+<path class="m-arrow" d="M260 651V674"/>
+<path class="m-orange" d="M478 396H492V737H462"/><text x="402" y="486" class="m-small" fill="#b16a00">미체결</text>
+<g transform="translate(22 674)">
+<rect width="476" height="140" rx="10" class="m-card"/>
+<text x="17" y="30" class="m-t m-title">4. 결과 라벨</text><line x1="17" y1="42" x2="459" y2="42" class="m-rule"/>
+<circle cx="31" cy="66" r="9" fill="#fff" stroke="#143a72" stroke-width="2.4"/><text x="52" y="70" class="m-copy">고수익 ≥ +20 bp</text><circle cx="264" cy="66" r="9" fill="#fff" stroke="#c83e31" stroke-width="2.2" stroke-dasharray="4 3"/><text x="285" y="70" class="m-copy">손실 꼬리</text>
+<circle cx="31" cy="96" r="9" fill="#fff" stroke="#d47d08" stroke-width="2.4"/><text x="52" y="100" class="m-copy">중간 결과</text><circle cx="264" cy="96" r="9" fill="#fff" stroke="#737b82" stroke-width="2.4"/><text x="285" y="100" class="m-copy">미체결</text>
+<text x="17" y="128" class="m-label" fill="#087178">용도</text><text x="60" y="128" class="m-copy">결과별 비교 anchor 후보 · 라벨별 다른 청산 규칙 없음</text>
+</g>
+<path class="m-arrow" d="M260 814V838"/>
+<g transform="translate(22 838)">
+<rect width="476" height="177" rx="10" class="m-store"/>
+<text x="17" y="29" class="m-t" font-size="17" font-weight="700" fill="#087178">Feature Profile 저장</text><text x="17" y="48" class="m-small">선택 anchor의 직전 시장 상태와 사전 정의 Feature를 경로로 저장</text>
+<g transform="translate(19 72)"><text x="3" y="-8" class="m-small">−10</text><text x="84" y="-8" class="m-small">−5</text><text x="166" y="-8" class="m-small">−2</text><text x="247" y="-8" class="m-small">−1</text><text x="331" y="-8" class="m-small">0</text><path d="M10 12H376" stroke="#087178" stroke-width="2"/><circle cx="10" cy="12" r="5" fill="#087178"/><circle cx="94" cy="12" r="5" fill="#087178"/><circle cx="176" cy="12" r="5" fill="#087178"/><circle cx="258" cy="12" r="5" fill="#087178"/><circle cx="340" cy="12" r="5" fill="#087178"/><g transform="translate(0 27)"><rect width="382" height="42" class="m-grid"/><path d="M76 0V42M152 0V42M228 0V42M304 0V42M0 21H382" class="m-rule"/><rect x="76" y="21" width="76" height="21" fill="#087178"/><rect x="228" y="0" width="76" height="21" fill="#087178"/></g></g>
+<rect x="406" y="76" width="52" height="70" rx="6" fill="#fff" stroke="#087178" stroke-dasharray="4 3"/><text x="412" y="96" class="m-small">사전 정의</text><text x="412" y="110" class="m-small">Feature</text><path d="M414 122H450M414 132H450" stroke="#087178" stroke-width="3"/>
+</g>
+<text x="260" y="1043" text-anchor="middle" class="m-small">탐색용 사후 라벨 · 보수적 호가 스냅샷 재현</text>
+</svg>
+<figcaption>
+<strong>Feature Profile 구성 흐름.</strong> 그림의 작동 원리는 동일하다. 위의 보관 사례에서는 046970 한 종목의 후보 신호를 대상으로, 전일 분위수 기준 다섯 조건을 통과한 시점에 BID1 진입을 재현하고, 체결 여부·진입/청산 시각·가격·순수익을 거래 장부에 저장했다. Feature Profile에서는 이와 별도로 선택된 사건의 −10·−5·−2·−1·0초 시장 상태를 Catalog feature 경로로 남긴다. <strong>UNFILLED</strong>은 진입 단계에서만 분기한다.</figcaption>
+</figure>
+<h3 style="margin-top:28px">그림의 고정 설정과 저장 규칙</h3>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>구성 요소</th>
+<th>고정 설정</th>
+<th>저장·분류 결과</th>
+<th>독해 경계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<strong>사건 후보</strong>
+</td>
+<td>
+<code>mid_return_5t_bps</code>가 비양수에서 양수로 상향 전환: \(\le 0\rightarrow &gt;0\)</td>
+<td>재생할 사전 정의 사건</td>
+<td>최적화된 진입 신호나 경제적 설명 자체가 아니다.</td>
+</tr>
+<tr>
+<td>
+<strong>BID1 큐 진입 재생</strong>
+</td>
+<td>BID1 지정가 · <code>queue fraction = 1.0</code> · 대기 한도 10초 또는 100틱</td>
+<td>체결이면 고정 청산으로, 미체결이면 <strong>UNFILLED</strong>
+</td>
+<td>관측 가능한 snapshot으로 만든 보수적 큐 근사이며, 거래소의 실제 대기열 순번을 관측한 것은 아니다.</td>
+</tr>
+<tr>
+<td>
+<strong>Canonical Queue V9 청산</strong>
+</td>
+<td>진입가 대비 −120bp BID1 시장가 손절 · 최고 ASK1 대비 −30bp 하락 시 ASK1 추적 지정가 · 60초 뒤 BID1 시장가 · 최대 900초 뒤 BID1 시장가 · 왕복 비용 23bp</td>
+<td>종료 가격·시간·사유와 순수익 \(10{,}000(\frac{P_{exit}}{P_{entry,\,BID1}}-1)-23\ \text{bp}\)</td>
+<td>모든 체결 사건에 같은 계약을 적용한다. 결과별로 청산값을 다시 고르지 않는다.</td>
+</tr>
+<tr>
+<td>
+<strong>결과 라벨</strong>
+</td>
+<td>
+<strong>STRONG_PROFIT</strong>: 순수익 \(\ge20\)bp · <strong>LOSS_TAIL</strong>: 순수익 \(\le-30\)bp 또는 손절 · 나머지 체결: <strong>BACKGROUND</strong> · 미체결: <strong>UNFILLED</strong>
+</td>
+<td>Evidence 비교를 위한 수익·손실·중간·실행불가 표본군</td>
+<td>라벨은 과거 경로를 본 탐색용 사후 분류다. 라벨 수나 평균을 전략 P&amp;L로 합산하지 않는다.</td>
+</tr>
+<tr>
+<td>
+<strong>FeatureProfile 저장</strong>
+</td>
+<td>선택 anchor의 −10·−5·−2·−1·0초에서 Catalog feature 계산</td>
+<td>anchor 하나당 5개 사전 시점의 관측 경로</td>
+<td>0초 이후 feature는 저장하지 않는다. 900초 보유 한도와 이 사전 관측 시점은 다른 시간 축이다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>각 종목·거래일 안에서 수익·손실·미체결 표본은 각각 최대 3개를 고르고, Background는 수익·손실 대조 표본 수와 맞춰 뽑는다. 선택된 anchor마다 5개 사전 시점과 Catalog feature가 저장된다. 동시에 모든 사건의 라벨 장부, 선택 anchor, 생성 계약과 표본 구성 요약도 남기므로, 이후 Evidence가 무엇을 비교했는지 되짚을 수 있다.</p>
+<div class="notice warning">
+<strong>Discovery 라벨의 경계.</strong> 이 분류에는 사건 뒤의 실제 가격 경로와 고정 청산 규칙이 사용된다. 즉, 과거를 보고 붙인 <strong>탐색용 사후 라벨</strong>이며 실시간 신호나 전략의 누적 P&amp;L이 아니다. 사건들은 서로 포지션 중복 제약을 공유하지 않고 독립 재생되므로, 라벨 수나 라벨별 평균을 전략 성과로 합산하지 않는다.</div>
+<div hidden>
+<h3 style="margin-top:30px">수익·손실 표본의 Feature 중앙값 비교</h3>
+<figure class="median-figure" aria-label="수익 및 손실 anchor의 대표 feature 중앙값 비교">
+<div class="median-grid">
+<div class="metric-card">
+<div class="metric-name">
+<span>book_imbalance</span>
+<small>양측 잔량 비대칭</small>
+</div>
+<div class="median-values">
+<span>LOSS<b>−0.647</b>
+</span>
+<span class="profit">PROFIT<b>−0.479</b>
+</span>
+</div>
+<div class="median-track">
+<i class="median-dot loss" style="--pos:18%">
+</i>
+<i class="median-dot profit" style="--pos:78%">
+</i>
+</div>
+<div class="metric-delta">
+<strong>종목·일 쌍별 중앙값 Δ(P−L): +0.059</strong>
+<br>
+<span class="mixed">95% 구간 [−0.021, +0.140] · 방향 혼재</span>
+</div>
+</div>
+<div class="metric-card">
+<div class="metric-name">
+<span>deep_depth_imbalance_6_10</span>
+<small>깊은 호가 잔량</small>
+</div>
+<div class="median-values">
+<span>LOSS<b>−0.056</b>
+</span>
+<span class="profit">PROFIT<b>+0.033</b>
+</span>
+</div>
+<div class="median-track">
+<i class="median-dot loss" style="--pos:30%">
+</i>
+<i class="median-dot profit" style="--pos:86%">
+</i>
+</div>
+<div class="metric-delta">
+<strong>종목·일 쌍별 중앙값 Δ(P−L): +0.081</strong>
+<br>
+<span class="mixed">95% 구간 [−0.055, +0.166] · 방향 혼재</span>
+</div>
+</div>
+<div class="metric-card">
+<div class="metric-name">
+<span>microprice_velocity</span>
+<small>잔량가중 가격 변화</small>
+</div>
+<div class="median-values">
+<span>LOSS<b>+1.277</b>
+</span>
+<span class="profit">PROFIT<b>+0.441</b>
+</span>
+</div>
+<div class="median-track">
+<i class="median-dot loss" style="--pos:85%">
+</i>
+<i class="median-dot profit" style="--pos:30%">
+</i>
+</div>
+<div class="metric-delta">
+<strong>종목·일 쌍별 중앙값 Δ(P−L): −0.851</strong>
+<br>
+<span class="mixed">95% 구간 [−3.097, +0.111] · 방향 혼재</span>
+</div>
+</div>
+<div class="metric-card">
+<div class="metric-name">
+<span>spread_to_round_trip_cost_ratio</span>
+<small>스프레드 / 왕복비용</small>
+</div>
+<div class="median-values">
+<span>LOSS<b>1.039</b>
+</span>
+<span class="profit">PROFIT<b>1.380</b>
+</span>
+</div>
+<div class="median-track">
+<i class="median-dot loss" style="--pos:30%">
+</i>
+<i class="median-dot profit" style="--pos:72%">
+</i>
+</div>
+<div class="metric-delta">
+<strong>종목·일 쌍별 중앙값 Δ(P−L): +0.034</strong>
+<br>
+<span class="stable">95% 구간 [+0.010, +0.343] · 같은 방향 유지</span>
+</div>
+</div>
+<div class="metric-card">
+<div class="metric-name">
+<span>signed_aggr_flow_20</span>
+<small>20틱 공격 체결 흐름</small>
+</div>
+<div class="median-values">
+<span>LOSS<b>−0.185</b>
+</span>
+<span class="profit">PROFIT<b>−0.203</b>
+</span>
+</div>
+<div class="median-track">
+<i class="median-dot loss" style="--pos:58%">
+</i>
+<i class="median-dot profit" style="--pos:48%">
+</i>
+</div>
+<div class="metric-delta">
+<strong>종목·일 쌍별 중앙값 Δ(P−L): +0.025</strong>
+<br>
+<span class="mixed">95% 구간 [−0.082, +0.136] · 방향 혼재</span>
+</div>
+</div>
+<div class="metric-card">
+<div class="metric-name">
+<span>mid_return_100t_bps</span>
+<small>100틱 전부터의 가격 변화</small>
+</div>
+<div class="median-values">
+<span>LOSS<b>0.000 bp</b>
+</span>
+<span class="profit">PROFIT<b>−10.045 bp</b>
+</span>
+</div>
+<div class="median-track">
+<i class="median-dot loss" style="--pos:75%">
+</i>
+<i class="median-dot profit" style="--pos:25%">
+</i>
+</div>
+<div class="metric-delta">
+<strong>종목·일 쌍별 중앙값 Δ(P−L): −12.844 bp</strong>
+<br>
+<span class="stable">95% 구간 [−28.582, −0.609] · 같은 방향 유지</span>
+</div>
+</div>
+</div>
+<figcaption>
+<strong>읽는 법.</strong> LOSS는 적색, PROFIT은 청록색이다. 위 숫자는 모든 해당 anchor의 중앙값이고, 아래 Δ는 같은 종목·거래일 안에서 먼저 PROFIT 중앙값−LOSS 중앙값을 계산한 뒤 178개 종목·일의 중앙값을 낸 것이다. 95% 구간은 그 종목·일 쌍을 재표본화한 부트스트랩 구간이다. ‘같은 방향 유지’는 이 구간이 0을 넘지 않는다는 기술적 표시일 뿐, 다중 feature 탐색 뒤의 최종 가설 검정이나 전략 성과 증거는 아니다.</figcaption>
+</figure>
+</div>
+</section>
+
+<section id="catalog">
+<span class="tag">03 · CATALOG: THE OBSERVATION LANGUAGE</span>
+<h2>Catalog : 미리 정의해둔 Feature</h2>
+<p>각 feature에는 계산식, 필요한 원자료, 필요한 호가 깊이, 시간 기준, 결측 처리와 경제적 해석의 한계가 함께 기록되어 있다. 따라서 가설은 이 어휘 안에서만 실행 조건으로 바뀔 수 있다. Catalog 자체는 어떤 가설이 옳은지, 기준값이 무엇인지, 수익성이 있는지를 결정하지 않는다.</p>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>관측 feature 군</th>
+<th>현재 Catalog의 대표 feature</th>
+<th>무엇을 읽는가</th>
+<th>해석할 때의 경계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>가격·즉시 비용</td>
+<td>
+<strong>mid_price, bid_1, ask_1, spread_bps, spread_to_round_trip_cost_ratio</strong>
+</td>
+<td>최우선 호가, 중간가격, 스프레드와 고정 왕복비용 대비 비율</td>
+<td>가격 수준은 종목 간 신호가 아니라 실행 가격이며, 스프레드는 비용의 대용치다.</td>
+</tr>
+<tr>
+<td>게시 유동성</td>
+<td>
+<strong>bid/ask_depth_total_5, bid/ask_depth_total_10, book_imbalance, deep_depth_imbalance_6_10, bid/ask_depth_concentration, bid_queue_depth_at_l1</strong>
+</td>
+<td>호가창의 양측 잔량, 불균형, 깊이별 분포</td>
+<td>표시 잔량은 보이는 유동성일 뿐 숨은 주문이나 실제 의도를 직접 보여 주지 않는다.</td>
+</tr>
+<tr>
+<td>호가창 흐름·형태</td>
+<td>
+<strong>ofi_cks_1, ofi_depth_5, ofi_depth_10, book_imbalance_velocity, book_slope_bid, book_slope_ask, bid/ask_best_price_drop_count_50t</strong>
+</td>
+<td>호가 가격·잔량 변화, 불균형 변화, 호가창 기울기, 최근 최우선 호가 하락 횟수</td>
+<td>취소·신규 주문·대기열 소진을 완전히 분리해 관측하지는 못한다. 50틱은 50초나 5초가 아니다.</td>
+</tr>
+<tr>
+<td>잔량가중 가격·짧은 경로</td>
+<td>
+<strong>microprice_dev_bps, vamp_bbo, vamp_5, vamp_10, microprice_velocity, mid_return_5t_bps, mid_return_20t_bps, mid_return_100t_bps</strong>
+</td>
+<td>잔량가중 가격의 편차와 짧은 틱 기준 가격 변화</td>
+<td>이 값은 미래 가격의 예측식이 아니라 현재·과거 관측의 요약이다.</td>
+</tr>
+<tr>
+<td>체결 흐름·활동성</td>
+<td>
+<strong>signed_aggr_flow_20, signed_aggr_flow_100, vol_flow, trade_event_indicator</strong>
+</td>
+<td>매수·매도 주도 체결의 방향, 총 체결량, 체결 발생 여부</td>
+<td>체결 분류 자료가 있을 때만 쓴다. 체결 관측이 없음을 ‘균형’이나 ‘압력이 없음’으로 바꾸지 않는다.</td>
+</tr>
+<tr>
+<td>장중 시각</td>
+<td>
+<strong>minute_of_session</strong>
+</td>
+<td>정규장 시작 뒤 경과 분</td>
+<td>시간대는 원인이 아니라 시장 상태가 달라질 수 있는 맥락 필터다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 style="margin-top:28px">허용된 연산자와 계산 도우미</h3>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>연산자·도우미</th>
+<th>입력 → 결과</th>
+<th>계산식·표현 예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>feature 호출</td>
+<td>
+<strong>primitive</strong>
+</td>
+<td>등록된 feature → 수치값</td>
+<td>\(x_t=\operatorname{book\_imbalance}_t\)</td>
+</tr>
+<tr>
+<td>기준 비교</td>
+<td>
+<strong>compare</strong>
+</td>
+<td>수치값 + 비교 기준 → 참/거짓</td>
+<td>\(c_t=\mathbb{1}\{x_t&gt;\theta\}\)</td>
+</tr>
+<tr>
+<td>논리 조합</td>
+<td>
+<strong>all / any</strong>
+</td>
+<td>참/거짓 조건들 → 참/거짓</td>
+<td>all: \(c_{1,t}\land c_{2,t}\), &nbsp; any: \(c_{1,t}\lor c_{2,t}\)</td>
+</tr>
+<tr>
+<td>수치 변환</td>
+<td>
+<strong>ratio</strong>
+</td>
+<td>수치값 ÷ 수치값 → 비율</td>
+<td>\(r_t=\frac{a_t}{b_t}\)</td>
+</tr>
+<tr>
+<td>변화·누적</td>
+<td>
+<strong>difference, rolling_sum, rolling_zscore</strong>
+</td>
+<td>현재와 과거 관측 → 수치값</td>
+<td>\(\Delta_kx_t=x_t-x_{t-k}\), &nbsp; \(S_t=\sum_{j=0}^{w-1}x_{t-j}\), &nbsp; \(z_t=\frac{x_t-\bar{x}_t}{s_t}\)</td>
+</tr>
+<tr>
+<td>사건</td>
+<td>
+<strong>crossover</strong>
+</td>
+<td>수치값 + 기준 → 그 순간의 사건</td>
+<td>상향 통과: \(\mathbb{1}\{x_{t-1}\le\theta&lt;x_t\}\)</td>
+</tr>
+<tr>
+<td>지속·순서</td>
+<td>
+<strong>persistence, sequence, sequence_once</strong>
+</td>
+<td>조건 또는 사건 → 참/거짓 또는 사건</td>
+<td>지속: \(\sum_{j=0}^{w-1}c_{t-j}\ge m\); &nbsp; 순서: \(A_{t-\ell}\rightarrow B_t\), \(\ell\in[L,U]\)</td>
+</tr>
+<tr>
+<td>호가 깊이 집계</td>
+<td>
+<strong>level_aggregate</strong>
+</td>
+<td>여러 호가 레벨 → 가격 또는 잔량</td>
+<td>예: \(Q_t^{(a:b)}=\sum_{\ell=a}^{b}q_{\ell,t}\)</td>
+</tr>
+<tr>
+<td>공통 계산 도우미</td>
+<td>
+<strong>최우선 호가, 중간가격, 잔량가중 가격, 호가 흐름</strong>
+</td>
+<td>원시 호가·체결 → 재사용 가능한 중간값</td>
+<td>\(m_t=\frac{\operatorname{BID1}_t+\operatorname{ASK1}_t}{2}\), &nbsp; \(\mu_t=\frac{\operatorname{ASK1}_tq_t^B+\operatorname{BID1}_tq_t^A}{q_t^B+q_t^A}\)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 style="margin-top:28px">조합하면 구현 가능한 형태의 가설을 만들 수 있다</h3>
+<div class="grid two">
+<div class="card">
+<h3>예시 1 · 매도 체결 압력과 유지되는 매수 유동성</h3>
+<p>
+<strong>signed_aggr_flow_20</strong>이 종목별 전일 기준에서 낮고, 동시에 <strong>book_imbalance</strong>와 <strong>bid_depth_total_5</strong>가 높은 경우를 <strong>all</strong>로 묶을 수 있다. 이는 “매도 주도 체결이 있지만 관측된 매수 유동성은 유지된다”는 <em>검사할 가설</em>의 입력이다. 흡수·매집 같은 보이지 않는 메커니즘을 사실로 선언하는 것은 아니다.</p>
+</div>
+<div class="card">
+<h3>예시 2 · 상태의 전환과 지속</h3>
+<p>
+<strong>crossover</strong>로 <strong>mid_return_20t_bps</strong>가 정한 기준을 넘는 순간을 잡고, <strong>persistence</strong>로 매수 측 불균형 조건이 일정 횟수 이상 유지되는지를 함께 둘 수 있다. 이렇게 만든 조건은 관찰 가능한 진입 후보일 뿐이며, 이후 근거·명세·체결 재생·날짜 분리 검증을 거쳐야 한다.</p>
+</div>
+</div>
+<div class="notice">
+<strong>조합의 한계도 Catalog에 있다.</strong> 모든 feature를 임의로 격자 탐색하지 않는다. 예를 들어 일부 규모·흐름 feature는 종목별 직전 유효 거래일의 분위수 기준만 허용하고, 같은 정보를 단조 변환한 feature는 중복 탐색 축으로 쓰지 않는다. 구조적 시간값(예: 몇 틱, 몇 번 지속)은 분위수로 자동 선택되지 않는다.</div>
+</section>
+
+<section id="evidence">
+<span class="tag">04 · EVIDENCE: TURNING EXAMPLES INTO CONSTRAINED QUESTIONS</span>
+<h2>Feature Profile 기반 수익 구간 vs 손실 구간</h2>
+<p>Evidence Stage는 FeatureProfile에 이미 기록된 수익·손실·배경·미체결 표본의 <strong>사건 직전 관측 경로</strong>를 비교한다. 목표는 “어떤 관측 상태를 가설로 더 조사할 가치가 있는가”를 제한하는 것이며, 여기서 새로운 사건 정의·라벨·청산 규칙·기준값을 만들지 않는다.</p>
+<div class="notice warning">
+<strong>중요한 제한.</strong> 기준점들은 서로 포지션 중복 제약을 공유하지 않는다. 따라서 이 분류 결과를 합산한 숫자는 전략의 누적 성과나 표본 외 검증 성과가 아니다. 오직 “어떤 사전 상태를 더 자세히 조사할 것인가”를 정하는 데 사용한다.</div>
+<h3 style="margin-top:30px">수익·손실 표본의 Feature 중앙값 비교</h3>
+<figure class="median-figure" aria-label="수익 및 손실 anchor의 대표 feature 중앙값 비교">
+<div class="median-grid">
+<div class="metric-card"><div class="metric-name"><span>book_imbalance</span><small>양측 잔량 비대칭</small></div><div class="median-values"><span>LOSS<b>−0.647</b></span><span class="profit">PROFIT<b>−0.479</b></span></div><div class="median-track"><i class="median-dot loss" style="--pos:18%"></i><i class="median-dot profit" style="--pos:78%"></i></div><div class="metric-delta"><strong>종목·일 쌍별 중앙값 Δ(P−L): +0.059</strong><br><span class="mixed">95% 구간 [−0.021, +0.140] · 방향 혼재</span></div></div>
+<div class="metric-card"><div class="metric-name"><span>deep_depth_imbalance_6_10</span><small>깊은 호가 잔량</small></div><div class="median-values"><span>LOSS<b>−0.056</b></span><span class="profit">PROFIT<b>+0.033</b></span></div><div class="median-track"><i class="median-dot loss" style="--pos:30%"></i><i class="median-dot profit" style="--pos:86%"></i></div><div class="metric-delta"><strong>종목·일 쌍별 중앙값 Δ(P−L): +0.081</strong><br><span class="mixed">95% 구간 [−0.055, +0.166] · 방향 혼재</span></div></div>
+<div class="metric-card"><div class="metric-name"><span>microprice_velocity</span><small>잔량가중 가격 변화</small></div><div class="median-values"><span>LOSS<b>+1.277</b></span><span class="profit">PROFIT<b>+0.441</b></span></div><div class="median-track"><i class="median-dot loss" style="--pos:85%"></i><i class="median-dot profit" style="--pos:30%"></i></div><div class="metric-delta"><strong>종목·일 쌍별 중앙값 Δ(P−L): −0.851</strong><br><span class="mixed">95% 구간 [−3.097, +0.111] · 방향 혼재</span></div></div>
+<div class="metric-card"><div class="metric-name"><span>spread_to_round_trip_cost_ratio</span><small>스프레드 / 왕복비용</small></div><div class="median-values"><span>LOSS<b>1.039</b></span><span class="profit">PROFIT<b>1.380</b></span></div><div class="median-track"><i class="median-dot loss" style="--pos:30%"></i><i class="median-dot profit" style="--pos:72%"></i></div><div class="metric-delta"><strong>종목·일 쌍별 중앙값 Δ(P−L): +0.034</strong><br><span class="stable">95% 구간 [+0.010, +0.343] · 같은 방향 유지</span></div></div>
+<div class="metric-card"><div class="metric-name"><span>signed_aggr_flow_20</span><small>20틱 공격 체결 흐름</small></div><div class="median-values"><span>LOSS<b>−0.185</b></span><span class="profit">PROFIT<b>−0.203</b></span></div><div class="median-track"><i class="median-dot loss" style="--pos:58%"></i><i class="median-dot profit" style="--pos:48%"></i></div><div class="metric-delta"><strong>종목·일 쌍별 중앙값 Δ(P−L): +0.025</strong><br><span class="mixed">95% 구간 [−0.082, +0.136] · 방향 혼재</span></div></div>
+<div class="metric-card"><div class="metric-name"><span>mid_return_100t_bps</span><small>100틱 전부터의 가격 변화</small></div><div class="median-values"><span>LOSS<b>0.000 bp</b></span><span class="profit">PROFIT<b>−10.045 bp</b></span></div><div class="median-track"><i class="median-dot loss" style="--pos:75%"></i><i class="median-dot profit" style="--pos:25%"></i></div><div class="metric-delta"><strong>종목·일 쌍별 중앙값 Δ(P−L): −12.844 bp</strong><br><span class="stable">95% 구간 [−28.582, −0.609] · 같은 방향 유지</span></div></div>
+</div>
+<figcaption><strong>읽는 법.</strong> LOSS는 적색, PROFIT은 청록색이다. 위 숫자는 모든 해당 anchor의 중앙값이고, 아래 Δ는 같은 종목·거래일 안에서 먼저 PROFIT 중앙값−LOSS 중앙값을 계산한 뒤 178개 종목·일의 중앙값을 낸 것이다. 95% 구간은 그 종목·일 쌍을 재표본화한 부트스트랩 구간이다. ‘같은 방향 유지’는 이 구간이 0을 넘지 않는다는 기술적 표시일 뿐, 다중 feature 탐색 뒤의 최종 가설 검정이나 전략 성과 증거는 아니다.</figcaption>
+</figure>
+<div class="grid two">
+<div class="card blue">
+<h3>구분력</h3>
+<p>각 지표가 우수·손실 사례를 얼마나 나누는지 순위 기반 구분력 지표(AUC)로 계산한다. 0.5에서 멀수록 표본 안에서의 구분이 크다는 뜻이지, 경제적 수익 크기나 인과효과의 크기는 아니다.</p>
+</div>
+<div class="card teal">
+<h3>시점·안정성·결측</h3>
+<p>기준점 이전 언제부터 차이가 있었는지, 날짜와 종목을 바꿔도 방향이 맞는지, 양쪽 사례에서 관측 비율이 다른지를 함께 기록한다. 한 날짜·소수 종목·결측 구조에 의존한 차이는 강한 근거가 아니다.</p>
+</div>
+</div>
+<h3 style="margin-top:23px">두 상태의 동시발생도 별도로 검사한다</h3>
+<p>두 지표가 각각 우수 사례에서 자주 보인다고 해서 하나의 메커니즘을 뜻하지는 않는다. 지표군마다 대표 하나만 사용하고 조합은 두 개까지로 제한한다. 기준값은 모든 탐색 표본의 중앙값으로 고정하며, 성과가 좋아 보이는 기준값이나 시차를 다시 찾지 않는다.</p>
+<div class="formula">예상 대비 동시발생 초과 = 실제 동시발생률 − (각 상태의 발생률 곱)<br>비교 = 우수 사례의 초과치 − 손실 사례의 초과치</div>
+<p>이는 “각각 자주 나타난다”와 “둘이 같은 사건에서 함께 나타난다”를 구분한다. 날짜·종목별 방향이 맞는지, 한 상태를 고정해도 다른 상태의 구분력이 남는지도 확인한다. 근거가 부족하다는 판정도 중요한 결과다.</p>
+</section>
+
+<section id="reasoning">
+<span class="tag">05 · REASONING: FROM OBSERVATION TO A TESTABLE RULE</span>
+<h2>Hypothesis &amp; Grounding Agent</h2>
+<p>이 단계의 목적은 Evidence에서 관측된 차이를 <strong>검증 가능한 연구 명제</strong>로 바꾸는 것이다. 두 Agent는 매매 규칙을 고르거나 성과를 최적화하지 않는다. Hypothesis Agent는 관측에 대한 가능한 금융 해석과 반증 예측을 쓰고, Grounding Agent는 문장 속 각 주장이 현재 데이터에서 무엇으로 관측되는지 또는 관측되지 않는지를 고정한다.</p>
+<div class="formula">\[ \mathcal{E}\;\xrightarrow{\;\text{Hypothesis Agent}\;}\;\mathcal{H}\;\xrightarrow{\;\text{Grounding Agent}\;}\;\mathcal{G}\;\xrightarrow{\;\text{deterministic}\;}\;\mathcal{V}_{\mathrm{plan}} \] \(\mathcal{E}\): Evidence package, \(\mathcal{H}\): 가설 객체, \(\mathcal{G}\): 주장별 관측 가능성·Feature 매핑, \(\mathcal{V}_{\mathrm{plan}}\): 아직 실행하지 않은 검증 목록</div>
+<h3 style="margin-top:28px">Agent의 입력과 출력</h3>
+<div class="scroll"><table><thead><tr><th>구성요소</th><th>입력 데이터</th><th>프롬프트가 요구하는 추론</th><th>출력 데이터</th></tr></thead><tbody>
+<tr><td><strong>Hypothesis Agent</strong></td><td>Evidence family별 수익·손실 대비, 시점별 차이, 안정성·결측 경고, Evidence 관계 지도, 허용된 Catalog 어휘, 데이터 capability, 선택된 Discovery price path 관측</td><td>관측과 해석을 분리하고, 여러 독립 Evidence family가 하나의 금융 메커니즘으로 연결되는지 판단한다. 연결이 불충분해도 정확한 관측 관계가 미래 결과를 구분한다면 <em>reduced-form</em> 가설로 남긴다.</td><td>가설 0개 또는 1개, 근거 목록, 가능한 메커니즘, 예상 관측 순서, 대안 설명, 반증 시험, 관측 가능성·미해결 요구사항</td></tr>
+<tr><td><strong>Grounding Agent</strong></td><td>Hypothesis Agent의 가설, Evidence 역할·관계, Catalog feature·연산자, 현재 데이터 capability, 고정된 사전 사건 차이식</td><td>가설을 원자적 주장으로 분해하고, 각 주장을 직접 관측·파생 관측·대용치·향후 검증 대상·미관측 중 하나로 분류한다. 의미가 바뀌는 Feature 치환은 거부한다.</td><td>주장별 Feature/연산자/방향 매핑, 대용치 한계, 필요한 데이터, 검증 가능성, readiness, 대안 설명을 가르는 관측</td></tr>
+<tr><td><strong>ValidationPlan</strong></td><td>Grounding 결과의 미래 예측, Hypothesis Agent의 mechanism test·대안 설명</td><td>새 가설을 만들지 않고, 이후 어떤 측정값을 어느 기준점과 비교할지를 목록화한다. 이 단계에서는 결과를 읽지 않는다.</td><td><code>NOT_RUN</code> 상태의 target type, claim, measure, reference, required data, importance, result = null</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:28px">1. Hypothesis Agent — Evidence를 가설 객체로 바꾸는 과정</h3>
+<p>시스템 프롬프트는 Agent에게 “금융 Evidence를 설명하되 거래 전략을 설계하지 말라”고 요구한다. 따라서 입력은 수익·손실 표본의 관측 차이와 그 차이의 관계이며, 출력은 <strong>정답처럼 보이는 설명</strong>이 아니라 이후 틀릴 수 있는 명제다.</p>
+<div class="formula">\[ X_H = \{E_{\mathrm{family}},\;R_E,\;C_H,\;K_{\mathrm{data}},\;P_{\mathrm{Discovery}}\}\quad\Longrightarrow\quad h=\{B,\;m,\;S,\;T,\;A,\;O,\;Q\} \] \(B\): 인용 Evidence, \(m\): 가능한 메커니즘, \(S\): 예상 관측 순서, \(T\): 반증 시험, \(A\): 대안 설명, \(O\): 관측 가능성, \(Q\): Grounding에 남길 요구사항</div>
+<div class="grid two"><div class="card blue"><h3>관측을 읽는 규칙</h3><ul><li>AUC는 수익 anchor가 손실 anchor보다 높게 순위될 확률이며 예측 모델 점수나 수익 크기가 아니다.</li><li>같은 Evidence 안의 여러 feature는 한 현상의 상관된 측정치일 수 있으므로, 독립 근거 여러 개로 중복 계산하지 않는다.</li><li>두 Evidence family의 시간상 선후는 관측 사실일 뿐 인과 순서가 아니다.</li></ul></div><div class="card teal"><h3>가설을 남기는 기준</h3><ul><li>기본적으로 서로 다른 Evidence family 둘 이상을 하나의 설명으로 연결해야 한다.</li><li>메커니즘을 직접 식별할 수 없어도, 정확한 관측 관계가 분명한 미래 예측을 만들면 reduced-form 가설로 남길 수 있다.</li><li>설명과 예측을 모두 방어할 수 없으면 <code>NO_HYPOTHESIS</code>를 반환한다. 이는 실패가 아니라 연구 결과다.</li></ul></div></div>
+<div class="formula">\[ \theta,\;\tau,\;\pi_{\mathrm{entry}},\;\pi_{\mathrm{exit}},\;q\;\notin\;\mathcal{H} \] 기준값 \(\theta\), 시차·기간 \(\tau\), 진입·청산 규칙 \(\pi\), 주문 규모 \(q\)는 이 단계의 선택 대상이 아니다.</div>
+<h3 style="margin-top:28px">2. Grounding Agent — 문장을 데이터 계약으로 바꾸는 과정</h3>
+<p>Grounding Agent는 가설을 더 그럴듯하게 고치지 않는다. 프롬프트의 유일한 질문은 “이 주장은 현재 데이터의 무엇에 대응하며, 무엇에는 대응하지 않는가?”다. 이때 사후 가격경로, Validation 결과, P&amp;L, 관측 통계량, 기준값은 입력에서 의도적으로 제외된다.</p>
+<div class="formula">\[ h=\{c_i\}_{i=1}^{n},\qquad \mathrm{type}(c_i)\in\{\mathrm{state},\mathrm{temporal\ relation},\mathrm{mechanism},\mathrm{prediction},\mathrm{alternative}\} \] \[ g(c_i)\in\{\mathrm{direct},\mathrm{derived},\mathrm{proxy},\mathrm{validation\ target},\mathrm{unresolved},\mathrm{unobservable},\mathrm{invalid}\} \]</div>
+<div class="scroll"><table><thead><tr><th>주장 성격</th><th>Grounding 처리</th><th>허용되는 출력</th><th>금지되는 치환</th></tr></thead><tbody>
+<tr><td>이미 관측된 시장 상태</td><td>Catalog의 정확한 Feature와 필요한 연산자에 연결</td><td><code>GROUNDED_DIRECT</code> 또는 <code>GROUNDED_DERIVED</code>, Evidence가 고정한 방향</td><td>다른 lookback·다른 시차·새 기준값으로 바꾸기</td></tr>
+<tr><td>금융 메커니즘 해석</td><td>직접 Feature가 없으면 대용치의 의미·누락 정보를 명시하거나 미해결로 둠</td><td><code>GROUNDED_PROXY</code> + limitation, 또는 <code>UNRESOLVED_MECHANISM</code></td><td>대용치를 원래 개념 자체라고 선언하기</td></tr>
+<tr><td>미래 결과 예측</td><td>현재 보지 않고, 측정 방법·기준점·필요 데이터를 정의</td><td><code>VALIDATION_TARGET</code></td><td>사후 가격·성과를 읽고 가설을 지지했다고 쓰기</td></tr>
+<tr><td>데이터가 담을 수 없는 주장</td><td>필요 capability를 기록하고 매핑을 보류</td><td><code>UNOBSERVABLE</code> 또는 <code>INVALID_GROUNDING</code></td><td>실행 가능하게 보이도록 의미가 다른 Feature를 고르기</td></tr>
+</tbody></table></div>
+<div class="formula">\[ \mathrm{readiness}(h)=\begin{cases}\mathrm{READY\_FOR\_VALIDATION}, & \text{핵심 관측과 주요 예측을 확인할 수 있을 때}\\\mathrm{PARTIALLY\_GROUNDED}, & \text{핵심 일부가 대용치·미해결이어도 예측은 확인할 수 있을 때}\\\mathrm{BLOCKED\_BY\_CORE\_UNOBSERVABLE}, & \text{핵심 예측 자체를 구분할 수 없을 때}\end{cases} \]</div>
+<div class="notice"><strong>핵심 경계.</strong> “직접 실행할 수 없다”와 “의미에 충실하다”가 충돌하면, 프롬프트는 후자를 우선한다. 관측할 수 없는 금융 개념을 비슷한 숫자로 치환해 주문 조건으로 만들기보다 <strong>미관측 또는 미해결</strong>으로 남기는 것이 올바른 출력이다.</div>
+<h3 style="margin-top:28px">3. ValidationPlan — 결과를 보지 않은 검증 설계</h3>
+<p>Grounding이 만든 미래 예측과 대안 설명은 아직 검증되지 않았다. 프레임워크는 이를 다음과 같은 빈 결과표로 고정해, Validation Backtest가 끝난 뒤에만 값을 채운다.</p>
+<div class="formula">\[ \mathcal{V}_{\mathrm{plan}}=\left\{\left(\mathrm{id},\;\mathrm{target},\;\mathrm{measure},\;\mathrm{reference},\;\mathrm{required\ data},\;\mathrm{importance},\;\underbrace{\mathrm{NOT\_RUN}}_{\mathrm{status}},\;\underbrace{\varnothing}_{\mathrm{result}}\right)\right\} \]</div>
+</section>
+
+<section id="refinement">
+<span class="tag">06 · ENTRY REFINEMENT, PARAMETER LOCK AND DISCOVERY REFINEMENT</span>
+<h2>Entry Refinement · Parameter Search / Lock · Discovery refinement</h2>
+<p>이 구간은 가설에서 이미 정한 <strong>진입 조건만</strong> 다룬다. Executable Specification과 Implementation이 만든 실행 계약, 그리고 공통 청산·비용 가정은 입력으로 고정된다. 따라서 손실을 본 뒤 청산 규칙을 다시 맞추는 작업이 아니라, 어떤 <em>진입 전 관측 상태</em>를 제외·교체·추가할지와 아직 미정인 기준값 하나를 어떻게 잠글지를 기록하는 과정이다.</p>
+<div class="formula">\[ C_0=\{h,\;g,\;\pi_{\mathrm{entry}},\;\pi_{\mathrm{exit}}^{\mathrm{fixed}},\;\mathrm{cost},\;\mathrm{implementation\ identity}\}\quad\xrightarrow{\;\mathrm{Entry\ Refinement}\;}\quad C_1\quad\xrightarrow{\;\mathrm{Lock}\;}\quad C^\star \] \(\pi_{\mathrm{exit}}^{\mathrm{fixed}}\)와 비용은 전 과정에서 변하지 않으며, \(C^\star\)만 Validation Backtest로 넘어간다.</div>
+<h3 style="margin-top:28px">단계별 입력·작업·출력·경계</h3>
+<div class="scroll"><table><thead><tr><th>단계</th><th>입력</th><th>수행 작업</th><th>출력</th><th>고정 경계</th></tr></thead><tbody>
+<tr><td><strong>Entry Refinement Stage</strong></td><td>명세·구현 계약, Evidence·Grounding, 고정 청산 조건 아래의 Discovery 실행 장부와 사건별 경로 진단</td><td>체결 후 30초 경로를 지속적 불리·회복·초기 회복 후 반전·비용 부족 등으로 나누고, 허용된 보호 조건을 추가·교체·삭제·유지한다.</td><td>진입 guard 집합, 후보별 장부, 변경 사유, <code>NO_CHANGE</code>·<code>REFUTED</code> 등 종료 상태</td><td>새 Feature·새 시간 조건·새 경제 가설·청산 규칙·주문 규모를 추가하지 않는다.</td></tr>
+<tr><td><strong>Parameter Search / Lock Stage</strong></td><td>각 사전 정의 기준값 후보에 대응하는 고정 진입 보완안과 Discovery 비교 장부</td><td>하나의 공통 백분위 축에서 후보를 선택하고, 새 날짜에서 선택한 하나만 확인한 뒤 값을 잠근다.</td><td>선택 기준값, 확인 기록, parameter lock, 진입 보완 branch의 lineage</td><td>지표별 조합 격자·새 기준값·차점자 재검토·Validation/Final 결과 열람을 허용하지 않는다.</td></tr>
+<tr><td><strong>Discovery refinement</strong></td><td><strong>Validation Backtest 미지지 뒤에만</strong> 부모 후보의 최신 Discovery 손실 장부, 실패 피드백, 이전 가설·진입 정책 경계</td><td>부모 후보와 실질적으로 다른 다음 연구 질문을 만들고, 새 가설·명세·구현·진입 보완·기준값 잠금의 입력으로 보낸다.</td><td>새 후보의 Discovery 입력 및 lineage. 부모 후보의 규칙을 재서술한 후보는 중복으로 폐기한다.</td><td>부모의 Final 결과·파일은 읽지 않으며, 실패한 Validation 결과를 새 Evidence나 성과 근거로 쓰지 않는다.</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:28px">1. Entry Refinement — 손실 원인을 새 진입 상태 질문으로 제한</h3>
+<p>Entry Refinement가 읽는 것은 Discovery 장부의 실행 사건이다. 경로 진단은 “왜 손실이 났는가”를 확정하는 증거가 아니라, 다음에 어떤 진입 상태를 분리해 볼지 정하는 입력이다. 허용된 보완안은 동일한 주문·청산 계약 아래에서 다시 재생된다.</p>
+<div class="formula">\[ \Delta_{\mathrm{entry}}\in\{\mathrm{add\ guard},\;\mathrm{replace\ guard},\;\mathrm{remove\ guard},\;\mathrm{no\ change}\},\qquad \pi_{\mathrm{exit}}=\pi_{\mathrm{exit}}^{\mathrm{fixed}} \] \[ \mathcal{L}_{D}(C_0)\;\xrightarrow{\;\mathrm{diagnose}\;}\;\Delta_{\mathrm{entry}}\;\xrightarrow{\;\mathrm{replay}\;}\;\mathcal{L}_{D}(C_1) \]</div>
+<div class="grid two"><div class="card blue"><h3>허용되는 보완</h3><ul><li>미리 마련한 후보 중 최대 3개의 보호 조건을 선택</li><li>진입 조건의 추가·교체·삭제 또는 유지</li><li>같은 실행 계약에서 재생한 Discovery 장부 비교</li><li>개선 없음·동률·거래 기회 부족을 명시적으로 기록</li></ul></div><div class="card amber"><h3>허용되지 않는 보완</h3><ul><li>청산·비용·보유 기간을 손실 사례에 맞춰 수정</li><li>새 Feature·새 lookback·새 시차·새 경제 메커니즘 도입</li><li>경로 진단을 전략 수익 증명이나 인과 증거로 해석</li><li>정해진 횟수를 넘겨 반복 보완</li></ul></div></div>
+<h3 style="margin-top:28px">2. Parameter Search / Lock — 미정 기준값 하나를 선택하고 닫는 과정</h3>
+<p>기준값 탐색은 여러 신호의 조합을 최적화하는 과정이 아니다. 처음에 미정으로 남긴 <strong>하나의 공통 백분위 기준</strong>만 사전 정의한 성긴 후보 집합에서 비교한다. 기준값 후보별로 먼저 Entry Refinement 계약을 고정한 뒤, 그 계약을 비교해 하나를 선택한다.</p>
+<div class="formula">\[ Q_{\mathrm{pre}}=\{q_1,\ldots,q_K\},\qquad C_1(q_k)=\mathrm{Refine}(C_0,q_k),\qquad q^\star=\mathrm{Lock}\bigl(\mathrm{Confirm}(\mathrm{Select}(\{C_1(q_k)\}_{k=1}^{K}))\bigr) \] 선택 뒤에는 \(q^\star\) 하나만 남으며, 모든 이후 재생은 \(C^\star=C_1(q^\star)\)를 사용한다.</div>
+<div class="timeline"><div class="time"><strong>사전 후보</strong><small>종목별 직전 유효 거래일 분포에서 계산한 공통 백분위 축</small></div><div class="time"><strong>q별 보완 고정</strong><small>각 기준값의 Discovery 장부에서 해당 진입 보완안만 작성</small></div><div class="time"><strong>하나 선택</strong><small>사전 정의한 비교 기준으로 기준값 하나만 선택</small></div><div class="time"><strong>새 날짜 확인</strong><small>선택한 하나만 확인; 차점자와 새 후보는 다시 열지 않음</small></div><div class="time"><strong>Lock</strong><small>값·진입 branch·계약 identity를 기록하고 이후 변경 금지</small></div></div>
+<h3 style="margin-top:28px">3. Discovery refinement — 검증 미지지 뒤의 새 후보 분기</h3>
+<p>Discovery refinement는 초기 Entry Refinement의 반복이 아니다. <strong>Validation Backtest Stage가 미지지</strong>일 때만 열리는 후속 연구 분기다. 실패한 후보의 Validation 결과는 새 후보를 지지하는 Evidence가 아니라, 다음 질문이 무엇을 실질적으로 달리해야 하는지를 알려 주는 개발 피드백이다.</p>
+<div class="formula">\[ \mathrm{Validation}(C^\star)=\mathrm{not\ supported}\quad\Longrightarrow\quad D^+=\{\mathcal{L}_{D}^{\mathrm{loss}},\;F_{\mathrm{validation}},\;h_{\mathrm{parent}},\;\pi_{\mathrm{entry,parent}}\}\quad\Longrightarrow\quad h'\neq h_{\mathrm{parent}} \] \[ h'\;\rightarrow\;\mathrm{Specification}\;\rightarrow\;\mathrm{Implementation}\;\rightarrow\;\mathrm{Entry\ Refinement}\;\rightarrow\;\mathrm{Lock}\;\rightarrow\;\mathrm{Final\ Backtest} \]</div>
+<div class="notice"><strong>후속 후보의 경계.</strong> 새 후보는 부모와 다른 금융 메커니즘·수익 원천·반증 예측을 가져야 한다. 부모 후보의 Final Backtest 결과는 아직 읽지 않으며, 새 후보의 진입·잠금 계약이 만들어진 뒤 Final Backtest Stage에서 처음 평가한다.</div>
+</section>
+
+<section id="selection" hidden>
+<span class="tag">07 · REFINEMENT AND PARAMETER SELECTION</span>
+<h2>손실을 본 뒤 청산 규칙을 다시 맞추지 않고, 나쁜 진입 상태를 분해한다</h2>
+<p>
+<strong>Entry Refinement Stage</strong>는 명세·구현 계약·근거를 함께 입력으로 받아, 청산 규칙을 고정한 채 체결 뒤 30초의 가격 경로를 지속적 불리·회복·초기 회복 후 반전·비용 부족 등으로 나눈다. 이는 다음에 볼 진입 상태를 정하는 진단이며, 새로운 수익 증명은 아니다.</p>
+<div class="grid two">
+<div class="card blue">
+<h3>허용된 보완만 선택</h3>
+<ul>
+<li>미리 마련한 규칙 후보 중 최대 3개만 고른다.</li>
+<li>보호 조건의 추가·교체·삭제 등 정해진 변경만 허용한다.</li>
+<li>새 관측 지표, 시간 조건, 청산 규칙, 경제적 가설은 추가하지 못한다.</li>
+<li>선택된 구조는 같은 주문 가정 아래 다시 비교한다.</li>
+</ul>
+</div>
+<div class="card teal">
+<h3>멈춰야 하는 경우</h3>
+<ul>
+<li>다시 계산해도 개선이 없으면 채택하지 않는다.</li>
+<li>동률, 거래 기회 부족, 고정 청산 규칙의 문제, 반증은 각각 별도로 남긴다.</li>
+<li>보완은 최대 3회까지만 한다.</li>
+<li>탐색 단계의 개선은 별도 검증의 증거가 아니다.</li>
+</ul>
+</div>
+</div>
+<div class="notice">
+<strong>기준값별 보완의 순서.</strong> 사전에 정한 기준값 후보마다 진입 보완을 따로 만들도록 설정된 경우, 각 후보 기준값의 Discovery 장부에서 보완안을 먼저 고정한다. 그 다음 <strong>Parameter Search / Lock Stage</strong>가 그 고정된 보완안들을 비교해 하나의 기준값을 고른다. 이후 후속 연구에 넘기는 Discovery 장부도 선택된 기준값의 보완안에 해당하는 것 하나뿐이다.</div>
+<h3 style="margin-top:23px">기준값 선택은 ‘수익률 최대화’가 아니라, 미리 정한 하나의 축에서 선택·확인하는 절차다</h3>
+<p>처음에 미정으로 남긴 기준값만 탐색한다. 여러 상태가 있어도 지표별 기준값 조합을 열지 않고 <strong>하나의 공통 백분위 기준</strong>만 쓴다. 종목별 규모 차이를 줄이기 위해 기준값은 해당 종목의 직전 유효 거래일 분포로 계산한다. 표본이 부족하면 더 오래된 날짜를 가져오지 않고 그 종목·일자를 제외한다.</p>
+<div class="timeline">
+<div class="time">
+<strong>선택용 표본</strong>
+<small>미리 정한 성긴 기준값 후보와 고정 비교 규칙으로 계산</small>
+</div>
+<div class="time">
+<strong>하나 선택</strong>
+<small>미래 경로의 상대적 차이가 가장 큰 기준값 하나만 선택</small>
+</div>
+<div class="time">
+<strong>확인용 표본</strong>
+<small>새 날짜에서 선택한 하나만 확인; 차점자 재검토 금지</small>
+</div>
+<div class="time">
+<strong>기준값 고정</strong>
+<small>어떤 기준값을 썼는지 남기고 이후 바꾸지 않음</small>
+</div>
+<div class="time">
+<strong>감사</strong>
+<small>새 지표·새 관계·현재일 보정·표본 외 접근이 없어야 함</small>
+</div>
+</div>
+</section>
+
+<section id="validation">
+<span class="tag">07 · VALIDATION AND FINAL EVALUATION</span>
+<h2>Validation Backtest와 Final Backtest</h2>
+<p>탐색, 기준값 선택, 기준값 확인, 별도 검증, 최종 평가에 쓰는 날짜는 겹치지 않도록 관리한다. 기본 경로에서는 <strong>Validation Backtest Stage</strong>가 고정된 규칙을 새 날짜에서 확인하고, 정본 주문·청산 프로필 또는 사전에 기록된 비교 프로필 중 하나에서 실행 손익이 지지될 때만 <strong>Final Backtest Stage</strong>를 연다. 이는 이미 본 데이터에서 마음에 드는 조건을 고른 뒤 같은 데이터에서 다시 잘 되었다고 부르는 문제를 줄이기 위한 장치다.</p>
+<div class="timeline">
+<div class="time">
+<strong>탐색</strong>
+<small>관측·가설·진입조건 보완의 출발점</small>
+</div>
+<div class="time">
+<strong>선택</strong>
+<small>열려 있는 기준값 하나를 선택</small>
+</div>
+<div class="time">
+<strong>확인</strong>
+<small>선택한 기준값 하나만 새 날짜에서 확인</small>
+</div>
+<div class="time">
+<strong>별도 검증</strong>
+<small>고정된 규칙의 새 날짜 실행 손익</small>
+</div>
+<div class="time">
+<strong>최종 평가</strong>
+<small>검증이 지지한 규칙만 최종 날짜에 재생</small>
+</div>
+</div>
+<div class="grid two">
+<div class="card blue">
+<h3>별도 검증에서 보는 것</h3>
+<p>계산 가능한 거래 기회가 있고 거래 기회당 평균 순손익이 양수인지 확인한다. 평균값만 보지 않고 거래 기회 수, 체결 수, 체결률, 개별 거래 기록도 함께 본다.</p>
+</div>
+<div class="card teal">
+<h3>청산 방식의 비교</h3>
+<p>진입 조건과 기준값을 고정한 뒤, 과거의 다른 청산 방식을 비교 전용으로 재생한다. 이 비교는 청산 조건의 민감도를 읽기 위한 것이며, 진입 조건을 다시 고르는 데 사용하지 않는다.</p>
+</div>
+</div>
+<div class="notice">
+<strong>해석의 선.</strong> 별도 검증이 양수여도, 그것은 저장된 틱 자료와 명시한 주문 가정에서의 결과다. 실제 체결 순서·지연시간·시장충격이 포함된 실거래 수익과 같은 뜻은 아니다.</div>
+</section>
+
+<section id="ai">
+<span class="tag">08 · CANONICAL_QUEUE_V9</span>
+<h2>현재 공통 청산 규칙 &amp; 백테스트</h2>
+<p>현재 정본 실행 프로필은 <strong>CANONICAL_QUEUE_V9</strong>이다. 후보 규칙이 바꿀 수 있는 것은 진입 시점뿐이며, 체결 뒤의 청산 가격·우선순위·비용 처리는 모든 후보와 Validation·Final Backtest에서 같은 계약으로 적용된다. V8은 이 정본 선택과 별도로 청산 민감도를 읽기 위한 비교 전용 프로필이다. 따라서 청산 규칙은 개별 가설의 성과를 맞추기 위한 조정값이 아니다.</p>
+<div class="formula">\[ \Pi_{\mathrm{exit}}=\bigl\{\mathrm{BID1\ entry},\;\mathrm{ASK1\ trail\ order},\;\mathrm{BID1\ market\ stop},\;c=23\ \mathrm{bp},\;H=900\ \mathrm{s}\bigr\} \] \[ r_t^{\mathrm{gross}}=10^4\!\left(\frac{\mathrm{BID1}_t}{p_{\mathrm{entry}}}-1\right),\qquad d_t^{\mathrm{ASK1}}=10^4\!\left(\frac{\mathrm{ASK1}_t}{\max_{u\le t}\mathrm{ASK1}_u}-1\right) \]</div>
+<h3 style="margin-top:28px">청산 판단의 순서</h3>
+<div class="scroll"><table><thead><tr><th>우선순위</th><th>판정 조건</th><th>실행 행동</th><th>기록되는 청산 사유</th><th>의도</th></tr></thead><tbody>
+<tr><td>1</td><td>\(r_t^{\mathrm{gross}}\le -120\) bp</td><td>그 시점 <strong>BID1 시장가</strong>로 즉시 청산</td><td><code>stop_bid1</code> 또는 추적 대기 중 발생한 <code>stop_bid1_after_trailing</code></td><td>손절은 좋은 가격을 기다리는 주문이 아니라, 위험 노출을 끝내는 행동이다.</td></tr>
+<tr><td>2</td><td>최고 ASK1 이후 \(d_t^{\mathrm{ASK1}}\le -30\) bp</td><td>현재 <strong>ASK1 지정가</strong>를 게시하고, 최고 ASK1이 바뀌면 기존 주문을 취소해 새 ASK1에 다시 게시</td><td><code>trailing_ask1</code> 또는 <code>trailing_repriced_ask1</code></td><td>상승했던 가격이 되밀릴 때 출구를 열되, 손절보다 우선하지 않는다.</td></tr>
+<tr><td>3</td><td>추적 지정가가 60초 동안 미체결</td><td>마지막 시점의 <strong>BID1 시장가</strong>로 청산</td><td><code>trailing_timeout_bid1</code> 또는 repost 뒤의 timeout</td><td>청산 의사가 생긴 뒤 무기한 지정가를 세워 두지 않는다.</td></tr>
+<tr><td>4</td><td>최대 900초 보유 안에 손절·추적 청산이 발화하지 않음</td><td>보유 한도 끝 <strong>BID1 시장가</strong>로 청산</td><td><code>horizon_cap</code></td><td>청산되지 않은 불리한 거래가 통계에서 빠지는 것을 막는다.</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:28px">수식으로 보는 우선 규칙</h3>
+<div class="formula">\[ \mathrm{exit}(t)=\begin{cases}\mathrm{BID1\ market}, & r_t^{\mathrm{gross}}\le -120\ \mathrm{bp}\\\mathrm{ASK1\ limit}, & d_t^{\mathrm{ASK1}}\le -30\ \mathrm{bp}\ \text{and stop is not hit}\\\mathrm{BID1\ market}, & \text{trailing limit remains unfilled for 60 s}\\\mathrm{BID1\ market}, & t=t_{\mathrm{entry}}+900\ \mathrm{s}\ \text{without a trigger}\end{cases} \] 같은 틱에서 손절과 추적 조건이 함께 충족되면 손절이 먼저다. 어느 조건도 발화하지 않으면 사후 경로를 보고 더 유리한 청산 시점을 고르지 않는다.</div>
+<div class="grid two"><div class="card blue"><h3>왜 gross 기준인가</h3><p>손절과 추적은 가격 이동을 측정한다. net 수익률로 기준을 잡으면 BID1 매수 직후 이미 왕복 수수료만큼 음수에서 시작해 가격 손실과 비용이 섞인다. 비용 23bp는 별도의 순수익 계산에 한 번 적용한다.</p></div><div class="card teal"><h3>왜 진입 즉시 ASK1 매도를 걸지 않는가</h3><p>진입 순간 ASK1 지정가를 미리 걸면 목표가가 당시 스프레드로 사실상 고정된다. 그러면 방향 예측 가설이 아니라 스프레드 포획을 평가하게 된다. 따라서 가격이 실제로 상승한 뒤 추적 조건이 충족될 때만 ASK1 매도를 시작한다.</p></div></div>
+<div class="notice"><strong>고정 경계.</strong> Hypothesis·Grounding·Entry Refinement·Parameter Search는 이 청산 수준, 우선순위, 최대 보유·대기 시간, 비용을 선택하거나 변경하지 않는다. 동일한 청산 계약이 Discovery·Validation·Final에 적용되어야 후보 간 비교가 가능하다.</div>
+<h3 style="margin-top:28px">백테스트의 대기열 근사</h3>
+<p>현재 백테스트는 “BID1에 주문을 냈으니 즉시 체결된다”라고 가정하지 않는다. 지정가 주문이 게시된 뒤, 당시 최우선 호가에 이미 쌓여 있던 물량과 이후 관측되는 반대편 체결·잔량 감소를 이용해 <strong>내 앞의 대기열이 소진됐는지</strong>를 재생한다. 이는 거래소의 실제 주문장 순번을 완전히 복원하는 모델은 아니지만, 호가 스냅샷과 체결 집계만으로 가능한 보수적 대기열 근사다.</p>
+<div class="formula">\[ Q_0=q_{\mathrm{frac}}\,D_0+q_{\mathrm{order}},\qquad q_{\mathrm{frac}}=1.0,\quad q_{\mathrm{order}}=1.0 \] \[ Q_{t+1}=Q_t-\left(V^{\mathrm{opposite}}_t+u\,\max\{0,\;D_{t-1}-D_t-V^{\mathrm{opposite}}_t\}\right),\qquad u=1.0 \] \(D_t\)는 게시 가격의 표시 잔량, \(V^{\mathrm{opposite}}_t\)는 내 가격에 실제로 도달한 반대편 체결량이다. \(Q_t\le0\)인 첫 틱에서만 체결로 판정한다.</div>
+<div class="scroll"><table><thead><tr><th>주문 유형</th><th>게시·대기 가정</th><th>대기열을 줄이는 관측</th><th>시간 제한과 미체결 처리</th></tr></thead><tbody>
+<tr><td><strong>진입 지정가 매수</strong></td><td>신호 틱의 BID1에 게시하고, 당시 BID1 표시 잔량의 뒤에 선다.</td><td>내 BID1 가격에 도달한 매도 주도 체결과, 체결로 설명되지 않는 BID1 잔량 감소의 보수적 크레딧</td><td>10초 또는 100틱 중 먼저 도달한 시점까지 기다린다. 미체결이면 체결된 거래처럼 성과에 넣지 않는다.</td></tr>
+<tr><td><strong>추적 청산 지정가 매도</strong></td><td>추적 조건이 발화한 시점의 ASK1에 게시한다. ASK1이 바뀌면 이전 주문을 취소하고 새 ASK1 뒤에 다시 선다.</td><td>내 ASK1 가격에 도달한 매수 주도 체결과, 체결로 설명되지 않는 ASK1 잔량 감소</td><td>새로 게시한 같은 스냅샷에서 공짜로 체결시키지 않고 다음 틱부터 재생한다. 60초 미체결이면 BID1 시장가로 끝낸다.</td></tr>
+<tr><td><strong>시장가 손절·평가 창 종료</strong></td><td>대기열을 기다리지 않는다.</td><td>해당 틱의 BID1 가격으로 즉시 청산</td><td>손절은 추적 지정가보다 우선하며, 평가 창 종료는 미청산 거래를 남기지 않는다.</td></tr>
+</tbody></table></div>
+<div class="card blue"><h3>역선택을 공짜로 피하지 않기</h3><p>정본은 최우선 호가가 불리하게 움직여도 진입 지정가를 자동 취소하지 않는 <em>hold-through</em> 가정을 사용한다. 가격이 움직였다는 사실만으로 체결을 인정하지도 않는다. 게시가에서 실제로 체결 가능한 반대편 거래가 있어야 대기열이 줄어든다.</p></div>
+<div class="notice"><strong>해석의 경계.</strong> 이 백테스트는 지정가 주문의 체결 가능성을 전혀 무시하는 단순 가격 경로 계산보다 보수적이지만, 실거래소 매칭 엔진의 완전한 모사는 아니다. 따라서 결과는 “명시한 대기열·청산·비용 가정 아래의 재생 결과”로 읽어야 한다.</div>
+</section>
+
+<section id="worked-example">
+<span class="tag">09 · WORKED EXAMPLE: ARCHIVED EXECUTION LEDGER</span>
+<h2>실제 장부 사례: 후보 조건에서 후속 평가까지</h2>
+<div class="notice warning">
+<strong>사례의 위치.</strong> 아래 사례는 <strong>improved-continuation-microprice-midband.v1</strong>의 2026-08-24 보관 장부다. 진입 후보와 거래 기록이 프레임워크를 따라 어떤 형태로 남는지를 보여 주기 위해 사용한다. 당시 청산 설정은 STOP −120bp · TRAIL −30bp · 최대 900초였으므로, 본문의 현재 공통 청산 규칙(CANONICAL_QUEUE_V8)과 동일한 성과 결과로 해석하지 않는다.</div>
+<p class="source" style="margin-top:16px">이 보관 사례에는 당시 Agent의 서술형 응답 자체는 남아 있지 않다. 따라서 04의 Grounding 산출물은 후보 입력에 기록된 조건식과, 2026-03-27의 전일 분포에서 실제로 계산되어 2026-03-30에 적용된 기준값을 그대로 표시했다.</p>
+<figure class="framework-figure worked-example-map">
+<svg viewBox="0 0 1440 670" role="img" aria-labelledby="worked-svg-title worked-svg-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="worked-svg-title">보관된 microprice-midband 사례가 프레임워크 단계를 지나는 과정</title>
+<desc id="worked-svg-desc">046970 종목의 보관된 후보 장부를 예로 들어, Feature Profile에서 관측 차이를 비교하고 다섯 조건의 후보 규칙을 만든 뒤, 명세·구현·고정·검증을 거쳐 OOS 결과를 Discovery refinement로 돌려보내는 과정과 각 단계의 연구 산출물을 보인다.</desc>
+<defs><marker id="we-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#143a72"/></marker><marker id="we-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#b07100"/></marker></defs>
+<rect x="18" y="14" width="1404" height="34" rx="8" class="we-band"/>
+<text x="720" y="36" text-anchor="middle" class="we-stage we-note">보관 사례: 046970 · improved-continuation-microprice-midband · 과거 실행 장부를 단계별 연구 산출물로 읽는 예시</text>
+
+<g class="we-stage">
+<rect x="20" y="76" width="220" height="192" rx="12" class="we-card"/><text x="38" y="101" class="we-num">01 · FEATURE PROFILE</text><text x="38" y="128" class="we-title">사건 직전 상태 묶음</text><line x1="38" y1="143" x2="222" y2="143" class="we-rule"/><text x="38" y="166" class="we-copy">같은 사건의 −10·−5·−2·−1·0초</text><text x="38" y="184" class="we-copy">호가·체결 상태를 한 경로로 저장</text><text x="38" y="221" class="we-note">산출물: 수익·손실 anchor의</text><text x="38" y="237" class="we-note">비교 가능한 사전 관측 경로</text>
+
+<rect x="290" y="76" width="220" height="192" rx="12" class="we-card-evidence"/><text x="308" y="101" class="we-num">02 · EVIDENCE STAGE</text><text x="308" y="128" class="we-title">후보에 남은 관측 조합</text><line x1="308" y1="143" x2="492" y2="143" class="we-rule"/><text x="308" y="166" class="we-copy">ask_vacuum_20 · mid_return_20t</text><text x="308" y="184" class="we-copy">obi_ex_bbo · microprice_dev</text><text x="308" y="221" class="we-note">산출물: 후보 규칙에서 확인할</text><text x="308" y="237" class="we-note">네 관측 축과 방향</text>
+
+<rect x="560" y="76" width="220" height="192" rx="12" class="we-card"/><text x="578" y="101" class="we-num">03 · HYPOTHESIS AGENT</text><text x="578" y="128" class="we-title">상승 지속 후보 설명</text><line x1="578" y1="143" x2="762" y2="143" class="we-rule"/><text x="578" y="166" class="we-copy">매도 측이 얇고 매수 우위가</text><text x="578" y="184" class="we-copy">동시에 나타난 단기 지속 구간</text><text x="578" y="221" class="we-note">산출물: 반증 가능한 경제적</text><text x="578" y="237" class="we-note">해석과 예측 문장</text>
+
+<rect x="830" y="76" width="220" height="192" rx="12" class="we-card"/><text x="848" y="101" class="we-num">04 · GROUNDING AGENT</text><text x="848" y="128" class="we-title">실제 조건식으로 고정</text><line x1="848" y1="143" x2="1032" y2="143" class="we-rule"/><text x="848" y="165" class="we-copy">G(t)=1 ⇔ AV20&gt;Q.80 ∧ R20&gt;Q.80</text><text x="848" y="183" class="we-copy">∧ OBI&gt;Q.70 ∧ Q.70&lt;μdev&lt;Q.80</text><text x="848" y="221" class="we-note">산출물: 네 feature·다섯 비교를</text><text x="848" y="237" class="we-note">포함한 실행 가능한 진입식</text>
+
+<rect x="1100" y="76" width="220" height="192" rx="12" class="we-card-evidence"/><text x="1118" y="101" class="we-num">05 · VALIDATION PLAN</text><text x="1118" y="128" class="we-title">앞으로 확인할 계약</text><line x1="1118" y1="143" x2="1302" y2="143" class="we-rule"/><text x="1118" y="166" class="we-copy">전일 분위수로 기준을 만들고</text><text x="1118" y="184" class="we-copy">별도 날짜에서 주문 재현</text><text x="1118" y="221" class="we-note">산출물: 분리된 날짜·평가 방식·</text><text x="1118" y="237" class="we-note">비교할 지표의 계획</text>
+
+<path d="M240 172 H290 M510 172 H560 M780 172 H830 M1050 172 H1100" class="we-arrow"/>
+<path d="M1210 268 V306 H130 M130 306 V350" class="we-arrow"/>
+
+<rect x="20" y="350" width="220" height="192" rx="12" class="we-card"/><text x="38" y="375" class="we-num">06 · EXECUTABLE SPEC.</text><text x="38" y="402" class="we-title">3월 30일의 실제 기준값</text><line x1="38" y1="417" x2="222" y2="417" class="we-rule"/><text x="38" y="440" class="we-copy">AV20&gt;0.3957 · R20&gt;29.133bp</text><text x="38" y="458" class="we-copy">OBI&gt;0.2209 · 3.819&lt;μdev&lt;5.810bp</text><text x="38" y="495" class="we-note">산출물: 2026-03-27 분포로</text><text x="38" y="511" class="we-note">계산된 3월 30일 진입 규칙</text>
+
+<rect x="290" y="350" width="220" height="192" rx="12" class="we-card"/><text x="308" y="375" class="we-num">07 · IMPLEMENTATION</text><text x="308" y="402" class="we-title">주문 재현 거래 기록</text><line x1="308" y1="417" x2="492" y2="417" class="we-rule"/><text x="308" y="440" class="we-copy">BID1 주문 → 체결/미체결 →</text><text x="308" y="458" class="we-copy">청산 시각·가격·순수익 기록</text><text x="308" y="495" class="we-note">산출물: 신호가 아닌 실제</text><text x="308" y="511" class="we-note">주문 모형 아래의 거래 표본</text>
+
+<rect x="560" y="350" width="220" height="192" rx="12" class="we-card-lock"/><text x="578" y="375" class="we-num">08 · ENTRY REFINEMENT</text><text x="578" y="402" class="we-title">진입 기준을 전일로 고정</text><line x1="578" y1="417" x2="762" y2="417" class="we-rule"/><text x="578" y="440" class="we-copy">당일 결과를 보지 않고 전일</text><text x="578" y="458" class="we-copy">유효 관측치 분위수로 기준 산출</text><text x="578" y="495" class="we-note">산출물: 날짜별로 재현 가능한</text><text x="578" y="511" class="we-note">진입 기준과 적용 순서</text>
+
+<rect x="830" y="350" width="220" height="192" rx="12" class="we-card-lock"/><text x="848" y="375" class="we-num">09 · PARAMETER LOCK</text><text x="848" y="402" class="we-title">청산 계약을 잠금</text><line x1="848" y1="417" x2="1032" y2="417" class="we-rule"/><text x="848" y="440" class="we-copy">손절 −120bp · 추적 −30bp</text><text x="848" y="458" class="we-copy">추적 휴지 60초 · 최대 900초</text><text x="848" y="495" class="we-note">산출물: 이후 평가에서 바꾸지</text><text x="848" y="511" class="we-note">않는 주문·청산 파라미터</text>
+
+<rect x="1100" y="350" width="220" height="192" rx="12" class="we-card-evidence"/><text x="1118" y="375" class="we-num">10 · VALIDATION BACKTEST</text><text x="1118" y="402" class="we-title">분리 구간의 검증 기록</text><line x1="1118" y1="417" x2="1302" y2="417" class="we-rule"/><text x="1118" y="440" class="we-copy">2026-03-30 · 22건 재현</text><text x="1118" y="458" class="we-copy">평균 +24.84bp · 중앙값 +5.53bp</text><text x="1118" y="495" class="we-note">산출물: 날짜·거래별로 추적할</text><text x="1118" y="511" class="we-note">수 있는 검증 결과</text>
+
+<path d="M240 446 H290 M510 446 H560 M780 446 H830 M1050 446 H1100" class="we-arrow"/>
+<path d="M1210 542 V590 H820" class="we-branch"/>
+<rect x="530" y="574" width="580" height="72" rx="11" class="we-card-caution"/><text x="552" y="599" class="we-stage we-warn">11 · FOLLOW-UP / DISCOVERY REFINEMENT</text><text x="552" y="621" class="we-stage we-copy">후속 OOS 33건: 평균 +0.14bp · 중앙값 −23.00bp · 승 13·패 20 → 어떤 관측 조합·범위·청산 가정이 약한지 다시 묻는 보완 질문 생성</text>
+</g>
+</svg>
+<figcaption><strong>실제 사례의 단계별 산출물.</strong> 상단은 관측을 후보 설명과 검증 계획으로 바꾸는 과정, 하단은 이를 고정된 규칙과 주문 재현으로 옮겨 검증하는 과정이다. 마지막 결과는 최종 성과 선언이 아니라, 다음 Discovery refinement에서 보완할 질문으로 돌아간다.</figcaption>
+</figure>
+<h3 style="margin-top:30px">이 사례에서 나온 후보 알고리즘</h3>
+<div class="notice" style="margin-top:0"><strong>현재 상태: 최종 채택 전 후보.</strong> 이 사례는 검증 구간에서는 양수였지만 후속 OOS에서 같은 지지를 얻지 못했다. 따라서 아래 표는 “최종 전략”이 아니라, 프레임워크가 실제로 만든 <strong>검증 가능한 후보 규칙</strong>과 그 평가 이력을 설명한다.</div>
+<div class="scroll">
+<table>
+<thead><tr><th style="width:21%">항목</th><th>이 사례에서 실제로 만들어진 내용</th></tr></thead>
+<tbody>
+<tr><td><strong>후보 가설</strong></td><td><strong>호가 공백·단기 상승·매수 우위가 함께 나타나되, microprice 편차가 과도하지 않은 구간은 단기 상승이 이어질 수 있다.</strong></td></tr>
+<tr><td><strong>알고리즘의 진입식</strong></td><td><div class="formula"><strong>Enter<sub>t</sub> = 1</strong> &nbsp;⇔<br>
+AV<sub>20,t</sub> &gt; Q<sub>0.80</sub>(AV<sub>20</sub>)<br>
+∧&nbsp; R<sub>20,t</sub> &gt; Q<sub>0.80</sub>(R<sub>20</sub>)<br>
+∧&nbsp; OBI<sup>exBBO</sup><sub>t</sub> &gt; Q<sub>0.70</sub>(OBI<sup>exBBO</sup>)<br>
+∧&nbsp; Q<sub>0.70</sub>(MDEV) &lt; MDEV<sub>t</sub> &lt; Q<sub>0.80</sub>(MDEV)</div></td></tr>
+<tr><td><strong>식의 구성요소</strong></td><td><strong>AV<sub>20</sub></strong>: 보관 입력에서 <code>ask_vacuum_20</code>으로 표기된 단기 매도호가 공백 지표. <strong>R<sub>20</sub></strong>: 20틱 중간가격 수익률. <strong>OBI<sup>exBBO</sup></strong>: 최우선호가를 제외한 호가 잔량 불균형. <strong>MDEV</strong>: 잔량가중 중간가와 중간가의 괴리(bps). <strong>Q<sub>p</sub></strong>: 같은 종목의 직전 유효 거래일 분포에서 계산한 p 분위수.</td></tr>
+<tr><td><strong>실제 적용된 한 날짜의 규칙</strong></td><td>2026-03-30의 046970 평가에서는 직전 유효일 2026-03-27로부터 다음을 고정했다.<br><div class="formula">AV<sub>20</sub> &gt; 0.3957 &nbsp;∧&nbsp; R<sub>20</sub> &gt; 29.133 bp &nbsp;∧&nbsp; OBI<sup>exBBO</sup> &gt; 0.2209 &nbsp;∧&nbsp; 3.819 &lt; MDEV &lt; 5.810 bp</div></td></tr>
+<tr><td><strong>주문·청산 구현</strong></td><td>진입식이 참이면 BID1 지정가 주문을 내고 체결될 때까지 유지한다. 이 보관 사례에서는 손절 −120bp, 고점 대비 추적 −30bp, 추적 청산 주문 휴지 60초, 최대 보유 900초를 고정해 주문 재현을 수행했다.</td></tr>
+<tr><td><strong>평가 결과와 다음 산출물</strong></td><td><strong>Validation:</strong> 22건, 평균 +24.84bp, 중앙값 +5.53bp, 승 13·패 9.<br><strong>후속 OOS:</strong> 33건, 평균 +0.14bp, 중앙값 −23.00bp, 승 13·패 20.<br><strong>따라서 생성된 다음 산출물:</strong> “어떤 시장 상태에서 이 다섯 조건의 지속성이 무너지는가, 그리고 진입 범위·청산 계약 중 무엇을 보완할 것인가”라는 Discovery refinement 질문.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="source">사례 근거: 2026-08-24 보관 장부의 후보 조건, 주문 재현 기록, 검증·OOS 거래 결과. 그림의 청산 수치는 이 과거 사례의 고정 설정이며 현재 공통 청산 규칙의 수치가 아니다.</p>
+</section>
+<section id="hypothesis-patterns">
+<span class="tag">10 · HYPOTHESIS AND COMBINATION PATTERNS</span>
+<h2>가설 및 결합 양상</h2>
+<h3>가설이 주로 결합하는 관측 축</h3>
+<div class="scroll">
+<table>
+<thead><tr><th>반복된 결합</th><th>가설 수</th><th>경제적으로 읽으면</th></tr></thead>
+<tbody>
+<tr><td>단기 가격 변화 + 큐 상태</td><td>17</td><td>짧은 가격 움직임이 있을 때 최우선호가 대기열·잔량 상태가 이후 실행 호가의 차이를 설명하는지 본다.</td></tr>
+<tr><td>주문흐름 + 단기 가격 변화</td><td>16</td><td>최근 공격적 체결/게시 호가 변화와 단기 가격 움직임이 같은 상태로 나타날 때의 후속 반응을 검정한다.</td></tr>
+<tr><td>호가 불균형 + 주문흐름</td><td>15</td><td>게시된 매수·매도 잔량의 비대칭과 호가 흐름이 함께 나타나는 상태를 본다.</td></tr>
+<tr><td>주문흐름 + 큐 상태</td><td>12</td><td>체결·호가 변화가 실제 BID1 진입 가능성과 이후 호가 반응에 추가 정보를 주는지 확인한다.</td></tr>
+<tr><td>호가 불균형 + 큐 상태</td><td>11</td><td>잔량의 방향과 최우선호가 대기열의 상태를 분리해, 같은 유동성 상태가 아닌지 점검한다.</td></tr>
+<tr><td>호가 불균형 + 단기 가격 변화</td><td>11</td><td>호가창의 비대칭과 단기 가격 변화가 결합할 때의 사후 실행 결과를 축약형으로 검정한다.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="notice warning"><strong>결합 가설의 정합성 경계.</strong> 위 횟수는 과거 가설에서 함께 언급된 관측 축의 빈도이지, 그 결합이 통계적으로 지지된 상호작용 또는 바로 실행할 수 있는 복합 진입 조건의 수가 아니다. 가설을 관측 가능한 원자 조건으로 나눈 뒤 이를 단순히 AND로 다시 묶으면, 원래 가설이 주장하지 않았던 새 규칙을 만들 수 있다. 따라서 복합 조건은 결합 자체를 지지하는 근거가 있을 때만 하나의 고정된 규칙으로 명세·보정·검증한다. 결합 근거가 없으면 각 관측은 독립적인 축약형 설명 또는 단일 조건으로 남겨야 한다.</div>
+<h3 style="margin-top:30px">가설–관측 조건 정합성: 실제 사례</h3>
+<div class="scroll">
+<table class="hypothesis-example-table">
+<thead><tr><th>실제 기록</th><th>가설과 분해된 관측</th><th>잘못 옮기면 생기는 조건</th><th>기록에 맞는 처리</th></tr></thead>
+<tbody>
+<tr><td><strong>독립 관측을 AND로 재결합</strong><br><span style="color:#5f7184">323350 · 2026-03-17</span></td><td><strong>가설:</strong> 단기 가격 표류와 게시 매도잔량이 각각 사후 호가 기회를 구분할 수 있다.<br><strong>관측:</strong> R<sub>20</sub> ↑ (AUC 0.667), D<sup>ask</sup><sub>10</sub> ↓ (AUC 0.000). 두 family의 결합·선후는 지지되지 않았다.</td><td><div class="formula">잘못된 신규 규칙<br>Enter<sub>t</sub> = [R<sub>20,t</sub> &gt; θ<sub>R</sub>] ∧ [D<sup>ask</sup><sub>10,t</sub> &lt; θ<sub>D</sub>]</div>이 AND는 원래 가설에 없던 “공동 효과”를 새로 주장한다.</td><td><strong>복합 진입식 없음.</strong><br>R<sub>20</sub>을 비교할 때 깊이를 맞추고, 깊이를 비교할 때 R<sub>20</sub>을 맞춘 두 개의 incremental test로 남겼다. Grounding의 operational expression도 비어 있었다.</td></tr>
+<tr><td><strong>동시발생을 결합 효과로 오인</strong><br><span style="color:#5f7184">041910 · 2026-03-16</span></td><td><strong>관측:</strong> ORDER_FLOW × PRICE_MOMENTUM에서 PROFIT 표본의 동시발생률 차이는 +1.000이었다.<br><strong>그러나:</strong> 독립 기대를 뺀 초과 차이는 0.000이었고, 조건부 대조 표본도 부족했다.</td><td><div class="formula">잘못된 해석<br>[R<sub>5</sub> ↓] ∧ [OFI<sup>CKS1</sup> ↓]<br>⇒ “둘의 결합이 수익을 만든다”</div>동시발생 빈도만으로는 이 결론을 만들 수 없다.</td><td><strong>결합 관계: NOT_SUPPORTED.</strong><br>두 feature를 하나의 조건으로 잠그지 않고, 결합 가설이나 진입 명세로 승격하지 않았다. 이 사례는 결합 표의 빈도가 곧 상호작용 증거가 아님을 보여 준다.</td></tr>
+<tr><td><strong>공동 상태는 있으나 주문 규칙은 아님</strong><br><span style="color:#5f7184">010820 · 2026-03-17</span></td><td><strong>가설:</strong> 높은 BID1 잔량 집중도와 낮은 최우선 OFI의 같은 시점 공동 상태가 사후 실행 호가 반응을 구별할 수 있다.<br><strong>관측:</strong> C<sup>bid</sup> ↑ (AUC 0.667), OFI<sup>CKS1</sup> ↓ (AUC 0.111), same-anchor COUPLED 관계.</td><td><div class="formula">관측된 공동 상태 후보<br>C<sub>t</sub> = [C<sup>bid</sup><sub>t</sub> ↑] ∧ [OFI<sup>CKS1</sup><sub>t</sub> ↓]</div>수치 임계값·BID1 주문·청산 규칙은 아직 이 식에 포함되지 않는다.</td><td><strong>공동 상태 vs 세 대조군</strong><br>각 상태만 있는 표본과 둘 다 없는 표본에 비해, 실제 체결 뒤 실행 호가 반응이 다른지를 먼저 검정해야 한다. 이 기록은 부분 grounding 상태였고 당시 Discovery 표본의 체결 가능성도 지지되지 않았다.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="source">위 사례는 보관된 가설·joint evidence·grounding 산출물에서 직접 읽었다. 첫째와 셋째는 가설 산출물, 둘째는 가설 입력이 된 joint evidence의 결합 판정이다. θ는 당시 산출물에 없던 설명용 임계값 표기이며, 실제로 고정된 파라미터가 아니다.</p>
+<h3 style="margin-top:30px">보관 가설을 관측 조건으로 풀어 본 사례</h3>
+<p>아래는 각 결합 유형에서 실제로 생성된 가설 하나씩을 골랐다. <strong>↑·↓는 수익 표본과 손실 표본 사이의 상대 방향</strong>이며, 절대적인 매수·매도 방향이나 진입 임계값이 아니다. 관측 칸에는 두 대표 feature의 방향뿐 아니라 분리 시점·AUC·중앙값 차이 중 산출물에 남은 근거를 함께 적었다. <strong>Y</strong>는 이후 검증에서 비교할 비용 차감 후 실행 가능 호가 결과를 뜻한다.</p>
+<div class="scroll">
+<table class="hypothesis-example-table">
+<thead><tr><th>결합 유형</th><th>실제 가설</th><th>쪼개진 관측</th><th>조건 또는 검증식</th></tr></thead>
+<tbody>
+<tr><td><strong>단기 가격 변화<br>+ 큐 상태</strong></td><td><strong>직접 관측:</strong> 높은 R<sub>20</sub>과 낮은 매도 잔량은 각각 수익·손실 표본을 구분했다. <strong>가설:</strong> 두 상태의 결합이나 순서는 주장하지 않고, 다른 상태를 맞춘 뒤에도 각각이 비용 차감 후 호가 기회를 구분하는지 검정한다. 호가 조정 지연은 가능한 해석일 뿐이다.</td><td><strong>R<sub>20</sub> ↑</strong>: PROFIT–LOSS AUC 0.667. 다만 PROFIT–BACKGROUND에서는 같은 방향이 아니었다.<br><strong>D<sup>ask</sup><sub>10</sub> ↓</strong>: PROFIT–LOSS AUC 0.000, 중앙값 차이 −5,020.<br><strong>관계:</strong> 결합·선후 미지지.</td><td><div class="formula">복합 진입식 없음<br>E[Y | R<sub>20</sub> ↑, D<sup>ask</sup><sub>10</sub> matched]<br>와 E[Y | D<sup>ask</sup><sub>10</sub> ↓, R<sub>20</sub> matched]를 각각 비교</div></td></tr>
+<tr><td><strong>주문흐름<br>+ 단기 가격 변화</strong></td><td><strong>직접 관측:</strong> 낮은 R<sub>5</sub>와 낮은 OFI<sup>10</sup>이 각각 수익 표본에서 나타났다. <strong>가설:</strong> 두 상태는 일시적 유동성 압력과 양립할 수 있고, 호가 복원이 아직 끝나지 않았다면 이후 실행 가능 BID1 개선이 대조군보다 커야 한다. 두 상태의 인과·결합은 주장하지 않는다.</td><td><strong>R<sub>5</sub> ↓</strong>: AUC 0.285; −2초/−1초/anchor 분리 −0.548/−0.591/−0.430.<br><strong>OFI<sup>10</sup> ↓</strong>: AUC 0.345; −2초/−1초/anchor 분리 −0.643/−0.788/−0.309.<br><strong>관계:</strong> 독립 관측.</td><td><div class="formula">복합 진입식 없음<br>E[Y | R<sub>5</sub> ↓, OFI<sup>10</sup> matched]<br>와 E[Y | OFI<sup>10</sup> ↓, R<sub>5</sub> matched]를 각각 비교</div></td></tr>
+<tr><td><strong>호가 불균형<br>+ 주문흐름</strong></td><td><strong>직접 관측:</strong> 높은 BID1 잔량 집중도와 낮은 최우선 OFI가 같은 anchor에서 함께 더 자주 나타났다. <strong>가설:</strong> 이 공동 상태가 실제 체결 뒤의 호가 반응을 세 종류의 대조군과 구별해야 한다. 유동성 압력·미완료 재호가는 미식별 해석이다.</td><td><strong>C<sup>bid</sup> ↑</strong>: anchor AUC 0.667, 중앙값 차이 +0.0387.<br><strong>OFI<sup>CKS1</sup> ↓</strong>: anchor AUC 0.111, 중앙값 차이 −2,129.<br><strong>관계:</strong> 같은 anchor의 공동 상태; 선후·인과 미확인.</td><td><div class="formula">공동 상태 후보<br>C<sub>t</sub> = [C<sup>bid</sup><sub>t</sub> ↑] ∧ [OFI<sup>CKS1</sup><sub>t</sub> ↓]<br>검증: 공동 상태 vs 각각만 있는 표본 vs 둘 다 없는 표본</div></td></tr>
+<tr><td><strong>주문흐름<br>+ 큐 상태</strong></td><td><strong>직접 관측:</strong> 높은 매수 잔량이 이른 구간부터 보이고, 낮은 OFI<sup>10</sup>이 anchor 부근에서 뒤늦게 나타났다. <strong>가설:</strong> 이 순서가 유지된다면 별도 검증 표본에서 후속 BID1·ASK1 상향 재호가가 매칭 대조군보다 뚜렷해야 한다. 전자가 후자를 일으킨다는 주장은 아니다.</td><td><strong>D<sup>bid</sup><sub>10</sub> ↑</strong>: AUC 0.819; −5초 분리 +0.600, anchor +0.639.<br><strong>OFI<sup>10</sup> ↓</strong>: AUC 0.160; −5초 +0.200에서 anchor −0.681로 전환, onset −1초.<br><strong>관계:</strong> context → trigger 순서.</td><td><div class="formula">순차 상태 후보<br>Context<sub>t−Δ</sub> = [D<sup>bid</sup><sub>10</sub> ↑]<br>→ Trigger<sub>t</sub> = [OFI<sup>10</sup><sub>t</sub> ↓]</div></td></tr>
+<tr><td><strong>호가 불균형<br>+ 큐 상태</strong></td><td><strong>직접 관측:</strong> 낮은 매도 잔량이 이른 Profile 구간부터 나타나고, 낮은 ASK1 집중도가 anchor에서 나타났다. <strong>가설:</strong> 이 순서를 가진 표본은 체결 뒤 청산 가능 BID1 경로에서 순서가 없는 매칭 표본과 구별돼야 한다. 게시 유동성의 재조정은 미식별 해석이다.</td><td><strong>D<sup>ask</sup><sub>10</sub> ↓</strong>: AUC 0.222, 중앙값 차이 −26,033; −10초부터 같은 방향.<br><strong>C<sup>ask</sup> ↓</strong>: AUC 0.111, 중앙값 차이 −0.421; 이른 구간은 거의 0, anchor −0.778.<br><strong>관계:</strong> context → trigger 순서.</td><td><div class="formula">순차 상태 후보<br>Context<sub>t−Δ</sub> = [D<sup>ask</sup><sub>10</sub> ↓]<br>→ Trigger<sub>t</sub> = [C<sup>ask</sup><sub>t</sub> ↓]</div></td></tr>
+<tr><td><strong>호가 불균형<br>+ 단기 가격 변화</strong></td><td><strong>직접 관측:</strong> 낮은 R<sub>100</sub>과 높은 OBI가 각각 수익 표본에서 나타났다. <strong>가설:</strong> 두 상태는 결합이나 시간 순서 없이도 각각 사후 실행 가능 호가 반응을 추가로 구분해야 한다. 일시적 가격 조정·stale quote는 가능한 해석이지 관측 사실이 아니다.</td><td><strong>R<sub>100</sub> ↓</strong>: anchor AUC 0.000, 중앙값 차이 −33.17bp, 분리 −1.000.<br><strong>OBI ↑</strong>: anchor AUC 0.889, 중앙값 차이 +0.9345, 분리 +0.7778.<br><strong>관계:</strong> 결합·선후 미지지.</td><td><div class="formula">복합 진입식 없음<br>E[Y | R<sub>100</sub> ↓, OBI matched]<br>와 E[Y | OBI ↑, R<sub>100</sub> matched]를 각각 비교</div></td></tr>
+</tbody>
+</table>
+</div>
+<p class="source">이 표의 여섯 사례는 보관된 가설·Grounding 산출물에서 직접 읽은 title, 대표 feature, 상대 방향, 관계 구조를 사용했다. 이전 세대 사례에는 고정된 수치 임계값이나 operational expression이 비어 있는 경우가 많아, 이를 새 전략 규칙으로 채우지 않고 당시의 검증식 그대로 표시했다.</p>
+<div class="notice"><strong>한 문장 요약.</strong> 가장 흔한 이야기는 “강한 모멘텀을 추격한다”가 아니다. 단기 가격·주문흐름 압력과 게시 유동성의 불균형이 동시에 보일 때, 이후 호가가 복원되거나 재조정되는지 확인하자는 <strong>일시적 압력·유동성 복원</strong> 계열의 가설이다.</div>
+
+<div class="grid two">
+<div>
+<h3>자주 쓰인 feature family</h3>
+<div class="scroll"><table><thead><tr><th>관측 축</th><th>가설 근거에 포함된 횟수</th><th>대표 feature</th></tr></thead><tbody>
+<tr><td>Price momentum</td><td>57</td><td>mid_return_5t_bps (47)</td></tr>
+<tr><td>Queue state</td><td>49</td><td>ask_depth_total_10 (29), ask_depth_total_5 (8)</td></tr>
+<tr><td>Order flow</td><td>48</td><td>ofi_cks_1 (40)</td></tr>
+<tr><td>Book imbalance</td><td>44</td><td>ask_depth_concentration (31), bid_depth_concentration (6)</td></tr>
+<tr><td>Trade activity</td><td>23</td><td>trade_event_indicator, signed_aggr_flow_20</td></tr>
+<tr><td>Book shape</td><td>6</td><td>book_slope_ask</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3>가설 안에서 맡는 역할</h3>
+<div class="scroll"><table><thead><tr><th>역할</th><th>횟수</th><th>해석</th></tr></thead><tbody>
+<tr><td>Supporting state</td><td>94</td><td>후보 상태를 보강하지만, 단독 진입 근거로 다루지 않는다.</td></tr>
+<tr><td>Late trigger</td><td>75</td><td>anchor 가까이에서 나타나는 마지막 조건으로 사용한다.</td></tr>
+<tr><td>Persistent context</td><td>42</td><td>사건 전 구간에 걸쳐 유지되는 시장 배경으로 사용한다.</td></tr>
+<tr><td>Setup state</td><td>14</td><td>후속 trigger가 나타나기 전의 준비 상태로 사용한다.</td></tr>
+</tbody></table></div>
+</div>
+</div>
+
+<h3 style="margin-top:30px">최근 실행 정합형 체계에서의 변화</h3>
+<div class="scroll"><table><thead><tr><th>산출물 묶음</th><th>가설 산출물 수</th><th>가설 생성 수</th><th>읽을 때의 주의</th></tr></thead><tbody>
+<tr><td>이전 data-pair 연구 묶음</td><td>75</td><td>74</td><td>관측 차이에서 축약형 후보를 비교적 폭넓게 생성한 세대다.</td></tr>
+<tr><td>중간 archive 실험 묶음</td><td>45</td><td>30</td><td>경제적 설명·결측·교란에 대한 제한이 강화되는 과도기다.</td></tr>
+<tr><td>현재 execution-aligned 묶음</td><td>161</td><td>5</td><td>실제 BID1 진입과 비용 포함 후속 실행 결과까지 분리해 예측하지 못하면 대부분 중단한다.</td></tr>
+</tbody></table></div>
+<div class="notice warning"><strong>통과율의 해석 경계.</strong> 세 묶음은 표본, 관측 계약, 품질 규칙이 다르다. 따라서 “최근 통과율이 낮다”를 경제적 효과가 사라졌다는 증거로 읽을 수는 없다. 다만 현재 체계가 과거보다 훨씬 보수적으로, 실행 가능한 반증 예측이 없는 후보를 걸러내고 있다는 점은 분명하다.</div>
+<p class="source">집계 범위: <code>framework/Experiments</code> 아래의 표준 <code>hypothesis_artifact.json</code> 298개. 문서용 복사본과 원시 candidate/grounding 파일은 중복 집계를 피하기 위해 제외했다. family·역할·결합 횟수는 하나의 가설이 여러 근거를 포함할 수 있으므로 합계가 가설 수와 일치하지 않는다.</p>
+</section>
+</main>
+</body>
+</html>

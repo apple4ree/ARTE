@@ -1,0 +1,296 @@
+{
+  "hypotheses": [
+    {
+      "hypothesis_id": "MK01-DPP-01",
+      "title": "Short pullback followed by price recovery",
+      "thesis": "In these labelled direct-price paths, robust-profit cases more often arrive after a recent downward mid-price move than the supplied control paths. This suggests a possible long-side market state in which a short pullback exhausts temporary selling and is followed by recovery; it is a discovery hypothesis, not a trading rule or validation result.",
+      "lob_hypothesis_id": "MK01",
+      "side": "long",
+      "horizons_considered": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "supporting_horizons": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "contradicting_horizons": [],
+      "horizon_pattern": "cross_horizon_consistent",
+      "horizon_rationale": "Across every supplied horizon, the labelled profit paths had more negative five-tick mid-price changes than the comparison roles; the pattern is therefore present across the provided horizon labels, although those labels are outcome material rather than entry-time evidence.",
+      "observed_clues": [
+        {
+          "feature": "mid_price",
+          "feature_form": "delta5",
+          "direction": "lower_in_profit",
+          "observation": "At entry, the mid-price was 75 lower than five prior price ticks in this path [MK01-003000-20260317-24431-T100-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "T100"
+          ]
+        },
+        {
+          "feature": "mid_price",
+          "feature_form": "delta5",
+          "direction": "lower_in_profit",
+          "observation": "At entry, the mid-price was 20 lower than five prior price ticks in this path [MK01-003000-20260317-5335-S60-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S60"
+          ]
+        },
+        {
+          "feature": "mid_price",
+          "feature_form": "delta5",
+          "direction": "lower_in_profit",
+          "observation": "At entry, the mid-price was 25 lower than five prior price ticks in this path [MK01-003000-20260317-6594-S240-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S240"
+          ]
+        }
+      ],
+      "market_chain": [
+        "A short price decline may reflect urgent or temporary sell-side pressure.",
+        "If that pressure is exhausted while underlying demand remains, subsequent prices may recover.",
+        "The labelled profit outcome is consistent with that chain but does not establish it."
+      ],
+      "execution_chain_assumptions": [
+        "Any economic value would require a favorable directional price move after observation.",
+        "No fill, order-placement, or cost assumption is made from these price paths."
+      ],
+      "profit_source": {
+        "primary": "directional_price_move",
+        "rationale": "The proposed mechanism would only pay through a later upward price move; the supplied labels do not validate that this can be captured in execution.",
+        "requires_price_move_after_entry": true
+      },
+      "alternative_explanations": [
+        "The labels may select paths whose later outcomes mechanically co-occur with a prior dip.",
+        "The pattern may reflect symbol-day regimes or price discreteness rather than exhausted selling.",
+        "Repeated horizon records can represent related underlying market episodes."
+      ],
+      "failure_modes": [
+        "The decline can continue rather than reverse.",
+        "A price pause can look like a pullback without indicating replenished demand.",
+        "The same pre-entry decline also appears among failure/control paths."
+      ],
+      "falsification_requirements": [
+        "Test whether the observation-time pullback pattern remains associated with later paths in unseen symbol-days.",
+        "Compare against matched non-profit and failure paths without using future rows as an entry clue.",
+        "Separate repeated representations of the same underlying episode before judging breadth."
+      ],
+      "missing_information": [
+        "Trade direction, displayed depth, cancellations, and queue position.",
+        "Independent out-of-sample data.",
+        "Execution and transaction-cost evidence."
+      ]
+    },
+    {
+      "hypothesis_id": "MK01-DPP-02",
+      "title": "A broader pullback may be necessary but is not sufficient",
+      "thesis": "The labelled profit paths also tend to show lower mid-prices versus twenty prior ticks, but comparable sharp declines occur in failure paths. A possible long-side hypothesis is that a broader pullback identifies a candidate recovery environment only when an unobserved market-state difference prevents continued selling.",
+      "lob_hypothesis_id": "MK01",
+      "side": "long",
+      "horizons_considered": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "supporting_horizons": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "contradicting_horizons": [],
+      "horizon_pattern": "cross_horizon_consistent",
+      "horizon_rationale": "The labelled profit paths show negative twenty-tick mid-price changes across the supplied horizon groups, while the supplied failure examples show that this observation alone does not uniquely identify the later outcome.",
+      "observed_clues": [
+        {
+          "feature": "mid_price",
+          "feature_form": "delta20",
+          "direction": "lower_in_profit",
+          "observation": "At entry, the mid-price was 75 lower than twenty prior price ticks in this path [MK01-003000-20260317-24431-T100-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "T100"
+          ]
+        },
+        {
+          "feature": "mid_price",
+          "feature_form": "delta20",
+          "direction": "lower_in_profit",
+          "observation": "At entry, the mid-price was 15 lower than twenty prior price ticks in this path [MK01-003000-20260316-6227-S90-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S90"
+          ]
+        },
+        {
+          "feature": "mid_price",
+          "feature_form": "delta20",
+          "direction": "lower_in_profit",
+          "observation": "At entry, the mid-price was 25 lower than twenty prior price ticks in this path [MK01-003000-20260317-6594-S240-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S240"
+          ]
+        },
+        {
+          "feature": "mid_price",
+          "feature_form": "delta20",
+          "direction": "lower_in_profit",
+          "observation": "At entry, the mid-price was 1,450 lower than twenty prior price ticks in this supplied failure path [MK01-066970-20260317-34791-S60-mechanism_failure].",
+          "entry_observable": true,
+          "horizons": [
+            "S60"
+          ]
+        }
+      ],
+      "market_chain": [
+        "A twenty-tick decline may represent a wider inventory transfer or repricing episode.",
+        "Some such episodes may finish with sell-pressure exhaustion and recovery.",
+        "Others may be information-driven or continue lower, implying a missing state variable."
+      ],
+      "execution_chain_assumptions": [
+        "Any value would require a later directional price move after observation.",
+        "The direct paths contain no evidence about whether an observed price could be transacted."
+      ],
+      "profit_source": {
+        "primary": "directional_price_move",
+        "rationale": "The hypothesized distinction concerns whether a prior decline is followed by a later upward move, not maker improvement or loss avoidance.",
+        "requires_price_move_after_entry": true
+      },
+      "alternative_explanations": [
+        "The apparent broader-pullback pattern may be induced by the outcome-labelling construction.",
+        "Different symbols can have different tick sizes and volatility scales.",
+        "Failure paths may differ for reasons not represented by BID1 and ASK1."
+      ],
+      "failure_modes": [
+        "Continuation selling can dominate any rebound tendency.",
+        "A large recent decline may signal adverse information rather than temporary pressure.",
+        "The missing state variable may not be observable from the supplied direct-price fields."
+      ],
+      "falsification_requirements": [
+        "Establish whether any observation-time distinction separates profit from failure paths after matching symbol, day, and prior movement.",
+        "Check the relationship on independent days without outcome-based path selection.",
+        "Show that the proposed latent-state interpretation adds explanatory value beyond the price decline itself."
+      ],
+      "missing_information": [
+        "Trades, volume, depth, and order-book changes that could distinguish exhaustion from information-driven selling.",
+        "Independent episode-level samples.",
+        "Execution evidence."
+      ]
+    },
+    {
+      "hypothesis_id": "MK01-DPP-03",
+      "title": "Offer-side softening before a potential recovery",
+      "thesis": "Within labelled profit paths, recent ask-price declines are often larger than recent bid-price declines. This suggests a possible long-side microstructure narrative in which sellers lower offers first, temporarily softening the offer side before demand absorbs available supply; this remains an unvalidated interpretation of price quotes alone.",
+      "lob_hypothesis_id": "MK01",
+      "side": "long",
+      "horizons_considered": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "supporting_horizons": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "contradicting_horizons": [],
+      "horizon_pattern": "cross_horizon_consistent",
+      "horizon_rationale": "For the labelled profit paths, the typical five-tick ask change was more negative than the bid change in each supplied horizon group. The supplied quotes cannot establish why that asymmetry occurred or whether it is independently predictive.",
+      "observed_clues": [
+        {
+          "feature": "ask_1",
+          "feature_form": "delta5",
+          "direction": "lower_in_profit",
+          "observation": "At entry, ASK1 was 90 lower than five prior price ticks, while BID1 was 60 lower in the same observed path [MK01-003000-20260317-24431-T100-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "T100"
+          ]
+        },
+        {
+          "feature": "ask_1",
+          "feature_form": "delta5",
+          "direction": "lower_in_profit",
+          "observation": "At entry, ASK1 was 20 lower than five prior price ticks, while BID1 was unchanged in the same observed path [MK01-003000-20260316-6227-S90-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S90"
+          ]
+        },
+        {
+          "feature": "ask_1",
+          "feature_form": "delta5",
+          "direction": "lower_in_profit",
+          "observation": "At entry, ASK1 was 30 lower than five prior price ticks, while BID1 was 20 lower in the same observed path [MK01-003000-20260317-6594-S240-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S240"
+          ]
+        }
+      ],
+      "market_chain": [
+        "Offer quotes may be revised downward faster than bid quotes during a local sell-side repricing.",
+        "If the revised offers meet persistent demand, the repricing may end without continued price deterioration.",
+        "The observed quote asymmetry could also be passive quote movement with no absorption mechanism."
+      ],
+      "execution_chain_assumptions": [
+        "Any value would depend on a later directional price move after observation.",
+        "No assumption is made about fills, queue priority, or the ability to interact with either quote."
+      ],
+      "profit_source": {
+        "primary": "directional_price_move",
+        "rationale": "The hypothesis concerns a possible later recovery after offer-side softening, not quote capture.",
+        "requires_price_move_after_entry": true
+      },
+      "alternative_explanations": [
+        "Bid and ask differences can arise from tick-size effects or spread changes.",
+        "The labelled-profit subset may overrepresent sessions with a particular quote-update convention.",
+        "The apparent asymmetry may reflect shared price movement rather than seller behavior."
+      ],
+      "failure_modes": [
+        "Offers may be lowered because sellers possess adverse information.",
+        "Bids may subsequently follow the offers downward.",
+        "Quote changes without depth or trades may not describe actual supply and demand."
+      ],
+      "falsification_requirements": [
+        "Verify the bid-versus-ask asymmetry on unseen symbol-days and matched failure paths.",
+        "Use trade and depth data to test whether offer reductions were actually absorbed.",
+        "Confirm that the effect is not explained by spread width, tick size, or repeated episodes."
+      ],
+      "missing_information": [
+        "Displayed size at BID1 and ASK1.",
+        "Trades and aggressor direction.",
+        "Order cancellations, additions, and independent out-of-sample samples."
+      ]
+    }
+  ]
+}

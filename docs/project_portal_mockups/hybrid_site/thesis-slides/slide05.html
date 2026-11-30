@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 고빈도 거래에서의 Agent 설계 난점</title>
+<link rel="stylesheet" href="slides.css?v=74">
+</head>
+<body>
+<section class="slide page">
+  <img class="mark" src="logo.png" alt="DAMI Lab">
+  <div class="sec">01&nbsp; Introduction</div>
+  <h1>고빈도 거래에서의 Agent 설계 난점</h1>
+  <div class="rule"></div>
+  <div class="body">
+<div class="tf" style="grid-template-columns: 1fr 44cqw;"><ul class="bl sm"><li><b>Representation: 생성 단계</b><ul><li>10종목 합산 1분당 호가 약 42,000건. <em>원시 이력을 Context로 읽을 수 없음</em></li><li>봉 수식은 봉 내부를 표현하지 못하고, DeepLOB [11]은 진입 규칙을 만들지 않음</li></ul></li><li><b>Fidelity: 실행 단계</b><ul><li>지정가 주문은 선행 물량 뒤에서 대기</li><li>체결을 가정하면 <em>Agent가 그 가정을 이용하는 신호를 선택</em></li></ul></li><li><b>Diagnosis: Feedback 단계</b><ul><li>손실 원인이 진입·체결·청산으로 갈라짐 (일평균 체결 1,700–1,970건)</li><li>스칼라 점수는 원인을 가리고, 원시 기록은 과다</li></ul></li><li><b>Research Focus</b><ul><li>Representation·Fidelity: 문제를 성립시키는 기반 설계</li><li><em>Diagnosis: 어떤 단위의 Feedback이 개선을 이끄는가 (통제 비교)</em></li></ul></li></ul><figure><img src="fig1a.png" alt="학위논문 그림 1(a). OHLCV 봉 하나를 틱 단위로 펼친 모습. 봉 내부의 가격 경로와 호가 상태가 달라도 같은 OHLCV가 나온다."><figcaption>그림 1(a). OHLCV 봉 하나와 봉 내부의 틱 데이터</figcaption></figure></div>
+  </div>
+  <div class="foot"><span>동국대학교 컴퓨터·AI학과 DAMI Lab</span><span>5</span></div>
+</section>
+</body>
+</html>

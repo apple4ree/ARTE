@@ -1,0 +1,206 @@
+{
+  "state": "BACKTEST_COMPLETE",
+  "dates": [
+    "20260817",
+    "20260818"
+  ],
+  "ledger": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/us/02_discovery/units/KS002__D3/batches/0000_0003/ledger.parquet",
+  "ledger_contract_id": "KS002__D3__Vedcb5c50912c",
+  "metrics": {
+    "schema": "backtest_metrics.v1",
+    "created_at": "2026-09-21T10:52:50.272060+00:00",
+    "eligible_decisions": 637,
+    "scorable": 637,
+    "orders": 637,
+    "fills": 395,
+    "unfilled": 242,
+    "censored": 0,
+    "blocked_ticks": 1617966,
+    "signal_ticks": 1721369,
+    "fill_rate": 0.6200941915227629,
+    "net_bps_total": -115.88392837133777,
+    "gross_bps_total": 279.1160716286623,
+    "net_bps_per_decision": -0.18192139461748474,
+    "net_bps_per_fill": -0.29337703385148806,
+    "net_bps_per_day": -57.94196418566889,
+    "blocks": {
+      "definition": "블록 = (종목, 날). 체결 행의 net_bps 합. 쏠림은 결함이 아니라 수식이 잡은 구조다 — 원장의 day_* 열로 그 종목의 성격과 대조한다",
+      "count": 4,
+      "positive_share": 0.25,
+      "net_median": -30.961280593422476,
+      "net_total_excluding_top3": -157.09020896057444,
+      "top_symbol": "NVDA",
+      "top_symbol_net": -61.92256118684495,
+      "top_symbol_abs_share": 0.5343498624625553
+    },
+    "denominators": {
+      "bps_per_decision": "채점 가능한 결정 (scorable = FILLED + UNFILLED)",
+      "bps_per_fill": "실제 체결",
+      "bps_per_day": "거래일",
+      "fill_rate": "결정 대비 체결",
+      "signal_rate": "전체 틱 대비 신호 틱 (진단용)"
+    },
+    "note": "체결률이 후보마다 달라질 수 있다. 손익이 좋아졌을 때 신호가 좋아진 것인지 체결이 골라진 것인지 구분하려면 둘을 함께 봐야 한다",
+    "portfolio": {
+      "schema": "canonical_portfolio.v1",
+      "state": "COMPLETE",
+      "contract_id": "KS002__D3__Vedcb5c50912c",
+      "dates": [
+        "20260817",
+        "20260818"
+      ],
+      "initial_cash_krw": 1000000.0,
+      "notional_krw": 100000.0,
+      "equity_fraction": null,
+      "ending_equity_krw": 1000710.8687170002,
+      "ending_cash_krw": 1000710.8687170002,
+      "net_pnl_krw": 710.8687170002377,
+      "total_return": 0.0007108687170003236,
+      "max_drawdown": 0.002859926921615963,
+      "sharpe": 2.0946747398610963,
+      "sharpe_observations": 2,
+      "sharpe_unavailable_reason": null,
+      "fills": 395,
+      "entry_filled_orders": 395,
+      "partial_entries": 329,
+      "skipped_insufficient_cash": 0,
+      "skipped_below_one_share": 0,
+      "open_positions": {},
+      "max_concurrent_positions": 2,
+      "max_reserved_krw": 199962.76427699998,
+      "mean_net_pnl_krw": 1.7996676379753416,
+      "median_net_pnl_krw": -8.9706,
+      "win_rate": 0.3569620253164557,
+      "daily_returns": [
+        {
+          "date": "20260817",
+          "equity_krw": 1002271.3849210005,
+          "return": 0.002271384921000541
+        },
+        {
+          "date": "20260818",
+          "equity_krw": 1000710.8687170002,
+          "return": -0.0015569797037787714
+        }
+      ],
+      "accounting_identity_ok": true,
+      "objective": {
+        "metric": "net_pnl_krw",
+        "direction": "maximize",
+        "value": 710.8687170002377
+      },
+      "assumptions": {
+        "fractional_shares": false,
+        "quantity_rounding": "floor",
+        "cost_timing": "round_trip_at_entry_fill",
+        "valuation": "BID1",
+        "annual_trading_days": 252,
+        "risk_free_rate": 0,
+        "same_time_order": "observed_quotes_then_sells_then_buys_then_expiry_then_symbol_code_entries",
+        "market_remainder": "retry_on_next_quote_and_mark_open_if_unliquidated",
+        "queue_unexplained_fill_fraction": 1.0,
+        "market_impact": "historical_snapshots_unchanged"
+      },
+      "artifacts": {
+        "orders": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/us/02_discovery/units/KS002__D3/batches/0000_0003/portfolio/4ef6f93d01a83796/orders.parquet",
+        "equity": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/us/02_discovery/units/KS002__D3/batches/0000_0003/portfolio/4ef6f93d01a83796/equity.parquet",
+        "ledger": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/us/02_discovery/units/KS002__D3/batches/0000_0003/portfolio/4ef6f93d01a83796/ledger.parquet"
+      }
+    },
+    "objective": {
+      "metric": "net_pnl_krw",
+      "direction": "maximize",
+      "value": 710.8687170002377
+    }
+  },
+  "accounting": {
+    "schema": "backtest_accounting_audit.v1",
+    "created_at": "2026-09-21T10:52:50.286635+00:00",
+    "ok": true,
+    "problems": [],
+    "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+    "spread_deduction_bps": 0.0,
+    "explicit_cost_bps": 1.0,
+    "gross_minus_net_max_gap_bps": 1.7763568394002505e-15,
+    "checked_fills": 395,
+    "why": "체결가격이 실제 BID/ASK 에서 나므로 스프레드는 이미 손익에 있다. 따로 빼는 것은 중복이다"
+  },
+  "profit_target_evaluation": {
+    "schema": "portfolio_profit_target_evaluation.v1",
+    "primary_metric": "net_pnl_krw",
+    "population_count": 395,
+    "net_pnl_krw": 710.8687170002377,
+    "accounting_identity_ok": true,
+    "eligibility_condition_passed": true,
+    "primary_condition_passed": true,
+    "success": true,
+    "profit_target_sha256": "a63b6772140bc5a9"
+  },
+  "path_alignment": {
+    "schema": "path_alignment.v2",
+    "items": [
+      {
+        "field": "bid_move_bps",
+        "predicted": "POSITIVE_UNDER_COST",
+        "actual": "NEUTRAL",
+        "hit": false
+      },
+      {
+        "field": "fill_slippage_bps",
+        "predicted": "NEGATIVE",
+        "actual": "NEUTRAL",
+        "hit": false
+      },
+      {
+        "field": "fill_rate",
+        "predicted": "HIGH",
+        "actual": "HIGH",
+        "hit": true
+      },
+      {
+        "field": "fill_spread_selection",
+        "predicted": "MORE",
+        "actual": "SAME",
+        "hit": false
+      },
+      {
+        "field": "fill_opportunity_selection",
+        "predicted": "LESS",
+        "actual": null,
+        "hit": null
+      },
+      {
+        "field": "loss_kind",
+        "predicted": "PERSISTENT_ADVERSE",
+        "actual": "ROSE_THEN_LOST",
+        "hit": false
+      }
+    ],
+    "hit_count": 1,
+    "measurable_count": 5,
+    "total": 6,
+    "verdict": "CONTRADICTED",
+    "optimism": {
+      "fields": 4,
+      "predicted_favourable": 1,
+      "actual_favourable": 2,
+      "note": "예측이 유리한 답으로 쏠린 정도. 적중과 별개이며 선택에 쓰지 않는다"
+    },
+    "thresholds": {
+      "move_dead_zone_bps": 1.0,
+      "bid_move_cost_bps": 1.0,
+      "share_tie_band": 0.05,
+      "fill_rate_high": 0.2,
+      "aligned_min_hits": 5,
+      "contradicted_max_hits": 2
+    },
+    "note": "정합은 기록이다. Discovery 선택은 net_bps_total 하나로 한다"
+  },
+  "declared_consistency": null,
+  "variant_id": "edcb5c50912c",
+  "strategy_sha256": "c19f46793da3e992db005d74ee3ab7ec271e6cda737dff5b987d94d705dc149a",
+  "contract_sha256": "8b1132d76163dd305a888c4086a5af6bb7589d84d0abda876c233beb78f34ea3",
+  "frozen_strategy_sha256": "ca92ad57acf9363a009af1c876c2a3550d7f6958f972bfd60b2d0153a9abd400",
+  "execution_profile_id": "US_XNAS_TRAILING900_V2_FEE1BP",
+  "execution_profile_sha256": "d2f03205e639aedf"
+}

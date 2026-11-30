@@ -1,0 +1,340 @@
+{
+  "hypotheses": [
+    {
+      "hypothesis_id": "MK01-DP-01",
+      "title": "Persistent pre-entry weakness before later upward paths",
+      "thesis": "Within this profit-only discovery set, many labelled paths entered after the observable midpoint had declined over both the five- and twenty-tick pre-entry windows. This may reflect temporary sell-pressure exhaustion, but it is not a validated association because no failure or control paths were supplied.",
+      "lob_hypothesis_id": "MK01-direct-price-paths",
+      "side": "long",
+      "horizons_considered": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "supporting_horizons": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "contradicting_horizons": [],
+      "horizon_pattern": "cross_horizon_consistent",
+      "horizon_rationale": "A negative midpoint change over both pre-entry windows was the most common sign combination in each supplied horizon group; these are overlapping labelled profit paths, not independent validation.",
+      "observed_clues": [
+        {
+          "feature": "mid_price",
+          "feature_form": "delta5",
+          "direction": "lower_in_profit",
+          "observation": "At the labelled entry, the midpoint was below its five-tick-prior value in this direct path [MK01-003000-20260316-3795-S120-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S120"
+          ]
+        },
+        {
+          "feature": "mid_price",
+          "feature_form": "delta20",
+          "direction": "lower_in_profit",
+          "observation": "At the labelled entry, the midpoint was below its twenty-tick-prior value in this direct path [MK01-003000-20260316-6227-S90-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S90"
+          ]
+        }
+      ],
+      "market_chain": [
+        "Pre-entry selling may push the displayed price lower.",
+        "Selling pressure may become exhausted or be absorbed.",
+        "A later upward price path could then occur."
+      ],
+      "execution_chain_assumptions": [
+        "This is a price-path observation only; fillability, costs, queue position, and timing are not observed."
+      ],
+      "profit_source": {
+        "primary": "directional_price_move",
+        "rationale": "Any later economic result would require a favorable price move after observation; this input does not establish that it can be captured.",
+        "requires_price_move_after_entry": true
+      },
+      "alternative_explanations": [
+        "The profit-only selection can make declining pre-entry paths appear prominent.",
+        "The pattern may be driven by a small set of symbols, dates, or duplicated paths across horizons.",
+        "A decline may simply continue in comparable unlabelled paths."
+      ],
+      "failure_modes": [
+        "Sell pressure may be information-driven rather than exhausted.",
+        "The displayed bid and ask may move without executable liquidity.",
+        "The pattern may disappear when compared with loss and control paths."
+      ],
+      "falsification_requirements": [
+        "Compare observation-time midpoint changes with matched failure and control paths.",
+        "Replicate on held-out dates and symbols without using later labels as inputs.",
+        "Check whether the pattern remains after accounting for repeated representations of the same path."
+      ],
+      "missing_information": [
+        "Failure and control direct paths",
+        "Out-of-sample evidence",
+        "Order-book depth and execution evidence",
+        "Path-level independence information"
+      ]
+    },
+    {
+      "hypothesis_id": "MK01-DP-02",
+      "title": "Short pullback within a still-higher twenty-tick context",
+      "thesis": "Some labelled profit paths show a five-tick midpoint pullback while remaining above the twenty-tick-prior midpoint at entry. This may describe a pause within a broader local rise, but the profit-only input cannot show whether it distinguishes later favorable paths from ordinary pullbacks.",
+      "lob_hypothesis_id": "MK01-direct-price-paths",
+      "side": "long",
+      "horizons_considered": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "supporting_horizons": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "contradicting_horizons": [],
+      "horizon_pattern": "direction_changes",
+      "horizon_rationale": "This short-down/longer-up pre-entry sign pattern appears in every supplied horizon group, while its interpretation changes between the two observation windows.",
+      "observed_clues": [
+        {
+          "feature": "mid_price",
+          "feature_form": "delta5",
+          "direction": "lower_in_profit",
+          "observation": "At entry, the midpoint was below its five-tick-prior value in a path whose longer pre-entry context differed [MK01-003000-20260316-499-S60-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S60"
+          ]
+        },
+        {
+          "feature": "mid_price",
+          "feature_form": "delta20",
+          "direction": "higher_in_profit",
+          "observation": "At the same labelled entry, the midpoint remained above its twenty-tick-prior value [MK01-003000-20260316-499-T100-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "T100"
+          ]
+        }
+      ],
+      "market_chain": [
+        "A local upward move may attract short-term profit taking.",
+        "The pullback may occur without erasing the broader local rise.",
+        "Later upward movement may resume, or the apparent pattern may be selection-driven."
+      ],
+      "execution_chain_assumptions": [
+        "Only displayed prices are supplied; no conclusion about tradable access to the observed midpoint follows."
+      ],
+      "profit_source": {
+        "primary": "directional_price_move",
+        "rationale": "The idea would depend on a subsequent upward price move, which is discovery outcome material here rather than entry evidence.",
+        "requires_price_move_after_entry": true
+      },
+      "alternative_explanations": [
+        "The pattern may be a normal fluctuation within volatile names.",
+        "Horizon-specific label selection may over-represent the same episodes.",
+        "A comparable pullback may be equally common in non-profit paths."
+      ],
+      "failure_modes": [
+        "The broader rise may already be exhausted.",
+        "The short pullback may turn into a larger reversal.",
+        "Spread and execution effects may dominate any later price movement."
+      ],
+      "falsification_requirements": [
+        "Test the two-window sign combination against matched non-profit paths.",
+        "Require replication on unseen symbol-days.",
+        "Separate repeated entries representing the same underlying price episode."
+      ],
+      "missing_information": [
+        "Control-path prevalence",
+        "Cross-sectional concentration",
+        "Out-of-sample comparison",
+        "Execution and cost data"
+      ]
+    },
+    {
+      "hypothesis_id": "MK01-DP-03",
+      "title": "Early rebound while the longer pre-entry window remains weak",
+      "thesis": "A smaller subset of labelled profit paths had an observable five-tick midpoint rebound despite remaining below the twenty-tick-prior midpoint. This may be an early reversal state, but it may also be transient noise inside a continuing decline.",
+      "lob_hypothesis_id": "MK01-direct-price-paths",
+      "side": "long",
+      "horizons_considered": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "supporting_horizons": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "contradicting_horizons": [],
+      "horizon_pattern": "direction_changes",
+      "horizon_rationale": "The immediate and longer pre-entry directions oppose one another, and examples of this configuration occur across the supplied horizon groups.",
+      "observed_clues": [
+        {
+          "feature": "mid_price",
+          "feature_form": "delta5",
+          "direction": "higher_in_profit",
+          "observation": "At entry, the midpoint had risen from its five-tick-prior value [MK01-003000-20260316-7430-S240-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S240"
+          ]
+        },
+        {
+          "feature": "mid_price",
+          "feature_form": "delta20",
+          "direction": "lower_in_profit",
+          "observation": "At entry, the midpoint remained below its twenty-tick-prior value in this rebound-shaped path [MK01-006110-20260316-742-T100-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "T100"
+          ]
+        }
+      ],
+      "market_chain": [
+        "A longer decline may weaken selling interest.",
+        "A short upward repricing may emerge before the longer window recovers.",
+        "Later price improvement may follow only if the rebound reflects a genuine shift rather than noise."
+      ],
+      "execution_chain_assumptions": [
+        "The input gives no information about executable size, order priority, or whether an observed rebound can be entered."
+      ],
+      "profit_source": {
+        "primary": "directional_price_move",
+        "rationale": "Any possible economic benefit would require the rebound to continue after observation; no such capture claim is supported here.",
+        "requires_price_move_after_entry": true
+      },
+      "alternative_explanations": [
+        "A few volatile names may generate most examples.",
+        "The short rise may be a brief bounce within a downtrend.",
+        "Outcome-based path selection may create the apparent reversal shape."
+      ],
+      "failure_modes": [
+        "The longer decline may resume immediately.",
+        "The short rise may be caused by a widened or unstable quote.",
+        "The configuration may not differ from matched failure paths."
+      ],
+      "falsification_requirements": [
+        "Compare this reversal-shaped context with matched loss and control paths.",
+        "Check persistence on held-out dates and symbols.",
+        "Evaluate whether observations are concentrated in repeated representations of one event."
+      ],
+      "missing_information": [
+        "Failure-path price contexts",
+        "Quote-quality information",
+        "Independent samples",
+        "Out-of-sample evidence"
+      ]
+    },
+    {
+      "hypothesis_id": "MK01-DP-04",
+      "title": "Broad pre-entry advance before later upward paths",
+      "thesis": "The profit-only set also contains labelled paths whose observable midpoint was higher than both its five- and twenty-tick-prior values at entry. This is a continuation-style possibility, but it is less prevalent than pre-entry weakness in the supplied set and lacks a comparison population.",
+      "lob_hypothesis_id": "MK01-direct-price-paths",
+      "side": "long",
+      "horizons_considered": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "supporting_horizons": [
+        "T100",
+        "S30",
+        "S60",
+        "S90",
+        "S120",
+        "S180",
+        "S240"
+      ],
+      "contradicting_horizons": [],
+      "horizon_pattern": "cross_horizon_consistent",
+      "horizon_rationale": "Examples with positive midpoint changes over both pre-entry windows occur in every supplied horizon group, but their presence alone does not establish continuation as a discriminator.",
+      "observed_clues": [
+        {
+          "feature": "mid_price",
+          "feature_form": "delta5",
+          "direction": "higher_in_profit",
+          "observation": "At the labelled entry, the midpoint was above its five-tick-prior value [MK01-003000-20260316-7373-S120-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S120"
+          ]
+        },
+        {
+          "feature": "mid_price",
+          "feature_form": "delta20",
+          "direction": "higher_in_profit",
+          "observation": "At the labelled entry, the midpoint was above its twenty-tick-prior value [MK01-003000-20260320-3166-S90-profit].",
+          "entry_observable": true,
+          "horizons": [
+            "S90"
+          ]
+        }
+      ],
+      "market_chain": [
+        "A local price advance may indicate persistent buying interest.",
+        "The displayed quote may continue to reprice upward.",
+        "Later upward movement may occur, though the all-profit sample cannot quantify its specificity."
+      ],
+      "execution_chain_assumptions": [
+        "Displayed bid and ask changes do not establish a realizable entry, exit, or cost-adjusted outcome."
+      ],
+      "profit_source": {
+        "primary": "directional_price_move",
+        "rationale": "The concept depends on a continued directional move after observation; the supplied labels are not proof of an executable result.",
+        "requires_price_move_after_entry": true
+      },
+      "alternative_explanations": [
+        "The pattern may be common across all active price paths.",
+        "The apparent continuation may come from a limited set of names or dates.",
+        "The class label was assigned using later information."
+      ],
+      "failure_modes": [
+        "The advance may reverse after entry.",
+        "Observed quotes may be stale or thin.",
+        "The pattern may vanish against controls or out of sample."
+      ],
+      "falsification_requirements": [
+        "Measure the pattern against matched control and failure paths using only entry-time context.",
+        "Replicate without reusing the labelled discovery period.",
+        "Assess symbol-day concentration and dependence among repeated paths."
+      ],
+      "missing_information": [
+        "Control and loss-path data",
+        "Out-of-sample comparison",
+        "Liquidity and execution evidence",
+        "Independence of overlapping horizon records"
+      ]
+    }
+  ]
+}

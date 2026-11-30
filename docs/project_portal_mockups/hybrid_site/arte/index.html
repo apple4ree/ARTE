@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARTE · 조건을 만들고, 기록으로 다시 고치기</title>
+<meta name="description" content="ARTE의 후보 생성, 발굴 구간 탐색, 피드백과 정제, 전략 동결, Validation·Final 재생을 실제 연구 기록으로 따라갑니다.">
+<meta name="theme-color" content="#101916">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23101916'/%3E%3Cpath d='M9 29 20 8l11 21M14 22h12' fill='none' stroke='%23e8c18a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css?v=arte-2">
+</head>
+<body>
+<header class="topbar"><a href="/arte/" class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="m5 25 10-20 10 20M9 18h12"/></svg>ARTE<span> / FRAMEWORK</span></a><nav aria-label="주요 메뉴"><a href="/tick-pipeline/">데이터 전처리</a><a href="#catalog">카탈로그</a><a href="#case">실제 사례</a><a href="/strategy-atlas/">연구 기록</a></nav></header>
+<main>
+<section class="hero"><h1>진입 조건을 만들고,<br><span>거래 기록으로 다시 고칩니다.</span></h1><div><p>ARTE가 한 후보를 실행 가능한 조건으로 만들고,<br class="desktop"> 발굴 구간의 거래 기록을 읽어 새 진입식을 제안하는 과정.</p><div class="meta-strip"><span>현재 실행 코드 기준</span><span id="checked-date"></span><span>실제 사례 · 2026.10.23 실행</span></div></div></section>
+<section id="flow" aria-labelledby="flow-title"><div class="section-heading"><h2 id="flow-title">한 후보의 생성부터 재생까지</h2><span class="record-badge">저장된 연구 기록 · 30초 설명</span></div>
+<div class="monitor" id="arte-monitor">
+ <div class="monitor-top"><div><strong>ARTE · 연구 흐름</strong><span id="candidate-tag">기록 불러오는 중</span></div><div class="tools"><button id="play" aria-label="설명 일시정지"></button><button id="fullscreen" aria-label="ARTE 전체화면"></button></div></div>
+ <div id="arte-scene" class="scene" role="group" aria-label="후보 생성, 발굴 구간 탐색, 피드백·정제, 전략 동결, Validation·Final. 정제 조건은 발굴 구간으로 돌아가고 Validation 기록만 다음 연구의 기억으로 이어집니다.">
+  <div id="fallback" hidden><p>처리 순서를 눌러 실제 기록을 살펴보세요.</p><div class="fallback-stages"><button data-stage="0">01 후보 생성</button><button data-stage="1">02 발굴 구간 탐색</button><button data-stage="2">03 피드백·정제</button><button data-stage="3">04 전략 동결</button><button data-stage="4">05 Validation·Final</button></div></div>
+  <div class="legend"><span><i class="gold"></i>가설·진입식</span><span><i class="mint"></i>재생 기록</span><span><i class="white"></i>동결한 전략</span><span class="legend-hint">단계를 누르면 그 장면으로 이동</span></div>
+ </div>
+ <div class="inspector"><div class="explanation"><div class="step-heading"><span id="step-number">01</span><h3 id="step-title">후보 생성</h3></div><p id="step-description"></p><div id="step-demo" class="step-demo"></div></div><aside><div id="ports" class="ports"></div><details id="evidence"><summary>저장된 근거 <span>+</span></summary><div class="evidence-popover"><p id="evidence-text"></p><dl id="evidence-values"></dl><code id="evidence-source"></code><a href="./data/story.json" download>사례 JSON 내려받기</a></div></details></aside></div>
+ <div class="transport"><button id="restart" aria-label="처음부터 재생"></button><div class="timeline"><div><span id="clock">00.0 / 30초</span><span id="phase-caption">초기 후보</span></div><input id="scrubber" type="range" min="0" max="3000" value="0" aria-label="설명 장면"></div><label><span class="sr-only">재생 속도</span><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+</div>
+<p class="figure-note">가설·조건·장부·피드백은 저장된 실제 사례입니다. 이동과 30초 길이는 흐름을 설명하는 연출입니다. 한 후보의 정제 1회를 요약하며, 이 실행에서는 전체 후보를 2라운드 정제했습니다.</p>
+<p id="load-error" role="alert" hidden></p>
+</section>
+<section id="catalog" class="catalog-section" aria-labelledby="catalog-title">
+ <div class="section-heading"><h2 id="catalog-title">진입식의 재료는 어디서 올까</h2><span id="catalog-counts"></span></div>
+ <p class="catalog-intro">카탈로그에는 지표와 연산자가 정의돼 있습니다. 원본 호가·체결을 직접 읽거나 지표를 불러와 진입식으로 조합합니다. Knowledge Agent와 Refinement Agent는 같은 함수가 만든 목록을 읽습니다.</p>
+ <div class="catalog-structure">
+  <div><small>정의</small><strong>지표 · 연산자</strong><p>무엇을 계산하며, 어떤 값을 받는가</p></div><span aria-hidden="true">+</span>
+  <div><small>관측 profile</small><strong>데이터에서 측정한 범위</strong><p>관측된 최솟값·최댓값·분위</p></div><span aria-hidden="true">+</span>
+  <div><small>사용 규칙</small><strong>노출 범위 · 문턱 규칙</strong><p>어떤 지표를 보여주고 비교할 수 있는가</p></div><span aria-hidden="true">→</span>
+  <div class="catalog-vocabulary"><small>에이전트가 읽는 목록</small><code>agent_vocabulary()</code><p>지표 묶음 + 지표 설명 + 연산자 + 규칙</p></div>
+ </div>
+ <div class="catalog-browser">
+  <div class="catalog-toolbar"><div class="catalog-modes" aria-label="카탈로그 종류"><button type="button" data-catalog-mode="features" aria-pressed="true">지표 <span id="feature-count"></span></button><button type="button" data-catalog-mode="operators" aria-pressed="false">연산자 <span id="operator-count"></span></button></div><span>현재 코드에서 불러온 정의</span></div>
+  <aside class="catalog-picker"><div id="catalog-families" aria-label="지표 묶음"></div><p id="catalog-family-description"></p><label for="catalog-item" id="catalog-item-label">지표 선택</label><select id="catalog-item"></select><p class="catalog-hint">목록에서 항목을 바꾸면 정의와 규칙이 함께 바뀝니다.</p></aside>
+  <div id="catalog-detail" class="catalog-detail"></div>
+ </div>
+ <div class="catalog-assembly" id="catalog-assembly" data-step="3">
+  <div class="assembly-heading"><div><span class="role">실제 초기 후보의 핵심 조건</span><h3>지표가 조건으로 조합되는 과정</h3></div><button id="catalog-replay" type="button">조합 과정 재생 <span aria-hidden="true">↻</span></button></div>
+  <div class="assembly-grid">
+   <button type="button" class="assembly-step" data-build-step="1" aria-pressed="false"><small>01 · primitive</small><strong>지표의 숫자를 읽기</strong><span class="assembly-token flow-token"><span>매수 주도 체결 흐름</span><code>signed_aggr_flow_20</code></span><span class="assembly-token depth-token"><span>호가 불균형의 변화</span><code>book_imbalance_velocity</code></span><em>numeric · 숫자</em></button>
+   <span class="assembly-arrow" aria-hidden="true">→</span>
+   <button type="button" class="assembly-step" data-build-step="2" aria-pressed="false"><small>02 · compare</small><strong>각 지표를 문턱과 비교</strong><span class="assembly-token flow-token">체결 흐름 <b>&gt; Q85</b></span><span class="assembly-token depth-token">불균형 변화 <b>&gt; Q85</b></span><em>boolean · 참 또는 거짓</em></button>
+   <span class="assembly-arrow" aria-hidden="true">→</span>
+   <button type="button" class="assembly-step" data-build-step="3" aria-pressed="true"><small>03 · all</small><strong>두 조건을 AND로 묶기</strong><span class="assembly-and"><i></i><b>AND</b><i></i></span><span class="assembly-result">두 조건이 모두 참일 때 참</span><em>핵심 조건 → 전체 진입식에 결합</em></button>
+  </div>
+  <p id="assembly-caption" aria-live="polite"></p>
+  <p class="small-note">Q85는 각 지표의 직전 100틱에서 구한 85% 분위 값입니다. 0.85는 분위의 위치이며 지표의 원값이 아닙니다. 이 기록의 전체 진입식에는 스프레드 조건도 포함됩니다. <a href="#case">전체 진입식 보기 ↗</a></p>
+ </div>
+ <div class="catalog-execution"><article><h3>진입 가격 선택</h3><p>진입 조건과 함께 주문을 낼 호가 위치를 지정합니다.</p><div id="catalog-entry-prices" class="catalog-code-list"></div></article><article><h3>청산 카탈로그</h3><p>청산 방식과 가격·시간 제한, 주문 실행 방법을 정의합니다.</p><div id="catalog-exits" class="catalog-code-list"></div><details><summary>청산 카탈로그 JSON</summary><pre id="catalog-exit-json"></pre></details></article></div>
+ <details class="catalog-files"><summary>카탈로그의 코드 구조</summary><dl><div><dt><code>catalog/data.py · book.py</code></dt><dd>원본 필드의 타입, 종목·일별 배열과 공용 계산</dd></div><div><dt><code>catalog/features.py · families/</code></dt><dd>지표의 정의·등록·사용 규칙과 6개 묶음</dd></div><div><dt><code>catalog/operators.py</code></dt><dd>연산자, 입력·출력 타입과 표현식 검사</dd></div><div><dt><code>catalog/profile.py · vocabulary.py · audit.py</code></dt><dd>관측 범위, 에이전트용 목록, 해시와 출처</dd></div><div><dt><code>exits.py</code></dt><dd>청산 방식과 허용 파라미터</dd></div></dl></details>
+</section>
+<section class="case-section" id="case"><div class="section-heading"><h2>무엇을 보고, 어떤 식으로 바꿨을까</h2><a href="./data/story.json" download>원본 발췌 JSON <span aria-hidden="true">↓</span></a></div>
+<div class="comparison"><article><div class="card-title"><span>초기 후보</span><code id="parent-id"></code></div><h3>매수 흐름과 호가 불균형의 증가</h3><p>최근 매수 주도 체결이 강하고, 1호가 잔량 불균형이 증가하는 상태를 함께 봅니다.</p><div class="expression-tree"><span>매수 주도 체결 흐름 <b>과거 85% 분위 초과</b></span><i>AND</i><span>호가 불균형의 변화 <b>과거 85% 분위 초과</b></span></div><details><summary>실제 진입식 JSON</summary><pre id="parent-expression"></pre></details></article>
+<article class="revision"><div class="card-title"><span>정제 후보</span><code id="child-id"></code></div><h3>최근 5틱 가격 변화의 중간 구간</h3><p>피드백을 읽고 새로운 진입식을 제안했습니다. 이 후보는 최근 5틱의 가격 변화가 중간 구간에 있을 때 진입합니다.</p><div class="quantile-range"><div><span>0%</span><span>50%</span><span>85%</span><span>100%</span></div><div class="range-track"><i></i></div><p>과거 분포의 50% 이상 · 85% 이하</p></div><details><summary>실제 진입식 JSON</summary><pre id="child-expression"></pre></details></article></div>
+<p class="small-note">분위는 과거 값의 분포에서 차지하는 위치입니다. 위 그림은 핵심 조건을 요약했습니다. 이 기록의 스프레드 추가 문턱은 두 후보 모두 유지되며, 전체 식은 JSON에서 확인할 수 있습니다. 현재 코드에서 이 추가 문턱의 기본값은 꺼짐입니다.</p>
+<div class="feedback-record"><div><span class="role">Feedback Agent</span><h3>관측과 다른 설명을 함께 남기기</h3></div><div><p id="feedback-observation"></p><blockquote id="feedback-rival"></blockquote><details><summary>피드백 원문 펼치기</summary><p id="feedback-full"></p></details></div></div>
+</section>
+<section class="ledger-section" id="ledger"><div class="section-heading"><h2>신호 다음에 실제로 남는 기록</h2><span>발굴 구간 장부 발췌</span></div><div class="ledger-layout"><div><p class="section-intro">진입 신호가 주문과 체결, 청산으로 이어졌는지 남깁니다. 피드백은 이 기록과 체결 전후의 지표 요약을 읽습니다.</p><div id="ledger-counts" class="ledger-counts"></div><p class="small-note">체결 건수에는 부분 체결이 포함됩니다. 이 사례의 정제 분기는 체결된 결정만 읽는 FILLED_ONLY입니다.</p></div><div class="ledger-example"><div class="ledger-heading"><span id="ledger-label"></span><div><button id="previous-row" aria-label="이전 장부 예시">←</button><button id="next-row" aria-label="다음 장부 예시">→</button></div></div><div id="order-timeline"></div><dl id="ledger-details"></dl><p>샘플 한 건의 기록이며 전략의 유효성을 판단하는 수치가 아닙니다.</p></div></div></section>
+<section class="boundaries" id="boundaries"><div><h2>수정에 쓰이는 기록과<br>Final의 경계</h2><p>어떤 기록이 다음 조건에 영향을 주는지 실행 경로에서 구분합니다.</p></div><div class="boundary-list"><article><h3>발굴 구간은 탐색과 피드백에</h3><p>조건의 파라미터를 탐색하고 주문 장부를 만듭니다. Feedback Agent는 이 구간의 장부 요약을 읽고, Refinement Agent는 진입식을 제안합니다.</p><code>Discovery → Feedback → Refinement → Discovery</code></article><article><h3>판정 날짜는 다음 정제 부모를 고를 때</h3><p>별도 판정 날짜를 지정하면 그 날짜를 사용합니다. 지정하지 않으면 Validation을 사용합니다. 이 사례는 Validation이 정제 중 부모 선택에 사용됐습니다.</p><code>refinement_judgment_dates 또는 Validation</code></article><article><h3>Final은 동결한 전략을 그대로 재생</h3><p>동결된 부모와 실행 가능한 정제 후보를 모두 재생합니다. 다음 연구의 에이전트 기억에는 동결 조건과 Validation 기록이 들어가며, Final·OOS2 결과는 포함되지 않습니다.</p><code>동결 조건 + Validation → 다음 연구의 기억</code></article></div></section>
+<section class="sources"><div class="section-heading"><h2>코드와 기록으로 이어지는 설명</h2><a href="/strategy-atlas/">다른 연구 기록 보기 <span aria-hidden="true">↗</span></a></div><details><summary>현재 코드와 사례 출처 확인</summary><p id="record-source"></p><div id="source-files"></div><p class="small-note">현재 코드의 흐름과 사례 실행 당시 설정은 별개입니다. 사례는 2026.10.23 저장 기록이며, 아래 해시는 이 페이지에 반영한 코드와 산출물을 식별합니다.</p></details><div class="source-links"><a href="./data/story.json" download>사례·조건·피드백 JSON</a><a href="/tick-pipeline/">이 연구에 들어오는 데이터 보기</a></div></section>
+</main><footer><a class="brand" href="#">ARTE<span> / FRAMEWORK</span></a><a href="#flow">연구 흐름 다시 보기 ↑</a></footer>
+<script type="module" src="./app.js?v=arte-2"></script>
+</body></html>

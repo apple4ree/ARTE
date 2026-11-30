@@ -1,0 +1,584 @@
+{
+  "schema": "prior_day_atlas_cluster_guard_progress.v1",
+  "updated_at": "2026-08-03T16:50:34.485209+00:00",
+  "status": "COMPLETE",
+  "completed_algorithms": 63,
+  "total_algorithms": 63,
+  "complete": true,
+  "partial_results_are_not_final": false,
+  "oos_dates": [
+    "20260420",
+    "20260421",
+    "20260422",
+    "20260423",
+    "20260424"
+  ],
+  "cluster_selections": {
+    "MK02": {
+      "status": "SELECTED_IN_SAMPLE",
+      "feature": "raw:spread_bps",
+      "operator": ">",
+      "quantile": 0.9,
+      "predicate": [
+        "raw:spread_bps",
+        ">",
+        0.9
+      ],
+      "packages": 27,
+      "profitable_packages": 27,
+      "attempts": 597,
+      "fills": 64,
+      "sum_queue_net_bps": 784.8793736263076,
+      "median_package_net_bps": 26.585997293819332
+    },
+    "MK05": {
+      "status": "SELECTED_IN_SAMPLE",
+      "feature": "ask_depth_total_5",
+      "operator": ">",
+      "quantile": 0.5,
+      "predicate": [
+        "ask_depth_total_5",
+        ">",
+        0.5
+      ],
+      "packages": 24,
+      "profitable_packages": 23,
+      "attempts": 2000,
+      "fills": 164,
+      "sum_queue_net_bps": 5713.966658308501,
+      "median_package_net_bps": 56.14675291470973
+    },
+    "MK07": {
+      "status": "SELECTED_IN_SAMPLE",
+      "feature": "ask_depth_total_5",
+      "operator": ">",
+      "quantile": 0.7,
+      "predicate": [
+        "ask_depth_total_5",
+        ">",
+        0.7
+      ],
+      "packages": 12,
+      "profitable_packages": 7,
+      "attempts": 241,
+      "fills": 67,
+      "sum_queue_net_bps": 508.35235568268126,
+      "median_package_net_bps": 2.2219004592757443
+    }
+  },
+  "overall": {
+    "algorithms": 63,
+    "baseline": {
+      "attempts": 7666.0,
+      "fills": 664.0,
+      "sum_queue_net_bps": 2176.133321698683,
+      "wins": 319.0,
+      "losses": 345.0,
+      "mean_queue_net_bps_per_attempt": 0.2838681609312136
+    },
+    "cluster_guard": {
+      "attempts": 5158.0,
+      "fills": 455.0,
+      "sum_queue_net_bps": 2098.979329600317,
+      "wins": 221.0,
+      "losses": 234.0,
+      "mean_queue_net_bps_per_attempt": 0.40693666723542404
+    },
+    "delta_guard_minus_baseline": {
+      "attempts": -2508.0,
+      "fills": -209.0,
+      "sum_queue_net_bps": -77.15399209836596,
+      "wins": -98.0,
+      "losses": -111.0,
+      "mean_queue_net_bps_per_attempt": 0.12306850630421046
+    },
+    "algorithms_improved_sum_bps": 30,
+    "algorithms_worsened_sum_bps": 25,
+    "algorithms_unchanged_sum_bps": 8
+  },
+  "by_cluster": {
+    "MK02": {
+      "completed_algorithms": 27,
+      "total_algorithms": 27,
+      "result": {
+        "algorithms": 27,
+        "baseline": {
+          "attempts": 3344.0,
+          "fills": 204.0,
+          "sum_queue_net_bps": -2761.1112108518496,
+          "wins": 58.0,
+          "losses": 146.0,
+          "mean_queue_net_bps_per_attempt": -0.8256911515705292
+        },
+        "cluster_guard": {
+          "attempts": 2490.0,
+          "fills": 192.0,
+          "sum_queue_net_bps": -2468.4342871781882,
+          "wins": 57.0,
+          "losses": 135.0,
+          "mean_queue_net_bps_per_attempt": -0.9913390711558989
+        },
+        "delta_guard_minus_baseline": {
+          "attempts": -854.0,
+          "fills": -12.0,
+          "sum_queue_net_bps": 292.67692367366135,
+          "wins": -1.0,
+          "losses": -11.0,
+          "mean_queue_net_bps_per_attempt": -0.16564791958536973
+        },
+        "algorithms_improved_sum_bps": 6,
+        "algorithms_worsened_sum_bps": 14,
+        "algorithms_unchanged_sum_bps": 7
+      }
+    },
+    "MK05": {
+      "completed_algorithms": 24,
+      "total_algorithms": 24,
+      "result": {
+        "algorithms": 24,
+        "baseline": {
+          "attempts": 3762.0,
+          "fills": 344.0,
+          "sum_queue_net_bps": 6171.000437261111,
+          "wins": 218.0,
+          "losses": 126.0,
+          "mean_queue_net_bps_per_attempt": 1.6403509934240061
+        },
+        "cluster_guard": {
+          "attempts": 2397.0,
+          "fills": 223.0,
+          "sum_queue_net_bps": 5551.568553222582,
+          "wins": 154.0,
+          "losses": 69.0,
+          "mean_queue_net_bps_per_attempt": 2.3160486246235217
+        },
+        "delta_guard_minus_baseline": {
+          "attempts": -1365.0,
+          "fills": -121.0,
+          "sum_queue_net_bps": -619.4318840385295,
+          "wins": -64.0,
+          "losses": -57.0,
+          "mean_queue_net_bps_per_attempt": 0.6756976311995155
+        },
+        "algorithms_improved_sum_bps": 15,
+        "algorithms_worsened_sum_bps": 8,
+        "algorithms_unchanged_sum_bps": 1
+      }
+    },
+    "MK07": {
+      "completed_algorithms": 12,
+      "total_algorithms": 12,
+      "result": {
+        "algorithms": 12,
+        "baseline": {
+          "attempts": 560.0,
+          "fills": 116.0,
+          "sum_queue_net_bps": -1233.7559047105767,
+          "wins": 43.0,
+          "losses": 73.0,
+          "mean_queue_net_bps_per_attempt": -2.2031355441260296
+        },
+        "cluster_guard": {
+          "attempts": 271.0,
+          "fills": 40.0,
+          "sum_queue_net_bps": -984.154936444078,
+          "wins": 10.0,
+          "losses": 30.0,
+          "mean_queue_net_bps_per_attempt": -3.631568031158959
+        },
+        "delta_guard_minus_baseline": {
+          "attempts": -289.0,
+          "fills": -76.0,
+          "sum_queue_net_bps": 249.60096826649874,
+          "wins": -33.0,
+          "losses": -43.0,
+          "mean_queue_net_bps_per_attempt": -1.4284324870329295
+        },
+        "algorithms_improved_sum_bps": 9,
+        "algorithms_worsened_sum_bps": 3,
+        "algorithms_unchanged_sum_bps": 0
+      }
+    }
+  },
+  "completed_package_deltas": [
+    {
+      "package_uid": "MK02_w2__0778a766110d3ace",
+      "cluster_key": "MK02",
+      "window": 2,
+      "delta_sum_queue_net_bps": 63.09401709401708
+    },
+    {
+      "package_uid": "MK02_w2__6a9bf9ccf3779af7",
+      "cluster_key": "MK02",
+      "window": 2,
+      "delta_sum_queue_net_bps": 63.09401709401708
+    },
+    {
+      "package_uid": "MK02_w2__8591508c9bf38b4c",
+      "cluster_key": "MK02",
+      "window": 2,
+      "delta_sum_queue_net_bps": 23.0
+    },
+    {
+      "package_uid": "MK02_w2__a081c0a1427e5642",
+      "cluster_key": "MK02",
+      "window": 2,
+      "delta_sum_queue_net_bps": 23.0
+    },
+    {
+      "package_uid": "MK02_w2__f0bfc3eba79a3f61",
+      "cluster_key": "MK02",
+      "window": 2,
+      "delta_sum_queue_net_bps": 63.09401709401709
+    },
+    {
+      "package_uid": "MK02_w4__0d3d00fbd3379bad",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__2910ee8977d9227c",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__29f450a5c0cf4dc9",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": 0.0
+    },
+    {
+      "package_uid": "MK02_w4__361ccdeba0fdd8ad",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__4387c0d12b4442d7",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__460fbfa96a4fb757",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__522a4e9181c321bd",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": 0.0
+    },
+    {
+      "package_uid": "MK02_w4__59c04858be386149",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": 0.0
+    },
+    {
+      "package_uid": "MK02_w4__7aff36cda6a6e108",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__97f93d9f9640f783",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": 0.0
+    },
+    {
+      "package_uid": "MK02_w4__a02acdfeffe4d092",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__bb033fb7bf2db458",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": 0.0
+    },
+    {
+      "package_uid": "MK02_w4__cb13d612c527d4a1",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__cd31e003a84ddb3d",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__d6a6f111ad9a42c5",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__dbb210c9c17c9f9f",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": 0.0
+    },
+    {
+      "package_uid": "MK02_w4__e5a756364fd96dbe",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__ea42029ee09b1d98",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__f8ee713bf913ff21",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": 0.0
+    },
+    {
+      "package_uid": "MK02_w4__fa47e5e223528917",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w4__ff33362ff9401647",
+      "cluster_key": "MK02",
+      "window": 4,
+      "delta_sum_queue_net_bps": -1.4210854715202004e-14
+    },
+    {
+      "package_uid": "MK02_w7__85fa414d377fe3a8",
+      "cluster_key": "MK02",
+      "window": 7,
+      "delta_sum_queue_net_bps": 57.3948723916099
+    },
+    {
+      "package_uid": "MK05_w3__2d934778476e8d11",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 14.858071932765256
+    },
+    {
+      "package_uid": "MK05_w3__32df6fc284f31585",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 13.34436893889411
+    },
+    {
+      "package_uid": "MK05_w3__3dc393c27c7b8269",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": -21.53408585184286
+    },
+    {
+      "package_uid": "MK05_w3__499c8892e4c825b2",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 14.858071932765256
+    },
+    {
+      "package_uid": "MK05_w3__5007b2df29cb17df",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 13.34436893889411
+    },
+    {
+      "package_uid": "MK05_w3__64fc5093ddbc76df",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 8.195856369625087
+    },
+    {
+      "package_uid": "MK05_w3__6631ce1635341e04",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 1.5362556329373191
+    },
+    {
+      "package_uid": "MK05_w3__717aa67554e8254e",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 0.0
+    },
+    {
+      "package_uid": "MK05_w3__7366d31580de34a8",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 13.34436893889411
+    },
+    {
+      "package_uid": "MK05_w3__a43d9a850db0fe82",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 8.195856369625087
+    },
+    {
+      "package_uid": "MK05_w3__ae7a36b8a848a426",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 1.5362556329373191
+    },
+    {
+      "package_uid": "MK05_w3__d23149ab566e19c8",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 13.34436893889411
+    },
+    {
+      "package_uid": "MK05_w3__ea1c6b693be7c117",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 13.34436893889411
+    },
+    {
+      "package_uid": "MK05_w3__fd4a8fba1678f613",
+      "cluster_key": "MK05",
+      "window": 3,
+      "delta_sum_queue_net_bps": 13.34436893889411
+    },
+    {
+      "package_uid": "MK05_w4__1455778cae3c5d3c",
+      "cluster_key": "MK05",
+      "window": 4,
+      "delta_sum_queue_net_bps": 103.50674765900203
+    },
+    {
+      "package_uid": "MK05_w4__230ce1b5f8568ff1",
+      "cluster_key": "MK05",
+      "window": 4,
+      "delta_sum_queue_net_bps": -166.92067896583114
+    },
+    {
+      "package_uid": "MK05_w4__5b1e01386af49a37",
+      "cluster_key": "MK05",
+      "window": 4,
+      "delta_sum_queue_net_bps": 103.50674765900203
+    },
+    {
+      "package_uid": "MK05_w4__bd16b92bd4a85397",
+      "cluster_key": "MK05",
+      "window": 4,
+      "delta_sum_queue_net_bps": -166.92067896583126
+    },
+    {
+      "package_uid": "MK05_w4__f29271b9383dde47",
+      "cluster_key": "MK05",
+      "window": 4,
+      "delta_sum_queue_net_bps": -166.92067896583114
+    },
+    {
+      "package_uid": "MK05_w4__ffaf06b70a70e57f",
+      "cluster_key": "MK05",
+      "window": 4,
+      "delta_sum_queue_net_bps": -166.92067896583126
+    },
+    {
+      "package_uid": "MK05_w6__dd467f75b88b0f99",
+      "cluster_key": "MK05",
+      "window": 6,
+      "delta_sum_queue_net_bps": -8.048408812498337
+    },
+    {
+      "package_uid": "MK05_w7__2564cebb71ab47e1",
+      "cluster_key": "MK05",
+      "window": 7,
+      "delta_sum_queue_net_bps": -157.95438040566796
+    },
+    {
+      "package_uid": "MK05_w7__4305878671c88758",
+      "cluster_key": "MK05",
+      "window": 7,
+      "delta_sum_queue_net_bps": 57.482010478451826
+    },
+    {
+      "package_uid": "MK05_w7__e06498efbdf97b3a",
+      "cluster_key": "MK05",
+      "window": 7,
+      "delta_sum_queue_net_bps": -157.95438040566796
+    },
+    {
+      "package_uid": "MK07_w2__06c223b54d93a819",
+      "cluster_key": "MK07",
+      "window": 2,
+      "delta_sum_queue_net_bps": -95.25329548615258
+    },
+    {
+      "package_uid": "MK07_w2__3b71abeafbfed830",
+      "cluster_key": "MK07",
+      "window": 2,
+      "delta_sum_queue_net_bps": -99.8571133318516
+    },
+    {
+      "package_uid": "MK07_w2__6e1b862c04d3bba3",
+      "cluster_key": "MK07",
+      "window": 2,
+      "delta_sum_queue_net_bps": -99.8571133318516
+    },
+    {
+      "package_uid": "MK07_w2__8c1b07660228ebfd",
+      "cluster_key": "MK07",
+      "window": 2,
+      "delta_sum_queue_net_bps": 66.7097240985837
+    },
+    {
+      "package_uid": "MK07_w3__07f8b18740e245ae",
+      "cluster_key": "MK07",
+      "window": 3,
+      "delta_sum_queue_net_bps": 47.8847848141116
+    },
+    {
+      "package_uid": "MK07_w3__27a84e7e1fc6cf0e",
+      "cluster_key": "MK07",
+      "window": 3,
+      "delta_sum_queue_net_bps": 47.8847848141116
+    },
+    {
+      "package_uid": "MK07_w3__7098ff703aea2904",
+      "cluster_key": "MK07",
+      "window": 3,
+      "delta_sum_queue_net_bps": 95.27502871655062
+    },
+    {
+      "package_uid": "MK07_w3__9b1b8d8901788eac",
+      "cluster_key": "MK07",
+      "window": 3,
+      "delta_sum_queue_net_bps": 47.8847848141116
+    },
+    {
+      "package_uid": "MK07_w3__a965a306a44f7a97",
+      "cluster_key": "MK07",
+      "window": 3,
+      "delta_sum_queue_net_bps": 47.8847848141116
+    },
+    {
+      "package_uid": "MK07_w3__ba1673bc02ed126e",
+      "cluster_key": "MK07",
+      "window": 3,
+      "delta_sum_queue_net_bps": 47.8847848141116
+    },
+    {
+      "package_uid": "MK07_w3__ca2ae1bb6ae250ff",
+      "cluster_key": "MK07",
+      "window": 3,
+      "delta_sum_queue_net_bps": 95.27502871655062
+    },
+    {
+      "package_uid": "MK07_w3__f8f50219e6392e59",
+      "cluster_key": "MK07",
+      "window": 3,
+      "delta_sum_queue_net_bps": 47.8847848141116
+    }
+  ],
+  "boundary": "Partial rows are operational progress only. Package observations overlap; the comparison block was historically exposed; snapshot queue is modeled."
+}

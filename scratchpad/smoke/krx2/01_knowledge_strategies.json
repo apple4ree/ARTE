@@ -1,0 +1,844 @@
+{
+  "schema": "framework_artifact.v1",
+  "kind": "knowledge_strategy_set",
+  "artifact_id": "c2056351a01f64549c73",
+  "created_at": "2026-09-21T12:24:14.208086+00:00",
+  "parents": {
+    "research_context": "c1ebb325d470b1289e75"
+  },
+  "payload": {
+    "state": "STRATEGIES_READY",
+    "combined_observation_count": 0,
+    "spread_floor": {
+      "bps": [
+        5.0
+      ],
+      "ratio": [
+        0.2174
+      ],
+      "round_trip_cost_bps": 23.0
+    },
+    "spread_floor_ticks": {
+      "ticks": [
+        1.0
+      ],
+      "feature": "spread_ticks"
+    },
+    "activity_floor": null,
+    "hypothesis_count": 1,
+    "requested_hypothesis_count": 8,
+    "requested_variants_per_hypothesis": null,
+    "source": "SAVED_JSON",
+    "strategies": [
+      {
+        "strategy_id": "KS001__D1",
+        "title": "Aggressive-flow continuation with strengthening book imbalance",
+        "rationale": "A sustained surplus of buyer-initiated volume accompanied by improving bid-side book imbalance may indicate that upward pressure is persisting rather than being a single-tick transaction burst.",
+        "entry_expression": {
+          "op": "all",
+          "args": [
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "signed_aggr_flow_20"
+                  },
+                  "comparator": ">",
+                  "value": "UNRESOLVED:ks001_flow_level_q",
+                  "claim_ids": [
+                    "C1"
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "book_imbalance_velocity"
+                  },
+                  "comparator": ">",
+                  "value": "UNRESOLVED:ks001_velocity_level_q",
+                  "claim_ids": [
+                    "C2"
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "spread_to_round_trip_cost_ratio"
+              },
+              "comparator": ">",
+              "value": "UNRESOLVED:spread_floor",
+              "claim_ids": [
+                "CS"
+              ]
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "spread_ticks"
+              },
+              "comparator": ">=",
+              "value": "UNRESOLVED:spread_floor_ticks",
+              "claim_ids": [
+                "CT"
+              ]
+            }
+          ]
+        },
+        "parameters": [
+          {
+            "name": "ks001_flow_level_q",
+            "kind": "rolling_quantile",
+            "values": [
+              0.65,
+              0.85
+            ]
+          },
+          {
+            "name": "ks001_velocity_level_q",
+            "kind": "rolling_quantile",
+            "values": [
+              0.65,
+              0.85
+            ]
+          },
+          {
+            "name": "spread_floor",
+            "kind": "literal",
+            "values": [
+              0.2174
+            ]
+          },
+          {
+            "name": "spread_floor_ticks",
+            "kind": "literal",
+            "values": [
+              1
+            ]
+          }
+        ],
+        "path_prediction": {
+          "bid_move_bps": "POSITIVE_UNDER_COST",
+          "fill_slippage_bps": "NEGATIVE",
+          "fill_rate": "LOW",
+          "fill_spread_selection": "MORE",
+          "fill_opportunity_selection": "MORE",
+          "loss_kind": "ROSE_THEN_LOST"
+        },
+        "hypothesis_id": "KS001",
+        "representation": "LEVEL",
+        "claims": [
+          {
+            "claim_id": "C1",
+            "text": "Recent buyer-initiated volume exceeds recent seller-initiated volume over the last 20 ticks.",
+            "feature": "signed_aggr_flow_20",
+            "state": {
+              "expression": {
+                "op": "ratio",
+                "numerator": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "buy_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "sell_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  }
+                },
+                "denominator": {
+                  "op": "add",
+                  "left": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "buy_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "sell_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  }
+                },
+                "zero_policy": "zero"
+              },
+              "direction": "high"
+            }
+          },
+          {
+            "claim_id": "C2",
+            "text": "The bid-ask quantity imbalance is increasing from the previous tick.",
+            "feature": "book_imbalance_velocity",
+            "state": {
+              "expression": {
+                "op": "difference",
+                "input": {
+                  "op": "ratio",
+                  "numerator": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "raw",
+                      "field": "bid_qty",
+                      "level": 1
+                    },
+                    "right": {
+                      "op": "raw",
+                      "field": "ask_qty",
+                      "level": 1
+                    }
+                  },
+                  "denominator": {
+                    "op": "add",
+                    "left": {
+                      "op": "raw",
+                      "field": "bid_qty",
+                      "level": 1
+                    },
+                    "right": {
+                      "op": "raw",
+                      "field": "ask_qty",
+                      "level": 1
+                    }
+                  },
+                  "zero_policy": "nan"
+                },
+                "lag": 1,
+                "time_basis": "tick"
+              },
+              "direction": "high"
+            }
+          },
+          {
+            "claim_id": "CS",
+            "text": "The spread is wide relative to the round-trip cost (framework gate).",
+            "feature": "spread_to_round_trip_cost_ratio",
+            "state": {
+              "expression": {
+                "op": "divide",
+                "left": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "raw",
+                    "field": "ask_price",
+                    "level": 1
+                  },
+                  "right": {
+                    "op": "raw",
+                    "field": "bid_price",
+                    "level": 1
+                  }
+                },
+                "right": {
+                  "op": "divide",
+                  "left": {
+                    "op": "add",
+                    "left": {
+                      "op": "raw",
+                      "field": "bid_price",
+                      "level": 1
+                    },
+                    "right": {
+                      "op": "raw",
+                      "field": "ask_price",
+                      "level": 1
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 2
+                  }
+                }
+              },
+              "direction": "high"
+            }
+          },
+          {
+            "claim_id": "CT",
+            "text": "The spread is several price ticks wide (framework gate).",
+            "feature": "spread_ticks"
+          }
+        ],
+        "claim_ids": [
+          "C1",
+          "C2",
+          "CS",
+          "CT"
+        ],
+        "parent_claim_nodes": null,
+        "priority": [
+          "book_imbalance",
+          "signed_aggr_flow_20"
+        ]
+      },
+      {
+        "strategy_id": "KS001__D2",
+        "title": "Aggressive-flow continuation with strengthening book imbalance",
+        "rationale": "A sustained surplus of buyer-initiated volume accompanied by improving bid-side book imbalance may indicate that upward pressure is persisting rather than being a single-tick transaction burst.",
+        "entry_expression": {
+          "op": "all",
+          "args": [
+            {
+              "op": "all",
+              "args": [
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "difference",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "signed_aggr_flow_20"
+                    },
+                    "lag": 20,
+                    "time_basis": "tick"
+                  },
+                  "comparator": ">",
+                  "value": "UNRESOLVED:ks001_flow_change_q",
+                  "claim_ids": [
+                    "C1"
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "input": {
+                    "op": "difference",
+                    "input": {
+                      "op": "primitive",
+                      "primitive_id": "book_imbalance_velocity"
+                    },
+                    "lag": 5,
+                    "time_basis": "tick"
+                  },
+                  "comparator": ">",
+                  "value": "UNRESOLVED:ks001_velocity_change_q",
+                  "claim_ids": [
+                    "C2"
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "spread_to_round_trip_cost_ratio"
+              },
+              "comparator": ">",
+              "value": "UNRESOLVED:spread_floor",
+              "claim_ids": [
+                "CS"
+              ]
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "spread_ticks"
+              },
+              "comparator": ">=",
+              "value": "UNRESOLVED:spread_floor_ticks",
+              "claim_ids": [
+                "CT"
+              ]
+            }
+          ]
+        },
+        "parameters": [
+          {
+            "name": "ks001_flow_change_q",
+            "kind": "rolling_quantile",
+            "values": [
+              0.65,
+              0.85
+            ]
+          },
+          {
+            "name": "ks001_velocity_change_q",
+            "kind": "rolling_quantile",
+            "values": [
+              0.65,
+              0.85
+            ]
+          },
+          {
+            "name": "spread_floor",
+            "kind": "literal",
+            "values": [
+              0.2174
+            ]
+          },
+          {
+            "name": "spread_floor_ticks",
+            "kind": "literal",
+            "values": [
+              1
+            ]
+          }
+        ],
+        "path_prediction": {
+          "bid_move_bps": "POSITIVE_UNDER_COST",
+          "fill_slippage_bps": "NEGATIVE",
+          "fill_rate": "LOW",
+          "fill_spread_selection": "MORE",
+          "fill_opportunity_selection": "MORE",
+          "loss_kind": "ROSE_THEN_LOST"
+        },
+        "hypothesis_id": "KS001",
+        "representation": "PRE_ANCHOR_CHANGE",
+        "claims": [
+          {
+            "claim_id": "C1",
+            "text": "Recent buyer-initiated volume exceeds recent seller-initiated volume over the last 20 ticks.",
+            "feature": "signed_aggr_flow_20",
+            "state": {
+              "expression": {
+                "op": "ratio",
+                "numerator": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "buy_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "sell_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  }
+                },
+                "denominator": {
+                  "op": "add",
+                  "left": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "buy_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "sell_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  }
+                },
+                "zero_policy": "zero"
+              },
+              "direction": "high"
+            }
+          },
+          {
+            "claim_id": "C2",
+            "text": "The bid-ask quantity imbalance is increasing from the previous tick.",
+            "feature": "book_imbalance_velocity",
+            "state": {
+              "expression": {
+                "op": "difference",
+                "input": {
+                  "op": "ratio",
+                  "numerator": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "raw",
+                      "field": "bid_qty",
+                      "level": 1
+                    },
+                    "right": {
+                      "op": "raw",
+                      "field": "ask_qty",
+                      "level": 1
+                    }
+                  },
+                  "denominator": {
+                    "op": "add",
+                    "left": {
+                      "op": "raw",
+                      "field": "bid_qty",
+                      "level": 1
+                    },
+                    "right": {
+                      "op": "raw",
+                      "field": "ask_qty",
+                      "level": 1
+                    }
+                  },
+                  "zero_policy": "nan"
+                },
+                "lag": 1,
+                "time_basis": "tick"
+              },
+              "direction": "high"
+            }
+          },
+          {
+            "claim_id": "CS",
+            "text": "The spread is wide relative to the round-trip cost (framework gate).",
+            "feature": "spread_to_round_trip_cost_ratio",
+            "state": {
+              "expression": {
+                "op": "divide",
+                "left": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "raw",
+                    "field": "ask_price",
+                    "level": 1
+                  },
+                  "right": {
+                    "op": "raw",
+                    "field": "bid_price",
+                    "level": 1
+                  }
+                },
+                "right": {
+                  "op": "divide",
+                  "left": {
+                    "op": "add",
+                    "left": {
+                      "op": "raw",
+                      "field": "bid_price",
+                      "level": 1
+                    },
+                    "right": {
+                      "op": "raw",
+                      "field": "ask_price",
+                      "level": 1
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 2
+                  }
+                }
+              },
+              "direction": "high"
+            }
+          },
+          {
+            "claim_id": "CT",
+            "text": "The spread is several price ticks wide (framework gate).",
+            "feature": "spread_ticks"
+          }
+        ],
+        "claim_ids": [
+          "C1",
+          "C2",
+          "CS",
+          "CT"
+        ],
+        "parent_claim_nodes": null,
+        "priority": [
+          "book_imbalance",
+          "signed_aggr_flow_20"
+        ]
+      },
+      {
+        "strategy_id": "KS001__D3",
+        "title": "Aggressive-flow continuation with strengthening book imbalance",
+        "rationale": "A sustained surplus of buyer-initiated volume accompanied by improving bid-side book imbalance may indicate that upward pressure is persisting rather than being a single-tick transaction burst.",
+        "entry_expression": {
+          "op": "all",
+          "args": [
+            {
+              "op": "sequence",
+              "setup": {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_20"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:ks001_sequence_flow_q",
+                "claim_ids": [
+                  "C1"
+                ]
+              },
+              "trigger": {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "book_imbalance_velocity"
+                },
+                "comparator": ">",
+                "value": "UNRESOLVED:ks001_sequence_velocity_q",
+                "claim_ids": [
+                  "C2"
+                ]
+              },
+              "min_lag": 1,
+              "max_lag": 20,
+              "time_basis": "tick",
+              "claim_ids": [
+                "C1",
+                "C2"
+              ]
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "spread_to_round_trip_cost_ratio"
+              },
+              "comparator": ">",
+              "value": "UNRESOLVED:spread_floor",
+              "claim_ids": [
+                "CS"
+              ]
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "spread_ticks"
+              },
+              "comparator": ">=",
+              "value": "UNRESOLVED:spread_floor_ticks",
+              "claim_ids": [
+                "CT"
+              ]
+            }
+          ]
+        },
+        "parameters": [
+          {
+            "name": "ks001_sequence_flow_q",
+            "kind": "rolling_quantile",
+            "values": [
+              0.65,
+              0.85
+            ]
+          },
+          {
+            "name": "ks001_sequence_velocity_q",
+            "kind": "rolling_quantile",
+            "values": [
+              0.65,
+              0.85
+            ]
+          },
+          {
+            "name": "spread_floor",
+            "kind": "literal",
+            "values": [
+              0.2174
+            ]
+          },
+          {
+            "name": "spread_floor_ticks",
+            "kind": "literal",
+            "values": [
+              1
+            ]
+          }
+        ],
+        "path_prediction": {
+          "bid_move_bps": "POSITIVE_UNDER_COST",
+          "fill_slippage_bps": "NEGATIVE",
+          "fill_rate": "LOW",
+          "fill_spread_selection": "MORE",
+          "fill_opportunity_selection": "MORE",
+          "loss_kind": "ROSE_THEN_LOST"
+        },
+        "hypothesis_id": "KS001",
+        "representation": "SEQUENCE",
+        "claims": [
+          {
+            "claim_id": "C1",
+            "text": "Recent buyer-initiated volume exceeds recent seller-initiated volume over the last 20 ticks.",
+            "feature": "signed_aggr_flow_20",
+            "state": {
+              "expression": {
+                "op": "ratio",
+                "numerator": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "buy_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "sell_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  }
+                },
+                "denominator": {
+                  "op": "add",
+                  "left": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "buy_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  },
+                  "right": {
+                    "op": "rolling_sum",
+                    "input": {
+                      "op": "raw",
+                      "field": "sell_volume"
+                    },
+                    "window": 20,
+                    "time_basis": "tick"
+                  }
+                },
+                "zero_policy": "zero"
+              },
+              "direction": "high"
+            }
+          },
+          {
+            "claim_id": "C2",
+            "text": "The bid-ask quantity imbalance is increasing from the previous tick.",
+            "feature": "book_imbalance_velocity",
+            "state": {
+              "expression": {
+                "op": "difference",
+                "input": {
+                  "op": "ratio",
+                  "numerator": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "raw",
+                      "field": "bid_qty",
+                      "level": 1
+                    },
+                    "right": {
+                      "op": "raw",
+                      "field": "ask_qty",
+                      "level": 1
+                    }
+                  },
+                  "denominator": {
+                    "op": "add",
+                    "left": {
+                      "op": "raw",
+                      "field": "bid_qty",
+                      "level": 1
+                    },
+                    "right": {
+                      "op": "raw",
+                      "field": "ask_qty",
+                      "level": 1
+                    }
+                  },
+                  "zero_policy": "nan"
+                },
+                "lag": 1,
+                "time_basis": "tick"
+              },
+              "direction": "high"
+            }
+          },
+          {
+            "claim_id": "CS",
+            "text": "The spread is wide relative to the round-trip cost (framework gate).",
+            "feature": "spread_to_round_trip_cost_ratio",
+            "state": {
+              "expression": {
+                "op": "divide",
+                "left": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "raw",
+                    "field": "ask_price",
+                    "level": 1
+                  },
+                  "right": {
+                    "op": "raw",
+                    "field": "bid_price",
+                    "level": 1
+                  }
+                },
+                "right": {
+                  "op": "divide",
+                  "left": {
+                    "op": "add",
+                    "left": {
+                      "op": "raw",
+                      "field": "bid_price",
+                      "level": 1
+                    },
+                    "right": {
+                      "op": "raw",
+                      "field": "ask_price",
+                      "level": 1
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 2
+                  }
+                }
+              },
+              "direction": "high"
+            }
+          },
+          {
+            "claim_id": "CT",
+            "text": "The spread is several price ticks wide (framework gate).",
+            "feature": "spread_ticks"
+          }
+        ],
+        "claim_ids": [
+          "C1",
+          "C2",
+          "CS",
+          "CT"
+        ],
+        "parent_claim_nodes": null,
+        "priority": [
+          "book_imbalance",
+          "signed_aggr_flow_20"
+        ]
+      }
+    ],
+    "rejected": [],
+    "agent_invocations": []
+  }
+}

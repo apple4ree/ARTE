@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="전일 Atlas 종목군별 추가 진입 조건의 baseline 대비 다음 5일 재생 결과">
+  <title>전일 Atlas · 종목군별 추가 조건 백테스트</title>
+  <link rel="stylesheet" href="prior-day-atlas-cluster-guard-backtest.css?v=20260803-v1">
+</head>
+<body data-progress="prior-day-atlas-cluster-guard-progress.json">
+  <header class="topbar"><a href="index.html">KRX Portal</a><nav><a href="prior-day-atlas-trade-ledger.html">거래·feature 분석</a><a href="prior-day-atlas-sweep-results.html">Atlas 결과</a></nav></header>
+  <main>
+    <section class="hero">
+      <div><span>CLUSTER-SPECIFIC ENTRY GUARD · LIVE REPLAY</span><h1>종목군마다 다른 조건을<br>하나씩만 추가했습니다</h1><p>기존 알고리즘·날짜·청산·비용·snapshot queue 실행은 그대로 두고, 종목군 내부 feature 분석으로 미리 고정한 q50 조건 하나만 추가합니다.</p></div>
+      <aside><span id="statusLabel">상태 확인 중</span><strong id="progressCount">– / 54</strong><div class="progress-track"><i id="progressBar"></i></div><small id="updatedAt">결과를 불러오는 중…</small></aside>
+    </section>
+    <section><header class="section-head"><div><span>01 · SEALED CONDITIONS</span><h2>결과를 보기 전에 고정한 세 조건</h2></div><p>기존 진입식에 쓰이지 않았고 네 종류의 손실 대조가 같은 방향인 feature 중 하나만 선택했습니다.</p></header><div id="guardGrid" class="guard-grid"><div class="loader">봉인 조건을 불러오는 중…</div></div></section>
+    <section><header class="section-head"><div><span>02 · BACKTEST PROGRESS</span><h2>baseline 대비 얼마나 달라졌나</h2></div><p>완료 전 수치는 부분 결과입니다. 완료된 알고리즘 수와 함께 해석해야 합니다.</p></header><div id="overallResult"></div><div id="clusterResults" class="result-grid"></div></section>
+    <section class="boundary"><h2>이 결과가 증명하지 않는 것</h2><div><p>2026-04-20~24는 feature 선택 원장 다음 블록이지만 프로젝트의 완전 미사용 기간은 아닙니다.</p><p>패키지와 창이 겹치므로 합계 bps는 자본 합산 포트폴리오 수익률이 아닙니다.</p><p>snapshot queue는 표시 잔량 기반 모델이며 실제 주문 우선순위나 실거래 수익 증거가 아닙니다.</p></div></section>
+  </main>
+  <footer><a href="prior-day-atlas-trade-ledger.html#cluster-feature-analysis">종목군별 feature 근거 보기</a><span>60초마다 진행 상태 자동 갱신</span></footer>
+  <script src="prior-day-atlas-cluster-guard-backtest.js?v=20260803-v1" defer></script>
+</body>
+</html>

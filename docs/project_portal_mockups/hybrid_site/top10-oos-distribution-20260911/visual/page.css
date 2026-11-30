@@ -1,0 +1,18 @@
+/* top10-oos-distribution-20260911 — dashboard.css 위에 이 페이지만 쓰는 규칙 */
+.kpis{grid-template-columns:repeat(6,1fr)}
+.inline-label{flex-direction:row;align-items:center;gap:8px}
+.inline-label select{height:34px;padding:6px 10px}
+.statistics-table.compact{min-width:620px}
+.statistics-table td.text{white-space:normal;text-align:left;min-width:240px;color:#526575}
+.statistics-table tbody tr.pick{cursor:pointer}
+.statistics-table tbody tr.pick:hover{background:#f5faf9}
+.statistics-table tbody tr.active{background:#eaf6f3}
+.statistics-table small{display:block;color:var(--muted);font-size:10px}
+#conditionExpression{font-size:12px;line-height:1.9;color:#173047}
+#rawExpression{white-space:pre-wrap;background:#f5f8fa;padding:12px;border-radius:5px;font-size:10px;overflow-wrap:anywhere}
+.assessment-body ul{margin:0;padding-left:17px;font-size:12px;line-height:1.9;color:#526575}
+.assessment-body li{margin-bottom:4px}
+.assessment-body code{font-size:10px;color:#277e87}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}.panel-head{flex-wrap:wrap}}
+@media print{.kpis{grid-template-columns:repeat(6,1fr)}}

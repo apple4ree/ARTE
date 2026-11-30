@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MK01~MK07 핵심 대표 종목의 수익구간 차이와 현재 Feature Profile 입력 흐름">
+  <title>대표 종목 수익구간 · Feature Profile 미팅 · KRX Portal</title>
+  <link rel="stylesheet" href="style.css?v=20260724-legacy-restore1">
+  <link rel="stylesheet" href="representative-stock-feature-profile-meeting.css?v=20260821-v1">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body>
+  <header class="meeting-topbar">
+    <a class="meeting-brand" href="index.html">KRX Portal <small>w Damilab</small></a>
+    <nav aria-label="페이지 이동">
+      <a href="index.html">홈</a>
+      <a href="microstructure-cluster-atlas.html">종목군</a>
+      <a href="feature-profile-quality-profit-paths.html">수익구간</a>
+    </nav>
+  </header>
+
+  <main class="meeting-page" id="pageRoot">
+    <nav class="crumbs" aria-label="현재 위치">
+      <a href="index.html">KRX Portal</a><span>/</span><b>대표 종목 수익구간 · Feature Profile 미팅</b>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <span class="eyebrow">REPRESENTATIVE STOCKS · FEATURE PROFILE</span>
+        <h1>종목군마다<br><em>수익구간은 어떻게 다른가</em></h1>
+        <p>각 MK 종목군의 핵심 대표 종목 8개를 같은 S30 창으로 나란히 봅니다. 구간 수만 세지 않고, 얼마나 오래 이어졌는지와 사후 최고점이 창 끝 수익과 얼마나 달랐는지도 함께 봅니다.</p>
+      </div>
+      <div class="hero-facts" id="heroFacts" aria-label="페이지 범위"></div>
+    </header>
+
+    <section class="boundary" aria-label="해석 경계">
+      <article><span>01 · 수익구간</span><strong>미래 30초의 BID1 최고점으로 찾음</strong><p>발견용 진단 라벨. 실제 청산이나 수익 증명이 아님.</p></article>
+      <article><span>02 · 대표 종목</span><strong>종목군 중심에 가까운 기존 핵심 대표</strong><p>수익구간 수로 대표를 고르지 않음.</p></article>
+      <article><span>03 · Feature Profile</span><strong>선택된 수익·손실·배경 anchor만 저장</strong><p>원본 수익구간을 전부 Agent에 넣지 않음.</p></article>
+      <article><span>04 · Agent 입력</span><strong>관측 시점까지의 Evidence 요약</strong><p>미래 경로와 백테스트 결과는 Agent에 주지 않음.</p></article>
+    </section>
+
+    <nav class="page-index" aria-label="페이지 목차">
+      <a href="#representatives"><span>01</span>대표 종목</a>
+      <a href="#meaning"><span>02</span>구간 차이 읽기</a>
+      <a href="#profile"><span>03</span>현재 Profile 입력</a>
+    </nav>
+
+    <section class="phase" id="representatives">
+      <header class="phase-head">
+        <div><span>01 · REPRESENTATIVE STOCKS</span><h2>같은 30초라도 모양은 다름</h2></div>
+        <p><b>S30 수익구간</b>은 2026-03-16~20의 30초 미래 창에서 나온 원본 진단 구간 수입니다. 버튼으로 종목군을 바꾸면 해당 대표 8개가 나옵니다.</p>
+      </header>
+      <div class="cluster-tabs" id="clusterTabs" role="tablist" aria-label="종목군 선택"></div>
+      <div class="cluster-summary" id="clusterSummary"></div>
+      <div class="representative-grid" id="representativeGrid" aria-live="polite"></div>
+    </section>
+
+    <section class="phase" id="meaning">
+      <header class="phase-head">
+        <div><span>02 · READING THE DIFFERENCE</span><h2>개수만 보면 반만 보임</h2></div>
+        <p>수익구간은 미래 창 안의 가장 좋은 BID1을 보고 붙습니다. 그래서 이 숫자는 매매 성과가 아니라, 사후 가격 장면의 모양을 설명합니다.</p>
+      </header>
+      <div class="meaning-grid">
+        <article><span>구간 수</span><b>S30 수익구간</b><p>해당 종목에서 양수 상태가 이어진 덩어리 수. 종목군 중앙값과 함께 봐야 함.</p></article>
+        <article><span>구간 길이</span><b>중앙 길이 · ticks</b><p>한 구간이 호가 몇 개 동안 이어졌는지. 길다고 실제로 청산하기 쉬웠다는 뜻은 아님.</p></article>
+        <article><span>사후 최고 순수익</span><b>중앙 oracle net · bps</b><p>미래 창 안에서 가장 좋은 BID1을 찾았을 때의 값. 실전 청산값이 아님.</p></article>
+        <article><span>최고점과 창 끝 차이</span><b>중앙 peak-end gap · bps</b><p>사후 최고점과 30초 끝 가격의 차이. 클수록 순간 최고점 의존이 큼.</p></article>
+      </div>
+    </section>
+
+    <section class="phase" id="profile">
+      <header class="phase-head">
+        <div><span>03 · CURRENT FEATURE PROFILE</span><h2>원본 구간을 그대로 주지 않음</h2></div>
+        <p>현재 Feature Profile은 S30 품질 표본을 출발점으로 쓰고, anchor 시점까지의 Feature를 Evidence로 요약한 뒤 Hypothesis Agent에 전달합니다.</p>
+      </header>
+      <div class="profile-facts" id="profileFacts"></div>
+      <div class="profile-flow" aria-label="현재 Feature Profile 흐름">
+        <article><span>01</span><b>수익 anchor</b><small>품질 수익 표본</small></article><i>+</i>
+        <article><span>02</span><b>손실·배경 anchor</b><small>같은 종목·날 비교</small></article><i>→</i>
+        <article><span>03</span><b>Feature Profile</b><small>-10초부터 0초까지</small></article><i>→</i>
+        <article><span>04</span><b>Evidence</b><small>차이·방향·범위 요약</small></article><i>→</i>
+        <article><span>05</span><b>Hypothesis Agent</b><small>가설 문장만 생성</small></article>
+      </div>
+      <div class="profile-notes">
+        <article><b>Profile에 남는 것</b><p>종목군·종목·날짜별 anchor와, 그 anchor의 -10초·-5초·-2초·-1초·0초 Feature 값.</p></article>
+        <article><b>Agent에 바로 안 가는 것</b><p>원본 가격경로, 미래 구간 안의 중간 Feature, Validation/OOS 결과, 전략 수익.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <script src="representative-stock-feature-profile-meeting.js?v=20260821-v1"></script>
+</body>
+</html>

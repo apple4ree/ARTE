@@ -1,0 +1,418 @@
+{
+  "schema": "canonical_portfolio_ledger.v1",
+  "created_at": "2026-09-21T12:25:02.805452+00:00",
+  "output": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/ledger.parquet",
+  "contracts": [
+    "KS001__D1__V0a60109ddb99",
+    "KS001__D1__V4906152a886b",
+    "KS001__D1__V7db5032c6972",
+    "KS001__D1__Vffbc2669b3cd"
+  ],
+  "dates": [
+    "20260316"
+  ],
+  "rows": 2306,
+  "by_partition": [
+    {
+      "contract_id": "KS001__D1__V0a60109ddb99",
+      "symbol": "000660",
+      "date": "20260316",
+      "raw_signal_ticks": 5462,
+      "signal_episodes": 4246,
+      "blocked_signal_ticks": 5021,
+      "decisions": 371,
+      "filled": 94,
+      "unfilled": 277,
+      "censored": 0
+    },
+    {
+      "contract_id": "KS001__D1__V0a60109ddb99",
+      "symbol": "005930",
+      "date": "20260316",
+      "raw_signal_ticks": 6113,
+      "signal_episodes": 4885,
+      "blocked_signal_ticks": 5869,
+      "decisions": 169,
+      "filled": 78,
+      "unfilled": 91,
+      "censored": 0
+    },
+    {
+      "contract_id": "KS001__D1__V4906152a886b",
+      "symbol": "000660",
+      "date": "20260316",
+      "raw_signal_ticks": 10376,
+      "signal_episodes": 6771,
+      "blocked_signal_ticks": 9847,
+      "decisions": 391,
+      "filled": 99,
+      "unfilled": 292,
+      "censored": 0
+    },
+    {
+      "contract_id": "KS001__D1__V4906152a886b",
+      "symbol": "005930",
+      "date": "20260316",
+      "raw_signal_ticks": 12228,
+      "signal_episodes": 7919,
+      "blocked_signal_ticks": 11909,
+      "decisions": 187,
+      "filled": 80,
+      "unfilled": 107,
+      "censored": 0
+    },
+    {
+      "contract_id": "KS001__D1__V7db5032c6972",
+      "symbol": "000660",
+      "date": "20260316",
+      "raw_signal_ticks": 10116,
+      "signal_episodes": 7967,
+      "blocked_signal_ticks": 9589,
+      "decisions": 401,
+      "filled": 100,
+      "unfilled": 301,
+      "censored": 0
+    },
+    {
+      "contract_id": "KS001__D1__V7db5032c6972",
+      "symbol": "005930",
+      "date": "20260316",
+      "raw_signal_ticks": 11639,
+      "signal_episodes": 9341,
+      "blocked_signal_ticks": 11341,
+      "decisions": 164,
+      "filled": 82,
+      "unfilled": 82,
+      "censored": 0
+    },
+    {
+      "contract_id": "KS001__D1__Vffbc2669b3cd",
+      "symbol": "000660",
+      "date": "20260316",
+      "raw_signal_ticks": 20054,
+      "signal_episodes": 13103,
+      "blocked_signal_ticks": 19364,
+      "decisions": 432,
+      "filled": 104,
+      "unfilled": 328,
+      "censored": 0
+    },
+    {
+      "contract_id": "KS001__D1__Vffbc2669b3cd",
+      "symbol": "005930",
+      "date": "20260316",
+      "raw_signal_ticks": 24193,
+      "signal_episodes": 15532,
+      "blocked_signal_ticks": 23765,
+      "decisions": 191,
+      "filled": 87,
+      "unfilled": 104,
+      "censored": 0
+    }
+  ],
+  "totals": {
+    "raw_signal_ticks": 100181,
+    "signal_episodes": 69764,
+    "blocked_signal_ticks": 96705,
+    "decisions": 2306,
+    "filled": 724,
+    "unfilled": 1582,
+    "censored": 0
+  },
+  "partitions": 8,
+  "missing": [],
+  "errors": [],
+  "entry_execution": "portfolio_cash_and_partial_fills",
+  "portfolio": {
+    "KS001__D1__V0a60109ddb99": {
+      "schema": "canonical_portfolio.v1",
+      "state": "COMPLETE",
+      "contract_id": "KS001__D1__V0a60109ddb99",
+      "dates": [
+        "20260316"
+      ],
+      "initial_cash_krw": 10000000.0,
+      "notional_krw": 1000000.0,
+      "equity_fraction": null,
+      "ending_equity_krw": 9704533.250000002,
+      "ending_cash_krw": 9704533.250000002,
+      "net_pnl_krw": -295466.74999999814,
+      "total_return": -0.029546674999999856,
+      "max_drawdown": 0.03036280999999974,
+      "sharpe": null,
+      "sharpe_observations": 1,
+      "sharpe_unavailable_reason": "fewer_than_two_days",
+      "fills": 172,
+      "entry_filled_orders": 172,
+      "partial_entries": 0,
+      "skipped_insufficient_cash": 0,
+      "skipped_below_one_share": 0,
+      "open_positions": {},
+      "max_concurrent_positions": 2,
+      "max_reserved_krw": 1916898.75,
+      "mean_net_pnl_krw": -1717.8299418604652,
+      "median_net_pnl_krw": -2189.6000000000004,
+      "win_rate": 0.1511627906976744,
+      "daily_returns": [
+        {
+          "date": "20260316",
+          "equity_krw": 9704533.250000002,
+          "return": -0.029546674999999856
+        }
+      ],
+      "accounting_identity_ok": true,
+      "objective": {
+        "metric": "net_pnl_krw",
+        "direction": "maximize",
+        "value": -295466.74999999814
+      },
+      "assumptions": {
+        "fractional_shares": false,
+        "quantity_rounding": "floor",
+        "cost_timing": "round_trip_at_entry_fill",
+        "valuation": "BID1",
+        "annual_trading_days": 252,
+        "risk_free_rate": 0,
+        "same_time_order": "observed_quotes_then_sells_then_buys_then_expiry_then_symbol_code_entries",
+        "market_remainder": "retry_on_next_quote_and_mark_open_if_unliquidated",
+        "queue_unexplained_fill_fraction": 1.0,
+        "market_impact": "historical_snapshots_unchanged"
+      },
+      "artifacts": {
+        "orders": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/5817c306685bffa1/orders.parquet",
+        "equity": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/5817c306685bffa1/equity.parquet",
+        "ledger": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/5817c306685bffa1/ledger.parquet"
+      }
+    },
+    "KS001__D1__V4906152a886b": {
+      "schema": "canonical_portfolio.v1",
+      "state": "COMPLETE",
+      "contract_id": "KS001__D1__V4906152a886b",
+      "dates": [
+        "20260316"
+      ],
+      "initial_cash_krw": 10000000.0,
+      "notional_krw": 1000000.0,
+      "equity_fraction": null,
+      "ending_equity_krw": 9687871.649999997,
+      "ending_cash_krw": 9687871.649999997,
+      "net_pnl_krw": -312128.35000000335,
+      "total_return": -0.031212835000000383,
+      "max_drawdown": 0.032327525988406935,
+      "sharpe": null,
+      "sharpe_observations": 1,
+      "sharpe_unavailable_reason": "fewer_than_two_days",
+      "fills": 179,
+      "entry_filled_orders": 179,
+      "partial_entries": 0,
+      "skipped_insufficient_cash": 0,
+      "skipped_below_one_share": 0,
+      "open_positions": {},
+      "max_concurrent_positions": 2,
+      "max_reserved_krw": 1915896.45,
+      "mean_net_pnl_krw": -1743.7337988826814,
+      "median_net_pnl_krw": -2194.2,
+      "win_rate": 0.1564245810055866,
+      "daily_returns": [
+        {
+          "date": "20260316",
+          "equity_krw": 9687871.649999997,
+          "return": -0.031212835000000383
+        }
+      ],
+      "accounting_identity_ok": true,
+      "objective": {
+        "metric": "net_pnl_krw",
+        "direction": "maximize",
+        "value": -312128.35000000335
+      },
+      "assumptions": {
+        "fractional_shares": false,
+        "quantity_rounding": "floor",
+        "cost_timing": "round_trip_at_entry_fill",
+        "valuation": "BID1",
+        "annual_trading_days": 252,
+        "risk_free_rate": 0,
+        "same_time_order": "observed_quotes_then_sells_then_buys_then_expiry_then_symbol_code_entries",
+        "market_remainder": "retry_on_next_quote_and_mark_open_if_unliquidated",
+        "queue_unexplained_fill_fraction": 1.0,
+        "market_impact": "historical_snapshots_unchanged"
+      },
+      "artifacts": {
+        "orders": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/4a4dcd930eb0d98a/orders.parquet",
+        "equity": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/4a4dcd930eb0d98a/equity.parquet",
+        "ledger": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/4a4dcd930eb0d98a/ledger.parquet"
+      }
+    },
+    "KS001__D1__V7db5032c6972": {
+      "schema": "canonical_portfolio.v1",
+      "state": "COMPLETE",
+      "contract_id": "KS001__D1__V7db5032c6972",
+      "dates": [
+        "20260316"
+      ],
+      "initial_cash_krw": 10000000.0,
+      "notional_krw": 1000000.0,
+      "equity_fraction": null,
+      "ending_equity_krw": 9701089.200000009,
+      "ending_cash_krw": 9701089.200000009,
+      "net_pnl_krw": -298910.79999999143,
+      "total_return": -0.02989107999999918,
+      "max_drawdown": 0.0309470961992937,
+      "sharpe": null,
+      "sharpe_observations": 1,
+      "sharpe_unavailable_reason": "fewer_than_two_days",
+      "fills": 182,
+      "entry_filled_orders": 182,
+      "partial_entries": 0,
+      "skipped_insufficient_cash": 0,
+      "skipped_below_one_share": 0,
+      "open_positions": {},
+      "max_concurrent_positions": 2,
+      "max_reserved_krw": 1916898.75,
+      "mean_net_pnl_krw": -1642.3670329670329,
+      "median_net_pnl_krw": -2155.1,
+      "win_rate": 0.14835164835164835,
+      "daily_returns": [
+        {
+          "date": "20260316",
+          "equity_krw": 9701089.200000009,
+          "return": -0.02989107999999918
+        }
+      ],
+      "accounting_identity_ok": true,
+      "objective": {
+        "metric": "net_pnl_krw",
+        "direction": "maximize",
+        "value": -298910.79999999143
+      },
+      "assumptions": {
+        "fractional_shares": false,
+        "quantity_rounding": "floor",
+        "cost_timing": "round_trip_at_entry_fill",
+        "valuation": "BID1",
+        "annual_trading_days": 252,
+        "risk_free_rate": 0,
+        "same_time_order": "observed_quotes_then_sells_then_buys_then_expiry_then_symbol_code_entries",
+        "market_remainder": "retry_on_next_quote_and_mark_open_if_unliquidated",
+        "queue_unexplained_fill_fraction": 1.0,
+        "market_impact": "historical_snapshots_unchanged"
+      },
+      "artifacts": {
+        "orders": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/17cc4dbd2c8ab72e/orders.parquet",
+        "equity": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/17cc4dbd2c8ab72e/equity.parquet",
+        "ledger": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/17cc4dbd2c8ab72e/ledger.parquet"
+      }
+    },
+    "KS001__D1__Vffbc2669b3cd": {
+      "schema": "canonical_portfolio.v1",
+      "state": "COMPLETE",
+      "contract_id": "KS001__D1__Vffbc2669b3cd",
+      "dates": [
+        "20260316"
+      ],
+      "initial_cash_krw": 10000000.0,
+      "notional_krw": 1000000.0,
+      "equity_fraction": null,
+      "ending_equity_krw": 9674722.05000001,
+      "ending_cash_krw": 9674722.05000001,
+      "net_pnl_krw": -325277.94999998994,
+      "total_return": -0.03252779499999903,
+      "max_drawdown": 0.03368858994872315,
+      "sharpe": null,
+      "sharpe_observations": 1,
+      "sharpe_unavailable_reason": "fewer_than_two_days",
+      "fills": 191,
+      "entry_filled_orders": 191,
+      "partial_entries": 0,
+      "skipped_insufficient_cash": 0,
+      "skipped_below_one_share": 0,
+      "open_positions": {},
+      "max_concurrent_positions": 2,
+      "max_reserved_krw": 1916898.75,
+      "mean_net_pnl_krw": -1703.0259162303662,
+      "median_net_pnl_krw": -2166.6,
+      "win_rate": 0.14659685863874344,
+      "daily_returns": [
+        {
+          "date": "20260316",
+          "equity_krw": 9674722.05000001,
+          "return": -0.03252779499999903
+        }
+      ],
+      "accounting_identity_ok": true,
+      "objective": {
+        "metric": "net_pnl_krw",
+        "direction": "maximize",
+        "value": -325277.94999998994
+      },
+      "assumptions": {
+        "fractional_shares": false,
+        "quantity_rounding": "floor",
+        "cost_timing": "round_trip_at_entry_fill",
+        "valuation": "BID1",
+        "annual_trading_days": 252,
+        "risk_free_rate": 0,
+        "same_time_order": "observed_quotes_then_sells_then_buys_then_expiry_then_symbol_code_entries",
+        "market_remainder": "retry_on_next_quote_and_mark_open_if_unliquidated",
+        "queue_unexplained_fill_fraction": 1.0,
+        "market_impact": "historical_snapshots_unchanged"
+      },
+      "artifacts": {
+        "orders": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/7ad5365982609b7f/orders.parquet",
+        "equity": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/7ad5365982609b7f/equity.parquet",
+        "ledger": "/home/dgu/tick/proj_claude_tick_finance/scratchpad/smoke/krx2/02_discovery/units/KS001__D1/batches/0000_0003/portfolio/7ad5365982609b7f/ledger.parquet"
+      }
+    }
+  },
+  "portfolio_settings": {
+    "initial_cash_krw": 10000000.0,
+    "notional_krw": 1000000.0,
+    "equity_fraction": null,
+    "fee_bps": 23.0,
+    "fractional_shares": false,
+    "quantity_rounding": "floor",
+    "max_open_orders": 10,
+    "close_guard": {
+      "entry_cutoff_s": 54900.0,
+      "flatten_start_s": 55020.0,
+      "flatten_market_s": 55140.0
+    }
+  },
+  "runtime": {
+    "execution_workers": 4,
+    "portfolio_workers": 4,
+    "contract_symbol_day_jobs": 8,
+    "symbol_day_groups": 2,
+    "raw_loads_avoided": 6,
+    "input_cache_hits": 0,
+    "group_load_seconds": 8.059581301931757,
+    "group_feature_seconds": 10.772330875042826,
+    "group_execution_seconds": 12.539696542022284,
+    "phase_seconds": {
+      "shared_quantile": 9.836143094988074,
+      "partitions": 2.70355344703421,
+      "load": 0.0013106209225952625,
+      "expression": 2.6998503099312074,
+      "feature": 6.976706208661199e-05,
+      "threshold": 0.0002709299442358315,
+      "prepare": 0.0006556190201081336
+    },
+    "preparation_wall_seconds": 19.861677489010617,
+    "execution_wall_seconds": 27.84562455897685,
+    "wall_seconds": 48.413269503973424,
+    "input_cache_entries": 2,
+    "input_cache_bytes": 280969728,
+    "input_cache_limit_bytes": 67593950208,
+    "portfolio_execution_seconds": 101.74149270507041
+  },
+  "canonical_backtest_profile_id": "CANONICAL_PORTFOLIO_TRAILING900_V2",
+  "canonical_backtest_profile_hash": "6cdbddaeefe0523d",
+  "contract_sha256": {
+    "KS001__D1__V0a60109ddb99": "0edcab126901e7fdc3b18bc2647013aebf9a31f985fd4a4806b70c3e529e9697",
+    "KS001__D1__V4906152a886b": "0edcab126901e7fdc3b18bc2647013aebf9a31f985fd4a4806b70c3e529e9697",
+    "KS001__D1__V7db5032c6972": "0edcab126901e7fdc3b18bc2647013aebf9a31f985fd4a4806b70c3e529e9697",
+    "KS001__D1__Vffbc2669b3cd": "0edcab126901e7fdc3b18bc2647013aebf9a31f985fd4a4806b70c3e529e9697"
+  },
+  "contracts_sha256": "31a5fd0c2d044a85a9ade4f3541b4878bdfdb2ebb1637615f4a1372573df1212"
+}

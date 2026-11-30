@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 지정가 주문의 체결 과정</title>
+<link rel="stylesheet" href="slides.css?v=74">
+</head>
+<body>
+<section class="slide page">
+  <img class="mark" src="logo.png" alt="DAMI Lab">
+  <div class="sec">02&nbsp; Preliminaries</div>
+  <h1>지정가 주문의 체결 과정</h1>
+  <div class="rule"></div>
+  <div class="body">
+<ul class="bl sm"><li><b>지정가 주문은 <em>가격이 닿아도 바로 체결되지 않고</em>, 같은 가격에 먼저 들어온 선행 물량 뒤에서 대기</b></li><li><b>선행 물량이 언제 소진되는지에 따라 미체결, 체결 지연, 체결 후 청산 대기가 발생하여 <em>같은 진입 신호라도 손익이 달라짐</em></b></li></ul><div class="proc"><div class="pcol"><h3>1. 주문 제출</h3><figure class="lobf"><div class="lobfig"><img src="ext_balch_fig1.png" alt="호가창 예시. 최우선 매수호가 585.33달러에 잔량 18이 있다. 여기에 내 주문 1이 더해져 대기열 맨 뒤에 놓인다.">
+          <i class="hl" style="left:1.10%;top:7.40%;width:46.00%;height:7.31%"></i>
+          <b class="plus" style="left:15.55%;top:9.08%">+1</b>
+          <i class="mine" style="left:36.69%;top:79.57%;width:5.70%;height:1.97%"></i>
+          <span class="tag" style="left:42.83%;top:78.18%">내 주문</span></div><figcaption>Balch et al. (2019), Fig. 1 [14]에 표시 추가</figcaption></figure><p>Best bid $585.33에 지정가 매수. Bid Size가 18에서 <em>18 + 1</em>로 증가</p></div><div class="parr"><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M0,12 H20" stroke="#05264e" stroke-width="3" fill="none"/><path d="M18,4 L29,12 L18,20 z" fill="#05264e"/></svg></div><div class="pcol"><h3>2. 대기열 소진</h3><ul class="bl sm"><li><b>선행 물량 18 뒤에서 대기</b><ul><li>가격이 닿는 것만으로는 체결되지 않음</li></ul></li><li><b>선행 물량의 소진</b><ul><li>반대편 시장가 주문이 체결되거나 앞 주문이 취소되면 감소</li></ul></li><li><b>소진 시점이 결과를 결정</b><ul><li>언제 소진되는지, 10초 안에 소진되는지에 따라 세 결과로 나뉨</li></ul></li></ul></div><div class="parr"><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M0,12 H20" stroke="#05264e" stroke-width="3" fill="none"/><path d="M18,4 L29,12 L18,20 z" fill="#05264e"/></svg></div><div class="pcol"><h3>3. 체결 결과</h3><div class="outs"><div class="olab"><b>미체결</b><span>10초 안에 선행 물량이 소진되지 않아 만료</span></div><img src="fig1b_1.png" alt="미체결: 진입 조건은 충족됐으나 주문이 체결되지 않고 가격이 상승한다."><div class="olab"><b>체결 지연</b><span>초기 상승 구간이 지난 뒤 소진되어 체결</span></div><img src="fig1b_2.png" alt="체결 지연: 첫 상승을 놓치고 늦게 체결되어 작은 이익으로 청산한다."><div class="olab"><b>체결 후 청산 대기</b><span>청산 주문도 대기열에서 대기하는 동안 가격 반전</span></div><img src="fig1b_3.png" alt="체결 후 청산 대기: 청산 주문이 지연되는 동안 가격이 반전하여 손실로 시간 청산된다."></div><img class="leg" src="fig1b_legend.png" alt="범례: Bid, Ask, Entry Order, Exit Order, Fill, Exit, Unfilled, Waiting, Holding."><div class="cap">&lt;그림 1(b). 체결 결과 유형&gt;</div></div></div>
+  </div>
+  <div class="foot"><span>동국대학교 컴퓨터·AI학과 DAMI Lab</span><span>10</span></div>
+</section>
+</body>
+</html>

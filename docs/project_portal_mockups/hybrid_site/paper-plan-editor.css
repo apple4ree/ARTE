@@ -1,0 +1,15 @@
+.page-editor-bar{position:fixed;bottom:14px;right:18px;z-index:50;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 30px);padding:9px 12px;background:#fff;border:1px solid #dbe3eb;border-radius:10px;box-shadow:0 3px 20px #20304715;font:13px/1.5 system-ui}
+.page-editor-bar [role=status]{max-width:420px;color:#526579}
+.page-editor-bar button,.page-editor-menu button,.page-editor-grip{font:inherit;color:#175c75;border:0;border-radius:5px;background:#eef5f7;padding:6px 9px;cursor:pointer}
+.page-editor-menu{position:fixed;z-index:60;display:flex;flex-wrap:wrap;gap:4px;max-width:270px;padding:8px;background:white;border:1px solid #dbe3eb;border-radius:8px;box-shadow:0 5px 24px #20304722;font:13px system-ui}
+.page-editor-grip{position:fixed;z-index:45;padding:2px 5px;cursor:grab;font-size:20px}
+.page-editor-menu[hidden],.page-editor-grip[hidden],.page-editor-bar [hidden]{display:none!important}
+html:has(.page-editing){scroll-behavior:auto}
+.page-editing main{outline:none;caret-color:#175c75}
+.page-editing main :is(p,h2,h3,li,figcaption,td,th):hover{outline:1px dashed #dbe3eb;outline-offset:3px}
+.page-editing main img{cursor:pointer}
+main figure[data-size=small]{width:50%}main figure[data-size=medium]{width:75%}main figure[data-size=full]{width:100%}
+main figure[data-size] .figure-scroll img{min-width:0;width:100%;height:auto}
+main figure{max-width:100%}
+@media(max-width:600px){.page-editor-bar{left:10px;right:10px;bottom:8px;flex-wrap:wrap}.page-editor-bar [role=status]{flex-basis:100%;font-size:12px}}
+@media print{.page-editor-bar,.page-editor-menu,.page-editor-grip{display:none!important}}

@@ -1,0 +1,72 @@
+{
+ "schema": "framework_model_roster.v1",
+ "why": "가설 생성기 비교용 명부. 가족(claude/gemini/gpt) 안에서 큰 것·작은 것을 짝지어 '회사 차이'와 '크기 차이'를 가른다. 오픈 가중치 둘(qwen/llama)은 로컬 GPU 로 돈다. 프롬프트·온도·반복 횟수는 전 모델 동일하다.",
+ "models": [
+  {
+   "id": "claude-opus-5",
+   "family": "claude", "tier": "large", "provider": "anthropic",
+   "model": "claude-opus-5",
+   "base_url": "https://api.anthropic.com/v1",
+   "api_key_env": "ANTHROPIC_API_KEY",
+   "params": {"max_tokens": 16000},
+   "note": "Anthropic 의 OpenAI 호환 엔드포인트"
+  },
+  {
+   "id": "claude-haiku-4-5",
+   "family": "claude", "tier": "small", "provider": "anthropic",
+   "model": "claude-haiku-4-5-20251001",
+   "base_url": "https://api.anthropic.com/v1",
+   "api_key_env": "ANTHROPIC_API_KEY",
+   "params": {"max_tokens": 16000}
+  },
+  {
+   "id": "gemini-3-pro",
+   "family": "gemini", "tier": "large", "provider": "google",
+   "model": "gemini-3-pro",
+   "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+   "api_key_env": "GEMINI_API_KEY",
+   "params": {"max_tokens": 16000}
+  },
+  {
+   "id": "gemini-3-flash",
+   "family": "gemini", "tier": "small", "provider": "google",
+   "model": "gemini-3-flash",
+   "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+   "api_key_env": "GEMINI_API_KEY",
+   "params": {"max_tokens": 16000}
+  },
+  {
+   "id": "gpt-5.6-luna",
+   "family": "gpt", "tier": "large", "provider": "codex",
+   "model": "gpt-5.6-luna",
+   "note": "지금까지 모든 run 이 쓴 모델. codex CLI 로 부르므로 API 키가 없어도 돈다"
+  },
+  {
+   "id": "gpt-5.6-luna-mini",
+   "family": "gpt", "tier": "small", "provider": "openai",
+   "model": "gpt-5.6-luna-mini",
+   "base_url": "https://api.openai.com/v1",
+   "api_key_env": "OPENAI_API_KEY",
+   "params": {"max_tokens": 16000},
+   "note": "소형 자리. 실측(FINSABER)에서 소형이 대형을 이기는 경우가 있어 크기 축을 둔다"
+  },
+  {
+   "id": "qwen3.5-35b",
+   "family": "qwen", "tier": "open", "provider": "ollama",
+   "model": "qwen3.5:35b",
+   "base_url": "http://127.0.0.1:11434/v1",
+   "api_key_env": null,
+   "params": {"max_tokens": 16000},
+   "note": "로컬 GPU. 키 불필요"
+  },
+  {
+   "id": "llama3.1-70b",
+   "family": "llama", "tier": "open", "provider": "ollama",
+   "model": "llama3.1:70b",
+   "base_url": "http://127.0.0.1:11434/v1",
+   "api_key_env": null,
+   "params": {"max_tokens": 16000},
+   "note": "로컬 GPU. 8b 는 프런티어 모델과 체급이 달라 비교가 크기 차이로 읽힌다"
+  }
+ ]
+}

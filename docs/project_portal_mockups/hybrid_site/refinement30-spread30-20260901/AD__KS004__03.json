@@ -1,0 +1,1056 @@
+{
+  "schema": "refinement_30_candidate_three_stage_publication.v1",
+  "created_at": "2026-09-01T08:58:12.091965+00:00",
+  "scope": {
+    "dates": {
+      "discovery": "20260316",
+      "validation": "20260317",
+      "oos": "20260318"
+    },
+    "symbol_count": 2661,
+    "market": "KRX common stocks; ETFs and other financial products excluded",
+    "side": "LONG",
+    "execution": "CANONICAL_QUEUE_V9",
+    "explicit_cost_bps": 23.0,
+    "exit": "gross -120bp stop; -30bp trailing from highest ASK1; 900 second maximum"
+  },
+  "rank_by_discovery_net_bps_total": 23,
+  "contract_unchanged_across_stages": true,
+  "hypothesis": "매도 방향의 장기 가격·체결 흐름 속에서 최근 5틱 동안 매수와 매도 양측 10단계 잔량이 동시에 증가하고 거래 활동성이 높으며 깊은 호가가 어느 한쪽으로 크게 치우치지 않은 상태의 표면 회복은 비용을 상쇄할 수 있는 재보충형 반등 신호다.",
+  "contract": {
+    "schema": "free_strategy_contract.v1",
+    "hypothesis_id": "AD__KS004__03",
+    "side": "LONG",
+    "entry_program": {
+      "signal": {
+        "op": "all",
+        "args": [
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "mid_return_100t_bps"
+            },
+            "comparator": "<",
+            "value": -10
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "signed_aggr_flow_100"
+            },
+            "comparator": "<",
+            "value": -0.1
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "rolling_zscore",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "vol_flow"
+              },
+              "window": 100,
+              "min_observations": 50,
+              "time_basis": "tick"
+            },
+            "comparator": ">",
+            "value": 0.75
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "difference",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "bid_depth_total_10"
+              },
+              "lag": 5,
+              "time_basis": "tick"
+            },
+            "comparator": ">",
+            "value": 0
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "difference",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "ask_depth_total_10"
+              },
+              "lag": 5,
+              "time_basis": "tick"
+            },
+            "comparator": ">",
+            "value": 0
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "absolute",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "deep_depth_imbalance_6_10"
+              }
+            },
+            "comparator": "<=",
+            "value": 0.4
+          },
+          {
+            "op": "compare",
+            "input": {
+              "op": "primitive",
+              "primitive_id": "book_imbalance_velocity"
+            },
+            "comparator": ">",
+            "value": 0.05
+          }
+        ]
+      },
+      "warmup_ticks": 100
+    },
+    "entry_lifecycle": {
+      "mode": "HOLD_THROUGH",
+      "pending_observable_ids": []
+    },
+    "parameter_interface": {},
+    "profit_target": {
+      "schema": "profit_target.v1",
+      "population": "FILLED",
+      "outcome": "gross_bps_from_actual_fill_to_exit",
+      "fill_price_basis": "ACTUAL_BID1_ASK1",
+      "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+      "explicit_cost_bps_per_fill": 23.0,
+      "hurdle_bps": 23.0,
+      "primary_metric": "net_bps_total",
+      "selection_objective": "MAXIMIZE",
+      "eligibility_condition": {
+        "metric": "mean_gross_bps_per_fill",
+        "operator": ">",
+        "value": 23.0
+      },
+      "success_condition": {
+        "metric": "net_bps_total",
+        "operator": ">",
+        "value": 0.0
+      }
+    },
+    "provenance": {
+      "source": "AGENT_OWN_KNOWLEDGE",
+      "strategy_sha256": "0dedf707df1bfe069ef91d5b5dcbb82fc2b5bf96d66ee36a5f66397161f0a924"
+    },
+    "contract_sha256": "c03ca6d01b8674a34cf2ad94ba0e2b92c8271fb67f08380df52752ca148a1ffe"
+  },
+  "selected_parameters": {},
+  "stage_results": {
+    "discovery": {
+      "schema": "refinement_candidate_exact_replay.v1",
+      "created_at": "2026-09-01T07:49:48.829402+00:00",
+      "state": "BACKTEST_COMPLETE",
+      "population": "ALL_DECISIONS",
+      "strategy_id": "KS004",
+      "candidate_id": "feedback:21932f4fa555",
+      "contract_id": "AD__KS004__03",
+      "hypothesis": "매도 방향의 장기 가격·체결 흐름 속에서 최근 5틱 동안 매수와 매도 양측 10단계 잔량이 동시에 증가하고 거래 활동성이 높으며 깊은 호가가 어느 한쪽으로 크게 치우치지 않은 상태의 표면 회복은 비용을 상쇄할 수 있는 재보충형 반등 신호다.",
+      "proposal": {
+        "hypothesis": "매도 방향의 장기 가격·체결 흐름 속에서 최근 5틱 동안 매수와 매도 양측 10단계 잔량이 동시에 증가하고 거래 활동성이 높으며 깊은 호가가 어느 한쪽으로 크게 치우치지 않은 상태의 표면 회복은 비용을 상쇄할 수 있는 재보충형 반등 신호다.",
+        "mechanism": "양측 잔량의 동시 증가는 단일 매수벽보다 시장조성 유동성의 재공급에 가깝다. 활발한 체결에도 이 재공급이 나타나고 표면 불균형이 매수 방향으로 움직이면 매도 충격이 흡수되고 실행 가능한 가격대가 안정되는 과정일 수 있다.",
+        "prediction": "유동성 재보충을 동반한 회복만 선택하면 작은 표면 변동보다 큰 반등을 포착해 23bp 포함 총 순이익이 양의 방향으로 개선될 것으로 사전 예측한다. 총 순이익과 체결당 순손익이 함께 개선되지 않으면 비용 상쇄 가설은 지지되지 않는다.",
+        "rival_explanation": "양측 잔량 증가는 주문 취소·재게시나 종목 규모를 반영할 뿐 방향성 흡수가 아닐 수 있다. 높은 활동성 조건이 체결 가능성만 높이고 23bp 이후 수익 폭을 늘리지 못하는 경우도 경쟁 설명이다.",
+        "target_cohort": "COST_INSUFFICIENT",
+        "evidence_features": [
+          "deep_depth_imbalance_6_10",
+          "book_imbalance_velocity",
+          "mid_return_100t_bps",
+          "signed_aggr_flow_100",
+          "vol_flow",
+          "bid_depth_total_10",
+          "ask_depth_total_10"
+        ],
+        "entry_expression": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "mid_return_100t_bps"
+              },
+              "comparator": "<",
+              "value": -10
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "signed_aggr_flow_100"
+              },
+              "comparator": "<",
+              "value": -0.1
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "rolling_zscore",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "vol_flow"
+                },
+                "window": 100,
+                "min_observations": 50,
+                "time_basis": "tick"
+              },
+              "comparator": ">",
+              "value": 0.75
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "difference",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "bid_depth_total_10"
+                },
+                "lag": 5,
+                "time_basis": "tick"
+              },
+              "comparator": ">",
+              "value": 0
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "difference",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "ask_depth_total_10"
+                },
+                "lag": 5,
+                "time_basis": "tick"
+              },
+              "comparator": ">",
+              "value": 0
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "absolute",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "deep_depth_imbalance_6_10"
+                }
+              },
+              "comparator": "<=",
+              "value": 0.4
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "book_imbalance_velocity"
+              },
+              "comparator": ">",
+              "value": 0.05
+            }
+          ]
+        }
+      },
+      "source_preview": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/06_refinement_preview/units/KS004/round_01_pre_replay.json",
+      "date": "20260316",
+      "symbol_count": 2661,
+      "side": "LONG",
+      "contract": {
+        "schema": "free_strategy_contract.v1",
+        "hypothesis_id": "AD__KS004__03",
+        "side": "LONG",
+        "entry_program": {
+          "signal": {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "mid_return_100t_bps"
+                },
+                "comparator": "<",
+                "value": -10
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_100"
+                },
+                "comparator": "<",
+                "value": -0.1
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "rolling_zscore",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "vol_flow"
+                  },
+                  "window": 100,
+                  "min_observations": 50,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": 0.75
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "difference",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "bid_depth_total_10"
+                  },
+                  "lag": 5,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": 0
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "difference",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "ask_depth_total_10"
+                  },
+                  "lag": 5,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": 0
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "absolute",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "deep_depth_imbalance_6_10"
+                  }
+                },
+                "comparator": "<=",
+                "value": 0.4
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "book_imbalance_velocity"
+                },
+                "comparator": ">",
+                "value": 0.05
+              }
+            ]
+          },
+          "warmup_ticks": 100
+        },
+        "entry_lifecycle": {
+          "mode": "HOLD_THROUGH",
+          "pending_observable_ids": []
+        },
+        "parameter_interface": {},
+        "profit_target": {
+          "schema": "profit_target.v1",
+          "population": "FILLED",
+          "outcome": "gross_bps_from_actual_fill_to_exit",
+          "fill_price_basis": "ACTUAL_BID1_ASK1",
+          "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+          "explicit_cost_bps_per_fill": 23.0,
+          "hurdle_bps": 23.0,
+          "primary_metric": "net_bps_total",
+          "selection_objective": "MAXIMIZE",
+          "eligibility_condition": {
+            "metric": "mean_gross_bps_per_fill",
+            "operator": ">",
+            "value": 23.0
+          },
+          "success_condition": {
+            "metric": "net_bps_total",
+            "operator": ">",
+            "value": 0.0
+          }
+        },
+        "provenance": {
+          "source": "AGENT_OWN_KNOWLEDGE",
+          "strategy_sha256": "0dedf707df1bfe069ef91d5b5dcbb82fc2b5bf96d66ee36a5f66397161f0a924"
+        },
+        "contract_sha256": "c03ca6d01b8674a34cf2ad94ba0e2b92c8271fb67f08380df52752ca148a1ffe"
+      },
+      "selected_parameters": {},
+      "ledger": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/08_refinement_30_exact_replay/units/ALL_DECISIONS/KS004/03/ledger.parquet",
+      "ledger_sha256": "a8a7ee2389105ff0760faf487c20cfc3eaf7697ec141ad3c7afada95a253f401",
+      "metrics": {
+        "schema": "backtest_metrics.v1",
+        "created_at": "2026-09-01T07:49:48.829332+00:00",
+        "eligible_decisions": 10693,
+        "scorable": 10657,
+        "orders": 10693,
+        "fills": 1780,
+        "unfilled": 8877,
+        "censored": 36,
+        "blocked_ticks": 5782,
+        "signal_ticks": 16475,
+        "fill_rate": 0.16646404189656785,
+        "net_bps_total": -46139.286080442034,
+        "gross_bps_total": -5199.286080442029,
+        "net_bps_per_decision": -4.329481662798352,
+        "net_bps_per_fill": -25.92094723620339,
+        "net_bps_per_day": -46139.286080442034,
+        "denominators": {
+          "bps_per_decision": "채점 가능한 결정 (scorable = FILLED + UNFILLED)",
+          "bps_per_fill": "실제 체결",
+          "bps_per_day": "거래일",
+          "fill_rate": "결정 대비 체결",
+          "signal_rate": "전체 틱 대비 신호 틱 (진단용)"
+        },
+        "note": "체결률이 후보마다 달라질 수 있다. 손익이 좋아졌을 때 신호가 좋아진 것인지 체결이 골라진 것인지 구분하려면 둘을 함께 봐야 한다"
+      },
+      "accounting": {
+        "schema": "backtest_accounting_audit.v1",
+        "created_at": "2026-09-01T07:49:48.841931+00:00",
+        "ok": true,
+        "problems": [],
+        "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+        "spread_deduction_bps": 0.0,
+        "explicit_cost_bps": 23.0,
+        "gross_minus_net_max_gap_bps": 0.0,
+        "checked_fills": 1780,
+        "why": "체결가격이 실제 BID/ASK 에서 나므로 스프레드는 이미 손익에 있다. 따로 빼는 것은 중복이다"
+      },
+      "profit_target_evaluation": {
+        "schema": "profit_target_evaluation.v1",
+        "profit_target_sha256": "6df15f253809f2a7",
+        "population_count": 1780,
+        "net_bps_total": -46139.286080442034,
+        "mean_gross_bps_per_fill": -2.920947236203387,
+        "hurdle_bps": 23.0,
+        "eligibility_condition_passed": false,
+        "primary_condition_passed": false,
+        "accounting_identity_ok": true,
+        "success": false
+      }
+    },
+    "validation": {
+      "schema": "refinement_candidate_exact_replay.v1",
+      "created_at": "2026-09-01T08:33:52.262236+00:00",
+      "state": "BACKTEST_COMPLETE",
+      "stage": "VALIDATION",
+      "population": "ALL_DECISIONS",
+      "strategy_id": "KS004",
+      "candidate_id": "feedback:21932f4fa555",
+      "contract_id": "AD__KS004__03",
+      "hypothesis": "매도 방향의 장기 가격·체결 흐름 속에서 최근 5틱 동안 매수와 매도 양측 10단계 잔량이 동시에 증가하고 거래 활동성이 높으며 깊은 호가가 어느 한쪽으로 크게 치우치지 않은 상태의 표면 회복은 비용을 상쇄할 수 있는 재보충형 반등 신호다.",
+      "proposal": {
+        "hypothesis": "매도 방향의 장기 가격·체결 흐름 속에서 최근 5틱 동안 매수와 매도 양측 10단계 잔량이 동시에 증가하고 거래 활동성이 높으며 깊은 호가가 어느 한쪽으로 크게 치우치지 않은 상태의 표면 회복은 비용을 상쇄할 수 있는 재보충형 반등 신호다.",
+        "mechanism": "양측 잔량의 동시 증가는 단일 매수벽보다 시장조성 유동성의 재공급에 가깝다. 활발한 체결에도 이 재공급이 나타나고 표면 불균형이 매수 방향으로 움직이면 매도 충격이 흡수되고 실행 가능한 가격대가 안정되는 과정일 수 있다.",
+        "prediction": "유동성 재보충을 동반한 회복만 선택하면 작은 표면 변동보다 큰 반등을 포착해 23bp 포함 총 순이익이 양의 방향으로 개선될 것으로 사전 예측한다. 총 순이익과 체결당 순손익이 함께 개선되지 않으면 비용 상쇄 가설은 지지되지 않는다.",
+        "rival_explanation": "양측 잔량 증가는 주문 취소·재게시나 종목 규모를 반영할 뿐 방향성 흡수가 아닐 수 있다. 높은 활동성 조건이 체결 가능성만 높이고 23bp 이후 수익 폭을 늘리지 못하는 경우도 경쟁 설명이다.",
+        "target_cohort": "COST_INSUFFICIENT",
+        "evidence_features": [
+          "deep_depth_imbalance_6_10",
+          "book_imbalance_velocity",
+          "mid_return_100t_bps",
+          "signed_aggr_flow_100",
+          "vol_flow",
+          "bid_depth_total_10",
+          "ask_depth_total_10"
+        ],
+        "entry_expression": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "mid_return_100t_bps"
+              },
+              "comparator": "<",
+              "value": -10
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "signed_aggr_flow_100"
+              },
+              "comparator": "<",
+              "value": -0.1
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "rolling_zscore",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "vol_flow"
+                },
+                "window": 100,
+                "min_observations": 50,
+                "time_basis": "tick"
+              },
+              "comparator": ">",
+              "value": 0.75
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "difference",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "bid_depth_total_10"
+                },
+                "lag": 5,
+                "time_basis": "tick"
+              },
+              "comparator": ">",
+              "value": 0
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "difference",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "ask_depth_total_10"
+                },
+                "lag": 5,
+                "time_basis": "tick"
+              },
+              "comparator": ">",
+              "value": 0
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "absolute",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "deep_depth_imbalance_6_10"
+                }
+              },
+              "comparator": "<=",
+              "value": 0.4
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "book_imbalance_velocity"
+              },
+              "comparator": ">",
+              "value": 0.05
+            }
+          ]
+        }
+      },
+      "source_preview": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/06_refinement_preview/units/KS004/round_01_pre_replay.json",
+      "date": "20260317",
+      "symbol_count": 2661,
+      "side": "LONG",
+      "contract": {
+        "schema": "free_strategy_contract.v1",
+        "hypothesis_id": "AD__KS004__03",
+        "side": "LONG",
+        "entry_program": {
+          "signal": {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "mid_return_100t_bps"
+                },
+                "comparator": "<",
+                "value": -10
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_100"
+                },
+                "comparator": "<",
+                "value": -0.1
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "rolling_zscore",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "vol_flow"
+                  },
+                  "window": 100,
+                  "min_observations": 50,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": 0.75
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "difference",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "bid_depth_total_10"
+                  },
+                  "lag": 5,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": 0
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "difference",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "ask_depth_total_10"
+                  },
+                  "lag": 5,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": 0
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "absolute",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "deep_depth_imbalance_6_10"
+                  }
+                },
+                "comparator": "<=",
+                "value": 0.4
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "book_imbalance_velocity"
+                },
+                "comparator": ">",
+                "value": 0.05
+              }
+            ]
+          },
+          "warmup_ticks": 100
+        },
+        "entry_lifecycle": {
+          "mode": "HOLD_THROUGH",
+          "pending_observable_ids": []
+        },
+        "parameter_interface": {},
+        "profit_target": {
+          "schema": "profit_target.v1",
+          "population": "FILLED",
+          "outcome": "gross_bps_from_actual_fill_to_exit",
+          "fill_price_basis": "ACTUAL_BID1_ASK1",
+          "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+          "explicit_cost_bps_per_fill": 23.0,
+          "hurdle_bps": 23.0,
+          "primary_metric": "net_bps_total",
+          "selection_objective": "MAXIMIZE",
+          "eligibility_condition": {
+            "metric": "mean_gross_bps_per_fill",
+            "operator": ">",
+            "value": 23.0
+          },
+          "success_condition": {
+            "metric": "net_bps_total",
+            "operator": ">",
+            "value": 0.0
+          }
+        },
+        "provenance": {
+          "source": "AGENT_OWN_KNOWLEDGE",
+          "strategy_sha256": "0dedf707df1bfe069ef91d5b5dcbb82fc2b5bf96d66ee36a5f66397161f0a924"
+        },
+        "contract_sha256": "c03ca6d01b8674a34cf2ad94ba0e2b92c8271fb67f08380df52752ca148a1ffe"
+      },
+      "selected_parameters": {},
+      "ledger": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/09_refinement_30_validation_replay/units/ALL_DECISIONS/KS004/03/ledger.parquet",
+      "ledger_sha256": "054372f3c19ca334790aeefbe0d7cb92e7ed81c5ea02cb04085cdefcc98a6cc3",
+      "metrics": {
+        "schema": "backtest_metrics.v1",
+        "created_at": "2026-09-01T08:33:52.262164+00:00",
+        "eligible_decisions": 10254,
+        "scorable": 10195,
+        "orders": 10254,
+        "fills": 1668,
+        "unfilled": 8527,
+        "censored": 59,
+        "blocked_ticks": 5730,
+        "signal_ticks": 15984,
+        "fill_rate": 0.16266822703335285,
+        "net_bps_total": -37268.792018089356,
+        "gross_bps_total": 1095.2079819106457,
+        "net_bps_per_decision": -3.655595097409451,
+        "net_bps_per_fill": -22.343400490461246,
+        "net_bps_per_day": -37268.792018089356,
+        "denominators": {
+          "bps_per_decision": "채점 가능한 결정 (scorable = FILLED + UNFILLED)",
+          "bps_per_fill": "실제 체결",
+          "bps_per_day": "거래일",
+          "fill_rate": "결정 대비 체결",
+          "signal_rate": "전체 틱 대비 신호 틱 (진단용)"
+        },
+        "note": "체결률이 후보마다 달라질 수 있다. 손익이 좋아졌을 때 신호가 좋아진 것인지 체결이 골라진 것인지 구분하려면 둘을 함께 봐야 한다"
+      },
+      "accounting": {
+        "schema": "backtest_accounting_audit.v1",
+        "created_at": "2026-09-01T08:33:52.274647+00:00",
+        "ok": true,
+        "problems": [],
+        "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+        "spread_deduction_bps": 0.0,
+        "explicit_cost_bps": 23.0,
+        "gross_minus_net_max_gap_bps": 0.0,
+        "checked_fills": 1668,
+        "why": "체결가격이 실제 BID/ASK 에서 나므로 스프레드는 이미 손익에 있다. 따로 빼는 것은 중복이다"
+      },
+      "profit_target_evaluation": {
+        "schema": "profit_target_evaluation.v1",
+        "profit_target_sha256": "6df15f253809f2a7",
+        "population_count": 1668,
+        "net_bps_total": -37268.792018089356,
+        "mean_gross_bps_per_fill": 0.6565995095387565,
+        "hurdle_bps": 23.0,
+        "eligibility_condition_passed": false,
+        "primary_condition_passed": false,
+        "accounting_identity_ok": true,
+        "success": false
+      }
+    },
+    "oos": {
+      "schema": "refinement_candidate_exact_replay.v1",
+      "created_at": "2026-09-01T08:49:56.540371+00:00",
+      "state": "BACKTEST_COMPLETE",
+      "stage": "FINAL",
+      "population": "ALL_DECISIONS",
+      "strategy_id": "KS004",
+      "candidate_id": "feedback:21932f4fa555",
+      "contract_id": "AD__KS004__03",
+      "hypothesis": "매도 방향의 장기 가격·체결 흐름 속에서 최근 5틱 동안 매수와 매도 양측 10단계 잔량이 동시에 증가하고 거래 활동성이 높으며 깊은 호가가 어느 한쪽으로 크게 치우치지 않은 상태의 표면 회복은 비용을 상쇄할 수 있는 재보충형 반등 신호다.",
+      "proposal": {
+        "hypothesis": "매도 방향의 장기 가격·체결 흐름 속에서 최근 5틱 동안 매수와 매도 양측 10단계 잔량이 동시에 증가하고 거래 활동성이 높으며 깊은 호가가 어느 한쪽으로 크게 치우치지 않은 상태의 표면 회복은 비용을 상쇄할 수 있는 재보충형 반등 신호다.",
+        "mechanism": "양측 잔량의 동시 증가는 단일 매수벽보다 시장조성 유동성의 재공급에 가깝다. 활발한 체결에도 이 재공급이 나타나고 표면 불균형이 매수 방향으로 움직이면 매도 충격이 흡수되고 실행 가능한 가격대가 안정되는 과정일 수 있다.",
+        "prediction": "유동성 재보충을 동반한 회복만 선택하면 작은 표면 변동보다 큰 반등을 포착해 23bp 포함 총 순이익이 양의 방향으로 개선될 것으로 사전 예측한다. 총 순이익과 체결당 순손익이 함께 개선되지 않으면 비용 상쇄 가설은 지지되지 않는다.",
+        "rival_explanation": "양측 잔량 증가는 주문 취소·재게시나 종목 규모를 반영할 뿐 방향성 흡수가 아닐 수 있다. 높은 활동성 조건이 체결 가능성만 높이고 23bp 이후 수익 폭을 늘리지 못하는 경우도 경쟁 설명이다.",
+        "target_cohort": "COST_INSUFFICIENT",
+        "evidence_features": [
+          "deep_depth_imbalance_6_10",
+          "book_imbalance_velocity",
+          "mid_return_100t_bps",
+          "signed_aggr_flow_100",
+          "vol_flow",
+          "bid_depth_total_10",
+          "ask_depth_total_10"
+        ],
+        "entry_expression": {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "mid_return_100t_bps"
+              },
+              "comparator": "<",
+              "value": -10
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "signed_aggr_flow_100"
+              },
+              "comparator": "<",
+              "value": -0.1
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "rolling_zscore",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "vol_flow"
+                },
+                "window": 100,
+                "min_observations": 50,
+                "time_basis": "tick"
+              },
+              "comparator": ">",
+              "value": 0.75
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "difference",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "bid_depth_total_10"
+                },
+                "lag": 5,
+                "time_basis": "tick"
+              },
+              "comparator": ">",
+              "value": 0
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "difference",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "ask_depth_total_10"
+                },
+                "lag": 5,
+                "time_basis": "tick"
+              },
+              "comparator": ">",
+              "value": 0
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "absolute",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "deep_depth_imbalance_6_10"
+                }
+              },
+              "comparator": "<=",
+              "value": 0.4
+            },
+            {
+              "op": "compare",
+              "input": {
+                "op": "primitive",
+                "primitive_id": "book_imbalance_velocity"
+              },
+              "comparator": ">",
+              "value": 0.05
+            }
+          ]
+        }
+      },
+      "source_preview": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/06_refinement_preview/units/KS004/round_01_pre_replay.json",
+      "date": "20260318",
+      "symbol_count": 2661,
+      "side": "LONG",
+      "contract": {
+        "schema": "free_strategy_contract.v1",
+        "hypothesis_id": "AD__KS004__03",
+        "side": "LONG",
+        "entry_program": {
+          "signal": {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "mid_return_100t_bps"
+                },
+                "comparator": "<",
+                "value": -10
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "signed_aggr_flow_100"
+                },
+                "comparator": "<",
+                "value": -0.1
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "rolling_zscore",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "vol_flow"
+                  },
+                  "window": 100,
+                  "min_observations": 50,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": 0.75
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "difference",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "bid_depth_total_10"
+                  },
+                  "lag": 5,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": 0
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "difference",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "ask_depth_total_10"
+                  },
+                  "lag": 5,
+                  "time_basis": "tick"
+                },
+                "comparator": ">",
+                "value": 0
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "absolute",
+                  "input": {
+                    "op": "primitive",
+                    "primitive_id": "deep_depth_imbalance_6_10"
+                  }
+                },
+                "comparator": "<=",
+                "value": 0.4
+              },
+              {
+                "op": "compare",
+                "input": {
+                  "op": "primitive",
+                  "primitive_id": "book_imbalance_velocity"
+                },
+                "comparator": ">",
+                "value": 0.05
+              }
+            ]
+          },
+          "warmup_ticks": 100
+        },
+        "entry_lifecycle": {
+          "mode": "HOLD_THROUGH",
+          "pending_observable_ids": []
+        },
+        "parameter_interface": {},
+        "profit_target": {
+          "schema": "profit_target.v1",
+          "population": "FILLED",
+          "outcome": "gross_bps_from_actual_fill_to_exit",
+          "fill_price_basis": "ACTUAL_BID1_ASK1",
+          "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+          "explicit_cost_bps_per_fill": 23.0,
+          "hurdle_bps": 23.0,
+          "primary_metric": "net_bps_total",
+          "selection_objective": "MAXIMIZE",
+          "eligibility_condition": {
+            "metric": "mean_gross_bps_per_fill",
+            "operator": ">",
+            "value": 23.0
+          },
+          "success_condition": {
+            "metric": "net_bps_total",
+            "operator": ">",
+            "value": 0.0
+          }
+        },
+        "provenance": {
+          "source": "AGENT_OWN_KNOWLEDGE",
+          "strategy_sha256": "0dedf707df1bfe069ef91d5b5dcbb82fc2b5bf96d66ee36a5f66397161f0a924"
+        },
+        "contract_sha256": "c03ca6d01b8674a34cf2ad94ba0e2b92c8271fb67f08380df52752ca148a1ffe"
+      },
+      "selected_parameters": {},
+      "ledger": "framework/Experiments/free_entry_research_optuna_all_common_stocks_spread30_20260901/10_refinement_30_final_replay/units/ALL_DECISIONS/KS004/03/ledger.parquet",
+      "ledger_sha256": "32251f7460450c3ffa51f7f2e6a0fe93c844ccb49624d076f093fee249d69372",
+      "metrics": {
+        "schema": "backtest_metrics.v1",
+        "created_at": "2026-09-01T08:49:56.540295+00:00",
+        "eligible_decisions": 10298,
+        "scorable": 10269,
+        "orders": 10298,
+        "fills": 1585,
+        "unfilled": 8684,
+        "censored": 29,
+        "blocked_ticks": 5196,
+        "signal_ticks": 15494,
+        "fill_rate": 0.15391338123907555,
+        "net_bps_total": -32496.723815380075,
+        "gross_bps_total": 3958.2761846199232,
+        "net_bps_per_decision": -3.16454609167203,
+        "net_bps_per_fill": -20.502664867747683,
+        "net_bps_per_day": -32496.723815380075,
+        "denominators": {
+          "bps_per_decision": "채점 가능한 결정 (scorable = FILLED + UNFILLED)",
+          "bps_per_fill": "실제 체결",
+          "bps_per_day": "거래일",
+          "fill_rate": "결정 대비 체결",
+          "signal_rate": "전체 틱 대비 신호 틱 (진단용)"
+        },
+        "note": "체결률이 후보마다 달라질 수 있다. 손익이 좋아졌을 때 신호가 좋아진 것인지 체결이 골라진 것인지 구분하려면 둘을 함께 봐야 한다"
+      },
+      "accounting": {
+        "schema": "backtest_accounting_audit.v1",
+        "created_at": "2026-09-01T08:49:56.552922+00:00",
+        "ok": true,
+        "problems": [],
+        "spread_mode": "IMPLICIT_IN_FILL_PRICE",
+        "spread_deduction_bps": 0.0,
+        "explicit_cost_bps": 23.0,
+        "gross_minus_net_max_gap_bps": 0.0,
+        "checked_fills": 1585,
+        "why": "체결가격이 실제 BID/ASK 에서 나므로 스프레드는 이미 손익에 있다. 따로 빼는 것은 중복이다"
+      },
+      "profit_target_evaluation": {
+        "schema": "profit_target_evaluation.v1",
+        "profit_target_sha256": "6df15f253809f2a7",
+        "population_count": 1585,
+        "net_bps_total": -32496.723815380075,
+        "mean_gross_bps_per_fill": 2.4973351322523176,
+        "hurdle_bps": 23.0,
+        "eligibility_condition_passed": false,
+        "primary_condition_passed": false,
+        "accounting_identity_ok": true,
+        "success": false
+      }
+    }
+  },
+  "public_files": {
+    "filled_ledger": {
+      "url": "../individual-ledgers/REFINEMENT30_20260901__AD__KS004__03.csv.gz",
+      "rows": 5033,
+      "sha256": "fb54818ae34de3a83ae1923ab8f6da4972c0f6eea523674baa5b7e5a0927bc39"
+    },
+    "trade_catalog": {
+      "url": "../evaluation-trade-replay-catalogs/REFINEMENT30_20260901__AD__KS004__03.json",
+      "rows": 500,
+      "sha256": "31195e4bedb248c96c605e64a5b650c4a08cd74f0b6d4be2817d27b1bd52672e"
+    }
+  },
+  "evidence_boundary": {
+    "final_executed": true,
+    "independent_terminal_oos_executed": false,
+    "note": "Final 20260318까지 완료했지만 별도 독립 terminal OOS는 아직 실행하지 않았다."
+  }
+}

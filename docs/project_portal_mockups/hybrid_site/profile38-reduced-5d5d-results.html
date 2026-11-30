@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · micro_profile 38군 feature 축소 5+5 재실행</title>
+  <link rel="stylesheet" href="framework-stage-guide.css?v=20260721-three-stage-plan">
+  <link rel="stylesheet" href="three-stage-agentic-research-meeting.css?v=20260723-collapse">
+  <style>
+    .verdict-pass{display:inline-block;border-radius:999px;background:var(--good-soft);color:#05603a;font-size:11px;font-weight:950;padding:3px 10px}
+    .verdict-fail{display:inline-block;border-radius:999px;background:var(--warn-soft);color:#7a2e0e;font-size:11px;font-weight:950;padding:3px 10px}
+    .sample-good{display:inline-block;border-radius:6px;background:var(--good-soft);color:#05603a;font-size:10px;font-weight:950;padding:2px 7px}
+    .sample-mid{display:inline-block;border-radius:6px;background:var(--soft);color:#475467;font-size:10px;font-weight:900;padding:2px 7px}
+    .sample-thin{display:inline-block;border-radius:6px;background:var(--warn-soft);color:#7a2e0e;font-size:10px;font-weight:950;padding:2px 7px}
+    .funnel{display:grid;gap:7px;margin:12px 0}
+    .funnel-row{display:grid;grid-template-columns:185px minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:12px}
+    .funnel-row b{color:var(--ink)}
+    .funnel-bar{height:17px;border-radius:5px;background:linear-gradient(90deg,var(--good),#8fd6b6);min-width:3px}
+    .funnel-bar.step2{background:linear-gradient(90deg,var(--info,#175cd3),#8fbdf0)}
+    .funnel-bar.step3{background:linear-gradient(90deg,var(--warn),#f4c38f)}
+    .funnel-cnt{text-align:right;font-weight:900;color:#344054}
+    .row-repro{background:#eafaf1}
+    .row-fluke td{color:#7a2e0e}
+    .sc-tag{display:inline-block;border:1px solid #d0d5dd;border-radius:5px;background:#f9fafb;color:#475467;font-size:9px;font-weight:900;padding:1px 5px;margin-left:4px}
+    .status-audit-grid article.audit-good{border-top-color:var(--good);background:#f2fbf6}
+    .term-tip::after{white-space:pre-line;text-align:left}
+    .contract-table{min-width:0}
+    .contract-table-wrap{overflow:visible}
+    .contract-table.tight td,.contract-table.tight th{padding:9px 10px}
+    .costgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+    .costgrid div{border:1px solid var(--line);border-radius:9px;background:#fff;padding:11px 13px}
+    .costgrid span{display:block;color:var(--accent);font-size:9.5px;font-weight:950;text-transform:uppercase}
+    .costgrid strong{display:block;color:var(--ink);font-size:17px;margin:4px 0 2px}
+    .costgrid small{color:#667085;font-size:10.5px}
+    .algo{border:1px solid #e4e7ec;border-radius:11px;padding:12px 14px;background:#fff;margin:9px 0}
+    .algo-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+    .algo-head b{font-size:13px;color:var(--ink)}
+    .algo-head .who{font-size:10.5px;color:#667085;font-weight:700;margin-left:auto}
+    .rawrule{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.7;color:#1f2937}
+    .rawrule .lab{display:inline-block;min-width:38px;color:#6941c6;font-weight:900}
+    .rawrule .op{color:#b42318;font-weight:800}
+    .rawrule .sep{color:#98a2b3}
+    .arch-strong{color:#067647;font-weight:900}.arch-weak{color:#175cd3;font-weight:900}
+    .wf-wrap{overflow-x:auto;margin:10px 0}
+    .wf{display:grid;grid-template-columns:40px repeat(25,minmax(15px,1fr));gap:3px 2px;align-items:center;min-width:560px}
+    .wf .wlab{grid-column:1;color:#475467;font-weight:800;font-size:10px}
+    .wf .cell{height:15px;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8.5px;font-weight:900;white-space:nowrap;overflow:hidden}
+    .wf .disc{background:linear-gradient(90deg,#175cd3,#6ba4ec)}
+    .wf .val{background:linear-gradient(90deg,#12b76a,#7fd6a8)}
+    .wf .axis{grid-row:1;color:#98a2b3;font-size:9px;font-weight:700}
+    .wf-legend{display:flex;gap:14px;font-size:11px;color:#475467;margin:6px 0;flex-wrap:wrap}
+    .wf-legend i{display:inline-block;width:14px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+  </style>
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body>
+<main>
+  <aside role="alert" style="margin:0 0 16px;padding:14px 16px;border:2px solid #b42318;border-radius:10px;background:#fff1f0;color:#7a271a;font-weight:800;line-height:1.55">폐기된 과거 실험: 이 페이지의 83종목·38군 계약은 2026-07-28 퇴역했습니다. 현재 정본은 전체 L10 적격 2,668종목을 전량 배정한 K-means 7군이며, 아래 결과를 현재 종목군 성과로 재사용하면 안 됩니다.</aside>
+  <div class="toplinks">
+    통합 미팅 →
+    <a class="toplink" href="profile38-sweep-results.html">← 기저 38군 스윕</a>
+    <a class="toplink" href="profile38-overfit-followup.html">과적합 축소 진행 기록</a>
+    <a class="toplink" href="profile38-m003-w6-analysis.html">고변동·매도호가취약형 상세 분석 →</a>
+    진입→청산 프레임워크
+    <a class="toplink" href="index.html">KRX Portal 홈</a>
+  </div>
+
+  <header class="framework-hero">
+    <div class="hero-main">
+      <span class="eyebrow">Meeting Board · 2026-07-27 · 5+5 재실행</span>
+      <span class="status warn">스냅샷 큐 근사 · PROFITABLE = OOS 시도당 net &gt; 0의 약한 기준 — 실거래 수익 증거 아님</span>
+      <h1>micro_profile 38군<br>feature 축소 · 5일 발굴 + 5일 검증</h1>
+      <p class="lead"><a href="profile38-overfit-followup.html">이전 후속 실험</a>의 짧은 2일 OOS 문제를 제거하려, 축소 feature를 <a href="profile38-sweep-results.html">기저 스윕</a>과 같은 <b>5일 발굴 + 5일 held-out 검증</b>으로 다시 실행했습니다. 결과는 <b>양수 산출 증가</b>와 <b>조합 재현성 정체·표본 박화</b>가 동시에 관측됐습니다.</p>
+    </div>
+    <aside class="hero-contract">
+      <span>한 줄 결론</span>
+      <strong>양수는 26→39로 늘었지만 동일 조합 재현은 1→1 그대로.<br>5체결 미만 양수가 4→13으로 늘어 과적합 문제는 풀리지 않았습니다.</strong>
+      <dl>
+        <div><dt>세팅</dt><dd>진입 22 · 청산 25 unique feature · 발굴5+검증5 · 8창 · 38군</dd></div>
+        <div><dt>결과</dt><dd>304 run → OOS 176 → 양수 39 / 26군</dd></div>
+        <div><dt>표본</dt><dd>양수 체결률 중앙 41%지만 체결수 중앙 9 · 5체결 미만 13개</dd></div>
+        <div><dt>재현</dt><dd>정확히 같은 진입 조합 반복은 얕은호가·고변동·매도취약형뿐(4체결·1체결)</dd></div>
+      </dl>
+    </aside>
+  </header>
+
+  <nav class="framework-nav" aria-label="이 페이지 섹션">
+    <a href="#exp"><span>Part 1</span><b>실험 계약 · 실행</b></a>
+    <a href="#result"><span>Part 2</span><b>기저 대비 결과</b></a>
+    <a href="#audit"><span>Part 3</span><b>재현성 · 표본 압박</b></a>
+    <a href="#implications"><span>Part 4</span><b>시사점 · 다음</b></a>
+    <a href="profile38-m003-w6-analysis.html"><span>상세 분석</span><b>고변동·매도호가취약형 + Agent Team →</b></a>
+  </nav>
+
+  <section class="section" id="exp">
+    <div class="section-head"><h2>Part 1 · 실험 계약 · 실행</h2>
+      <p>한 문장: <b>feature 수만 축소하고 날짜창·체결모델·비용은 기저 5+5 스윕과 맞춰, 38군을 8개 walk-forward 창에서 다시 실행했습니다.</b></p>
+    </div>
+
+    <div class="costgrid">
+      <div><span>진입 feature</span><strong>68 → 22</strong><small>중복 별칭 제거 후 실제 채굴 primitive</small></div>
+      <div><span>청산 feature</span><strong>75 → 25</strong><small>31개 이름에서 raw 별칭을 접은 unique primitive</small></div>
+      <div><span>날짜창</span><strong>5 + 5</strong><small>발굴 5일(3 채굴+2 승격) · OOS 5일</small></div>
+      <div><span>실행량</span><strong>304 run</strong><small>38군 × 8창 · 2거래일 슬라이드</small></div>
+      <div><span>병렬 · 시간</span><strong>20 · 37.6분</strong><small>LLM 토큰 0 · 결정론 파이프라인</small></div>
+    </div>
+
+    <div class="wf-wrap">
+      <div class="wf">
+        <div class="axis" style="grid-column:2/8">← 03-16</div>
+        <div class="axis" style="grid-column:20/27;text-align:right">04-20 →</div>
+        <div class="wlab" style="grid-row:2">w0</div><div class="cell disc" style="grid-row:2;grid-column:2/7">발굴</div><div class="cell val" style="grid-row:2;grid-column:7/12">검증</div>
+        <div class="wlab" style="grid-row:3">w1</div><div class="cell disc" style="grid-row:3;grid-column:4/9">발굴</div><div class="cell val" style="grid-row:3;grid-column:9/14">검증</div>
+        <div class="wlab" style="grid-row:4">w2</div><div class="cell disc" style="grid-row:4;grid-column:6/11">발굴</div><div class="cell val" style="grid-row:4;grid-column:11/16">검증</div>
+        <div class="wlab" style="grid-row:5">w3</div><div class="cell disc" style="grid-row:5;grid-column:8/13">발굴</div><div class="cell val" style="grid-row:5;grid-column:13/18">검증</div>
+        <div class="wlab" style="grid-row:6">w4</div><div class="cell disc" style="grid-row:6;grid-column:10/15">발굴</div><div class="cell val" style="grid-row:6;grid-column:15/20">검증</div>
+        <div class="wlab" style="grid-row:7">w5</div><div class="cell disc" style="grid-row:7;grid-column:12/17">발굴</div><div class="cell val" style="grid-row:7;grid-column:17/22">검증</div>
+        <div class="wlab" style="grid-row:8">w6</div><div class="cell disc" style="grid-row:8;grid-column:14/19">발굴</div><div class="cell val" style="grid-row:8;grid-column:19/24">검증</div>
+        <div class="wlab" style="grid-row:9">w7</div><div class="cell disc" style="grid-row:9;grid-column:16/21">발굴</div><div class="cell val" style="grid-row:9;grid-column:21/26">검증</div>
+      </div>
+    </div>
+    <div class="wf-legend"><span><i class="disc" style="background:linear-gradient(90deg,#175cd3,#6ba4ec)"></i>발굴 5일</span><span><i class="val" style="background:linear-gradient(90deg,#12b76a,#7fd6a8)"></i>held-out OOS 5일</span><span>인접 OOS는 5일 중 3일 겹침</span></div>
+
+    <div class="framework-note"><b>체결·비용 계약:</b> 매수 1호가 표시잔량 전체 뒤에 1주를 게시하는 hold-through 스냅샷 큐 근사, 주식 왕복 23bps·ETF/ETN 3bps입니다. 주문 ID·실제 큐 순번·숨은 주문·지연시간은 관측하지 않습니다.</div>
+    <div class="framework-note"><b>계약 일관성:</b> 304개 채굴 산출물 중 입력이 없는 2개를 제외한 302개가 모두 진입 22개, 청산까지 간 177개가 모두 25개였습니다. 최종 OOS 패키지 176개도 전부 <code>canonical_entry22_exit25.v2</code>였습니다. 실행 중 선택적 <code>strategy_source=None</code> 인자를 추가하는 소스 편집이 있었지만 이 실행은 해당 경로를 사용하지 않았습니다. 따라서 관측된 feature 계약은 섞이지 않았으나, 엄격한 bit-for-bit 소스 동결 실행은 아닙니다.</div>
+    <div class="framework-note"><b>공통 인과 한계:</b> OOS 날짜에는 봉인 04-21~27을 쓰지 않았지만, micro_profile 군집 캐시 생성 입력에는 04-21~24가 포함됩니다. 기저와 같은 군을 써 상대 비교 축은 맞췄지만, 이 결과 자체가 완전 인과적 sealed 검증은 아닙니다.</div>
+  </section>
+
+  <section class="section" id="result">
+    <div class="section-head"><h2>Part 2 · 기저 대비 결과</h2>
+      <p>새 스윕은 304개 중 <b>176개가 OOS 평가까지 도달</b>했고, <b>39개(26군)</b>가 시도당 net 양수였습니다.</p>
+    </div>
+
+    <div class="funnel">
+      <div class="funnel-row"><b>실행 (38군×8창)</b><div class="funnel-bar" style="width:100%"></div><span class="funnel-cnt">304</span></div>
+      <div class="funnel-row"><b>OOS 평가 산출물</b><div class="funnel-bar step2" style="width:57.9%"></div><span class="funnel-cnt">176</span></div>
+      <div class="funnel-row"><b>OOS PROFITABLE</b><div class="funnel-bar step3" style="width:12.8%"></div><span class="funnel-cnt">39</span></div>
+    </div>
+
+    <h3 style="margin:14px 0 6px">① 같은 5+5 날짜창에서 기저 vs feature 축소</h3>
+    <div class="contract-table-wrap">
+      <table class="contract-table tight">
+        <thead><tr><th>지표</th><th>기저 68/75</th><th>축소 22/25</th><th>읽기</th></tr></thead>
+        <tbody>
+          <tr><td>OOS 산출</td><td>148</td><td><b>176</b></td><td>축소 후 더 많은 run이 최종 평가 도달</td></tr>
+          <tr><td>PROFITABLE / 전체</td><td>26 / 304 (8.6%)</td><td><b>39 / 304 (12.8%)</b></td><td>양수 산출 빈도 증가</td></tr>
+          <tr><td>PROFITABLE / OOS 산출</td><td>17.6%</td><td><b>22.2%</b></td><td>평가 도달분 안에서도 증가</td></tr>
+          <tr><td>양수 종목군</td><td>17</td><td><b>26</b></td><td>한 번이라도 양수인 군 증가</td></tr>
+          <tr><td>2창 이상 양수군</td><td>6</td><td><b>8</b></td><td>창 단위 양수 반복은 소폭 증가</td></tr>
+          <tr class="row-repro"><td><b>동일 진입 조합 반복군</b></td><td><b>1 (얕은호가·고변동·매도취약형)</b></td><td><b>1 (얕은호가·고변동·매도취약형)</b></td><td><b>재현성은 변화 없음</b></td></tr>
+          <tr><td>양수 체결률 중앙</td><td>33%</td><td><b>41%</b></td><td>체결률은 상승</td></tr>
+          <tr class="row-fluke"><td>양수 체결수 중앙</td><td>21</td><td><b>9</b></td><td>절대 표본은 더 얇아짐</td></tr>
+          <tr class="row-fluke"><td>5체결 미만 양수</td><td>4</td><td><b>13</b></td><td>얇은 양수 증가</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>판정:</b> 날짜창을 5+5로 맞추자 이전 2일 OOS의 단순 착시는 줄었지만, 양수 개수 증가가 곧 재현성 향상으로 이어지지는 않았습니다. 기저 원 실행의 정확한 코드 커밋이 동결돼 있지 않아 이 표는 완전한 단일-변수 A/B라기보다 <b>같은 날짜·군·체결 계약에서의 방향성 비교</b>입니다.</div>
+
+    <h3 style="margin:16px 0 6px">② 2창 이상 양수 8군</h3>
+    <p class="muted">표시명은 수익과 무관하게 스윕 전에 저장된 종목군 프로필에서 가져왔습니다. 호가 깊이·실현변동성·미시비용·거래활동·매도호가 취약성·호가 이동성 중 구분력이 큰 축을 2~3개로 줄여 표시합니다.</p>
+    <div class="contract-table-wrap">
+      <table class="contract-table tight">
+        <thead><tr><th>군</th><th>양수 창</th><th>체결수(창별)</th><th>진입 조합</th></tr></thead>
+        <tbody>
+          <tr><td><b>고빈도·고변동·호가이동형</b> <span class="sc-tag">1종목</span></td><td>w3·w4·w5</td><td>91·19·16</td><td>3개 전부 다름</td></tr>
+          <tr><td><b>두터운호가·고변동·고비용형</b> <span class="sc-tag">3종목</span></td><td>w0·w2·w7</td><td>19·235·119</td><td>3개 전부 다름</td></tr>
+          <tr><td><b>고변동·매도호가취약형</b> <span class="sc-tag">1종목</span></td><td>w0·w1·w6·w7</td><td>14·214·143·133</td><td>4개 전부 다름</td></tr>
+          <tr><td><b>고빈도·저변동·저비용형</b> <span class="sc-tag">3종목</span></td><td>w3·w6</td><td>5·7</td><td>2개 다름</td></tr>
+          <tr class="row-repro"><td><b>얕은호가·고변동·매도취약형</b> <span class="sc-tag">1종목</span></td><td>w5·w6</td><td>4·1 <span class="sample-thin">얇음</span></td><td><b>동일 조합</b> ★유일</td></tr>
+          <tr><td><b>얕은호가·고비용·매도취약형</b> <span class="sc-tag">1종목</span></td><td>w5·w7</td><td>2·4 <span class="sample-thin">얇음</span></td><td>2개 다름</td></tr>
+          <tr><td><b>중간깊이·고변동·호가이동형</b> <span class="sc-tag">2종목</span></td><td>w5·w6·w7</td><td>20·2·28</td><td>3개 전부 다름</td></tr>
+          <tr><td><b>중간깊이·저변동·저비용형</b> <span class="sc-tag">2종목</span></td><td>w0·w4</td><td>3·15</td><td>2개 다름</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>핵심:</b> 고빈도·고변동·호가이동형, 두터운호가·고변동·고비용형, 고변동·매도호가취약형처럼 체결이 충분한 군도 창마다 다른 조합으로 양수가 됐습니다. 정확한 조합 반복은 기저와 동일한 얕은호가·고변동·매도취약형뿐이고, 두 창의 OOS는 3일 겹치며 실제 체결도 4건·1건입니다. <b>여러 시기에 수익 기회가 있었다</b>와 <b>같은 알고리즘이 재현됐다</b>는 구분해야 합니다.</div>
+  </section>
+
+  <section class="section" id="audit">
+    <div class="section-head"><h2>Part 3 · 재현성 · 표본 압박</h2>
+      <p>39개 양수를 거래 수·꼬리 제거·날짜 안정성으로 다시 압박했습니다.</p>
+    </div>
+
+    <div class="status-audit-grid">
+      <article class="audit-partial"><span>양수 분포</span><strong>시도당 중앙 +3.81bps</strong><p>체결당 중앙은 +16.11bps, 체결률 중앙 41%입니다. maker-or-skip 결과이므로 시도당과 체결당을 함께 봐야 합니다.</p></article>
+      <article class="audit-partial"><span>표본 박화</span><strong>체결 중앙 9 · 5체결 미만 13</strong><p>39개 중 13개가 5체결 미만이며, 30체결 이상은 8개뿐입니다. 양수 개수 증가의 상당 부분이 얇은 표본입니다.</p></article>
+      <article class="audit-partial"><span>꼬리 제거</span><strong>상위 5% 제거 후 양수 7</strong><p>7개 중 체결 10건 이상은 고변동·매도호가취약형 w6 하나뿐입니다. 나머지 6개는 2~7체결입니다.</p></article>
+      <article class="is-sealed"><span>조합 재현</span><strong>1군 · 얕은호가·고변동·매도취약형</strong><p>기저 1→축소 1. 동일 조합 반복을 직접 고르는 재현성 게이트가 없으면 우연 승자 선택 문제는 남습니다.</p></article>
+    </div>
+
+    <h3 style="margin:16px 0 6px">① 대표 양수 사례 — 시도당/체결당·꼬리 압박 함께 보기</h3>
+    <div class="contract-table-wrap">
+      <table class="contract-table tight">
+        <thead><tr><th>군·창</th><th>시도/체결</th><th>시도당</th><th>체결당</th><th>양수 날짜</th><th>상위5% 제거후 net</th></tr></thead>
+        <tbody>
+          <tr class="row-repro"><td><b>고변동·매도호가취약형 w6</b></td><td>230 / 143</td><td><b>+14.61</b></td><td>+23.51</td><td>5/5</td><td><span class="sample-good">+793.49</span></td></tr>
+          <tr><td><b>두터운호가·고변동·고비용형 w2</b></td><td>353 / 235</td><td><b>+18.06</b></td><td>+27.13</td><td>4/5</td><td><span class="sample-thin">−2,563.48</span></td></tr>
+          <tr><td><b>초고변동·고비용·호가이동형 w6</b></td><td>361 / 168</td><td><b>+5.99</b></td><td>+12.87</td><td>5/5</td><td><span class="sample-thin">−416.46</span></td></tr>
+          <tr><td><b>고빈도·고변동·호가이동형 w4</b></td><td>32 / 19</td><td><b>+21.33</b></td><td>+35.93</td><td>5/5</td><td><span class="sample-mid">−0.52</span></td></tr>
+          <tr><td><b>두터운호가·고변동·고비용형 w7</b></td><td>362 / 119</td><td><b>+3.81</b></td><td>+11.59</td><td>5/5</td><td><span class="sample-thin">−1,540.36</span></td></tr>
+          <tr class="row-fluke"><td><b>얕은호가·저비용·호가이동형 w6</b></td><td>3 / 1</td><td><b>+81.05</b></td><td>+243.16</td><td>1/2</td><td><span class="sample-thin">0</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="framework-note"><b>남는 대표:</b> 표본 10체결 이상 + 상위 5% 수익 제거 후에도 양수인 사례는 <b>고변동·매도호가취약형 w6 하나</b>입니다. 다만 이 군은 046970 단일 종목군이므로 종목 간 재현 증거는 아닙니다. 두터운호가·고변동·고비용형 w2와 초고변동·고비용·호가이동형 w6은 많은 체결과 좋은 평균을 보이지만 상위 수익 거래 제거 후 총 net이 음수로 뒤집힙니다. 얕은호가·저비용·호가이동형 w6의 최고 +81.05bps는 1체결 결과라 대표 성과로 해석할 수 없습니다.</div>
+
+    <h3 style="margin:16px 0 8px">② 원본 알고리즘 6개</h3>
+
+    <div class="algo row-repro" style="background:#eafaf1"><div class="algo-head"><b class="arch-strong">1. 고변동·매도호가취약형 w6</b> — 표본·날짜·꼬리 압박을 함께 통과<span class="who">230시도 · 143체결 · 시도당 +14.61</span></div>
+      <div class="rawrule"><span class="lab">진입</span> obi_10 <span class="op">&gt;</span> q70 <span class="sep">∧</span> raw:mid_return_20t_bps <span class="op">&gt;</span> q70 <span class="sep">∧</span> vol_flow <span class="op">&gt;</span> q80<br>
+      <span class="lab">청산</span> exit:obi_10 <span class="op">&lt;</span> q05</div></div>
+
+    <div class="algo"><div class="algo-head"><b>2. 두터운호가·고변동·고비용형 w2</b> — 체결 235건·평균 강함, 꼬리 제거 실패<span class="who">매도공백 + OBI + 모멘텀</span></div>
+      <div class="rawrule"><span class="lab">진입</span> ask_vacuum_100 <span class="op">&gt;</span> q80 <span class="sep">∧</span> obi_10 <span class="op">&gt;</span> q80 <span class="sep">∧</span> raw:mid_return_20t_bps <span class="op">&gt;</span> q80<br>
+      <span class="lab">청산</span> exit:ask_depth_total_10 <span class="op">&gt;</span> q90</div></div>
+
+    <div class="algo"><div class="algo-head"><b>3. 초고변동·고비용·호가이동형 w6</b> — 5/5 날짜 양수, 상위 거래 의존<span class="who">낮은 충격 + OBI + 넓은 스프레드</span></div>
+      <div class="rawrule"><span class="lab">진입</span> kyle_lambda_proxy <span class="op">&lt;</span> q60 <span class="sep">∧</span> obi_10 <span class="op">&gt;</span> q80 <span class="sep">∧</span> raw:spread_bps <span class="op">&gt;</span> q80<br>
+      <span class="lab">청산</span> pre_exit20t:bid_depth_total_10 <span class="op">&lt;</span> q05</div></div>
+
+    <div class="algo"><div class="algo-head"><b>4. 고빈도·고변동·호가이동형 w4</b> — 기저와 동일하게 다시 선택된 고평균 사례<span class="who">32시도 · 19체결 · 시도당 +21.33</span></div>
+      <div class="rawrule"><span class="lab">진입</span> microprice_dev_bps <span class="op">&gt;</span> q80 <span class="sep">∧</span> raw:bid_queue_depth_at_l1 <span class="op">&lt;</span> q30 <span class="sep">∧</span> raw:queue_imbalance_best <span class="op">&lt;</span> q60<br>
+      <span class="lab">청산</span> pre_exit20t:bid_depth_total_10 <span class="op">&gt;</span> q80</div></div>
+
+    <div class="algo row-repro" style="background:#eafaf1"><div class="algo-head"><b class="arch-weak">5. 얕은호가·고변동·매도취약형 w5·w6</b> — 유일한 동일 조합 반복, 그러나 4·1체결<span class="who">겹치는 OOS · 독립 재현 아님</span></div>
+      <div class="rawrule"><span class="lab">진입</span> raw:spread_bps <span class="op">&gt;</span> q80 <span class="sep">∧</span> maker_buy_fill_pressure <span class="op">&lt;</span> q20 <span class="sep">∧</span> raw:ask_queue_depth_at_l1 <span class="op">&lt;</span> q20<br>
+      <span class="lab">청산</span> 고정</div></div>
+
+    <div class="algo row-fluke"><div class="algo-head"><b>6. 얕은호가·저비용·호가이동형 w6</b> — 최고 평균이지만 1체결<span class="who">3시도 · 1체결 · HHI 1.0</span></div>
+      <div class="rawrule"><span class="lab">진입</span> deep_depth_imbalance_6_10 <span class="op">&gt;</span> q50 <span class="sep">∧</span> obi_ex_bbo <span class="op">&lt;</span> q20 <span class="sep">∧</span> raw:spread_bps <span class="op">&gt;</span> q60<br>
+      <span class="lab">청산</span> exit:raw:spread_mean50_bps <span class="op">&lt;</span> q20 <span class="sep">∧</span> pre_exit20t:signed_aggr_flow_100 <span class="op">&gt;</span> q95</div></div>
+  </section>
+
+  <section class="section" id="implications">
+    <div class="section-head"><h2>Part 4 · 시사점 · 다음</h2></div>
+    <div class="status-audit-grid">
+      <article class="audit-good"><span>① 관측된 개선</span><strong>양수 funnel은 넓어짐</strong><p>OOS 도달 148→176, 양수 26→39, 양수군 17→26. feature 축소가 후보 승격과 OOS 양수 빈도를 높인 방향은 관측됐습니다.</p></article>
+      <article class="audit-partial"><span>② 반대 증거</span><strong>절대 거래 표본은 얇아짐</strong><p>양수 체결수 중앙 21→9, 5체결 미만 4→13. 더 많은 양수 중 상당수는 작은 표본입니다.</p></article>
+      <article class="audit-partial"><span>③ 핵심 판정</span><strong>재현성 1→1, 변화 없음</strong><p>2창 이상 양수군은 늘었지만 같은 진입 조합 반복은 얕은호가·고변동·매도취약형 하나뿐입니다. 선택 과적합 구조는 남았습니다.</p></article>
+      <article class="is-sealed"><span>④ 증거 경계</span><strong>실거래·sealed 증거 아님</strong><p>스냅샷 큐 근사이고 겹치는 OOS이며 군집 캐시에 봉인일이 포함됩니다. PROFITABLE은 최소 체결수 없는 약한 기준입니다.</p></article>
+    </div>
+
+    <div class="framework-note good"><b>종합:</b> feature 축소는 <b>수익 산출 빈도</b>는 개선했지만 <b>같은 알고리즘의 시간축 재현</b>을 만들지 못했습니다. 현 단계에서 가장 유효한 연구 단서는 고변동·매도호가취약형 w6이며, 결론은 “축소가 성공했다”가 아니라 <b>“재현성 게이트를 별도로 구현해야 한다”</b>입니다.</div>
+
+    <div class="data-split-grid">
+      <article class="audit-good" style="border-top:4px solid var(--good)"><span>다음 ①</span><strong>재현성 게이트</strong><p>각 창의 승자를 고른 뒤 비교하지 말고, 여러 발굴창에서 반복되는 계열·조합만 OOS로 승격</p></article>
+      <article><span>다음 ②</span><strong>비중첩 창 재검증</strong><p>slide 5 이상 또는 완전 분리 창으로 고변동·매도호가취약형 w6 계열과 얕은호가·고변동·매도취약형 반복을 독립 재생</p></article>
+      <article><span>다음 ③</span><strong>군집 캐시 인과화</strong><p>04-21~24를 제외해 군집을 다시 만들고, 그 뒤 봉인 04-21~27을 최종 1회 사용</p></article>
+      <article><span>다음 ④</span><strong>소스 동결 A/B</strong><p>깨끗한 commit/worktree에서 full 68/75와 reduced 22/25를 동시에 재실행</p></article>
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    <a href="profile38-sweep-results.html">← 기저 38군 스윕</a>
+    <a href="profile38-overfit-followup.html">과적합 축소 진행 기록</a>
+    <a href="profile38-m003-w6-analysis.html">고변동·매도호가취약형 상세 분석 →</a>
+  </footer>
+</main>
+</body>
+</html>

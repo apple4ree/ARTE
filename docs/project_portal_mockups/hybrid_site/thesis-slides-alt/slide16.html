@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 평가기: 주문 제출과 대기열 모형</title>
+<link rel="stylesheet" href="slides.css?v=107">
+</head>
+<body>
+<section class="slide page">
+  <img class="mark" src="logo.png" alt="DAMI Lab">
+  <div class="sec">03&nbsp; Method</div>
+  <h1>평가기: 주문 제출과 대기열 모형</h1>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="lr" style="grid-template-columns: 1fr 26cqw; flex: none;">
+      <div>
+        <ul class="pts">
+          <li>진입 조건 성립 시 <b>최우선 매수호가에 지정가 매수</b> 제출</li>
+          <li>선행 물량 = 제출 시점 해당 가격의 <b>표시 잔량 전체</b></li>
+          <li>반대편 체결과 잔량 감소가 대기열을 소진. 소진 이후 물량이 체결 가능 수량</li>
+          <li><b>가격 접촉만으로는 체결로 처리하지 않음.</b> 부분 체결 반영, 10초 후 만료</li>
+        </ul>
+      </div>
+      <figure><img src="fig2_exec.png" alt="모의 체결 흐름. 조건 평가, 주문 제출, 대기, 체결, 청산. 체결 예시에서 선행 물량 뒤에 주문이 놓인다."><figcaption>그림 2 중 Simulated execution</figcaption></figure>
+    </div>
+    <div class="sub">Agent와 평가기의 경계</div>
+    <ol class="steps row">
+      <li><b>Agent가 변경할 수 없는 것</b>매매 방향, 청산 규칙, 비용, 대기열 모형, 날짜와 종목, 집계 방식. Agent의 출력은 진입 조건식과 파라미터 후보로 한정된다.</li>
+      <li><b>유효한 평가의 조건</b>정상 종료, 유한한 순손익, 미청산 포지션 없음. 세 조건을 충족한 평가만 후보 비교에 사용한다.</li>
+      <li><b>임계값의 계산</b>분위수 임계값은 직전 관측 구간만으로 계산하고 현재 관측은 제외한다. 모든 백테스트는 평가 예산에 포함된다.</li>
+    </ol>
+  </div>
+  <div class="foot"><span>동국대학교 컴퓨터·AI학과 DAMI Lab</span><span>16</span></div>
+</section>
+</body>
+</html>

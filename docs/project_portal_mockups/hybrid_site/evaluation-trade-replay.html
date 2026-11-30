@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KRX Portal · 공용 평가 거래 리플레이</title>
+  <link rel="stylesheet" href="style.css?v=20260728-trade-replay">
+  <link rel="stylesheet" href="evaluation-trade-replay.css?v=20260729-v12">
+  <link rel="stylesheet" href="report-chart-first.css?v=20260824-v5">
+  <script defer src="report-chart-first.js?v=20260824-v1"></script>
+</head>
+<body data-page="evaluation-trade-replay">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><a href="index.html">KRX Portal <small>w Damilab</small></a></div>
+      <div class="dday"><span id="globalUpdated">저장 대기</span></div>
+      <div class="group"><span>홈</span></div>
+      <a class="leaf" href="index.html">홈</a>
+      <div class="group"><span>미팅·기록</span></div>
+      미팅 보드
+      미팅 상세
+      회의록 시스템
+      캘린더
+      <div class="group"><span>정본 연구</span></div>
+      정본 프레임워크
+      종목군 클러스터링
+      평가 Agent 팀
+      <a class="leaf active" href="evaluation-trade-replay.html">평가 거래 리플레이</a>
+      Tick 데이터 계약
+      <a class="leaf" href="mk-cluster-sweep-results.html">클러스터 스윕 결과</a>
+    </aside>
+    <div class="main-wrap">
+      <header class="topbar"><button class="menu" type="button">☰</button><a class="topbrand" href="index.html">KRX Portal</a></header>
+      <main class="content replay-page">
+        <div class="replay-toplinks">
+          <a href="index.html">← 포털 홈</a>
+          평가 Agent 팀 계약
+        </div>
+
+        <header class="replay-hero">
+          <div>
+            <span class="badge">Existing 55 Retest · Signal-time Maker + Bid Fallback</span>
+            <h1>수익 알고리즘 거래 탐색기</h1>
+            <p class="lead">기존 수익 AlgorithmPackage 55개를 동결한 채 현재 청산 체결 계약으로 다시 OOS 재생했습니다. 종목군부터 평가 window, 재평가 후에도 양수인 알고리즘, 종목, 거래 구간까지 순서대로 좁혀 봅니다. 청산 ask는 청산 신호 tick에서만 게시되며 수익·손실 maker/taker 거래를 모두 표시합니다.</p>
+          </div>
+          <div class="replay-run-stamp">
+            <span>Artifact</span>
+            <strong id="runAdapter">불러오는 중</strong>
+            <small id="runHash">—</small>
+          </div>
+        </header>
+
+        <section class="replay-population" aria-label="평가 모집단">
+          <article><span>수익 종목군</span><b id="populationGroups">—</b><small>final-OOS 양수 알고리즘 보유</small></article>
+          <article><span>평가 Window</span><b id="populationWindows">—</b><small>수익 알고리즘이 남은 window</small></article>
+          <article><span>수익 알고리즘</span><b id="populationAlgorithms">—</b><small>AlgorithmPackage 단위 판정</small></article>
+          <article><span>전체 거래 구간</span><b id="populationTrades">—</b><small>maker + taker</small></article>
+          <article><span>음수 거래 구간</span><b id="populationNegative">—</b><small>비용 차감 순손실</small></article>
+        </section>
+
+        <aside class="replay-boundary">
+          <strong>읽는 법</strong>
+          <p><b>수익 알고리즘</b>은 기존 55개 패키지 중 현재 계약의 final-OOS 전체 attempt 모집단에서 total과 attempt당 평균 순손익이 모두 다시 양수인 패키지입니다. 그 안의 maker <b id="includedMakerCount">—</b>건과 taker fallback <b id="includedTakerCount">—</b>건은 수익·손실 관계없이 모두 표시합니다. 현재 계약 재평가 대기는 <b id="pendingAlgorithmCount">—</b>개이며, 비양수로 전환된 기존 알고리즘 <b id="excludedAlgorithmCount">—</b>개는 목록에서 제외합니다.</p>
+        </aside>
+
+        <section class="replay-workbench">
+          <div class="replay-selector-grid" aria-label="평가 거래 계층 선택">
+            <label>
+              <span>1 · 종목군</span>
+              <select id="groupSelect" aria-label="종목군 선택"></select>
+            </label>
+            <label>
+              <span>2 · 평가 Window</span>
+              <select id="windowSelect" aria-label="평가 window 선택"></select>
+            </label>
+            <label>
+              <span>3 · 수익 알고리즘</span>
+              <select id="algorithmSelect" aria-label="수익 알고리즘 선택"></select>
+            </label>
+            <label>
+              <span>4 · 종목</span>
+              <select id="symbolSelect" aria-label="종목 선택"></select>
+            </label>
+            <label class="trade-range-select">
+              <span>5 · 거래 구간</span>
+              <span class="trade-range-controls">
+                <select id="tradeResultFilter" aria-label="거래 손익 필터">
+                  <option value="all">전체</option>
+                  <option value="profit">양수</option>
+                  <option value="loss">음수</option>
+                </select>
+                <select id="tradeSelect" aria-label="거래 구간 선택"></select>
+              </span>
+            </label>
+          </div>
+
+          <div class="replay-selection-summary">
+            <div class="selected-algorithm">
+              <span>선택 알고리즘 · final-OOS 전체 attempt</span>
+              <strong id="selectedAlgorithmTitle">—</strong>
+              <small id="selectedAlgorithmProfit">—</small>
+            </div>
+            <div class="replay-pager">
+              <button id="previousTrade" type="button" aria-label="이전 거래">← 이전</button>
+              <button id="nextTrade" type="button" aria-label="다음 거래">다음 →</button>
+            </div>
+          </div>
+
+          <div class="replay-kpis">
+            <article><span>모델 순손익</span><b id="tradeNet">—</b><small>비용 차감 bps</small></article>
+            <article><span>신호 → 체결</span><b id="tradeFillDelay">—</b><small>maker 대기</small></article>
+            <article><span>체결 → 청산</span><b id="tradeHold">—</b><small>보유 시간</small></article>
+            <article><span>청산 방식</span><b id="tradeExitMode">—</b><small id="tradeExitDetail">—</small></article>
+          </div>
+
+          <figure class="replay-chart-card">
+            <div class="replay-chart-head">
+              <div>
+                <span id="tradeCategory">선택 거래 구간</span>
+                <h2 id="tradeTitle">가격 경로를 불러오는 중입니다</h2>
+              </div>
+              <div class="replay-legend" aria-label="차트 범례">
+                <span><i class="line bid"></i>Bid</span>
+                <span><i class="line ask"></i>Ask</span>
+                <span><i class="dot signal"></i>진입 신호·bid 게시</span>
+                <span><i class="dot policy"></i>청산 신호·ask 게시</span>
+                <span><i class="dot fill"></i>진입 체결</span>
+                <span><i class="dot exit"></i>청산</span>
+              </div>
+            </div>
+            <div class="replay-chart-wrap">
+              <svg id="replayChart" viewBox="0 0 1120 600" role="img" aria-labelledby="tradeTitle chartDescription"></svg>
+              <p id="chartDescription" class="sr-only">Bid와 ask 가격 경로 위에 진입 신호와 체결, 청산 신호에서의 ask 게시, maker 체결 또는 bid fallback 청산 시점이 표시된 차트입니다.</p>
+              <div id="chartTooltip" class="replay-tooltip" hidden></div>
+            </div>
+            <figcaption>
+              <span id="tradeWindowCaption">—</span>
+              <span>마우스를 움직이면 tick별 bid·ask를 확인할 수 있습니다.</span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <section class="replay-evaluation-grid" aria-label="공용 평가 결과">
+          <article class="replay-evaluation-card evaluation-synthesis">
+            <header>
+              <span>COMMON EVALUATOR · SYNTHESIS SUMMARY</span>
+              <strong id="evaluationStatus" class="evaluation-status">—</strong>
+            </header>
+            <h2 id="evaluationTitle">연구 평가 요약을 불러오는 중입니다</h2>
+            <div class="evaluation-summary-copy original">
+              <span>영문 종합 요약 · synthesis.summary</span>
+              <p id="evaluationSummary">—</p>
+            </div>
+            <div class="evaluation-summary-copy translation">
+              <span>한국어 번역</span>
+              <p id="evaluationSummaryKo">—</p>
+            </div>
+            <small class="evaluation-summary-scope">전문 전체가 아니라 synthesis Agent가 작성한 종합 요약 한 단락입니다.</small>
+            <div class="evaluation-authority">
+              <span>Promotion <b id="evaluationPromotion">—</b></span>
+              <span>Gate override <b id="evaluationGateOverride">—</b></span>
+            </div>
+          </article>
+
+          <article class="replay-evaluation-card evaluation-specialists">
+            <header>
+              <span>SPECIALIST REPORTS</span>
+              <strong id="evaluationSpecialistCount">—</strong>
+            </header>
+            <h2>7개 전문 Agent별 연구 진단 요약</h2>
+            <p class="specialist-intro">각 Agent의 영문 진단 한 단락과 전체 한국어 번역입니다. <b>전문 보기</b>를 누르면 근거 원문, 연구상 한계, 누락 증거와 구조화 JSON까지 지연 로딩합니다.</p>
+            <div id="specialistStatuses" class="specialist-statuses"></div>
+          </article>
+
+          <article class="replay-evaluation-card evaluation-ledger">
+            <header>
+              <span>OOS LEDGER · EVIDENCE</span>
+              <strong id="evaluationRobustnessStatus" class="evaluation-status">—</strong>
+            </header>
+            <h2>장부와 연구 강건성</h2>
+            <div class="evaluation-visuals">
+              <section class="ledger-overview" aria-label="Attempt 체결 구성">
+                <div id="evaluationFillDonut" class="ledger-donut" role="img" aria-label="체결률">
+                  <span><b id="evaluationFillRate">—</b><small>체결률</small></span>
+                </div>
+                <div class="ledger-attempts">
+                  <span class="visual-label">ATTEMPT 구성</span>
+                  <strong id="evaluationAttempts">— attempts</strong>
+                  <div class="visual-key">
+                    <span><i class="fill"></i>체결 <b id="evaluationFills">—</b></span>
+                    <span><i class="unfilled"></i>미체결 <b id="evaluationUnfilled">—</b></span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="ledger-visual-block" aria-label="체결 거래 승패">
+                <div class="visual-heading">
+                  <span class="visual-label">체결 거래 승 · 패</span>
+                  <strong id="evaluationProfitFactor">PF —</strong>
+                </div>
+                <div class="stacked-bar" role="img" aria-label="승리와 패배 거래 비율">
+                  <span id="evaluationWinsBar" class="wins"></span>
+                  <span id="evaluationLossesBar" class="losses"></span>
+                </div>
+                <div class="bar-caption">
+                  <span>승 <b id="evaluationWins">—</b></span>
+                  <span>패 <b id="evaluationLosses">—</b></span>
+                </div>
+              </section>
+
+              <section class="ledger-visual-block" aria-label="그룹별 양수 비율">
+                <span class="visual-label">양수 그룹</span>
+                <div class="ratio-list">
+                  <div><span>날짜</span><div class="ratio-track"><i id="evaluationDateBar"></i></div><b id="evaluationDateRatio">—</b></div>
+                  <div><span>종목</span><div class="ratio-track"><i id="evaluationSymbolBar"></i></div><b id="evaluationSymbolRatio">—</b></div>
+                  <div><span>Regime</span><div class="ratio-track"><i id="evaluationRegimeBar"></i></div><b id="evaluationRegimeRatio">—</b></div>
+                </div>
+              </section>
+
+              <section class="ledger-visual-block concentration-block" aria-label="최대 수익 거래 제거 전후 순손익">
+                <span class="visual-label">최대 수익 1건 제거 전 · 후</span>
+                <div class="diverging-chart">
+                  <div class="diverging-row">
+                    <span>전체</span>
+                    <div class="diverging-track"><i class="zero"></i><i id="evaluationNetTotalBar" class="value"></i></div>
+                    <b id="evaluationNetTotal">—</b>
+                  </div>
+                  <div class="diverging-row">
+                    <span>제거 후</span>
+                    <div class="diverging-track"><i class="zero"></i><i id="evaluationConcentrationBar" class="value"></i></div>
+                    <b id="evaluationConcentration">—</b>
+                  </div>
+                </div>
+              </section>
+
+              <section class="evidence-flags" aria-label="연구 증거 공백">
+                <span class="visual-label">연구 증거 공백</span>
+                <div>
+                  <b id="evaluationSealedHoldout">Sealed holdout —</b>
+                  <b id="evaluationMultipleTesting">Multiple-testing —</b>
+                  <b id="evaluationMissingEvidence">미충족 —</b>
+                </div>
+              </section>
+            </div>
+          </article>
+        </section>
+
+        <section class="replay-provenance">
+          <div>
+            <span>Frozen entry</span>
+            <code id="entryRule">—</code>
+          </div>
+          <div>
+            <span>Frozen exit</span>
+            <code id="exitRule">—</code>
+          </div>
+          <div>
+            <span>Evaluated package</span>
+            <code id="sourceRun">—</code>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="evaluation-trade-replay.js?v=20260831-sandbox11-gbdt-cart-v3"></script>
+</body>
+</html>

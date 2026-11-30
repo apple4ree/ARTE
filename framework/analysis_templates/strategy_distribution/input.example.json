@@ -1,0 +1,23 @@
+{
+  "schema": "strategy_distribution.v1",
+  "title": "알고리즘 수익 구조 분석",
+  "selection_note": "대상 알고리즘의 선택 기준과 시점을 작성",
+  "account_note": "초기자금 / 주문 금액 / 비용 / 평가 호가 / 실행 모델을 작성",
+  "source_note": "원장 출처, 누락, 호가 대체 입력 여부를 작성",
+  "stage_order": ["discovery", "val", "oos", "oos2"],
+  "algorithms": [{
+    "id": "replace_with_frozen_algorithm_id",
+    "name": "알고리즘 이름",
+    "hypothesis": "의도한 시장 상태와 사건 순서",
+    "expression": "동결된 실제 조건식",
+    "conditions": [],
+    "features": [],
+    "assessment": {},
+    "stages": {
+      "discovery": {"label":"발굴", "input_kind":"입력 종류 작성", "days":[], "trades":null, "unavailable":"자료 입력 전"},
+      "val": {"label":"Val", "input_kind":"입력 종류 작성", "days":[], "trades":null, "unavailable":"자료 입력 전"},
+      "oos": {"label":"OOS", "input_kind":"입력 종류 작성", "days":[], "trades":null, "unavailable":"자료 입력 전"},
+      "oos2": {"label":"OOS2", "input_kind":"입력 종류 작성", "days":[], "trades":null, "unavailable":"자료 입력 전"}
+    }
+  }]
+}
