@@ -121,7 +121,7 @@ RUBRIC_AXES = (
     ("observability_awareness", "proxy 위험을 스스로 표시하는가"),
 )
 RUBRIC_MAX_PER_AXIS = 2
-RUBRIC_REFERENCE = "docs/project_portal_mockups/hybrid_site/tick-profit-hypotheses-H01-H09.ko.md"
+RUBRIC_REFERENCE = "docs/research/tick_profit_hypotheses_H01-H09.md"
 
 
 def rubric_template(payload: Mapping[str, Any]) -> list[dict[str, Any]]:

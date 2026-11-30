@@ -19,7 +19,8 @@ python -m framework research --help
 | `framework/Experiments/`, cache·Profile·Replay 디렉터리 | 실행 산출물 | 제외 대상 |
 | [연구 기록](docs/research/) | 관측·기여·정정 기록과 H01–H09 가설 후보 국문·영문본 | 포함 대상 |
 | `iterations/`, `Sandbox_*`, `SandBox/`, `runs/` | 과거·실험 작업공간 | 제외 대상 |
-| `docs/project_portal_mockups/` | 포털 표시 자료 | 프레임워크 코드와 별도 |
+| `baseline/` | 프레임워크 비교 실험에서 사용하는 코드와 종목 목록 | 포함 대상 |
+| `docs/project_portal_mockups/`, `scratchpad/`, `submission_code/`, `paper/` | 포털 표시 자료, 임시 실험, 제출용 사본, 원고 | 제외 대상 |
 
 옛 FeatureProfile→Grounding Workflow 파일은 과거 artifact 호환용이다. 현재 CLI 연구
 경로로 해석하지 않는다.
