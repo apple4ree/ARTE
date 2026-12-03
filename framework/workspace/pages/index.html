@@ -1,42 +1,193 @@
 <!doctype html>
+
 <html lang="ko">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>ARTE · 작업공간</title>
-<style>
-:root{font:16px/1.6 Inter,system-ui,sans-serif;color:#193243;background:#f0f5f5}
-*{box-sizing:border-box}body{margin:0}header{background:#173344;color:white;padding:1rem max(5vw,1.2rem);font-weight:700;letter-spacing:.08em}main{max-width:48rem;margin:3rem auto;padding:0 1rem}
-section{padding:clamp(1rem,4vw,2rem);background:white;border:1px solid #bdcece;border-radius:.75rem;margin-bottom:1rem}
-h1,h2{margin:0 0 .7rem;line-height:1.25}h1{font-size:2rem}h2{font-size:1.35rem}label{display:block;font-weight:600;margin:1rem 0 .2rem}input{width:100%;font:inherit;padding:.55rem .7rem;border:1px solid #778d97;border-radius:.3rem}
-button{display:block;margin-top:1rem;font:inherit;font-weight:600;color:white;background:#155754;border:0;border-radius:.35rem;padding:.6rem 1rem;cursor:pointer}
-nav{display:flex;flex-wrap:wrap;gap:1rem}a{color:#105c64}p{margin:.6rem 0}code{overflow-wrap:anywhere}small{color:#49616c}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #00867c;outline-offset:3px}
-</style>
-<header>ARTE</header><main>
-<section><h1>작업공간</h1><nav aria-label="GitHub 협업 기록">
-<a href="https://github.com/apple4ree/ARTE/issues?q=is%3Aissue+label%3Aarte-inbox">작업 요청함</a>
-<a href="https://github.com/apple4ree/ARTE/issues?q=is%3Aissue+label%3Aarte-journal+sort%3Aupdated-desc">작업 완료 일지</a>
-</nav></section>
-<section><h2>기존 실행 결과 조회</h2><p>실행 ID를 입력하면 서버 Agent가 저장된 결과를 찾아 같은 GitHub Issue에 회신합니다.</p>
-<form id="request"><label for="run">실행 ID</label><input id="run" required maxlength="220" autocomplete="off" placeholder="실행 폴더 이름">
-<label for="strategy">전략 ID <small>(선택)</small></label><input id="strategy" maxlength="120" autocomplete="off">
-<button>GitHub에서 요청 접수하기</button></form><p><small>비공개 ARTE에 로그인한 뒤 GitHub에서 Issue를 제출하면 접수가 끝납니다.</small></p>
-</section>
-<section><h2>같은 작업에 이어서 요청하기</h2><p>기존 Issue에 아래 형식의 댓글을 새로 작성하세요. 답변과 후속 요청을 같은 작업 번호에서 찾을 수 있습니다.</p><code>/arte result 실행ID</code><p><small>한 전략을 조회하려면 실행 ID 뒤에 공백과 전략 ID를 덧붙이세요.</small></p></section>
-</main><script>
-const form=document.getElementById('request');
-let requestId=crypto.randomUUID();
-form.addEventListener('input',()=>{requestId=crypto.randomUUID();});
-form.addEventListener('submit',event=>{
-  event.preventDefault();
-  const run=document.getElementById('run'), strategy=document.getElementById('strategy');
-  const segment=/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
-  for(const [input,valid] of [[run,run.value.split('/').every(s=>segment.test(s))],[strategy,!strategy.value || segment.test(strategy.value)]]){
-    if(!valid){input.setCustomValidity('영문·숫자·밑줄·붙임표로 시작하는 ID를 입력하세요.');input.reportValidity();input.setCustomValidity('');return;}
-  }
-  const target=new URL('https://github.com/apple4ree/ARTE/issues/new');
-  target.searchParams.set('title','[ARTE 조회] '+run.value);
-  target.searchParams.set('labels','arte-inbox');
-  target.searchParams.set('body','/arte result '+[run.value,strategy.value].filter(Boolean).join(' ')+'\n\n요청 ID '+requestId);
-  location.assign(target);
-});
-</script></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <meta
+      content="실제 백테스트 장부에서 전략 계보, 종목별 손익과 진입 주문 체결률을 탐색"
+      name="description"
+    />
+    <title>ARTE · 전략 작업공간</title>
+    <link href="atlas.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <a class="workspace-brand" href="./"
+          >ARTE <span>/ 전략 작업공간</span></a
+        >
+        <nav aria-label="GitHub 작업공간">
+          <a
+            href="https://github.com/apple4ree/ARTE/issues?q=is%3Aissue+label%3Aarte-inbox"
+            >작업 요청함</a
+          ><a
+            href="https://github.com/apple4ree/ARTE/issues?q=is%3Aissue+label%3Aarte-journal+sort%3Aupdated-desc"
+            >작업 완료 일지</a
+          >
+        </nav>
+      </header>
+      <main>
+        <div class="page-heading">
+          <div>
+            <h1>전략 계보와 실행 결과</h1>
+            <p>
+              실험과 전략을 선택해 저장된 거래를 살펴보고, GitHub에 조회를
+              요청하세요.
+            </p>
+          </div>
+          <div class="run-select">실제 실험 정보 불러오는 중…</div>
+        </div>
+
+        <div class="workspace-controls">
+          <div hidden="" id="run-actions">
+            <button class="quiet" id="run-request">실험 전체 조회 요청</button
+            ><a id="run-journal">이 실험의 작업 일지</a>
+          </div>
+          <details class="manual">
+            <summary>실행 ID 직접 입력</summary>
+            <form id="request">
+              <label for="run">실행 ID</label
+              ><input
+                autocomplete="off"
+                id="run"
+                maxlength="220"
+                required=""
+              /><label for="strategy">전략 ID (선택)</label
+              ><input
+                autocomplete="off"
+                id="strategy"
+                maxlength="120"
+              /><button>GitHub에서 요청 접수하기</button>
+            </form>
+            <p>
+              같은 작업에 이어서 요청하려면 기존 Issue에
+              <code>/arte result 실행ID 전략ID</code>를 새 댓글로 작성하세요.
+            </p>
+          </details>
+        </div>
+        <div class="collection-info">
+          <p id="collection-status" role="status">수집 목록 불러오는 중…</p>
+          <details>
+            <summary>수집된 실험과 진행 상태</summary>
+            <ul id="collection-runs"></ul>
+          </details>
+        </div>
+        <section aria-label="실험 요약" class="overview">
+          <div>실험 장부 연결 중…</div>
+        </section>
+        <div class="explorer">
+          <section class="graph-panel">
+            <div class="panel-toolbar">
+              <div>
+                <h2>전략 계보 <span>LINEAGE</span></h2>
+                <p>전략을 선택해 오른쪽에서 자세히 살펴보세요.</p>
+              </div>
+              <button class="quiet" id="reset">↺ 초기화</button>
+            </div>
+            <div class="graph-filters">
+              <div class="pills" id="families"></div>
+            </div>
+            <div class="stage-head">
+              <span>01 <b>초기 전략 · Discovery</b></span
+              ><span>02 <b>Refinement · 1차</b></span>
+            </div>
+            <div class="graph-scroll">
+              <div class="graph-canvas" id="canvas">
+                <svg aria-hidden="true" id="connections"></svg>
+                <div id="nodes"></div>
+              </div>
+            </div>
+            <div class="graph-legend">
+              <span><i class="legend-line"></i>정제 관계</span
+              ><span><i class="legend-line teal"></i>선택한 전략의 계보</span
+              ><span><i class="legend-dot"></i>정제 자식이 있는 원본</span
+              ><span class="legend-note">모든 실행 가능 후보를 Final 평가</span>
+            </div>
+            <div class="method-note">
+              <span>↳</span>
+              <p>실험 진행 기록 불러오는 중…</p>
+            </div>
+          </section>
+          <aside aria-label="전략 상세" class="details" id="details">
+            <div class="detail-toolbar">
+              <button class="quiet" id="back-to-lineage">
+                ← 계보로 돌아가기</button
+              ><button
+                aria-controls="details"
+                aria-expanded="false"
+                class="quiet"
+                id="expand-detail"
+              >
+                ↗ 넓게 보기
+              </button>
+            </div>
+            <div id="detail-heading"></div>
+            <button hidden="" id="strategy-request" type="button"></button>
+            <div class="detail-tabs" role="tablist">
+              <button
+                aria-selected="true"
+                class="selected"
+                data-tab="performance"
+                role="tab"
+              >
+                성과</button
+              ><button aria-selected="false" data-tab="anatomy" role="tab">
+                체결 해부</button
+              ><button aria-selected="false" data-tab="condition" role="tab">
+                진입 조건</button
+              ><button aria-selected="false" data-tab="compare" role="tab">
+                부모와 비교
+              </button>
+            </div>
+            <div id="stage-controls"></div>
+            <div aria-live="polite" id="detail-status" role="status"></div>
+            <div aria-live="polite" id="detail-body"></div>
+          </aside>
+        </div>
+        <footer>
+          <span>ARTE / 전략 작업공간</span
+          ><span>실제 백테스트 결과 · 실거래 체결 아님</span>
+        </footer>
+        <p id="run-provenance"></p>
+      </main>
+    </div>
+    <dialog id="trade-dialog">
+      <div class="dialog-head">
+        <div>
+          <div class="eyebrow">TRADE EXPLORER · 백테스트 장부</div>
+          <h2 id="trade-title"></h2>
+        </div>
+        <button aria-label="거래 상세 닫기" id="close-dialog">×</button>
+      </div>
+      <p id="trade-caption"></p>
+      <div id="trade-charts"></div>
+      <details class="trade-data" open="">
+        <summary>거래 원자료 보기 · 가격·수량·청산 이유</summary>
+        <div class="trade-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>진입 체결 시각</th>
+                <th>청산 시각</th>
+                <th>진입가</th>
+                <th>청산가</th>
+                <th>체결 / 주문 수량</th>
+                <th>순손익</th>
+                <th>청산 이유</th>
+              </tr>
+            </thead>
+            <tbody id="trade-rows"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="trade-pagination"></div>
+      </details>
+      <p class="dialog-note">
+        저장된 백테스트 원장의 청산 거래 전체를 50건씩 표시합니다. 시각은 원장에
+        기록된 KRX 장중 시각이며 가격은 평균 체결가입니다.
+      </p>
+    </dialog>
+    <script src="workspace.js"></script>
+    <script src="atlas.js"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><title>ARTE 공개 Atlas 자료 연결</title>
+<script>
+'use strict';
+const workspace = 'https://apple4ree.github.io';
+const catalog = 'data/catalog.json';
+const snapshot = /^data\/runs\/[A-Za-z0-9_-]+\/[a-f0-9]{20}\/(?:index\.json|[A-Za-z0-9_-]+\.json(?:\.gz)?)(?:\?v=[a-f0-9]+)?$/;
+window.addEventListener('message', async event => {
+  const port = event.ports[0];
+  if (event.origin !== workspace || event.source !== parent || !port) return;
+  const path = event.data?.atlasPath;
+  try {
+    if (typeof path !== 'string' || (path !== catalog && !snapshot.test(path))) {
+      throw new Error('공개 Atlas 자료 경로를 확인하세요.');
+    }
+    const response = await fetch('/strategy-atlas/' + path, {
+      credentials: 'omit', redirect: 'error', cache: path === catalog ? 'no-store' : 'default'
+    });
+    if (!response.ok) throw new Error('Atlas 자료 응답 ' + response.status);
+    const buffer = await response.arrayBuffer();
+    port.postMessage({buffer}, [buffer]);
+  } catch (error) {
+    port.postMessage({error: error.message});
+  } finally {
+    port.close();
+  }
+});
+</script></html>
