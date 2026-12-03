@@ -1,6 +1,6 @@
 # ARTE 작업 요청함
 
-[작업공간](https://apple4ree.github.io/ARTE-workspace/)에서 실험과 전략을 고르고 **조회 요청**을 눌러 비공개 GitHub Issue를 제출한다. 계보에 없는 실행은 **실행 ID 직접 입력**으로 조회한다. 저장소에 쓰기 권한이 있는 사람이 제출하면 서버의 `dgu` 계정이 매분 요청을 확인한다. 인수와 조회 결과는 원래 Issue의 댓글에 남는다. [작업 요청함](https://github.com/apple4ree/ARTE/issues?q=is%3Aissue+label%3Aarte-inbox) · [작업 완료 일지](https://github.com/apple4ree/ARTE/issues?q=is%3Aissue+label%3Aarte-journal+sort%3Aupdated-desc)
+[작업공간](https://apple4ree.github.io/ARTE-workspace/)에서 실험과 전략을 고르고 **조회 요청**을 눌러 비공개 GitHub Issue를 제출한다. 계보에 없는 실행은 **실행 ID 직접 입력**으로 조회한다. 저장소에 쓰기 권한이 있는 사람이 제출하면 서버의 `dgu` 계정이 매분 요청을 확인한다. 인수와 조회 결과는 원래 Issue의 댓글에 남는다. [작업 요청함](https://apple4ree.github.io/ARTE-workspace/mail.html#inbox) · [작업 일지](https://apple4ree.github.io/ARTE-workspace/mail.html#journal)
 
 기존 Issue에 후속 요청을 넣으려면 새 댓글 한 개에 다음 형식으로 쓴다. GitHub 쓰기 도구를 갖춘 채팅에서도 같은 본문으로 Issue나 댓글을 작성할 수 있다.
 
@@ -12,8 +12,8 @@
 
 ## 운영
 
-- Pages는 공개 저장소 `apple4ree/ARTE-workspace`의 `main:/`에서 배포한다. 공개 트리에는 `pages/`의 HTML·CSS·JavaScript와 `.nojekyll`을 둔다. 로그인과 최종 제출, 비공개 요청함·완료 일지 조회는 GitHub에서 이루어진다.
-- 화면은 기존 Strategy Atlas의 계보, 성과, 체결 해부, 진입 조건, 부모 비교, 거래 표를 사용한다. 실험·전략을 바꾸면 요청 대상도 바뀐다. '이 실험의 작업 일지'는 비공개 GitHub에서 실행 ID로 완료된 Issue를 검색한다.
+- Pages는 공개 저장소 `apple4ree/ARTE-workspace`의 `main:/`에서 배포한다. 공개 트리에는 `pages/`의 HTML·CSS·JavaScript와 `.nojekyll`을 둔다. 제출은 GitHub에서 한다. 요청함에서는 ARTE 한 곳과 Issues 읽기 권한을 선택해 만든 fine-grained 토큰으로 GitHub GraphQL API를 직접 읽는다. 토큰과 비공개 응답은 탭 메모리에만 두며 페이지를 떠나면 지운다.
+- 화면은 기존 Strategy Atlas의 계보, 성과, 체결 해부, 진입 조건, 부모 비교, 거래 표를 사용한다. 실험·전략을 바꾸면 요청 대상도 바뀐다. '이 실험의 작업 일지'는 실행 ID가 일치하는 요청을 연다. 요청함은 후속 요청마다 별도 행을 두고, 선택하면 원문과 인수·회신을 보여준다. 작업 일지는 같은 Issue의 요청과 댓글을 GitHub 작성 시각순으로 표시한다. 서버 댓글은 운영 계정 apple4ree와 요청 원문 ID로 연결한다.
 - 공개 데이터는 `project.damilab.cc/strategy-atlas/data/`에서 읽는다. Pages의 `workspace.js`와 포털의 `/arte-workspace-reader.html`은 브라우저 메시지로 공개 파일을 전달한다. 포털에 정적으로 설치하는 원본은 `portal/arte-workspace-reader.html`이다. 허용된 Pages 출처에서 요청한 카탈로그·스냅샷·단계별 JSON만 쿠키 없이 읽는다. 데이터 제공이 중단돼도 직접 입력과 GitHub 링크는 사용할 수 있다.
 - 연구 서버는 `dgu`의 crontab에서 매분 저장소 루트로 이동해 `python -m framework.workspace.worker`를 실행한다. GitHub 인증은 이 계정에 설정된 `gh`를 사용한다. 회신 작성자는 해당 GitHub 계정이다. 서버에 외부에서 접속할 주소는 필요 없다.
 - 실행 잠금, 회신 SQLite와 로그는 `~/.local/state/arte-workspace/`에 둔다. 결과 본문을 SQLite에 먼저 기록한 뒤 GitHub에 게시한다. 통신이 끊기면 요청의 GitHub ID가 붙은 댓글을 찾아 이어서 처리한다. 사용자별 Pages 요청 ID가 같으면 앞선 회신으로 연결한다.

@@ -73,11 +73,9 @@ function updateWorkspaceActions(run, strategy) {
   task.onclick = () => submitLookup(run, strategy);
   const runTask = document.querySelector("#run-request");
   runTask.onclick = () => submitLookup(run);
-  const journal = new URL(issueBase);
-  journal.searchParams.set(
-    "q",
-    'is:issue label:arte-journal in:body "' + run + '"',
-  );
+  const journal = new URL("mail.html", location.href);
+  journal.searchParams.set("run", run);
+  journal.hash = "journal";
   document.querySelector("#run-journal").href = journal;
   document.querySelector("#run-actions").hidden = false;
   task.hidden = false;
@@ -99,3 +97,12 @@ requestForm.addEventListener("submit", (event) => {
   }
   submitLookup(runField.value, strategyField.value);
 });
+
+function openRequestForm() {
+  if (location.hash === "#request") {
+    requestForm.closest("details").open = true;
+    runField.focus();
+  }
+}
+window.addEventListener("hashchange", openRequestForm);
+openRequestForm();

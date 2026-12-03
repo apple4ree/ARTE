@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'"
+    />
+    <title>작업 요청함 · ARTE</title>
+    <link rel="stylesheet" href="mail.css" />
+    <script src="mail.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./">ARTE <span>/ 전략 작업공간</span></a
+      ><a href="./">← 전략 Atlas</a>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <h1>작업 공간</h1>
+          <p>apple4ree / ARTE</p>
+        </div>
+        <a class="primary" href="./#request">새 조회 요청</a>
+      </div>
+      <div class="toolbar">
+        <nav aria-label="작업 공간">
+          <a id="inbox-tab" href="#inbox">작업 요청함</a
+          ><a id="journal-tab" href="#journal">작업 일지</a>
+        </nav>
+        <div class="controls">
+          <span id="status" role="status"></span
+          ><button id="refresh" hidden>다시 조회</button
+          ><button id="disconnect" hidden>연결 해제</button>
+        </div>
+      </div>
+      <div class="panes">
+        <section class="list-pane" aria-labelledby="list-heading">
+          <div class="list-tools">
+            <h2 id="list-heading">요청 목록</h2>
+            <input
+              type="search"
+              id="search"
+              aria-label="요청 검색"
+              placeholder="제목, 요청자, 실행 ID 검색"
+              disabled
+            /><button id="clear-run" hidden></button>
+          </div>
+          <div id="list"></div>
+        </section>
+        <section class="reader" aria-label="선택한 작업">
+          <div id="login">
+            <h2>GitHub 요청함 연결</h2>
+            <p>
+              비공개 Issue와 댓글을 이 탭에서 읽습니다. 토큰은 GitHub로 직접
+              전송하며, 페이지를 새로고침하거나 연결을 해제하면 지워집니다.
+            </p>
+            <form id="connect" autocomplete="off">
+              <label for="token">저장소 한정 읽기 토큰</label
+              ><input
+                type="password"
+                id="token"
+                required
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="github_pat_…"
+              /><button class="primary" id="submit">요청함 열기</button>
+            </form>
+            <details>
+              <summary>읽기 토큰 만드는 법</summary>
+              <p>
+                GitHub에서 <b>Only select repositories → ARTE</b>를 선택하고
+                <b>Issues → Read-only</b>로 발급하세요. 발급한 토큰을 위 칸에
+                붙여 넣으세요.
+              </p>
+              <a
+                href="https://github.com/settings/personal-access-tokens/new?name=ARTE%20workspace&amp;target_name=apple4ree&amp;issues=read"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub에서 토큰 만들기 ↗</a
+              >
+              <p>
+                협업자 계정에서 ARTE를 선택할 수 없다면 아래 GitHub 요청함을
+                이용하세요.
+              </p>
+            </details>
+            <a
+              class="source"
+              href="https://github.com/apple4ree/ARTE/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub에서 요청함 열기 ↗</a
+            >
+          </div>
+          <article id="detail" hidden></article>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
