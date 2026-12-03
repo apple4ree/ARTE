@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ARTE · 작업공간</title>
+<style>
+:root{font:16px/1.6 Inter,system-ui,sans-serif;color:#193243;background:#f0f5f5}
+*{box-sizing:border-box}body{margin:0}header{background:#173344;color:white;padding:1rem max(5vw,1.2rem);font-weight:700;letter-spacing:.08em}main{max-width:48rem;margin:3rem auto;padding:0 1rem}
+section{padding:clamp(1rem,4vw,2rem);background:white;border:1px solid #bdcece;border-radius:.75rem;margin-bottom:1rem}
+h1,h2{margin:0 0 .7rem;line-height:1.25}h1{font-size:2rem}h2{font-size:1.35rem}label{display:block;font-weight:600;margin:1rem 0 .2rem}input{width:100%;font:inherit;padding:.55rem .7rem;border:1px solid #778d97;border-radius:.3rem}
+button{display:block;margin-top:1rem;font:inherit;font-weight:600;color:white;background:#155754;border:0;border-radius:.35rem;padding:.6rem 1rem;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:1rem}a{color:#105c64}p{margin:.6rem 0}code{overflow-wrap:anywhere}small{color:#49616c}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #00867c;outline-offset:3px}
+</style>
+<header>ARTE</header><main>
+<section><h1>작업공간</h1><nav aria-label="GitHub 협업 기록">
+<a href="https://github.com/apple4ree/ARTE/issues?q=is%3Aissue+label%3Aarte-inbox">작업 요청함</a>
+<a href="https://github.com/apple4ree/ARTE/issues?q=is%3Aissue+label%3Aarte-journal+sort%3Aupdated-desc">작업 완료 일지</a>
+</nav></section>
+<section><h2>기존 실행 결과 조회</h2><p>실행 ID를 입력하면 서버 Agent가 저장된 결과를 찾아 같은 GitHub Issue에 회신합니다.</p>
+<form id="request"><label for="run">실행 ID</label><input id="run" required maxlength="220" autocomplete="off" placeholder="실행 폴더 이름">
+<label for="strategy">전략 ID <small>(선택)</small></label><input id="strategy" maxlength="120" autocomplete="off">
+<button>GitHub에서 요청 접수하기</button></form><p><small>비공개 ARTE에 로그인한 뒤 GitHub에서 Issue를 제출하면 접수가 끝납니다.</small></p>
+</section>
+<section><h2>같은 작업에 이어서 요청하기</h2><p>기존 Issue에 아래 형식의 댓글을 새로 작성하세요. 답변과 후속 요청을 같은 작업 번호에서 찾을 수 있습니다.</p><code>/arte result 실행ID</code><p><small>한 전략을 조회하려면 실행 ID 뒤에 공백과 전략 ID를 덧붙이세요.</small></p></section>
+</main><script>
+const form=document.getElementById('request');
+let requestId=crypto.randomUUID();
+form.addEventListener('input',()=>{requestId=crypto.randomUUID();});
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const run=document.getElementById('run'), strategy=document.getElementById('strategy');
+  const segment=/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
+  for(const [input,valid] of [[run,run.value.split('/').every(s=>segment.test(s))],[strategy,!strategy.value || segment.test(strategy.value)]]){
+    if(!valid){input.setCustomValidity('영문·숫자·밑줄·붙임표로 시작하는 ID를 입력하세요.');input.reportValidity();input.setCustomValidity('');return;}
+  }
+  const target=new URL('https://github.com/apple4ree/ARTE/issues/new');
+  target.searchParams.set('title','[ARTE 조회] '+run.value);
+  target.searchParams.set('labels','arte-inbox');
+  target.searchParams.set('body','/arte result '+[run.value,strategy.value].filter(Boolean).join(' ')+'\n\n요청 ID '+requestId);
+  location.assign(target);
+});
+</script></html>
