@@ -2609,8 +2609,7 @@ header nav,
   margin: 0.8rem 0;
 }
 .manual input,
-.manual button,
-#strategy-request {
+.manual button {
   font: inherit;
   color: var(--ink);
   background: var(--raised);
@@ -2618,15 +2617,38 @@ header nav,
   border-radius: 6px;
   border: 1px solid var(--line);
 }
-#strategy-request,
 .manual button {
   cursor: pointer;
   color: var(--teal);
   border-color: var(--teal);
 }
-#strategy-request {
-  margin: 0.25rem 0 0.9rem;
+.request-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 36px;
+  padding: .35rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
 }
+.request-action span { color: var(--teal); }
+.request-action:hover, .request-action:focus-visible { border-color: var(--teal); }
+.detail-toolbar { align-items: center; flex-wrap: wrap; }
+.detail-toolbar .request-action { margin-right: auto; }
+#symbol-chart { --name-width: clamp(102px, 31%, 164px); }
+#symbol-chart .bar-row { grid-template-columns: var(--name-width) minmax(0, 1fr) 73px; gap: 6px; }
+#symbol-chart .bar-scale { margin-left: calc(var(--name-width) + 6px); margin-right: 79px; }
+.symbol-button .bar-label { font-size: 12px; font-weight: 650; }
+.symbol-button .bar-label small { font-size: 10px; font-weight: 400; }
+.metric-label .stage-dates { display: block; color: var(--muted); font-weight: 400; }
+
 .manual p {
   max-width: 36rem;
 }
@@ -2656,8 +2678,7 @@ header nav,
 }
 .manual label,
 .manual input,
-.manual button,
-#strategy-request {
+.manual button {
   font-size: 1rem;
 }
 

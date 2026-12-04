@@ -32,8 +32,7 @@
           <div>
             <h1>전략 계보와 실행 결과</h1>
             <p>
-              실험과 전략을 선택해 저장된 거래를 살펴보고, GitHub에 조회를
-              요청하세요.
+              실험과 전략을 선택하면 종목별 손익과 거래 내역을 볼 수 있어요.
             </p>
           </div>
           <div class="run-select">실제 실험 정보 불러오는 중…</div>
@@ -41,7 +40,7 @@
 
         <div class="workspace-controls">
           <div hidden="" id="run-actions">
-            <button class="quiet" id="run-request">실험 전체 조회 요청</button
+            <button class="request-action" id="run-request" title="GitHub에서 이 실험 전체의 결과 조회 요청 작성">실험 결과 요청 <span aria-hidden="true">↗</span></button
             ><a id="run-journal">이 실험의 작업 일지</a>
           </div>
           <details class="manual">
@@ -111,6 +110,7 @@
           </section>
           <aside aria-label="전략 상세" class="details" id="details">
             <div class="detail-toolbar">
+              <button hidden id="strategy-request" type="button" class="request-action">전략 결과 요청 <span aria-hidden="true">↗</span></button>
               <button class="quiet" id="back-to-lineage">
                 ← 계보로 돌아가기</button
               ><button
@@ -123,7 +123,6 @@
               </button>
             </div>
             <div id="detail-heading"></div>
-            <button hidden="" id="strategy-request" type="button"></button>
             <div class="detail-tabs" role="tablist">
               <button
                 aria-selected="true"
@@ -188,6 +187,7 @@
       </p>
     </dialog>
     <script src="workspace.js"></script>
+    <script src="krx-names.js"></script>
     <script src="atlas.js"></script>
   </body>
 </html>

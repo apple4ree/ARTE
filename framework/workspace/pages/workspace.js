@@ -69,7 +69,7 @@ function submitLookup(run, strategy = "") {
 
 function updateWorkspaceActions(run, strategy) {
   const task = document.querySelector("#strategy-request");
-  task.textContent = strategy + " 조회 요청";
+  task.title = strategy + " 전략의 결과 조회 요청을 GitHub에서 작성";
   task.onclick = () => submitLookup(run, strategy);
   const runTask = document.querySelector("#run-request");
   runTask.onclick = () => submitLookup(run);

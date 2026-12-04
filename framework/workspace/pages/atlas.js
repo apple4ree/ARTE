@@ -12,14 +12,18 @@ const number = (n) => (n == null ? "—" : Math.round(n).toLocaleString("ko-KR")
 const money = (n) =>
   n == null ? "—" : (n >= 0 ? "+" : "−") + number(Math.abs(n));
 const pct = (n) => (n == null ? "—" : (n * 100).toFixed(2) + "%");
-const dateLabel = (d) => `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}`;
+const dateLabel = (d) => String(d).replace(/^(\d{4})-?(\d{2})-?(\d{2})$/, "$1/$2/$3");
 const clock = (t) =>
   t == null ? "—" : new Date(t * 1000).toISOString().slice(11, 19);
 const stamp = (t) =>
   t == null
     ? "—"
-    : new Date(t * 1000).toISOString().slice(5, 19).replace("T", " ");
-const symbolName = (s) => s.name.replace(/_\d{8}$/, "");
+    : new Date(t * 1000).toISOString().slice(0, 19).replaceAll("-", "/").replace("T", " ");
+function symbolName(s) {
+  const name = (s.name || "").trim().replace(/_\d{8}$/, "");
+  if (name && name !== s.code && !/^\d{8}$/.test(name)) return name;
+  return krxNames[s.code] || "종목명 미등록";
+}
 let experiment,
   nodes = [],
   selected = "",
@@ -130,7 +134,7 @@ function drawGraph() {
                     (Math.abs(v.net) / 10000).toFixed(1) +
                     "만"
                   : money(v.net);
-            return `<span class="node-stage-profit" data-profit-stage="${which}" title="${which} · ${experiment.stages[which].map(dateLabel).join(" / ")} · 실현손익 ${money(v.net)}원${v.portfolioState === "INCOMPLETE" ? " · 계좌 집계 미완료" : ""} · 청산 ${number(v.count)}건" aria-label="${which} 순손익 ${money(v.net)}원"><span>${which}</span><span class="node-stage-track" aria-hidden="true"><i class="${v.net < 0 ? "loss" : ""}" style="left:${v.net < 0 ? 50 - (Math.abs(v.net) / profitScale) * 50 : 50}%;width:${(Math.abs(v.net) / profitScale) * 50}%"></i></span><b class="${v.net < 0 ? "negative" : ""}">${label}${v.portfolioState === "INCOMPLETE" ? " *" : ""}</b></span>`;
+            return `<span class="node-stage-profit" data-profit-stage="${which}" title="${which} · ${experiment.stages[which].map(dateLabel).join(", ")} · 실현손익 ${money(v.net)}원${v.portfolioState === "INCOMPLETE" ? " · 계좌 집계 미완료" : ""} · 청산 ${number(v.count)}건" aria-label="${which} 순손익 ${money(v.net)}원"><span>${which}</span><span class="node-stage-track" aria-hidden="true"><i class="${v.net < 0 ? "loss" : ""}" style="left:${v.net < 0 ? 50 - (Math.abs(v.net) / profitScale) * 50 : 50}%;width:${(Math.abs(v.net) / profitScale) * 50}%"></i></span><b class="${v.net < 0 ? "negative" : ""}">${label}${v.portfolioState === "INCOMPLETE" ? " *" : ""}</b></span>`;
           })
           .join(
             "",
@@ -176,7 +180,7 @@ function selectNode(id) {
     });
 }
 function dateRange() {
-  return experiment.stages[stage].map(dateLabel).join(" / ");
+  return experiment.stages[stage].map(dateLabel).join(", ");
 }
 function stageButtons() {
   return `<div class="stage-picker">${Object.keys(experiment.stages)
@@ -234,7 +238,7 @@ function chart(t, parent = null) {
     Math.floor((keys.length * 2) / 3),
     keys.length - 1,
   ]);
-  return `<div class="plot-card"><div class="plot-heading"><b>누적 실현손익</b><span>원 · 시간대별 청산 합계 <button class="replay-motion" aria-label="차트 애니메이션 다시 보기">↻</button></span></div>${parent ? '<div class="plot-legend"><span><i></i>자식</span><span><i class="parent-line"></i>부모</span></div>' : ""}<svg class="equity-plot" viewBox="0 0 350 185" role="img" aria-label="실제 백테스트 장부의 시간대별 누적 실현손익${parent ? " 부모 자식 비교" : ""}"><title>청산된 거래의 순손익 합계. ${keys.map((k, i) => `${stamp(k)}: ${money(child[i])}원${prior ? ", 부모 " + money(prior[i]) + "원" : ""}`).join("; ")}</title>${guides}<g class="chart-series">${prior ? `<polyline class="parent-curve" points="${pts(prior)}"/>` : ""}<polyline class="child-curve" points="${pts(child)}"/>${child.map((v, i) => `<circle class="chart-point" tabindex="0" role="button" aria-label="${stamp(keys[i])} ${money(v)}원" data-readout="${stamp(keys[i])}까지 · ${parent ? "자식 " : ""}${money(v)}원${prior ? " / 부모 " + money(prior[i]) + "원" : ""}" cx="${x(i)}" cy="${y(v)}" r="3"><title>${money(v)}원</title></circle>`).join("")}</g>${keys.map((k, i) => (labelIndices.has(i) ? `<text x="${x(i)}" y="174" text-anchor="middle" class="axis-label">${stamp(k).slice(0, 5)} ${clock(k).slice(0, 5)}</text>` : "")).join("")}</svg><div class="chart-readout">${t.length ? "청산 시점 기준 · 미실현 손익 제외" : "청산 거래 없음 · 실현손익 0"}<span>점을 선택해 정확한 값 확인 · 장부 시각(KRX)</span></div></div>`;
+  return `<div class="plot-card"><div class="plot-heading"><b>누적 실현손익</b><span>원 · 시간대별 청산 합계 <button class="replay-motion" aria-label="차트 애니메이션 다시 보기">↻</button></span></div>${parent ? '<div class="plot-legend"><span><i></i>자식</span><span><i class="parent-line"></i>부모</span></div>' : ""}<svg class="equity-plot" viewBox="0 0 350 185" role="img" aria-label="실제 백테스트 장부의 시간대별 누적 실현손익${parent ? " 부모 자식 비교" : ""}"><title>청산된 거래의 순손익 합계. ${keys.map((k, i) => `${stamp(k)}: ${money(child[i])}원${prior ? ", 부모 " + money(prior[i]) + "원" : ""}`).join("; ")}</title>${guides}<g class="chart-series">${prior ? `<polyline class="parent-curve" points="${pts(prior)}"/>` : ""}<polyline class="child-curve" points="${pts(child)}"/>${child.map((v, i) => `<circle class="chart-point" tabindex="0" role="button" aria-label="${stamp(keys[i])} ${money(v)}원" data-readout="${stamp(keys[i])}까지 · ${parent ? "자식 " : ""}${money(v)}원${prior ? " / 부모 " + money(prior[i]) + "원" : ""}" cx="${x(i)}" cy="${y(v)}" r="3"><title>${money(v)}원</title></circle>`).join("")}</g>${keys.map((k, i) => (labelIndices.has(i) ? `<text x="${x(i)}" y="170" text-anchor="${i === 0 ? "start" : i === keys.length - 1 ? "end" : "middle"}" class="axis-label">${stamp(k).slice(0, 10)}<tspan x="${x(i)}" dy="9">${clock(k).slice(0, 5)}</tspan></text>` : "")).join("")}</svg><div class="chart-readout">${t.length ? "청산 시점 기준 · 미실현 손익 제외" : "청산 거래 없음 · 실현손익 0"}<span>점을 선택해 정확한 값 확인 · 장부 시각(KRX)</span></div></div>`;
 }
 function bars(
   rows,
@@ -254,7 +258,7 @@ function bars(
     .map((r) => {
       const width = (Math.abs(r.value ?? 0) / max) * (signed ? 50 : 100),
         left = signed ? (r.value < 0 ? 50 - width : 50) : 0;
-      return `<${clickable ? "button" : "div"} class="bar-row ${clickable ? "symbol-button" : ""}" ${clickable ? `data-symbol="${esc(r.symbol)}"` : ""} aria-label="${esc(r.label)} ${r.value == null ? "기록 없음" : (signed ? money(r.value) : percent ? r.value.toFixed(2) : number(r.value)) + unit}${clickable ? ", 거래 상세" : ""}"><span class="bar-label">${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span><span class="bar-track ${signed ? "diverging" : ""}"><i class="bar-fill ${r.value < 0 ? "loss" : ""}" style="left:${left}%;width:${width}%"></i></span><span class="bar-value ${r.value < 0 ? "negative" : ""}">${r.value == null ? "—" : signed ? money(r.value) : percent ? r.value.toFixed(2) : number(r.value)}<small>${r.value == null ? "" : unit}</small></span></${clickable ? "button" : "div"}>`;
+      return `<${clickable ? "button" : "div"} class="bar-row ${clickable ? "symbol-button" : ""}" ${clickable ? `data-symbol="${esc(r.symbol)}" title="${esc(r.label)} · ${esc(r.symbol)} 거래 상세"` : ""} aria-label="${esc(r.label)} ${r.value == null ? "기록 없음" : (signed ? money(r.value) : percent ? r.value.toFixed(2) : number(r.value)) + unit}${clickable ? ", 거래 상세" : ""}"><span class="bar-label">${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span><span class="bar-track ${signed ? "diverging" : ""}"><i class="bar-fill ${r.value < 0 ? "loss" : ""}" style="left:${left}%;width:${width}%"></i></span><span class="bar-value ${r.value < 0 ? "negative" : ""}">${r.value == null ? "—" : signed ? money(r.value) : percent ? r.value.toFixed(2) : number(r.value)}<small>${r.value == null ? "" : unit}</small></span></${clickable ? "button" : "div"}>`;
     })
     .join("")}</div>`;
 }
@@ -287,7 +291,7 @@ function daily(t) {
           .replaceAll("-", "") === date,
     );
     return {
-      date: date.slice(4, 6) + "." + date.slice(6),
+      date: dateLabel(date),
       count: fills.length,
       net: fills.reduce((a, b) => a + b.net, 0),
     };
@@ -318,9 +322,7 @@ function symbolRows(data, parent = null) {
       symbol: code,
       label: symbolName(info),
       value,
-      sub: parent
-        ? code
-        : `${code} · ${number(s.filled)}/${number(s.orders)} 주문`,
+      sub: parent ? "" : `체결 ${number(s.filled)} / 주문 ${number(s.orders)}`,
       count: s?.count || 0,
     };
   });
@@ -399,7 +401,7 @@ function symbolSection(compare = false) {
 }
 function renderPerformance(n, data) {
   const s = data.stats;
-  return `<div class="metric-label">${stage} · 청산 거래 실현손익 <span style="float:right">${dateRange()}</span></div><div class="big-number ${s.net < 0 ? "negative" : ""}">${money(s.net)}<small>원 <span class="return-value">${pct(s.net / s.initial)}</span></small></div>${chart(data.trades)}${fillCard(s)}${outcome(s)}<div class="plot-card"><div class="plot-heading"><b>일별 청산 거래</b><span>${number(s.count)}건</span></div>${bars(
+  return `<div class="metric-label">${stage} · 청산 거래 실현손익 <span class="stage-dates">${dateRange()}</span></div><div class="big-number ${s.net < 0 ? "negative" : ""}">${money(s.net)}<small>원 <span class="return-value">${pct(s.net / s.initial)}</span></small></div>${chart(data.trades)}${fillCard(s)}${outcome(s)}<div class="plot-card"><div class="plot-heading"><b>일별 청산 거래</b><span>${number(s.count)}건</span></div>${bars(
     daily(data.trades).map((d) => ({ label: d.date, value: d.count })),
     { unit: "건", signed: false, metric: "daily-count" },
   )}</div>${symbolSection()}${sourceInfo(data)}`;
@@ -668,7 +670,7 @@ function renderOrderList() {
           : category === orderFilter)) &&
       (orderReason === "all" || o.reason === orderReason) &&
       (!q ||
-        `${o.symbol} ${names.get(o.symbol) || ""} ${o.id}`
+        `${o.symbol} ${names.get(o.symbol) || symbolName({code: o.symbol})} ${o.id}`
           .toLowerCase()
           .includes(q))
     );
@@ -688,7 +690,7 @@ function renderOrderList() {
             o.fillTime != null && o.time != null && o.fillTime >= o.time
               ? (o.fillTime - o.time).toFixed(3) + "초"
               : "기록 없음";
-        return `<details class="order-record"><summary><span><b>${esc(names.get(o.symbol) || o.symbol)}</b><small>${o.symbol} · #${o.id} · ${esc(stamp(o.time))}</small></span><span class="order-record-status">${categoryLabels[category]}<small>${number(o.filled)} / ${number(o.qty)}주</small></span></summary><p>${esc(terminalText(o.reason))}</p><dl>${pair("진입 기록 시각", esc(stamp(o.time)))}${pair("최초 체결 시각", esc(stamp(o.fillTime)))}${pair("첫 체결까지", wait)}${pair("체결 / 주문 수량", number(o.filled) + " / " + number(o.qty) + "주")}${pair("평균 체결가", o.price == null ? "기록 없음" : number(o.price) + "원")}${pair("주문 지정가", "별도 기록 없음")}${pair("진입 기록 최우선 매수호가", o.bid == null ? "기록 없음" : number(o.bid) + "원")}${pair("진입 기록 최우선 매도호가", o.ask == null ? "기록 없음" : number(o.ask) + "원")}</dl><code>${esc(o.reason || "종료 사유 기록 없음")}</code>${category === "partial" ? '<p class="detail-hint">일부 수량은 실제 체결됐고, 나머지는 위 사유로 종료됐습니다.</p>' : ""}</details>`;
+        return `<details class="order-record"><summary><span><b>${esc(names.get(o.symbol) || symbolName({code: o.symbol}))}</b><small>${o.symbol} · #${o.id} · ${esc(stamp(o.time))}</small></span><span class="order-record-status">${categoryLabels[category]}<small>${number(o.filled)} / ${number(o.qty)}주</small></span></summary><p>${esc(terminalText(o.reason))}</p><dl>${pair("진입 기록 시각", esc(stamp(o.time)))}${pair("최초 체결 시각", esc(stamp(o.fillTime)))}${pair("첫 체결까지", wait)}${pair("체결 / 주문 수량", number(o.filled) + " / " + number(o.qty) + "주")}${pair("평균 체결가", o.price == null ? "기록 없음" : number(o.price) + "원")}${pair("주문 지정가", "별도 기록 없음")}${pair("진입 기록 최우선 매수호가", o.bid == null ? "기록 없음" : number(o.bid) + "원")}${pair("진입 기록 최우선 매도호가", o.ask == null ? "기록 없음" : number(o.ask) + "원")}</dl><code>${esc(o.reason || "종료 사유 기록 없음")}</code>${category === "partial" ? '<p class="detail-hint">일부 수량은 실제 체결됐고, 나머지는 위 사유로 종료됐습니다.</p>' : ""}</details>`;
       })
       .join("") || '<p class="empty-state">조건에 맞는 주문이 없습니다.</p>';
   $("#orders-prev").onclick = () => {
@@ -870,7 +872,7 @@ function openTrades(symbol) {
   const data = currentData,
     sym = data.symbols.find((s) => s.code === symbol),
     t = data.trades.filter((t) => t.symbol === symbol),
-    name = sym ? symbolName(sym) : symbol;
+    name = symbolName(sym || currentParent?.symbols.find((s) => s.code === symbol) || {code: symbol});
   $("#trade-title").textContent = `${name} · ${symbol}`;
   $("#trade-caption").textContent =
     `${selected} / ${stage} / 청산 ${number(t.length)}건 / 순손익 ${money(t.reduce((a, b) => a + b.net, 0))}원`;
@@ -942,13 +944,11 @@ const runStates = {
   STOPPED_MEMORY_GUARD: "메모리 보호로 중단",
   FINAL_COMPLETE: "Final 완료",
 };
-const timeLabel = (t) =>
-  t
-    ? new Date(t).toLocaleString("ko-KR", {
-        timeZone: "Asia/Seoul",
-        hour12: false,
-      }) + " KST"
-    : "—";
+const seoulTime = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+});
+const timeLabel = (t) => t ? seoulTime.format(new Date(t)).replaceAll("-", "/") + " KST" : "—";
 // 저장된 실행의 launch.json에서 확인한 실험 조건. 같은 조건의 재실행은 시작 시각으로 구분한다.
 const savedRunNames = new Map([
   ["augsep_d5_j3_v3_f6_rebound_handwritten_r2_min05", "급락 뒤 반등 · 8~9월"],
@@ -971,7 +971,7 @@ function runLabel(r) {
   const stamp = /_(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})\d{2}Z$/.exec(r.id);
   const stem = stamp ? r.id.slice(0, stamp.index) : r.id;
   const name = r.displayName?.trim() || savedRunNames.get(stem.replace(/_s\d+$/, "")) || stem.replaceAll("_", " ");
-  return stamp ? `${name} · 실행 ${stamp[1]}.${stamp[2]}.${stamp[3]} ${stamp[4]}:${stamp[5]} UTC` : name;
+  return stamp ? `${name} · 실행 ${stamp[1]}/${stamp[2]}/${stamp[3]} ${stamp[4]}:${stamp[5]} UTC` : name;
 }
 function renderRunPicker() {
   $(".run-select").innerHTML =

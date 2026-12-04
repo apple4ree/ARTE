@@ -19,10 +19,11 @@ const command = new RegExp(
     segment +
     "))?(?:\\n\\n요청 ID [0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?$",
 );
-const formatter = new Intl.DateTimeFormat("ko-KR", {
-  dateStyle: "short",
-  timeStyle: "medium",
+const localTime = new Intl.DateTimeFormat("sv-SE", {
+  year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
 });
+const displayTime = (value) => localTime.format(new Date(value)).replaceAll("-", "/");
 let token = "";
 let tasks = [];
 let selected;
@@ -289,7 +290,7 @@ function showJournal(detail, task) {
   }
   detail.append(el("h3", "최근 작업 일지"));
   const sections = journalSections(entry.content) || [
-    `- 기록 시각 · ${formatter.format(new Date(entry.time))}\n- 할당된 업무 · ${task.name}\n- 업무 태그 (현재) · ${task.issue.labels.nodes.map((l) => l.name).join(", ") || "없음"}\n- 요약 · ${entry.summary || "미기록"}`,
+    `- 기록 시각 · ${displayTime(entry.time)}\n- 할당된 업무 · ${task.name}\n- 업무 태그 (현재) · ${task.issue.labels.nodes.map((l) => l.name).join(", ") || "없음"}\n- 요약 · ${entry.summary || "미기록"}`,
     entry.content,
     "미기록",
     "미기록",
@@ -361,7 +362,7 @@ function draw() {
     const metadata = el("span", null, "meta");
     metadata.append(
       el("span", t.author),
-      el("time", formatter.format(new Date(t.updated))),
+      el("time", displayTime(t.updated)),
     );
     row.append(
       metadata,
@@ -415,7 +416,7 @@ function draw() {
   const events = el("ol", null, journal ? "events journal" : "events");
   for (const event of journal ? t.thread : t.messages) {
     const item = el("li");
-    const stamp = el("time", formatter.format(new Date(event.time)));
+    const stamp = el("time", displayTime(event.time));
     stamp.dateTime = event.time;
     item.append(
       el(
@@ -463,7 +464,7 @@ async function refresh() {
     tasks = result;
     connected = true;
     $("refresh").hidden = $("disconnect").hidden = false;
-    $("status").textContent = "최근 조회 " + formatter.format(new Date());
+    $("status").textContent = "최근 조회 " + displayTime(Date.now());
     draw();
   } catch (error) {
     if (pending.signal.aborted) return;
