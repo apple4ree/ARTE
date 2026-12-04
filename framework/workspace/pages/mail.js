@@ -294,7 +294,11 @@ function journalActions(detail, task) {
 
 function showJournal(detail, task) {
   const entry = task.latestJournal;
-  detail.append(el("h3", "최근 작업 일지"));
+  const heading = el("div", null, "section-heading");
+  const jump = el("button", "작업 순서 보기 ↓");
+  jump.onclick = () => $("timeline-heading").focus();
+  heading.append(el("h3", "최근 작업 일지"), jump);
+  detail.append(heading);
   const sections = journalSections(entry.content) || [
     `- 기록 시각 · ${displayTime(entry.time)}\n- 할당된 업무 · ${task.name}\n- 업무 태그 (현재) · ${task.issue.labels.nodes.map((l) => l.name).join(", ") || "없음"}\n- 요약 · ${entry.summary || "미기록"}`,
     entry.content,
@@ -372,7 +376,12 @@ function showRelations(detail, task, journal) {
   }
   if (issue.subIssuesSummary.total) {
     const group = el("div");
-    group.append(el("strong", "하위 이슈 · " + issue.subIssuesSummary.completed + "/" + issue.subIssuesSummary.total + " 닫힘"));
+    const { completed, total } = issue.subIssuesSummary;
+    const progress = el("progress");
+    progress.max = total;
+    progress.value = completed;
+    progress.setAttribute("aria-label", "닫힌 하위 이슈");
+    group.append(el("strong", "하위 이슈 · " + completed + "/" + total + " 닫힘"), progress);
     const list = el("ul");
     for (const child of children) {
       const item = el("li");
@@ -413,10 +422,20 @@ function openRoute() {
     }
   }
   draw();
+  if (match && connected) focusMobileDetail();
+}
+
+function focusMobileDetail() {
+  if (!matchMedia("(max-width:720px)").matches || !$("back-list").getClientRects().length) return;
+  $("back-list").focus({ preventScroll: true });
+  document.querySelector(".reader").scrollIntoView({ block: "start" });
 }
 
 function draw() {
   const journal = location.hash.split("/")[0] === "#journal";
+  $("login-context").textContent = journal
+    ? "마일스톤과 하위 작업에 쌓인 비공개 일지를 이 탭에서 읽을 수 있어요."
+    : "저장소의 비공개 작업 요청을 이 탭에서 읽을 수 있어요.";
   (journal ? $("journal-tab") : $("inbox-tab")).setAttribute(
     "aria-current",
     "page",
@@ -454,6 +473,12 @@ function draw() {
   if (journal)
     visible.sort((a, b) => lastJournal(b).time.localeCompare(lastJournal(a).time));
   selected = visible.find((t) => t.id === selected?.id) || visible[0];
+  const detailRoute = selected && location.hash ===
+    `#${journal ? "journal" : "inbox"}/${selected.issue.number}/${selected.ordinal}`;
+  const issueRoute = selected?.ordinal === 1 && location.hash ===
+    `#${journal ? "journal" : "inbox"}/${selected.issue.number}`;
+  document.querySelector(".panes").dataset.view =
+    !connected ? "connect" : detailRoute || issueRoute ? "detail" : "list";
   $("list").replaceChildren();
   $("login").hidden = connected;
   $("detail").hidden = !connected;
@@ -501,10 +526,13 @@ function draw() {
     if (journal && entry.summary) row.append(el("small", entry.summary));
     row.onclick = () => {
       selected = t;
-      history.replaceState(null, "", "#" + (journal ? "journal" : "inbox") + "/" + t.issue.number + "/" + t.ordinal);
+      const route = "#" + (journal ? "journal" : "inbox") + "/" + t.issue.number + "/" + t.ordinal;
+      const mobile = matchMedia("(max-width:720px)").matches;
+      if (mobile) history.pushState(null, "", route);
+      else history.replaceState(null, "", route);
       draw();
-      if (matchMedia("(max-width:720px)").matches)
-        $("detail").scrollIntoView({ block: "start" });
+      if (mobile)
+        focusMobileDetail();
       else
         $("list")
           .querySelector("[aria-current]")
@@ -534,7 +562,10 @@ function draw() {
   const grouped = journal && Boolean(t.children?.length);
   if (journal) {
     if (t.latestJournal) showJournal(detail, t);
-    detail.append(el("h3", grouped ? "상위 이슈와 하위 작업 일지 · 시간순" : "Issue 전체 작업 순서"));
+    const heading = el("h3", grouped ? "상위 이슈와 하위 작업 일지 · 시간순" : "Issue 전체 작업 순서");
+    heading.id = "timeline-heading";
+    heading.tabIndex = -1;
+    detail.append(heading);
   }
   const events = el("ol", null, journal ? "events journal" : "events");
   const historyEvents = grouped ? groupTimeline(t) : journal ? t.thread : t.messages;
@@ -628,6 +659,10 @@ $("connect").onsubmit = (event) => {
   refresh();
 };
 $("disconnect").onclick = disconnect;
+$("back-list").onclick = () => {
+  changeFilter();
+  $("list").querySelector("[aria-current]")?.focus();
+};
 $("refresh").onclick = refresh;
 function changeFilter() {
   if (location.hash.includes("/")) history.replaceState(null, "", location.hash.split("/")[0]);
