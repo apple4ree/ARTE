@@ -469,6 +469,10 @@ def _selection(summary: Mapping[str, Any]) -> float | None:
     return K.selection_value(summary.get("metrics") or {})
 
 
+def _trial_tiebreak(variant_id: str, summary: Mapping[str, Any]) -> tuple[int, str]:
+    return (-int((summary.get("metrics") or {}).get("scorable") or 0), variant_id)
+
+
 def _prune_batch_ledgers(summaries: Sequence[Mapping[str, Any]]) -> None:
     """같은 배치 원장을 나눠 쓰는 칸들 중, 고르는 점수 1등 칸의 행만 남긴다. 나머지 칸은 요약만 남는다.
 
@@ -488,7 +492,8 @@ def _prune_batch_ledgers(summaries: Sequence[Mapping[str, Any]]) -> None:
             continue
         scored = [(value, str(item["ledger_contract_id"])) for item in group
                   if (value := _selection(item)) is not None]
-        keep = max(scored)[1] if scored else None
+        # 호출자는 최종 선택과 같은 동점 순서로 칸을 넘긴다.
+        keep = max(scored, key=lambda item: item[0])[1] if scored else None
         # 칸마다 남는 계좌 재생 파일(체결·주문·자산곡선)도 1등 칸 것만 둔다. 요약(summary.json)은 남긴다.
         # 긴 보유 청산에서는 주문 이벤트가 많아 부모 3개에 112GB 가 쌓였다 (2026-10-27)
         for item in group:
@@ -671,7 +676,8 @@ def _optimize_strategy(strategy: Mapping[str, Any], request: FreeResearchRequest
                 summary = summaries[variant_id]
                 write_json(summary_path, summary)
                 summary_by_variant[variant_id] = summary
-            _prune_batch_ledgers([summaries[variant_id] for variant_id in pending])
+            ordered = sorted(pending, key=lambda key: _trial_tiebreak(key, summaries[key]))
+            _prune_batch_ledgers([summaries[key] for key in ordered])
         else:
             for variant_id, (frozen, summary_path) in pending.items():
                 try:
@@ -726,8 +732,7 @@ def _optimize_strategy(strategy: Mapping[str, Any], request: FreeResearchRequest
     completed = [item for item in candidates if _selection(item["summary"]) is not None]
     ranked = sorted(completed, key=lambda item: (
         -float(_selection(item["summary"]) or 0.0),
-        -int((item["summary"].get("metrics") or {}).get("scorable") or 0),
-        str(item["variant_id"]),
+        *_trial_tiebreak(str(item["variant_id"]), item["summary"]),
     ))
     selected = ranked[0] if ranked else None
     unit = {
@@ -1638,6 +1643,45 @@ def _judge_candidates(candidate_frozen: Sequence[Mapping[str, Any]], request: Fr
     return judged
 
 
+def _replay_detail_files(summary: Mapping[str, Any]) -> set[Path]:
+    """이 재생이 기록한 원장·주문·자산곡선 경로만 모은다."""
+    files = []
+    if summary.get("ledger"):
+        files.append(summary["ledger"])
+    metrics = summary.get("metrics") or {}
+    for report in ("portfolio", "amount", "account", "compound"):
+        artifacts = (metrics.get(report) or {}).get("artifacts") or {}
+        files.extend(artifacts[key] for key in ("ledger", "orders", "equity", "trades") if artifacts.get(key))
+    paths = set()
+    for value in files:
+        path = Path(value)
+        paths.add(path.absolute() if path.is_file() else REPO / path)
+    return paths
+
+
+def _prune_round_ledgers(round_dir: Path, temporary: set[Path], retained: set[Path]) -> dict[str, int]:
+    """완료 라운드 안에서 보존 대상과 공유하지 않는 상세 파일만 해제한다."""
+    root = round_dir.absolute()
+    keep = {path.resolve() for path in retained}
+    names = {"ledger.parquet", "orders.parquet", "equity.parquet"}
+    names.update(f"{report}_{kind}.parquet" for report in ("amount", "account", "compound")
+                 for kind in ("trades", "equity"))
+    files = size = 0
+    for path in sorted(temporary):
+        if path.name not in names or not path.is_relative_to(root) or path in keep:
+            continue
+        if path.resolve() != path or not path.is_file():
+            continue
+        try:
+            length = path.stat().st_size
+            path.unlink()
+        except FileNotFoundError:
+            continue
+        files += 1
+        size += length
+    return {"removed_files": files, "removed_bytes": size}
+
+
 def _run_refinement(request: FreeResearchRequest, output: Path, *,
                     symbols: Sequence[str], parents: Mapping[str, Mapping[str, Any]],
                     context_id: str, strategy_set_id: str, discovery_id: str,
@@ -1697,6 +1741,8 @@ def _run_refinement(request: FreeResearchRequest, output: Path, *,
     for round_index in range(1, rounds_requested + 1):
         next_active: dict[str, dict[str, Any]] = {}
         branch_records: list[dict[str, Any]] = []
+        temporary: set[Path] = set()
+        retained: set[Path] = set()
         for branch_id, branch in sorted(active.items()):
             parent = branch["frozen"]
             root_strategy_id = str(branch["root_strategy_id"])
@@ -1766,6 +1812,10 @@ def _run_refinement(request: FreeResearchRequest, output: Path, *,
             for rank, proposal, candidate, unit_root, profile in planned:
                 candidate_id = str(candidate["strategy_id"])
                 optimization, frozen = outcomes[candidate_id]
+                for trial in optimization["candidates"]:
+                    temporary.update(_replay_detail_files(trial["summary"]))
+                if frozen is not None:
+                    retained.update(_replay_detail_files(frozen["discovery_summary"]))
                 record = {
                     "strategy_id": candidate_id,
                     "state": optimization["state"],
@@ -1801,6 +1851,8 @@ def _run_refinement(request: FreeResearchRequest, output: Path, *,
             candidate_frozen = _judge_candidates(
                 candidate_frozen, request, judgment_symbols or symbols, replay, Path(root),
                 stage_root / "rounds" / f"{round_index:02d}" / population / root_strategy_id / "judgment")
+            for judged in candidate_frozen:
+                temporary.update(_replay_detail_files(judged.get("refinement_judgment_summary") or {}))
             beam = int(request.refinement_beam) if round_index <= int(request.refinement_beam_rounds) else 1
             followers = _next_round_parents(candidate_frozen, beam)
             selected = followers[0] if followers else None
@@ -1841,6 +1893,8 @@ def _run_refinement(request: FreeResearchRequest, output: Path, *,
             "next_round_branch_count": len(next_active),
             "branches": branch_records,
         })
+        cleanup = _prune_round_ledgers(stage_root / "rounds" / f"{round_index:02d}", temporary, retained)
+        journal.record("refinement_round_cleanup", round=round_index, **cleanup)
         active = next_active
         if not active:
             break

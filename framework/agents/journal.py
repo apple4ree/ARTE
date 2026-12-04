@@ -49,6 +49,7 @@ def record(event, **data):
                      "agent_started": "Agent 작업 시작", "agent_completed": "Agent 작업 완료", "agent_failed": "Agent 작업 실패",
                      "tool_completed": "도구 사용", "tool_failed": "도구 실패", "stage": "진행 단계",
                      "retrieval_completed": "관련 실험 조회", "refinement_completed": "정제 판단",
+                     "refinement_round_cleanup": "정제 라운드 장부 정리",
                      "refinement_selection": "다음 정제 전략 선택", "checkpoint_reused": "저장된 작업 재사용"}
             handle.write(f"\n### {value['at']} · {names.get(event, event)}\n\n")
             handle.write(f"기록 ID: `{value['id']}`\n\n")
@@ -60,6 +61,7 @@ def record(event, **data):
             labels = {"role": "작업", "model": "모델", "state": "결과", "decision_summary": "판단 요약",
                       "document_ids": "참고 자료", "tool": "사용 도구", "arguments": "조회 조건",
                       "elapsed_seconds": "소요 시간(초)", "usage": "토큰 사용량", "error": "오류",
+                      "removed_files": "정리한 파일 수", "removed_bytes": "정리한 파일 크기(바이트)",
                       "query": "검색어", "call_id": "연결된 호출", "attempt": "실행 시도"}
             for key, item in display.items():
                 text = item if isinstance(item, str) else json.dumps(item, ensure_ascii=False, default=str)

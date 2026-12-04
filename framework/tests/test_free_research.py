@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 
 import pytest
 
@@ -636,8 +637,9 @@ def test_optuna_refuses_resume_with_a_different_discovery_scope(tmp_path):
         F.run(changed, output, replay=fake_replay, root=tmp_path)
 
 
+@pytest.mark.parametrize("rounds", [1, 2])
 def test_refinement_uses_discovery_reoptimizes_and_freezes_before_validation(
-        tmp_path, monkeypatch):
+        tmp_path, monkeypatch, rounds):
     source = tmp_path / "strategies.json"
     source.write_text(json.dumps({"strategies": [hypothesis()]}), encoding="utf-8")
     calls = []
@@ -645,16 +647,25 @@ def test_refinement_uses_discovery_reoptimizes_and_freezes_before_validation(
     def fake_replay(frozen, symbols, dates, output, workers, root):
         if "__R" in frozen["strategy"]["strategy_id"] and tuple(dates) == ("20260316",):
             assert read_json(output.parent.parent / "strategy.json") == frozen["strategy"]
+        if "__R02" in frozen["strategy"]["strategy_id"] and tuple(dates) == ("20260316",):
+            first = tmp_path / "run/03_refinement/rounds/01"
+            assert not list(first.glob("*/*/judgment/*/orders.parquet"))
+            for snapshot in first.glob("*/*/candidates/*/frozen_strategy.json"):
+                portfolio = read_json(snapshot)["discovery_summary"]["metrics"]["portfolio"]
+                assert Path(portfolio["artifacts"]["orders"]).is_file()
         calls.append({
             "strategy_id": frozen["strategy"]["strategy_id"],
             "dates": tuple(dates),
             "frozen": frozen,
         })
         q = float(frozen["parameters"]["imbalance_q"])
+        output.mkdir(parents=True, exist_ok=True)
+        orders = output / "orders.parquet"
+        orders.write_bytes(b"orders")
         return {"state": "BACKTEST_COMPLETE", "metrics": {
             "net_bps_total": -q * 100.0,
-            "portfolio": money_portfolio(q * 100.0),
-            "scorable": 10,
+            "portfolio": {**money_portfolio(q * 100.0), "artifacts": {"orders": str(orders)}},
+            "scorable": 50, "fills": 50,
         }}
 
     monkeypatch.setattr(
@@ -696,7 +707,7 @@ def test_refinement_uses_discovery_reoptimizes_and_freezes_before_validation(
     configured = F.FreeResearchRequest(
         symbols=("001",), discovery_dates=("20260316",),
         validation_dates=("20260317",), final_dates=("20260318",),
-        strategy_source=source, workers=1, refinement_rounds=1,
+        strategy_source=source, workers=1, refinement_rounds=rounds,
         refinement_max_proposals=1,
         spread_floor_bps=(), spread_floor_ticks=(),   # 문턱은 이 테스트의 대상이 아니다
     )
@@ -709,17 +720,29 @@ def test_refinement_uses_discovery_reoptimizes_and_freezes_before_validation(
     assert refinement["kind"] == "refined_strategy_set"
     assert refinement["payload"]["state"] == "REFINEMENT_COMPLETE"
     # variant 2개가 각각 두 population으로 갈라져 자식 4개가 된다.
-    assert refinement["payload"]["refined_candidate_count"] == 4
+    assert refinement["payload"]["refined_candidate_count"] == 4 * rounds
     assert refinement["payload"]["parent_retained_count"] == 2
     saved = list((tmp_path / "run/03_refinement").rglob("frozen_strategy.json"))
-    assert len(saved) == 4
+    assert len(saved) == 4 * rounds
     for path in saved:
         value = read_json(path)
         assert value == refinement["payload"]["units"][value["strategy"]["strategy_id"]]
-        assert (path.parent / "optimization.json").exists()
-    assert set(refinement["payload"]["units"]) == {
-        "KS001__D1", "KS001__D1__R01__AD01", "KS001__D1__R01__FO01",
-        "KS001__D2", "KS001__D2__R01__AD01", "KS001__D2__R01__FO01"}
+        opt = read_json(path.parent / "optimization.json")["optimization"]
+        for trial in opt["candidates"]:
+            orders = Path(trial["summary"]["metrics"]["portfolio"]["artifacts"]["orders"])
+            assert orders.exists() == (trial["variant_id"] == value["variant_id"])
+    events = [json.loads(line) for line in (tmp_path / "run/trajectory.jsonl").read_text().splitlines()]
+    cleanups = [e for e in events if e["event"] == "refinement_round_cleanup"]
+    assert [e["round"] for e in cleanups] == list(range(1, rounds + 1))
+    for cleanup in cleanups:
+        assert cleanup["removed_files"] > 0
+        assert cleanup["removed_bytes"] == len(b"orders") * cleanup["removed_files"]
+    assert not list((tmp_path / "run/03_refinement").glob("rounds/*/*/*/judgment/*/orders.parquet"))
+    assert list((tmp_path / "run/06_final").rglob("orders.parquet"))
+    parents = {"KS001__D1", "KS001__D2"}
+    children = {f"{parent}__R{r:02d}__{population}01" for parent in parents
+                for r in range(1, rounds + 1) for population in ("AD", "FO")}
+    assert set(refinement["payload"]["units"]) == parents | children
     frozen = read_json(tmp_path / "run" / "04_frozen_strategies.json")
     assert frozen["parents"]["refined_strategy_set"] == refinement["artifact_id"]
     assert frozen["payload"]["frozen_before_validation"] is False
@@ -1266,10 +1289,25 @@ def test_batch_ledger_keeps_only_the_rows_of_its_best_cell(tmp_path):
         for name in ("ledger", "orders", "equity"):
             pq.write_table(pa.table({"x": [1]}), folder / f"{name}.parquet")
         (folder / "summary.json").write_text("{}")
-    F._prune_batch_ledgers([summary("A", 5.0), summary("B", 9.0), summary("C", None)])
+    F._prune_batch_ledgers([summary("A", 5.0), summary("B", 9.0), summary("C", 9.0)])
     assert pq.read_table(path).column("contract_id").to_pylist() == ["B"]
     # 칸별 계좌 재생 파일도 1등 칸(B) 것만 남고, 요약은 모든 칸에 남는다
     assert {cid: len(list(f.glob("*.parquet"))) for cid, f in folders.items()} == {"A": 0, "B": 3, "C": 0}
     assert all((f / "summary.json").exists() for f in folders.values())
     F._prune_batch_ledgers([summary("B", None)])
     assert not path.exists() and not list(folders["B"].glob("*.parquet"))
+
+
+def test_round_cleanup_protects_shared_files_and_stays_inside_round(tmp_path):
+    root = tmp_path / "rounds/01"
+    root.mkdir(parents=True)
+    shared, loser, summary = (root / name for name in ("ledger.parquet", "orders.parquet", "summary.json"))
+    outside = tmp_path / "equity.parquet"
+    for path in (shared, loser, summary, outside):
+        path.write_bytes(b"example")
+    alias = root / "equity.parquet"
+    alias.symlink_to(outside)
+    files = {shared, loser, summary, alias, outside}
+    assert F._prune_round_ledgers(root, files, {shared}) == {"removed_files": 1, "removed_bytes": 7}
+    assert not loser.exists() and all(p.is_file() for p in files - {loser})
+    assert F._prune_round_ledgers(root, files, {shared}) == {"removed_files": 0, "removed_bytes": 0}

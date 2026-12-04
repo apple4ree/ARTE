@@ -36,6 +36,8 @@ Knowledge Strategy Agent
 4. 부모와 실행 가능한 자식 전체를 보존한다. Final 직전의 Validation 평가로 대상을 줄이지 않는다.
 5. Agent 메모리에는 Discovery·Validation을 사용하며, Final·OOS2 결과는 넣지 않는다.
 
+정제 라운드가 끝나면 선택되지 않은 파라미터 조합과 라운드 판정에 쓴 원장·주문·자산곡선을 정리한다. 각 동결 전략이 실제로 선택한 발굴 장부와 공유 원장은 다음 정제 및 성과 조회를 위해 보관한다. 탐색 요약, 최종 Validation·Final 장부는 유지한다. 실행 폴더의 `work_log.md`와 `trajectory.jsonl`에 라운드별 정리 파일 수와 바이트를 남긴다.
+
 `validation_used_for_selection=false`는 최종 평가 대상 선별에 대한 값이다.
 `selection_scope=FINAL_EVALUATION_SET`과 `validation_used_during_refinement`를 함께 기록한다.
 `frozen_before_validation`은 정제 중 Validation 사용 여부를 반영하며, `frozen_before_final`은 참이다.
