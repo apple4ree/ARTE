@@ -427,6 +427,7 @@ function draw() {
   $("clear-run").hidden = !run;
   $("clear-run").textContent = run + " 필터 해제 ×";
   const search = $("search").value.trim().toLowerCase();
+  const issueNumber = /^#(\d+)$/.exec(search)?.[1];
   const milestone = $("milestone").value;
   const state = $("issue-state").value;
   const visible = tasks.filter(
@@ -435,6 +436,7 @@ function draw() {
       (!state || state === (t.issue.closedAt ? "closed" : "open")) &&
       (!milestone || milestone === String(t.issue.milestone?.number || "none")) &&
       (!run || t.run === run) &&
+      (!issueNumber || String(t.issue.number) === issueNumber) &&
       [
         t.issue.title,
         t.name,
