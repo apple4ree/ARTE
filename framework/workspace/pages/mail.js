@@ -7,6 +7,7 @@ const comments = `comments(first:50,after:$cursor){${pageInfo} nodes{${fields}}}
 const repository = 'repository(owner:"apple4ree",name:"ARTE")';
 const issueQuery = `query($cursor:String){${repository}{issues(first:50,after:$cursor){
   ${pageInfo} nodes{${fields} number title closedAt labels(first:100){nodes{name}}
+  milestone{number title url} parent{id number title url} subIssuesSummary{total completed}
   comments(first:50){${pageInfo} nodes{${fields}}}}}}}`;
 const commentQuery = `query($number:Int!,$cursor:String){${repository}{issue(number:$number){${comments}}}}`;
 const segment = "[A-Za-z0-9_-][A-Za-z0-9._-]*";
@@ -26,6 +27,7 @@ const localTime = new Intl.DateTimeFormat("sv-SE", {
 const displayTime = (value) => localTime.format(new Date(value)).replaceAll("-", "/");
 let token = "";
 let tasks = [];
+let roots = new Map();
 let selected;
 let run = new URL(location.href).searchParams.get("run") || "";
 let controller;
@@ -126,7 +128,8 @@ function threadTasks(issue, comments) {
       summary =
         /^(?:\*\*작업 요약\*\*|- 요약) · (.+)$/m.exec(content)?.[1] || "";
       target.status = stage;
-    } else if (match || (record === issue && labeled)) {
+    } else if (match || (record === issue &&
+      (labeled || issue.parent || issue.milestone || issue.subIssuesSummary.total))) {
       stage = requests.size ? "후속 요청" : "요청 등록";
       target = {
         id: record.id,
@@ -158,6 +161,7 @@ function threadTasks(issue, comments) {
       target = latest;
     }
     const event = {
+      issueNumber: issue.number,
       stage,
       isJournal: Boolean(
         target && (marker?.[1] === "result" || stage === "작업 일지"),
@@ -310,8 +314,109 @@ function showJournal(detail, task) {
   detail.append(sourceLink("일지 원문 ↗", entry.url));
 }
 
+function indexIssues() {
+  roots = new Map(tasks.filter((t) => t.id === t.issue.id).map((t) => [t.id, t]));
+  for (const root of roots.values()) root.children = [];
+  for (const root of roots.values())
+    roots.get(root.issue.parent?.id)?.children.push(root);
+
+  for (const task of tasks) {
+    if (!task.latestJournal) continue;
+    let root = roots.get(task.issue.id);
+    while (root) {
+      if (root.children.length && (!root.groupJournal || root.groupJournal.time < task.latestJournal.time))
+        root.groupJournal = task.latestJournal;
+      root = roots.get(root.issue.parent?.id);
+    }
+  }
+  const select = $("milestone");
+  const previous = select.value;
+  const milestones = new Map();
+  for (const { issue } of tasks) {
+    if (issue.milestone) milestones.set(issue.milestone.number, issue.milestone.title);
+  }
+  select.replaceChildren(new Option("전체 마일스톤", ""), new Option("미지정", "none"));
+  for (const [number, title] of [...milestones].sort((a, b) => a[1].localeCompare(b[1], "ko")))
+    select.add(new Option(title, String(number)));
+  if ([...select.options].some((o) => o.value === previous)) select.value = previous;
+}
+
+function lastJournal(task) {
+  return task.groupJournal || task.latestJournal;
+}
+
+function relatedLink(issue, journal) {
+  const root = roots.get(issue.id);
+  const title = "#" + issue.number + " " + issue.title;
+  if (!root) return sourceLink(title + " ↗", issue.url);
+  const link = el("a", title);
+  link.href = "#" + (journal && lastJournal(root) ? "journal" : "inbox") + "/" + issue.number;
+  return link;
+}
+
+function showRelations(detail, task, journal) {
+  const { issue } = task;
+  const children = roots.get(issue.id)?.children || [];
+  const box = el("section", null, "relations");
+  if (issue.milestone) box.append(sourceLink("마일스톤 · " + issue.milestone.title, issue.milestone.url));
+  const ancestors = [];
+  let parent = issue.parent;
+  while (parent) {
+    ancestors.unshift(relatedLink(parent, journal));
+    parent = roots.get(parent.id)?.issue.parent;
+  }
+  if (ancestors.length) {
+    const path = el("p", "상위 이슈");
+    for (const link of ancestors) path.append(" › ", link);
+    box.append(path);
+  }
+  if (issue.subIssuesSummary.total) {
+    const group = el("div");
+    group.append(el("strong", "하위 이슈 · " + issue.subIssuesSummary.completed + "/" + issue.subIssuesSummary.total + " 닫힘"));
+    const list = el("ul");
+    for (const child of children) {
+      const item = el("li");
+      item.append(relatedLink(child.issue, journal));
+      list.append(item);
+    }
+    group.append(list);
+    if (children.length < issue.subIssuesSummary.total)
+      group.append(sourceLink("GitHub에서 전체 하위 이슈 보기 ↗", issue.url));
+    box.append(group);
+  }
+  if (box.childElementCount) detail.append(box);
+}
+
+function groupTimeline(task) {
+  const events = [...task.thread];
+  const pending = [...task.children];
+  while (pending.length) {
+    const child = pending.pop();
+    events.push(...child.thread.filter((event) => event.isJournal));
+    pending.push(...child.children);
+  }
+  return events.sort((a, b) => a.time.localeCompare(b.time) || a.issueNumber - b.issueNumber);
+}
+
+function openRoute() {
+  const match = /^#(?:inbox|journal)\/(\d+)(?:\/(\d+))?$/.exec(location.hash);
+  if (match && connected) {
+    const target = tasks.find((t) => t.issue.number === Number(match[1]) && t.ordinal === Number(match[2] || 1));
+    if (target) {
+      selected = target;
+      $("search").value = "";
+      if ($("milestone").value !== String(target.issue.milestone?.number || "none"))
+        $("milestone").value = "";
+      if ($("issue-state").value !== (target.issue.closedAt ? "closed" : "open"))
+        $("issue-state").value = "";
+      if (run && run !== target.run) clearRun();
+    }
+  }
+  draw();
+}
+
 function draw() {
-  const journal = location.hash === "#journal";
+  const journal = location.hash.split("/")[0] === "#journal";
   (journal ? $("journal-tab") : $("inbox-tab")).setAttribute(
     "aria-current",
     "page",
@@ -322,9 +427,13 @@ function draw() {
   $("clear-run").hidden = !run;
   $("clear-run").textContent = run + " 필터 해제 ×";
   const search = $("search").value.trim().toLowerCase();
+  const milestone = $("milestone").value;
+  const state = $("issue-state").value;
   const visible = tasks.filter(
     (t) =>
-      (!journal || t.latestJournal) &&
+      (!journal || lastJournal(t)) &&
+      (!state || state === (t.issue.closedAt ? "closed" : "open")) &&
+      (!milestone || milestone === String(t.issue.milestone?.number || "none")) &&
       (!run || t.run === run) &&
       [
         t.issue.title,
@@ -334,18 +443,20 @@ function draw() {
         t.run,
         t.strategy,
         t.status,
+        ...t.issue.labels.nodes.map((l) => l.name),
       ]
         .join(" ")
         .toLowerCase()
         .includes(search),
   );
   if (journal)
-    visible.sort((a, b) => b.latestJournal.time.localeCompare(a.latestJournal.time));
+    visible.sort((a, b) => lastJournal(b).time.localeCompare(lastJournal(a).time));
   selected = visible.find((t) => t.id === selected?.id) || visible[0];
   $("list").replaceChildren();
   $("login").hidden = connected;
   $("detail").hidden = !connected;
-  $("search").disabled = !connected;
+  $("search").disabled = $("issue-state").disabled = $("milestone").disabled = !connected;
+  if (connected) $("list-heading").textContent += " · " + visible.length;
   $("detail").replaceChildren();
   if (!visible.length) {
     const name = journal ? "일지" : "요청";
@@ -360,13 +471,12 @@ function draw() {
   for (const t of visible) {
     const row = el("button", null, "row");
     if (t === selected) row.setAttribute("aria-current", "true");
-    const metadata = el("span", null, "meta");
-    metadata.append(
-      el("span", journal ? t.latestJournal.author : t.author),
-      el("time", displayTime(journal ? t.latestJournal.time : t.updated)),
-    );
+    const entry = lastJournal(t);
+    const meta = el("span", null, "meta");
+    meta.append(el("span", t.issue.closedAt ? "닫힘" : "열림", t.issue.closedAt ? "state closed" : "state"),
+      el("time", displayTime(journal ? entry.time : t.updated)));
     row.append(
-      metadata,
+      meta,
       el("strong", t.name),
       el(
         "small",
@@ -375,16 +485,21 @@ function draw() {
           " · 요청 " +
           t.ordinal +
           " · " +
+          (journal ? entry.author : t.author) + " · " +
           t.status +
           (t.run
             ? " · " + [t.run, t.strategy].filter(Boolean).join(" / ")
             : ""),
       ),
     );
-    if (journal && t.latestJournal.summary)
-      row.append(el("small", t.latestJournal.summary));
+    const tags = el("span", null, "tags");
+    if (t.issue.milestone) tags.append(el("span", t.issue.milestone.title, "milestone"));
+    for (const label of t.issue.labels.nodes) tags.append(el("span", label.name));
+    if (tags.childElementCount) row.append(tags);
+    if (journal && entry.summary) row.append(el("small", entry.summary));
     row.onclick = () => {
       selected = t;
+      history.replaceState(null, "", "#" + (journal ? "journal" : "inbox") + "/" + t.issue.number + "/" + t.ordinal);
       draw();
       if (matchMedia("(max-width:720px)").matches)
         $("detail").scrollIntoView({ block: "start" });
@@ -412,19 +527,23 @@ function draw() {
   );
   byline.append(sourceLink("GitHub 원문 ↗", t.messages[0].url));
   detail.append(byline);
+  showRelations(detail, t, journal);
   journalActions(detail, t);
+  const grouped = journal && Boolean(t.children?.length);
   if (journal) {
-    showJournal(detail, t);
-    detail.append(el("h3", "Issue 전체 작업 순서"));
+    if (t.latestJournal) showJournal(detail, t);
+    detail.append(el("h3", grouped ? "상위 이슈와 하위 작업 일지 · 시간순" : "Issue 전체 작업 순서"));
   }
   const events = el("ol", null, journal ? "events journal" : "events");
-  for (const event of journal ? t.thread : t.messages) {
+  const historyEvents = grouped ? groupTimeline(t) : journal ? t.thread : t.messages;
+  for (const event of historyEvents) {
     const item = el("li");
     const stamp = el("time", displayTime(event.time));
     stamp.dateTime = event.time;
     item.append(
       el(
         "strong",
+        (grouped ? "#" + event.issueNumber + " · " : "") +
         (journal && event.ordinal ? "요청 " + event.ordinal + " · " : "") +
           event.stage,
       ),
@@ -432,6 +551,11 @@ function draw() {
     );
     const body = el("div", event.content, "body");
     if (journal) {
+      if (grouped && event.issueNumber !== t.issue.number) {
+        const link = el("a", "하위 작업 일지 열기");
+        link.href = "#journal/" + event.issueNumber + "/" + event.ordinal;
+        item.append(" · ", link);
+      }
       if (event.summary)
         item.append(el("p", event.summary.replaceAll("`", "")));
       const expandable = el("details");
@@ -447,6 +571,9 @@ function disconnect() {
   controller?.abort();
   token = "";
   tasks = [];
+  roots.clear();
+  $("milestone").replaceChildren(new Option("전체 마일스톤", ""));
+  $("issue-state").value = "";
   selected = null;
   connected = false;
   $("token").value = "";
@@ -466,10 +593,13 @@ async function refresh() {
     const result = await readTasks(pending.signal);
     if (pending.signal.aborted) return;
     tasks = result;
+    indexIssues();
+    const firstLoad = !connected;
     connected = true;
     $("refresh").hidden = $("disconnect").hidden = false;
     $("status").textContent = "최근 조회 " + displayTime(Date.now());
-    draw();
+    if (firstLoad) openRoute();
+    else draw();
   } catch (error) {
     if (pending.signal.aborted) return;
     disconnect();
@@ -497,14 +627,22 @@ $("connect").onsubmit = (event) => {
 };
 $("disconnect").onclick = disconnect;
 $("refresh").onclick = refresh;
-$("search").oninput = draw;
-$("clear-run").onclick = () => {
+function changeFilter() {
+  if (location.hash.includes("/")) history.replaceState(null, "", location.hash.split("/")[0]);
+  draw();
+}
+$("search").oninput = changeFilter;
+$("issue-state").onchange = $("milestone").onchange = changeFilter;
+function clearRun() {
   run = "";
   const url = new URL(location.href);
   url.searchParams.delete("run");
   history.replaceState(null, "", url);
+}
+$("clear-run").onclick = () => {
+  clearRun();
   draw();
 };
 window.addEventListener("pagehide", disconnect);
-window.addEventListener("hashchange", draw);
+window.addEventListener("hashchange", openRoute);
 draw();

@@ -25,7 +25,7 @@
       <div class="heading">
         <div>
           <h1>협업 게시판</h1>
-          <p>작업 요청을 열고, 같은 요청에 쌓인 일지를 시간순으로 볼 수 있어요.</p>
+          <p>마일스톤으로 요청을 찾고, 상위 이슈에서 하위 작업의 일지까지 확인하세요.</p>
         </div>
         <div class="controls">
           <a href="./#request">실험 결과 조회</a>
@@ -51,9 +51,18 @@
               type="search"
               id="search"
               aria-label="요청 검색"
-              placeholder="제목, 요청자, 실행 ID 검색"
+              placeholder="제목, #번호, 라벨, 요청자 검색"
               disabled
-            /><button id="clear-run" hidden></button>
+            />
+            <div class="filters">
+              <label>이슈 상태
+                <select id="issue-state" disabled><option value="">전체 상태</option><option value="open">열림</option><option value="closed">닫힘</option></select>
+              </label>
+              <label>마일스톤
+                <select id="milestone" disabled><option value="">전체 마일스톤</option></select>
+              </label>
+            </div>
+            <button id="clear-run" hidden></button>
           </div>
           <div id="list"></div>
         </section>
