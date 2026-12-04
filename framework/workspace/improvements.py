@@ -223,7 +223,13 @@ def poll(db, gh, repo, connection, post, state):
             prompt=f"[제출된 업무 원문]({url}) 및 선택된 Git 원본", mcp="미사용",
             libraries="Python 표준 라이브러리, framework.agents.runtime",
             gap="미평가", improvement="미평가", trace=f"[요청]({url}) → [인수]({claim}) → {outcome}")
-        comment(n, info["event"], "result", "### ARTE 서버 회신\n\n" + outcome + "\n\n" + report)
+        reply = comment(n, info["event"], "result", "### ARTE 서버 회신\n\n" + outcome + "\n\n" + report)
+        comment_id = reply.rsplit("#issuecomment-", 1)[1]
+        journal_id = gh(f"{api}/issues/comments/{int(comment_id)}")["node_id"]
+        with db:
+            db.execute("INSERT INTO work_requests VALUES (?,?,?,?) ON CONFLICT(event) DO UPDATE SET name=excluded.name",
+                       (info["event"], n, info["title"], url))
+            db.execute("INSERT OR REPLACE INTO work_journals VALUES (?,?,?)", (journal_id, info["event"], reply))
         gh(f"{api}/issues/{n}/labels", payload={"labels":["arte-journal"]})
         if "arte-inbox" in [v["name"] for v in gh(f"{api}/issues/{n}/labels?per_page=100")]:
             gh("-X", "DELETE", f"{api}/issues/{n}/labels/arte-inbox")
@@ -245,16 +251,20 @@ def poll(db, gh, repo, connection, post, state):
             if not all(gh(f"{api}/collaborators/{u}/permission")["permission"] in {"admin","write","maintain"} for u in users):
                 continue
             info = dict(event=issue["id"], url=issue["url"], title=issue["title"], body=issue["body"],
-                        author=issue["author"]["login"], started=datetime.now(timezone.utc).isoformat())
+                        author=issue["author"]["login"], writers=sorted(users), started=datetime.now(timezone.utc).isoformat())
             phase = "claimed"
             save(db, n, phase, info)
             break
         else:
             return
-    current = gh(f"{api}/issues/{n}")
-    active = (current["state"] == "open" and current["title"] == info["title"]
-              and current["body"] == info["body"] and "arte-inbox" in {l["name"] for l in current["labels"]})
-    if not active or gh(f"{api}/collaborators/{info['author']}/permission")["permission"] not in {"admin","write","maintain"}:
+    def still_assigned():
+        current = gh(f"{api}/issues/{n}")
+        return (current["state"] == "open" and current["title"] == info["title"]
+                and current["body"] == info["body"] and "arte-inbox" in {l["name"] for l in current["labels"]}
+                and all(gh(f"{api}/collaborators/{u}/permission")["permission"] in {"admin", "write", "maintain"}
+                        for u in info.get("writers", [info["author"]])))
+
+    if not still_assigned():
         if "claim" in info:
             finish(n, info, "개선 요청 중단", "원문·접수 상태 또는 작성자 권한이 인수 시점과 달라졌습니다.")
         else:
@@ -285,6 +295,9 @@ def poll(db, gh, repo, connection, post, state):
         except (OSError, subprocess.TimeoutExpired) as error:
             info["passed"], info["test_result"] = False, f"테스트 실행 오류 · {type(error).__name__}"
         save(db, n, phase, info)
+    if not still_assigned():
+        finish(n, info, "개선 요청 중단", "처리 중에 원문·접수 상태 또는 작성 권한이 변경됐습니다.")
+        return
     remote = git("ls-remote", "--heads", "origin", "refs/heads/" + branch).split()
     if remote and remote[0] != info["sha"]:
         finish(n, info, "개선 브랜치 확인 필요", "같은 이름의 원격 브랜치에 다른 커밋이 있습니다.")

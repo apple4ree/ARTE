@@ -56,6 +56,7 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
     from framework.workspace import improvements as jobs
 
     db = sqlite3.connect(":memory:")
+    worker.create_index(db)
     def request(n, author="writer", body="개선해 주세요"):
         return dict(id=str(n), number=n, title=f"업무 {n}", body=body, url=f"https://github.com/o/r/issues/{n}",
                     author={"login":author}, editor=None)
@@ -71,8 +72,10 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
             return []
         if path.endswith("/pulls"):
             return {"html_url":"https://github.com/o/r/pull/5"}
+        if "/issues/comments/" in path:
+            return {"node_id":"comment-" + path.rsplit("/", 1)[1]}
         if "/comments?" in path:
-            return [{"user":{"login":"worker"}, "body":b, "html_url":str(i)} for i,b in posted]
+            return [{"user":{"login":"worker"}, "body":b, "html_url":f"https://github.com/o/r/issues/{i}#issuecomment-{k}"} for k,(i,b) in enumerate(posted)]
         n = int(path.split("issues/")[1].split("/")[0])
         if path.endswith("/labels"):
             labels[n] += payload["labels"]
@@ -93,7 +96,7 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
         return ""
     monkeypatch.setattr(jobs, "git", git)
     def tick():
-        jobs.poll(db, api, "o/r", lambda *_: items, lambda n,b: posted.append((n,b)) or "claim-url", tmp_path)
+        jobs.poll(db, api, "o/r", lambda *_: items, lambda n,b: posted.append((n,b)) or f"https://github.com/o/r/issues/{n}#issuecomment-{len(posted)-1}", tmp_path)
     with pytest.raises(subprocess.CalledProcessError):
         tick()
     assert generated == [3]
@@ -101,6 +104,7 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
     tick()
     assert generated == [3]
     assert labels[3] == ["arte-journal"] and labels[4] == ["arte-inbox"]
+    assert db.execute("SELECT request_event FROM work_journals").fetchall() == [("3",)]
     assert posted[-1][1].count("#### ") == 5 and "pull/5" in posted[-1][1]
     tick()
     assert generated == [3,4]
