@@ -120,6 +120,8 @@ function threadTasks(issue, comments) {
       else if (/\n\n접수 충돌 ·/.test(content)) stage = "접수 충돌";
       else if (/\n\n이미 회신한 요청입니다\./.test(content))
         stage = "기존 회신 연결";
+      else if (/\n\n개선 PR 제출 · 테스트 통과\n/.test(content)) stage = "PR 테스트 통과";
+      else if (/\n\n개선 (요청|PR|브랜치)/.test(content)) stage = "확인 필요";
       else stage = "Agent 회신";
       summary =
         /^(?:\*\*작업 요약\*\*|- 요약) · (.+)$/m.exec(content)?.[1] || "";

@@ -234,7 +234,7 @@ def process(db, issue, comments, login):
         labels = {v["name"] for v in gh(path + "?per_page=100")}
         if "arte-journal" not in labels:
             gh(path, payload={"labels": ["arte-journal"]})
-        if "arte-inbox" in labels:
+        if "arte-inbox" in labels and parse(issue):
             gh("-X", "DELETE", path + "/arte-inbox")
 
 
@@ -266,6 +266,8 @@ def main():
                 except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
                     print(f"#{issue['number']} 재시도 대기: {error}", file=sys.stderr)
                     failed = True
+            from .improvements import poll
+            poll(db, gh, REPOSITORY, connection, post, STATE)
             if failed:
                 raise SystemExit(1)
             overlap = (scan_start - timedelta(minutes=2)).isoformat()

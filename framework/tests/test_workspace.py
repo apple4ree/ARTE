@@ -48,3 +48,67 @@ def test_journal_index_links_followups_without_using_latest_comment():
             "manual": "first", "auto": "first", "legacy": "root"}
         assert db.execute("SELECT name FROM work_requests WHERE event='second'").fetchone() == ("run / B 조회",)
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
+
+
+def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkeypatch, tmp_path):
+    import sqlite3
+    import subprocess
+    from framework.workspace import improvements as jobs
+
+    db = sqlite3.connect(":memory:")
+    def request(n, author="writer", body="개선해 주세요"):
+        return dict(id=str(n), number=n, title=f"업무 {n}", body=body, url=f"https://github.com/o/r/issues/{n}",
+                    author={"login":author}, editor=None)
+    items = [request(1, body="/arte result run"), request(2, "reader"), request(3), request(4)]
+    posted, generated, labels = [], [], {3:["arte-inbox"], 4:["arte-inbox"]}
+    def api(*args, payload=None):
+        path = args[-1]
+        if path == "user":
+            return {"login":"worker"}
+        if path.endswith("/permission"):
+            return {"permission":"read" if "/reader/" in path else "write"}
+        if "/pulls?" in path:
+            return []
+        if path.endswith("/pulls"):
+            return {"html_url":"https://github.com/o/r/pull/5"}
+        if "/comments?" in path:
+            return [[{"user":{"login":"worker"}, "body":b, "html_url":str(i)} for i,b in posted]]
+        n = int(path.split("issues/")[1].split("/")[0])
+        if path.endswith("/labels"):
+            labels[n] += payload["labels"]
+        elif "labels?" in path:
+            return [{"name":v} for v in labels[n]]
+        elif path.endswith("/arte-inbox"):
+            labels[n].remove("arte-inbox")
+        else:
+            return dict(items[n-1],state="open",labels=[{"name":v} for v in labels[n]])
+    def prepare(issue):
+        generated.append(issue["number"])
+        return dict(sha="abc",summary="도움말 추가",files=["README.md"],tests=["framework/tests/test_workspace.py"])
+    monkeypatch.setattr(jobs, "prepare", prepare)
+    monkeypatch.setattr(jobs, "test_commit", lambda *_: (True, "3 passed"))
+    def git(*args):
+        if args[0] == "push":
+            raise subprocess.CalledProcessError(1,args)
+        return ""
+    monkeypatch.setattr(jobs, "git", git)
+    def tick():
+        jobs.poll(db, api, "o/r", lambda *_: items, lambda n,b: posted.append((n,b)) or "claim-url", tmp_path)
+    with pytest.raises(subprocess.CalledProcessError):
+        tick()
+    assert generated == [3]
+    monkeypatch.setattr(jobs, "git", lambda *_: "")
+    tick()
+    assert generated == [3]
+    assert labels[3] == ["arte-journal"] and labels[4] == ["arte-inbox"]
+    assert posted[-1][1].count("#### ") == 5 and "pull/5" in posted[-1][1]
+    tick()
+    assert generated == [3,4]
+
+
+def test_improvement_paths():
+    from framework.workspace.improvements import editable
+    assert editable("framework/workspace/pages/mail.html")
+    for name in ("framework/../oops.py", "/tmp/test.py", ".github/workflows/run.yml",
+                 "framework/.git/config.py", "framework/work.py\n"):
+        assert not editable(name)
