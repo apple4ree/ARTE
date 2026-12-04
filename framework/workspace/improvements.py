@@ -193,10 +193,15 @@ def poll(db, gh, repo, connection, post, state):
 
     def comment(n, event, kind, body):
         marker = f"<!-- arte-{kind}:{event} -->"
-        for page in gh("--paginate", "--slurp", f"{api}/issues/{n}/comments?per_page=100"):
-            for c in page:
+        page = 1
+        while True:
+            rows = gh(f"{api}/issues/{n}/comments?per_page=100&page={page}")
+            for c in rows:
                 if c["user"]["login"] == actor() and c["body"].startswith(marker + "\n"):
                     return c["html_url"]
+            if len(rows) < 100:
+                break
+            page += 1
         return post(n, marker + "\n" + body)
 
     def finish(n, info, outcome, detail, success=False):

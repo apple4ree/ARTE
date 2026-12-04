@@ -72,7 +72,7 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
         if path.endswith("/pulls"):
             return {"html_url":"https://github.com/o/r/pull/5"}
         if "/comments?" in path:
-            return [[{"user":{"login":"worker"}, "body":b, "html_url":str(i)} for i,b in posted]]
+            return [{"user":{"login":"worker"}, "body":b, "html_url":str(i)} for i,b in posted]
         n = int(path.split("issues/")[1].split("/")[0])
         if path.endswith("/labels"):
             labels[n] += payload["labels"]
