@@ -8,20 +8,24 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'"
     />
-    <title>작업 요청함 · ARTE</title>
+    <title>협업 게시판 · ARTE</title>
     <link rel="stylesheet" href="mail.css" />
+    <link rel="stylesheet" href="site-nav.css" />
     <script src="mail.js" defer></script>
   </head>
   <body>
-    <header>
-      <a class="brand" href="./">ARTE <span>/ 전략 작업공간</span></a
-      ><a href="./">← 전략 Atlas</a>
+    <header class="site-header">
+      <a class="site-brand" href="./">ARTE <span>/ 전략 작업공간</span></a>
+      <nav aria-label="주 메뉴">
+        <a href="./">성과 분석</a>
+        <a href="#inbox" aria-current="page">협업 게시판</a>
+      </nav>
     </header>
     <main>
       <div class="heading">
         <div>
-          <h1>작업 공간</h1>
-          <p>apple4ree / ARTE</p>
+          <h1>협업 게시판</h1>
+          <p>작업 요청을 열고, 같은 요청에 쌓인 일지를 시간순으로 볼 수 있어요.</p>
         </div>
         <div class="controls">
           <a href="./#request">실험 결과 조회</a>
@@ -29,7 +33,7 @@
         </div>
       </div>
       <div class="toolbar">
-        <nav aria-label="작업 공간">
+        <nav aria-label="게시판 보기">
           <a id="inbox-tab" href="#inbox">작업 요청함</a
           ><a id="journal-tab" href="#journal">작업 일지</a>
         </nav>
@@ -55,7 +59,7 @@
         </section>
         <section class="reader" aria-label="선택한 작업">
           <div id="login">
-            <h2>GitHub 요청함 연결</h2>
+            <h2>GitHub 게시판 연결</h2>
             <p>
               비공개 Issue와 댓글을 이 탭에서 읽습니다. 토큰은 GitHub로 직접
               전송하며, 페이지를 새로고침하거나 연결을 해제하면 지워집니다.
@@ -69,7 +73,7 @@
                 autocomplete="off"
                 spellcheck="false"
                 placeholder="github_pat_…"
-              /><button class="primary" id="submit">요청함 열기</button>
+              /><button class="primary" id="submit">게시판 열기</button>
             </form>
             <details>
               <summary>읽기 토큰 만드는 법</summary>

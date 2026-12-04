@@ -1,6 +1,6 @@
-# ARTE 작업 요청함
+# ARTE 작업공간
 
-[작업공간](https://apple4ree.github.io/ARTE-workspace/)에서 실험과 전략을 고르고 **조회 요청**을 눌러 비공개 GitHub Issue를 제출한다. 계보에 없는 실행은 **실행 ID 직접 입력**으로 조회한다. 저장소에 쓰기 권한이 있는 사람이 제출하면 서버의 `dgu` 계정이 매시 정각과 30분에 요청을 확인한다. 인수와 조회 결과는 원래 Issue의 댓글에 남는다. [작업 요청함](https://apple4ree.github.io/ARTE-workspace/mail.html#inbox) · [작업 일지](https://apple4ree.github.io/ARTE-workspace/mail.html#journal)
+[성과 분석](https://apple4ree.github.io/ARTE-workspace/)에서 실험과 전략을 고르고 **실험 결과 요청**을 눌러 비공개 GitHub Issue를 제출한다. 계보에 없는 실행은 **실행 ID 직접 입력**으로 조회한다. 저장소에 쓰기 권한이 있는 사람이 제출하면 서버의 `dgu` 계정이 매시 정각과 30분에 요청을 확인한다. 인수와 조회 결과는 원래 Issue의 댓글에 남는다. 협업 게시판에서는 해당 Issue를 두 탭으로 읽는다. [작업 요청함](https://apple4ree.github.io/ARTE-workspace/mail.html#inbox) · [작업 일지](https://apple4ree.github.io/ARTE-workspace/mail.html#journal)
 
 기존 Issue에 후속 요청을 넣으려면 새 댓글 한 개에 다음 형식으로 쓴다. GitHub 쓰기 도구를 갖춘 채팅에서도 같은 본문으로 Issue나 댓글을 작성할 수 있다.
 

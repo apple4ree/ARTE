@@ -172,6 +172,7 @@ function threadTasks(issue, comments) {
     thread.push(event);
     if (target) {
       target.messages.push(event);
+      if (event.isJournal) target.latestJournal = event;
       target.updated = record.createdAt;
     }
   }
@@ -277,7 +278,7 @@ async function copyJournal(task, button) {
   }
 }
 
-function showJournal(detail, task) {
+function journalActions(detail, task) {
   const compose = el("button", "이 요청의 일지 양식 복사");
   compose.onclick = () => copyJournal(task, compose);
   detail.append(
@@ -285,11 +286,10 @@ function showJournal(detail, task) {
     document.createTextNode(" "),
     sourceLink("Issue에 작성 ↗", task.issue.url + "#new_comment_field"),
   );
-  const entry = task.messages.filter((message) => message.isJournal).at(-1);
-  if (!entry) {
-    detail.append(el("p", "이 요청에 연결된 작업 일지가 아직 없습니다."));
-    return;
-  }
+}
+
+function showJournal(detail, task) {
+  const entry = task.latestJournal;
   detail.append(el("h3", "최근 작업 일지"));
   const sections = journalSections(entry.content) || [
     `- 기록 시각 · ${displayTime(entry.time)}\n- 할당된 업무 · ${task.name}\n- 업무 태그 (현재) · ${task.issue.labels.nodes.map((l) => l.name).join(", ") || "없음"}\n- 요약 · ${entry.summary || "미기록"}`,
@@ -317,13 +317,14 @@ function draw() {
     "page",
   );
   (journal ? $("inbox-tab") : $("journal-tab")).removeAttribute("aria-current");
-  document.title = (journal ? "작업 일지" : "작업 요청함") + " · ARTE";
+  document.title = (journal ? "작업 일지" : "작업 요청함") + " · 협업 게시판 · ARTE";
   $("list-heading").textContent = journal ? "작업별 일지" : "요청 목록";
   $("clear-run").hidden = !run;
   $("clear-run").textContent = run + " 필터 해제 ×";
   const search = $("search").value.trim().toLowerCase();
   const visible = tasks.filter(
     (t) =>
+      (!journal || t.latestJournal) &&
       (!run || t.run === run) &&
       [
         t.issue.title,
@@ -338,6 +339,8 @@ function draw() {
         .toLowerCase()
         .includes(search),
   );
+  if (journal)
+    visible.sort((a, b) => b.latestJournal.time.localeCompare(a.latestJournal.time));
   selected = visible.find((t) => t.id === selected?.id) || visible[0];
   $("list").replaceChildren();
   $("login").hidden = connected;
@@ -345,17 +348,13 @@ function draw() {
   $("search").disabled = !connected;
   $("detail").replaceChildren();
   if (!visible.length) {
-    $("list").append(
-      el(
-        "p",
-        connected
-          ? "표시할 요청이 없습니다."
-          : "GitHub에 연결하면 요청이 표시됩니다.",
-        "empty",
-      ),
-    );
+    const name = journal ? "일지" : "요청";
+    const message = connected
+      ? (journal ? "표시할 작업 일지가 없습니다." : "표시할 요청이 없습니다.")
+      : (journal ? "GitHub에 연결하면 작업 일지가 표시됩니다." : "GitHub에 연결하면 요청이 표시됩니다.");
+    $("list").append(el("p", message, "empty"));
     if (connected)
-      $("detail").append(el("p", "요청 목록이 비어 있습니다.", "empty"));
+      $("detail").append(el("p", name + " 목록이 비어 있습니다.", "empty"));
     return;
   }
   for (const t of visible) {
@@ -363,8 +362,8 @@ function draw() {
     if (t === selected) row.setAttribute("aria-current", "true");
     const metadata = el("span", null, "meta");
     metadata.append(
-      el("span", t.author),
-      el("time", displayTime(t.updated)),
+      el("span", journal ? t.latestJournal.author : t.author),
+      el("time", displayTime(journal ? t.latestJournal.time : t.updated)),
     );
     row.append(
       metadata,
@@ -382,6 +381,8 @@ function draw() {
             : ""),
       ),
     );
+    if (journal && t.latestJournal.summary)
+      row.append(el("small", t.latestJournal.summary));
     row.onclick = () => {
       selected = t;
       draw();
@@ -411,6 +412,7 @@ function draw() {
   );
   byline.append(sourceLink("GitHub 원문 ↗", t.messages[0].url));
   detail.append(byline);
+  journalActions(detail, t);
   if (journal) {
     showJournal(detail, t);
     detail.append(el("h3", "Issue 전체 작업 순서"));
