@@ -2568,7 +2568,7 @@ dialog th {
 
 /* GitHub workspace controls */
 header a,
-.workspace-controls a {
+#run-journal {
   color: var(--teal);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -2583,65 +2583,18 @@ header .workspace-brand {
   font-weight: 500;
   letter-spacing: 0;
 }
-header nav,
-.workspace-controls,
-#run-actions {
+header nav {
   display: flex;
   align-items: center;
   gap: 1rem;
   flex-wrap: wrap;
 }
-.workspace-controls {
+#run-journal:not([hidden]) {
+  display: inline-block;
   margin: 0.5rem 0 1rem;
-  align-items: baseline;
+  font-size: 1rem;
 }
-.workspace-controls [hidden],
-#strategy-request[hidden] {
-  display: none;
-}
-.manual summary {
-  cursor: pointer;
-  color: var(--teal);
-}
-.manual form {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0.8rem 0;
-}
-.manual input,
-.manual button {
-  font: inherit;
-  color: var(--ink);
-  background: var(--raised);
-  padding: 0.5rem 0.85rem;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-}
-.manual button {
-  cursor: pointer;
-  color: var(--teal);
-  border-color: var(--teal);
-}
-.request-action {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  min-height: 36px;
-  padding: .35rem .75rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--raised);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-.request-action span { color: var(--teal); }
-.request-action:hover, .request-action:focus-visible { border-color: var(--teal); }
 .detail-toolbar { align-items: center; flex-wrap: wrap; }
-.detail-toolbar .request-action { margin-right: auto; }
 #symbol-chart { --name-width: clamp(102px, 31%, 164px); }
 #symbol-chart .bar-row { grid-template-columns: var(--name-width) minmax(0, 1fr) 73px; gap: 6px; }
 #symbol-chart .bar-scale { margin-left: calc(var(--name-width) + 6px); margin-right: 79px; }
@@ -2649,9 +2602,6 @@ header nav,
 .symbol-button .bar-label small { font-size: 10px; font-weight: 400; }
 .metric-label .stage-dates { display: block; color: var(--muted); font-weight: 400; }
 
-.manual p {
-  max-width: 36rem;
-}
 @media (max-width: 640px) {
   header {
     height: auto;
@@ -2662,23 +2612,10 @@ header nav,
   header nav {
     gap: 0.8rem;
   }
-  .workspace-controls,
-  .manual {
-    max-width: 100%;
-  }
-  .workspace-controls input {
-    min-width: 0;
-  }
 }
 
-.workspace-controls,
 header nav,
 .workspace-brand span {
-  font-size: 1rem;
-}
-.manual label,
-.manual input,
-.manual button {
   font-size: 1rem;
 }
 

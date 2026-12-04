@@ -765,7 +765,6 @@ async function renderDetail({ stageOnly = false } = {}) {
   });
   const ticket = ++requestNumber,
     n = selectedNode();
-  updateWorkspaceActions(activeRun.id, n.id);
   motionObserver.disconnect();
   if (!stageOnly)
     $("#detail-heading").innerHTML =
@@ -1015,7 +1014,7 @@ async function openRun(id) {
   if (!item) return;
   const ticket = ++runRequest;
   ++requestNumber;
-  $("#run-actions").inert = true;
+  $("#run-journal").inert = true;
   $("#collection-status").textContent = "선택한 실험 불러오는 중…";
   $("#details").inert = true;
   $(".graph-panel").inert = true;
@@ -1028,10 +1027,15 @@ async function openRun(id) {
       throw new Error("실험 ID 또는 전략 계보를 확인할 수 없습니다.");
     if (data.market !== "KRX")
       throw new Error(
-        "이 Atlas 상세 화면은 KRX 기록을 지원합니다. 실행 ID 직접 입력으로 조회할 수 있습니다.",
+        "이 Atlas 상세 화면은 KRX 기록을 지원합니다.",
       );
     experiment = data;
     activeRun = item;
+    const journal = new URL("mail.html", location.href);
+    journal.searchParams.set("run", item.id);
+    journal.hash = "journal";
+    $("#run-journal").href = journal.href;
+    $("#run-journal").hidden = false;
     nodes = data.nodes;
     selected = nodes[0].id;
     family = "all";
@@ -1079,7 +1083,7 @@ async function openRun(id) {
     }
   } finally {
     if (ticket === runRequest) {
-      $("#run-actions").inert = false;
+      $("#run-journal").inert = false;
       $("#details").inert = false;
       $(".graph-panel").inert = false;
     }

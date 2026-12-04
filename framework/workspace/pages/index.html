@@ -32,33 +32,7 @@
           <div class="run-select">실제 실험 정보 불러오는 중…</div>
         </div>
 
-        <div class="workspace-controls">
-          <div hidden="" id="run-actions">
-            <button class="request-action" id="run-request" title="GitHub에서 이 실험 전체의 결과 조회 요청 작성">실험 결과 요청 <span aria-hidden="true">↗</span></button
-            ><a id="run-journal">이 실험의 작업 일지</a>
-          </div>
-          <details class="manual">
-            <summary>실행 ID 직접 입력</summary>
-            <form id="request">
-              <label for="run">실행 ID</label
-              ><input
-                autocomplete="off"
-                id="run"
-                maxlength="220"
-                required=""
-              /><label for="strategy">전략 ID (선택)</label
-              ><input
-                autocomplete="off"
-                id="strategy"
-                maxlength="120"
-              /><button>GitHub에서 요청 접수하기</button>
-            </form>
-            <p>
-              같은 작업에 이어서 요청하려면 기존 Issue에
-              <code>/arte result 실행ID 전략ID</code>를 새 댓글로 작성하세요.
-            </p>
-          </details>
-        </div>
+        <a hidden id="run-journal">이 실험의 작업 일지</a>
         <div class="collection-info">
           <p id="collection-status" role="status">수집 목록 불러오는 중…</p>
           <details>
@@ -104,7 +78,6 @@
           </section>
           <aside aria-label="전략 상세" class="details" id="details">
             <div class="detail-toolbar">
-              <button hidden id="strategy-request" type="button" class="request-action">전략 결과 요청 <span aria-hidden="true">↗</span></button>
               <button class="quiet" id="back-to-lineage">
                 ← 계보로 돌아가기</button
               ><button
