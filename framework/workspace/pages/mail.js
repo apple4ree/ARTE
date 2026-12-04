@@ -120,13 +120,18 @@ function threadTasks(issue, comments) {
       else if (/\n\n이미 회신한 요청입니다\./.test(content))
         stage = "기존 회신 연결";
       else stage = "Agent 회신";
-      summary = /^\*\*작업 요약\*\* · (.+)$/m.exec(content)?.[1] || "";
+      summary =
+        /^(?:\*\*작업 요약\*\*|- 요약) · (.+)$/m.exec(content)?.[1] || "";
       target.status = stage;
     } else if (match || (record === issue && labeled)) {
       stage = requests.size ? "후속 요청" : "요청 등록";
       target = {
         id: record.id,
         issue,
+        name:
+          record === issue
+            ? issue.title
+            : match[1] + " / " + (match[2] || "실험 전체") + " 조회",
         author,
         run: match?.[1] || "",
         strategy: match?.[2] || "",
@@ -138,17 +143,22 @@ function threadTasks(issue, comments) {
       };
       requests.set(record.id, target);
       latest = target;
-      if (target.run) summary = [target.run, target.strategy || "실험 전체"].join(" · ");
+      if (target.run)
+        summary = [target.run, target.strategy || "실험 전체"].join(" · ");
     } else if (body.startsWith("### 작업 일지\n")) {
       stage = "작업 일지";
-      summary = /^\*\*작업 요약\*\* · (.+)$/m.exec(body)?.[1] || "";
-      target = requests.get(issue.id) || latest;
+      summary = /^(?:\*\*작업 요약\*\*|- 요약) · (.+)$/m.exec(body)?.[1] || "";
+      const link = /^<!-- arte-request:([^\s>]+) -->$/m.exec(body);
+      target = link ? requests.get(link[1]) : requests.get(issue.id) || latest;
     } else {
       stage = record === issue ? "Issue 생성" : "댓글";
       target = latest;
     }
     const event = {
       stage,
+      isJournal: Boolean(
+        target && (marker?.[1] === "result" || stage === "작업 일지"),
+      ),
       author,
       content,
       summary,
@@ -178,6 +188,125 @@ function sourceLink(label, url) {
   return link;
 }
 
+const journalHeadings = [
+  "기본정보",
+  "작업 정보",
+  "이슈 및 특이사항",
+  "AI 구조적 활용 기록",
+  "추적 요약",
+];
+
+function journalSections(content) {
+  const blocks = content.split(/^#### [1-5]\. (.+)\n/gm);
+  if (
+    blocks.length !== 11 ||
+    !journalHeadings.every((name, i) => blocks[i * 2 + 1] === name)
+  )
+    return null;
+  return journalHeadings.map((_, i) => blocks[i * 2 + 2].trim());
+}
+
+function journalText(text) {
+  const box = el("div", null, "body");
+  // GitHub 본문은 텍스트로 표시하고 HTTP(S) Markdown 링크만 활성화한다.
+  for (const part of text.split(/(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g)) {
+    const link = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(part);
+    box.append(
+      link ? sourceLink(link[1], link[2]) : document.createTextNode(part),
+    );
+  }
+  return box;
+}
+
+async function copyJournal(task, button) {
+  try {
+    const response = await fetch("journal-template.md", {
+      credentials: "omit",
+      redirect: "error",
+    });
+    if (!response.ok) throw Error();
+    const values = {
+      date: new Date().toISOString().slice(0, 10),
+      task: task.name,
+      origin: task.messages[0].url,
+      tags:
+        task.issue.labels.nodes.map((label) => label.name).join(", ") ||
+        "미기록",
+      actors: task.author + " / [담당자]",
+      summary: "[한 줄 요약]",
+      category: "[분류 / 항목]",
+      progress: "[작업 순서와 실제 수행 내용]",
+      output: "[결과물과 확인 결과]",
+      references: "- [코드·문서·결과 링크]",
+      symptom: "[관찰한 현상]",
+      cause: "[확인한 원인 또는 원인 미확인]",
+      action: "[조치와 확인 결과]",
+      followup: "[남은 확인 사항]",
+      tools: "[실제 사용한 도구]",
+      skills: "[사용한 Skill]",
+      agents: "[담당 Agent와 역할 분담]",
+      prompt: "[공유 가능한 작업 프롬프트 또는 링크]",
+      mcp: "[사용한 MCP]",
+      libraries: "[사용 라이브러리]",
+      gap: "[보완할 부분]",
+      improvement: "[개선할 부분]",
+      trace: "[요청 → 조치 → 결과 → 남은 일]",
+    };
+    const template = await response.text();
+    const body = template.replace(/\$(\w+)/g, (_, key) => values[key]);
+    const draft =
+      "### 작업 일지\n<!-- arte-request:" + task.id + " -->\n\n" + body;
+    try {
+      await navigator.clipboard.writeText(draft);
+      button.textContent = "복사됨 · Issue 댓글에 붙여넣기";
+    } catch {
+      const input = $("journal-draft") || document.createElement("textarea");
+      input.id = "journal-draft";
+      input.setAttribute("aria-label", "복사할 작업 일지 양식");
+      input.readOnly = true;
+      input.value = draft;
+      button.after(input);
+      input.select();
+      button.textContent = "선택된 양식을 복사하세요";
+    }
+  } catch {
+    button.textContent = "복사 실패 · 다시 시도";
+  }
+}
+
+function showJournal(detail, task) {
+  const compose = el("button", "이 요청의 일지 양식 복사");
+  compose.onclick = () => copyJournal(task, compose);
+  detail.append(
+    compose,
+    document.createTextNode(" "),
+    sourceLink("Issue에 작성 ↗", task.issue.url + "#new_comment_field"),
+  );
+  const entry = task.messages.filter((message) => message.isJournal).at(-1);
+  if (!entry) {
+    detail.append(el("p", "이 요청에 연결된 작업 일지가 아직 없습니다."));
+    return;
+  }
+  detail.append(el("h3", "최근 작업 일지"));
+  const sections = journalSections(entry.content) || [
+    `- 기록 시각 · ${formatter.format(new Date(entry.time))}\n- 할당된 업무 · ${task.name}\n- 업무 태그 (현재) · ${task.issue.labels.nodes.map((l) => l.name).join(", ") || "없음"}\n- 요약 · ${entry.summary || "미기록"}`,
+    entry.content,
+    "미기록",
+    "미기록",
+    entry.summary || "미기록",
+  ];
+  for (const [i, content] of sections.entries()) {
+    const section = el("details");
+    section.open = i === 4;
+    section.append(
+      el("summary", i + 1 + ". " + journalHeadings[i]),
+      journalText(content),
+    );
+    detail.append(section);
+  }
+  detail.append(sourceLink("일지 원문 ↗", entry.url));
+}
+
 function draw() {
   const journal = location.hash === "#journal";
   (journal ? $("journal-tab") : $("inbox-tab")).setAttribute(
@@ -195,6 +324,7 @@ function draw() {
       (!run || t.run === run) &&
       [
         t.issue.title,
+        t.name,
         "#" + t.issue.number,
         t.author,
         t.run,
@@ -235,7 +365,7 @@ function draw() {
     );
     row.append(
       metadata,
-      el("strong", t.issue.title),
+      el("strong", t.name),
       el(
         "small",
         "#" +
@@ -263,7 +393,7 @@ function draw() {
   }
   const t = selected;
   const detail = $("detail");
-  detail.append(el("h2", t.issue.title));
+  detail.append(el("h2", t.name));
   const byline = el(
     "p",
     "#" +
@@ -278,7 +408,10 @@ function draw() {
   );
   byline.append(sourceLink("GitHub 원문 ↗", t.messages[0].url));
   detail.append(byline);
-  if (journal) detail.append(el("h3", "Issue 전체 작업 순서"));
+  if (journal) {
+    showJournal(detail, t);
+    detail.append(el("h3", "Issue 전체 작업 순서"));
+  }
   const events = el("ol", null, journal ? "events journal" : "events");
   for (const event of journal ? t.thread : t.messages) {
     const item = el("li");
@@ -294,7 +427,8 @@ function draw() {
     );
     const body = el("div", event.content, "body");
     if (journal) {
-      if (event.summary) item.append(el("p", event.summary.replaceAll("`", "")));
+      if (event.summary)
+        item.append(el("p", event.summary.replaceAll("`", "")));
       const expandable = el("details");
       expandable.append(el("summary", event.author + " · 본문 보기"), body);
       item.append(expandable, sourceLink("GitHub 기록 ↗", event.url));
