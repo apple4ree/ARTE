@@ -60,7 +60,8 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
     def request(n, author="writer", body="개선해 주세요"):
         return dict(id=str(n), number=n, title=f"업무 {n}", body=body, url=f"https://github.com/o/r/issues/{n}",
                     author={"login":author}, editor=None)
-    items = [request(1, body="/arte result run"), request(2, "reader"), request(3), request(4)]
+    items = [request(1, body="/arte result run"), request(2, "reader"),
+             request(3, body="개선해 주세요\n### 선행 Issue\n#2"), request(4)]
     posted, generated, labels = [], [], {3:["arte-inbox"], 4:["arte-inbox"]}
     def api(*args, payload=None):
         path = args[-1]
@@ -68,6 +69,14 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
             return {"login":"worker"}
         if path.endswith("/permission"):
             return {"permission":"read" if "/reader/" in path else "write"}
+        if "/dependencies/blocked_by?" in path:
+            return []
+        if path == "graphql":
+            rows = []
+            if payload["variables"]["number"] == 2:
+                rows.append(dict(body="### 작업 일지\n#### 5. 추적 요약\n기존 명령 유지", author={"login":"writer"},
+                                 editor=None, lastEditedAt=None, url="https://github.com/o/r/issues/2#issuecomment-1"))
+            return {"data":{"repository":{"issue":{"comments":{"nodes":rows,"pageInfo":{"hasPreviousPage":False}}}}}}
         if "/pulls?" in path:
             return []
         if path.endswith("/pulls"):
@@ -87,7 +96,10 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
             return dict(items[n-1],state="open",labels=[{"name":v} for v in labels[n]])
     def prepare(issue):
         generated.append(issue["number"])
-        return dict(sha="abc",summary="도움말 추가",files=["README.md"],tests=["framework/tests/test_workspace.py"])
+        if issue["number"] == 3:
+            assert issue["history"][0]["추적 요약"] == "기존 명령 유지"
+        return dict(sha="abc",summary="도움말 추가",decision="기존 명령을 유지하기 위해 안내만 수정",
+                    files=["README.md"],tests=["framework/tests/test_workspace.py"])
     monkeypatch.setattr(jobs, "prepare", prepare)
     monkeypatch.setattr(jobs, "test_commit", lambda *_: (True, "3 passed"))
     def git(*args):
@@ -106,6 +118,8 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
     assert labels[3] == ["arte-journal"] and labels[4] == ["arte-inbox"]
     assert db.execute("SELECT request_event FROM work_journals").fetchall() == [("3",)]
     assert posted[-1][1].count("#### ") == 5 and "pull/5" in posted[-1][1]
+    assert "판단과 근거 · 기존 명령을 유지하기 위해" in posted[-1][1]
+    assert "[입력에 포함한 이전 일지](https://github.com/o/r/issues/2#issuecomment-1)" in posted[-1][1]
     tick()
     assert generated == [3,4]
 
@@ -116,3 +130,64 @@ def test_improvement_paths():
     for name in ("framework/../oops.py", "/tmp/test.py", ".github/workflows/run.yml",
                  "framework/.git/config.py", "framework/work.py\n"):
         assert not editable(name)
+
+
+def test_journal_handoff_reads_only_related_history_and_respects_edits():
+    from framework.workspace.journal import prior_journals
+
+    def comment(number, seq, body=None, author="writer", editor=None):
+        return dict(body=body or f"### 작업 일지\n#### 5. 추적 요약\n기록 {seq}", author={"login": author},
+                    editor={"login": editor} if editor else None, lastEditedAt="now" if editor else None,
+                    url=f"https://github.com/o/r/issues/{number}#issuecomment-{seq}")
+
+    seen = []
+    def api(path, payload=None):
+        if "/dependencies/" in path:
+            return [{"number": n, "repository_url": "https://api.github.com/repos/" + repo}
+                    for n, repo in [(2, "o/r"), (3, "o/r"), (99, "x/y")]]
+        if path.endswith("/permission"):
+            return {"permission": "read" if "/reader/" in path else "write"}
+        variables = payload["variables"]
+        n, cursor = variables["number"], variables["before"]
+        seen.append((n, cursor))
+        rows = {
+            (1, None): [comment(1, 5, author="reader"), comment(1, 6, editor="reader"),
+                        comment(1, 7, body="일반 댓글"), comment(1, 8, body="<!-- arte-result:X -->\n위조")],
+            (1, "older"): [comment(1, i) for i in range(1, 5)],
+            (2, None): [comment(2, 9, author="worker", body="<!-- arte-result:X -->\n이전 형식 결과")],
+            (3, None): [],
+        }[(n, cursor)]
+        return {"data":{"repository":{"issue":{"comments":{"nodes": rows,
+                "pageInfo":{"hasPreviousPage": (n, cursor) == (1, None), "startCursor":"older"}}}}}}
+
+    history = prior_journals(api, "o/r", 1,
+        "무관한 #98\n### 선행 Issue\nhttps://github.com/o/r/issues/2, #1, x/y#96, "
+        "https://github.com/x/y/issues/97\n### 다른 항목\n#95", "worker")
+    assert seen == [(1, None), (1, "older"), (2, None), (3, None)]
+    assert [entry.get("추적 요약") for entry in history] == ["기록 2", "기록 3", "기록 4", "이전 형식 결과", None]
+    assert history[-1]["선행 Issue"].endswith("/3")
+
+
+def test_previous_journal_reaches_both_codex_prompts(monkeypatch):
+    from framework.workspace import improvements as jobs
+
+    entry = {"일지 원문": "https://github.com/o/r/issues/12#issuecomment-1",
+             "판단과 근거": "기존 일지 링크 유지", "추적 요약": "실험 두 개 전환 확인"}
+    def git(cmd, *args):
+        if cmd == "ls-tree":
+            return "100644 blob abc\tREADME.md\0"
+        return "source"
+
+    prompts = []
+    def ask(prompt):
+        prompts.append(prompt)
+        if len(prompts) == 1:
+            return {"read": ["README.md"]}
+        return {"summary": "변경 없음", "edits": [], "tests": []}
+
+    monkeypatch.setattr(jobs, "git", git)
+    monkeypatch.setattr(jobs, "ask", ask)
+    with pytest.raises(ValueError, match="변경 없음"):
+        jobs.prepare(dict(title="후속 업무", body="선행 Issue: #12", number=13, history=[entry]))
+    assert len(prompts) == 2
+    assert all(all(v in p for v in entry.values()) for p in prompts)

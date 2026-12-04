@@ -30,6 +30,7 @@ $references
 - Skill · $skills
 - Agent 구성과 역할 · $agents
 - 프롬프트 / 입력 · $prompt
+- 판단과 근거 · $decision
 - MCP · $mcp
 - 라이브러리 · $libraries
 - 보완이 필요한 부분 · $gap

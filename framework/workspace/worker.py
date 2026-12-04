@@ -213,9 +213,10 @@ def process(db, issue, comments, login):
                 symptom=symptom, cause=cause[:1500], action=action, followup=followup,
                 tools=tools, skills="미사용", agents="서버 worker 1개가 인수·처리·회신. LLM 호출 없음",
                 prompt=f"LLM 프롬프트 미사용. 요청 명령 · `{command_text}`",
+                decision=action,
                 mcp="미사용", libraries=libraries,
                 gap="이번 조회에서 평가하지 않음", improvement="이번 조회에서 평가하지 않음",
-                trace=f"{origin} → [Agent 인수]({claim_url}) → {outcome} · {summary[:1000]}",
+                trace=f"{origin} → {action} → {outcome} · {summary[:1000]} → {followup}",
             )
             body = f"{marker}\n### ARTE 서버 회신\n\n{outcome}\n\n{report}"
             with db:

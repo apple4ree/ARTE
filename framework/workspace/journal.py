@@ -1,11 +1,109 @@
 """GitHub 요청과 작업 일지의 관계를 로컬 SQLite에 색인한다."""
 from pathlib import Path
+import json
 import re
+from subprocess import CalledProcessError
 from string import Template
+from urllib.parse import quote
 
 TEMPLATE = Template((Path(__file__).parent / "pages/journal-template.md").read_text(encoding="utf-8"))
 MANUAL_LINK = re.compile(r"^<!-- arte-request:([^\s>]+) -->$", re.MULTILINE)
 RESULT = re.compile(r"^<!-- arte-result:([^\s>]+) -->\n")
+
+HISTORY = """query($owner:String!,$repo:String!,$number:Int!,$before:String){
+ repository(owner:$owner,name:$repo){issue(number:$number){comments(last:50,before:$before){
+ pageInfo{hasPreviousPage startCursor} nodes{url body author{login} editor{login} lastEditedAt}}}}}"""
+
+
+def predecessor_numbers(body, repo):
+    text = body.replace("\r\n", "\n")
+    sections = re.findall(r"^### 선행 Issue[ \t]*\n(.*?)(?=^#{1,6} |\Z)", text, re.M | re.S)
+    sections.extend(re.findall(r"^선행 Issue[ \t]*[:：][ \t]*(.*)$", text, re.M))
+    repository = re.escape(repo)
+    ref = rf"(?<![\w/#-])(?:https://github\.com/{repository}/issues/|(?:{repository})?#)([1-9]\d{{0,8}})\b"
+    return [int(v) for v in re.findall(ref, "\n".join(sections), re.I)]
+
+
+def journal_excerpt(body, url):
+    def field(label):
+        match = re.search(r"^- " + label + r" · (.+)$", body, re.M)
+        return match[1].strip()[:450] if match else ""
+
+    _, heading, trace = body.partition("#### 5. 추적 요약\n")
+    # 과거 서버 회신에는 다섯 항목이나 판단 문장이 없을 수 있다.
+    summary = trace.strip() if heading else field("요약") or body.partition("\n")[2].strip()
+    entry = {"일지 원문": url, "추적 요약": summary[:800]}
+    for key in ("판단과 근거", "결과물", "확인 필요사항"):
+        value = field(key)
+        if value:
+            entry[key] = value
+    refs = body.partition("\n참고 자료 및 링크\n")[2].partition("\n#### ")[0]
+    links = re.findall(r"\[[^\]\n]+\]\(https?://[^\s)]+\)", refs)
+    if links:
+        entry["근거 링크"] = list(dict.fromkeys(links))[:8]
+    return entry
+
+
+def prior_journals(gh, repo, number, body, actor):
+    owner, name = repo.split("/")
+    numbers = [number, *predecessor_numbers(body, repo)]
+    page = 1
+    while True:
+        deps = gh(f"repos/{repo}/issues/{number}/dependencies/blocked_by?per_page=100&page={page}")
+        numbers.extend(d["number"] for d in deps
+                       if d["repository_url"].lower() == f"https://api.github.com/repos/{repo}".lower())
+        if len(deps) < 100:
+            break
+        page += 1
+    history = []
+    writers = {actor: True}
+    for n in dict.fromkeys(numbers):
+        before = None
+        entries = []
+        while len(entries) < 3:
+            try:
+                response = gh("graphql", payload={"query": HISTORY, "variables": {
+                    "owner": owner, "repo": name, "number": n, "before": before}})
+            except CalledProcessError as exc:
+                try:
+                    errors = json.loads(exc.output or "{}").get("errors", [])
+                except ValueError:
+                    errors = []
+                if n != number and errors and all(e.get("type") == "NOT_FOUND" and
+                                                  e.get("path") == ["repository", "issue"] for e in errors):
+                    break
+                raise
+            issue = response["data"]["repository"]["issue"]
+            if not issue:
+                break
+            comments = issue["comments"]
+            for comment in reversed(comments["nodes"]):
+                text = (comment["body"] or "").replace("\r\n", "\n").strip()
+                author = (comment["author"] or {}).get("login")
+                if not author or not (text.startswith("### 작업 일지\n") or
+                                      (author == actor and RESULT.match(text))):
+                    continue
+                users = {author}
+                if comment["lastEditedAt"]:
+                    users.add((comment["editor"] or {}).get("login"))
+                if None in users:
+                    continue
+                for user in users - writers.keys():
+                    permission = gh(f"repos/{repo}/collaborators/{quote(user, safe='')}/permission")
+                    writers[user] = permission["permission"] in {"admin", "maintain", "write"}
+                if all(writers[user] for user in users):
+                    entries.append(journal_excerpt(text, comment["url"]))
+                    if len(entries) == 3:
+                        break
+            if not comments["pageInfo"]["hasPreviousPage"]:
+                break
+            before = comments["pageInfo"]["startCursor"]
+        if entries:
+            history.extend(reversed(entries))
+        elif n != number:
+            history.append({"선행 Issue": f"https://github.com/{repo}/issues/{n}",
+                            "상태": "읽을 수 있는 작업 일지가 없음"})
+    return history
 
 
 def task_name(issue, event, command):

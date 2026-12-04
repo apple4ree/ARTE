@@ -254,11 +254,12 @@ async function copyJournal(task, button) {
       skills: "[사용한 Skill]",
       agents: "[담당 Agent와 역할 분담]",
       prompt: "[공유 가능한 작업 프롬프트 또는 링크]",
+      decision: "[선택한 변경 범위와 그 근거를 한 문장으로]",
       mcp: "[사용한 MCP]",
       libraries: "[사용 라이브러리]",
       gap: "[보완할 부분]",
       improvement: "[개선할 부분]",
-      trace: "[요청 → 조치 → 결과 → 남은 일]",
+      trace: "[이전 결정 → 확인한 결과 → 남은 일. 관련 커밋·PR 등 근거 링크]",
     };
     const template = await response.text();
     const body = template.replace(/\$(\w+)/g, (_, key) => values[key]);

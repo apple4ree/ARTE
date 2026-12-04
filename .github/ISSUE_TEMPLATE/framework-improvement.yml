@@ -9,3 +9,9 @@ body:
       placeholder: 어떤 화면이나 기능에서 무엇을 바꾸면 되는지 적어 주세요.
     validations:
       required: true
+  - type: input
+    id: predecessors
+    attributes:
+      label: 선행 Issue
+      description: 이어서 작업할 같은 저장소의 Issue 번호나 URL을 적어 주세요. 여러 개는 쉼표로 구분할 수 있어요.
+      placeholder: "#12, #8"
