@@ -62,12 +62,32 @@ def parse(event):
     return None
 
 
-def render(run_id, strategy):
+def lookup_report(run_id, strategy):
     run = (ROOT / run_id).resolve()
     if not run.is_relative_to(ROOT.resolve()) or not run.is_dir():
         raise ValueError("등록된 실행 폴더를 찾을 수 없습니다.")
     result = lookup(run, strategy)
-    return display(result).replace(str(ROOT) + "/", "").replace(str(REPO) + "/", "")
+    counts = result["final_accounts"]
+    if strategy:
+        summary = f"전략 `{strategy}`의 Final 계좌 상태는 `{result['strategy']['account_state']}`입니다."
+    elif counts is None:
+        summary = "실행 상태를 확인했습니다. 저장된 Final 계좌 집계가 없습니다."
+    else:
+        summary = (f"Final 계좌 {counts['total']}개의 상태를 확인했습니다. "
+                   f"완료 {counts['COMPLETE']}개, 미완료 {counts['INCOMPLETE']}개, "
+                   f"오류 {counts['ERROR']}개, 상태 미기록 {counts['UNKNOWN']}개입니다.")
+    sources = [str(run / result["state_source"])] if result["state_source"] else []
+    if result["final_source"]:
+        sources.append(result["final_source"])
+    manifest = result.get("strategy", {}).get("input_evidence", {}).get("source")
+    if manifest:
+        sources.append(manifest)
+    evidence = "\n".join(f"- `{Path(source).relative_to(ROOT)}`" for source in sources)
+    if result["updated_at"]:
+        evidence += f"\n- 실행 상태 기록 시각 · `{result['updated_at']}`"
+    details = display(result).replace(str(ROOT) + "/", "").replace(str(REPO) + "/", "")
+    findings = "\n".join(f"- {line}" for line in details.splitlines() if line)
+    return summary, f"#### 확인한 기록\n\n{evidence}\n\n#### 조회 결과\n\n{findings}"
 
 
 def post(number, body):
@@ -91,38 +111,65 @@ def process(db, issue, comments, login):
         permission = gh(f"{API}/collaborators/{quote(author, safe='')}/permission")["permission"]
         if permission not in {"admin", "write", "maintain"}:
             continue
-        existing = next((c["url"] for c in comments if c["author"] and
-                         c["author"]["login"] == login and c["body"].startswith(marker + "\n")), None)
         claim = f"<!-- arte-claim:{event_id} -->"
-        if not existing and not any(c["author"] and c["author"]["login"] == login and
-                                    c["body"].startswith(claim + "\n") for c in comments):
+        by_worker = {c["body"].partition("\n")[0]: c for c in comments
+                     if c["author"] and c["author"]["login"] == login}
+        existing = by_worker.get(marker)
+        if existing:
+            # GitHub에 이미 올라간 일지를 그대로 복원한다. 이전 결과를 다시 조회하지 않는다.
+            with db:
+                db.execute("INSERT OR REPLACE INTO replies VALUES (?,?,?,?,?,?,?)",
+                           (event_id, author, request_id, run, strategy, existing["body"], existing["url"]))
+            continue
+        scope = f"전략 `{strategy}`" if strategy else "실험 전체"
+        origin = f"[요청 원문]({event['url']})"
+        claim_url = by_worker[claim]["url"] if claim in by_worker else None
+        if not claim_url:
             gh(f"{API}/issues/{number}/labels", payload={"labels": ["arte-inbox"]})
-            post(number, claim + f"\nARTE 서버가 [조회 요청]({event['url']})을 인수했습니다.")
+            claim_url = post(number, f"{claim}\n### ARTE 서버 인수\n\n"
+                             f"- 요청자 · `{author}` ({origin})\n"
+                             f"- 접수 시각 · {event['createdAt']}\n"
+                             f"- 조회 범위 · `{run}` / {scope}\n"
+                             f"- 담당 · ARTE 서버 (`{login}`)\n"
+                             "- 작업 · 저장된 실행 상태와 Final 기록 조회")
         if row is None:
+            started = datetime.now(timezone.utc)
             previous = None
             if request_id:
                 previous = db.execute("SELECT event, run, strategy, url FROM replies WHERE actor=? AND request_id=? ORDER BY rowid LIMIT 1",
                                       (author, request_id)).fetchone()
             if previous:
                 if (run, strategy) != (previous[1], previous[2]):
-                    answer = "접수 충돌 · 같은 요청 ID에 다른 조회 조건이 들어왔습니다."
+                    outcome = "접수 충돌 · 같은 요청 ID에 다른 조회 조건이 들어왔습니다."
+                    summary = "요청 ID가 앞선 요청과 겹쳐 새 조회를 실행하지 않았습니다."
+                    details = "실행 또는 전략을 변경하려면 새 요청 ID로 제출하세요."
                 elif previous[3]:
-                    answer = "이미 회신한 요청입니다. " + previous[3]
+                    outcome = "이미 회신한 요청입니다."
+                    summary = "같은 요청 ID와 조회 범위를 확인해 기존 회신을 연결했습니다."
+                    details = f"[기존 회신]({previous[3]})"
                 else:
                     raise RuntimeError("원래 요청의 회신 게시 대기 중")
             else:
                 try:
-                    answer = "조회 완료\n\n" + render(run, strategy)
+                    summary, details = lookup_report(run, strategy)
+                    outcome = "조회 완료"
                 except (ValueError, KeyError, OSError) as error:
-                    answer = "조회 실패\n\n" + str(error).replace(str(ROOT), "Experiments")
-            body = (f"{marker}\n### ARTE 서버 회신\n\n요청자 `{author}` · 실행 `{run}`\n\n"
-                    + answer[:24000] + f"\n\n[접수 원문]({event['url']})")
+                    outcome = "조회 실패"
+                    summary = str(error).replace(str(ROOT), "Experiments")
+                    details = "요청 원문의 실행 ID와 전략 ID, 해당 실행의 저장 기록을 확인한 뒤 후속 댓글로 다시 요청하세요."
+            ended = datetime.now(timezone.utc)
+            body = (f"{marker}\n### ARTE 서버 회신\n\n{outcome}\n\n"
+                    f"**작업 요약** · {summary}\n\n"
+                    f"- 요청자 · `{author}`\n- 실행 · `{run}` / {scope}\n"
+                    f"- 처리 시각 (UTC) · {started:%Y-%m-%d %H:%M:%S} → {ended:%Y-%m-%d %H:%M:%S}\n"
+                    + (f"- 요청 ID · `{request_id}`\n" if request_id else "")
+                    + f"\n{details[:24000]}\n\n{origin} · [인수 기록]({claim_url})")
             with db:
                 db.execute("INSERT INTO replies VALUES (?,?,?,?,?,?,NULL)",
                            (event_id, author, request_id, run, strategy, body))
         else:
             body = row[0]
-        url = existing or post(number, body)
+        url = post(number, body)
         with db:
             db.execute("UPDATE replies SET url=? WHERE event=?", (url, event_id))
         print(f"#{number} {event_id} {url}", flush=True)

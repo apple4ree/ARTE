@@ -6,7 +6,7 @@ const pageInfo = "pageInfo{hasNextPage endCursor}";
 const comments = `comments(first:50,after:$cursor){${pageInfo} nodes{${fields}}}`;
 const repository = 'repository(owner:"apple4ree",name:"ARTE")';
 const issueQuery = `query($cursor:String){${repository}{issues(first:50,after:$cursor){
-  ${pageInfo} nodes{${fields} number title labels(first:100){nodes{name}}
+  ${pageInfo} nodes{${fields} number title closedAt labels(first:100){nodes{name}}
   comments(first:50){${pageInfo} nodes{${fields}}}}}}}`;
 const commentQuery = `query($number:Int!,$cursor:String){${repository}{issue(number:$number){${comments}}}}`;
 const segment = "[A-Za-z0-9_-][A-Za-z0-9._-]*";
@@ -111,6 +111,7 @@ function threadTasks(issue, comments) {
     let target = marker && requests.get(marker[2]);
     let stage;
     let content = body;
+    let summary = "";
     if (target) {
       content = body.slice(marker[0].length);
       if (marker[1] === "claim") stage = "Agent 인수";
@@ -119,6 +120,7 @@ function threadTasks(issue, comments) {
       else if (/\n\n이미 회신한 요청입니다\./.test(content))
         stage = "기존 회신 연결";
       else stage = "Agent 회신";
+      summary = /^\*\*작업 요약\*\* · (.+)$/m.exec(content)?.[1] || "";
       target.status = stage;
     } else if (match || (record === issue && labeled)) {
       stage = requests.size ? "후속 요청" : "요청 등록";
@@ -136,6 +138,11 @@ function threadTasks(issue, comments) {
       };
       requests.set(record.id, target);
       latest = target;
+      if (target.run) summary = [target.run, target.strategy || "실험 전체"].join(" · ");
+    } else if (body.startsWith("### 작업 일지\n")) {
+      stage = "작업 일지";
+      summary = /^\*\*작업 요약\*\* · (.+)$/m.exec(body)?.[1] || "";
+      target = requests.get(issue.id) || latest;
     } else {
       stage = record === issue ? "Issue 생성" : "댓글";
       target = latest;
@@ -144,6 +151,7 @@ function threadTasks(issue, comments) {
       stage,
       author,
       content,
+      summary,
       url: record.url,
       time: record.createdAt,
       ordinal: target?.ordinal,
@@ -153,6 +161,11 @@ function threadTasks(issue, comments) {
       target.messages.push(event);
       target.updated = record.createdAt;
     }
+  }
+  const issueTask = requests.get(issue.id);
+  if (issueTask && !issueTask.run && issue.closedAt) {
+    issueTask.status = "Issue 종료";
+    if (issueTask.updated < issue.closedAt) issueTask.updated = issue.closedAt;
   }
   return Array.from(requests.values());
 }
@@ -281,9 +294,10 @@ function draw() {
     );
     const body = el("div", event.content, "body");
     if (journal) {
+      if (event.summary) item.append(el("p", event.summary.replaceAll("`", "")));
       const expandable = el("details");
       expandable.append(el("summary", event.author + " · 본문 보기"), body);
-      item.append(expandable);
+      item.append(expandable, sourceLink("GitHub 기록 ↗", event.url));
     } else item.append(el("div", event.author, "sub"), body);
     events.append(item);
   }

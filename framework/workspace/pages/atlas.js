@@ -949,17 +949,29 @@ const timeLabel = (t) =>
         hour12: false,
       }) + " KST"
     : "—";
+// 저장된 실행의 launch.json에서 확인한 실험 조건. 같은 조건의 재실행은 시작 시각으로 구분한다.
+const savedRunNames = new Map([
+  ["augsep_d5_j3_v3_f6_rebound_handwritten_r2_min05", "급락 뒤 반등 · 8~9월"],
+  ["augsep_d5_j3_v3_f6_4x3_r2_trail1pct_min05_active40", "1% 추적 청산 · 8~9월 가설 4개"],
+  ["augsep_d5_j3_v3_f6_6x3_r2_trail1pct_min05_active40", "1% 추적 청산 · 8~9월 가설 6개"],
+  ["augsep_d5_j3_v3_f6_4x3_r2_noexs_lat100_longexit", "장 마감까지 보유 허용 · 8~9월 가설 4개"],
+  ["augsep_d5_j3_v3_f6_6x3_r2_noexs_lat100_longexit", "장 마감까지 보유 허용 · 8~9월 가설 6개"],
+  ["augsep_d5_j3_v3_f6_4x3_r2_noexs_lat100", "정제 전략의 청산 규칙 선택 · 8~9월"],
+  ["allstocks_4x3_fo3_r3b2_d2_v2_o2_nas18_trailing900_noexs_lat100_free", "청산 탐색 끔 · 정제 3회"],
+  ["allstocks_4x3_fo3_r3b2_d2_v2_o2_nas18_trailing900_exitsearch_lat100_free", "청산 탐색 · 스프레드 제한 없이 정제 3회"],
+  ["allstocks_4x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat100_free", "청산 탐색 · 스프레드 제한 없이 정제 2회"],
+  ["allstocks_4x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat100_top3", "수익 상위 3건을 빼고 전략 선정"],
+  ["allstocks_2x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat100_ind", "청산 탐색 · 기술 지표 추가"],
+  ["allstocks_2x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat100", "청산 탐색 · 주문 지연 100ms"],
+  ["allstocks_2x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat25", "청산 탐색 · 주문 지연 25ms"],
+  ["allstocks_2x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch", "청산 탐색 · 기본 설정"],
+]);
+
 function runLabel(r) {
-  return r.id
-    .replace(
-      "allstocks_2x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch",
-      "실험",
-    )
-    .replace(
-      /_(\d{8})T(\d{6})Z$/,
-      (_, d, t) =>
-        ` · ${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6)} ${t.slice(0, 2)}:${t.slice(2, 4)} UTC`,
-    );
+  const stamp = /_(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})\d{2}Z$/.exec(r.id);
+  const stem = stamp ? r.id.slice(0, stamp.index) : r.id;
+  const name = r.displayName?.trim() || savedRunNames.get(stem.replace(/_s\d+$/, "")) || stem.replaceAll("_", " ");
+  return stamp ? `${name} · 실행 ${stamp[1]}.${stamp[2]}.${stamp[3]} ${stamp[4]}:${stamp[5]} UTC` : name;
 }
 function renderRunPicker() {
   $(".run-select").innerHTML =
