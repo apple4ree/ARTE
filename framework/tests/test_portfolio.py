@@ -464,6 +464,7 @@ def test_missing_data_never_becomes_zero_profit_candidate(monkeypatch, tmp_path)
         canonical=K.portfolio_profile(), root=tmp_path, workers=1)
     report = K.metric_report(pd.read_parquet(path), manifest)
     assert report["portfolio"]["state"] == "INCOMPLETE"
+    assert report["portfolio"]["incomplete_reasons"] == ["종목·날짜 입력 누락 1/1"]
     assert K.objective_value(report) is None
 
 
@@ -526,7 +527,8 @@ def test_research_optimizes_money_and_freezes_same_profile_for_later_stages(tmp_
     assert context["payload"]["optimizer"]["objective"] == "DISCOVERY_NET_PNL_KRW"
 
 
-def test_real_variant_batch_uses_portfolio_and_keeps_refinement_columns(monkeypatch, tmp_path):
+@pytest.mark.parametrize("batch, save_equity", [(True, True), (True, False), (False, False)])
+def test_variant_replay_keeps_portfolio_and_refinement_columns(monkeypatch, tmp_path, batch, save_equity):
     from framework import contract
     from framework import diagnose
     from framework.tests.test_canonical import book as full_book
@@ -548,13 +550,22 @@ def test_real_variant_batch_uses_portfolio_and_keeps_refinement_columns(monkeypa
         reads.append(Path(path))
         return original_read(path, *args, **kwargs)
     monkeypatch.setattr(pd, 'read_parquet', read)
-    summaries = F.replay_variant_batch(frozen, ["A"], ["20260318"], tmp_path, 1, tmp_path)
+    if batch:
+        summaries = F.replay_variant_batch(frozen, ["A"], ["20260318"], tmp_path, 1, tmp_path,
+                                           save_equity=save_equity)
+    else:
+        summaries = {key: F.replay_variant(value, ["A"], ["20260318"], tmp_path / key, 1, tmp_path,
+                                           save_equity=save_equity) for key, value in frozen.items()}
     assert not [path for path in reads if path.name == 'ledger.parquet']
     for summary in summaries.values():
         assert summary["state"] == "BACKTEST_COMPLETE"
         assert summary["execution_profile_id"] == profile["profile_id"]
         assert summary["metrics"]["portfolio"]["initial_cash_krw"] == 1500
         assert summary["metrics"]["portfolio"]["fills"] == 1
+        artifacts = summary["metrics"]["portfolio"]["artifacts"]
+        assert ("equity" in artifacts) == save_equity
+        assert Path(artifacts["orders"]).with_name("equity.parquet").is_file() == save_equity
+        assert Path(artifacts["orders"]).is_file() and Path(artifacts["ledger"]).is_file()
         assert F._objective(summary) == pytest.approx(-2.3)
         frame = pd.read_parquet(summary["ledger"])
         assert "book_imbalance" in diagnose._loss_ledger_frame(frame)

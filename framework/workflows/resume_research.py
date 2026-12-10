@@ -16,6 +16,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
+from ..evaluation.results import account_counts
 from . import free_research as F
 from .. import market, memory
 from ..agents.runtime import AgentCallError, CodexAgentRunner
@@ -53,6 +54,7 @@ def request_from(context, workers, unit_concurrency: int = 1, agent_timeout: int
         # 벽시계만 바꾸는 값이라 원본과 달라도 된다. 시도 횟수 N 은 그대로다
         unit_concurrency=int(unit_concurrency),
         trials_per_strategy=p["optimizer"]["trials_per_strategy"],
+        save_discovery_equity=p["optimizer"].get("save_discovery_equity", True),
         optuna_processes=p["optimizer"]["processes"],
         optuna_seed=p["optimizer"]["seed"],
         spread_floor_bps=tuple(p["optimizer"]["spread_floor_bps"]),
@@ -372,7 +374,9 @@ def resume(output, workers, inspect_only=False, *, allow_framework_update=False,
                 output.name, units, validation["payload"]["units"])))
         artifacts = {a["kind"]: a["artifact_id"] for a in
                      (context, knowledge, discovery, refinement, frozen, validation, final)}
+        final_accounts = account_counts(summaries)
         run = create_artifact("free_research_run", {
+            "final_accounts": final_accounts,
             "state": "FINAL_COMPLETE", "created_at": now_utc(),
             "strategy_count": len(knowledge["payload"]["strategies"]),
             "discovery_frozen_strategy_count": len(parents),
@@ -382,7 +386,7 @@ def resume(output, workers, inspect_only=False, *, allow_framework_update=False,
             "artifacts": artifacts,
         }, parents=artifacts)
         write_artifact(output / "research_run.json", run)
-        progress("FINAL_COMPLETE", oos_count=len(summaries),
+        progress("FINAL_COMPLETE", oos_count=len(summaries), final_accounts=final_accounts,
                  backtest_errors=sum(s["state"] != "BACKTEST_COMPLETE" for s in summaries.values()))
         if dates:
             from . import oos2

@@ -11,9 +11,15 @@ OOS2 신호의 체결량은 잔량 변화 proxy이고 체결 판정에는 관측
 종목 분류는 OOS2 이전의 가용 stock_batch를 쓰며 분류 미확인 코드와 데이터 공백을 따로 기록한다.
 
 현재 Workflow는 옛 FeatureProfile → Evidence → Grounding 단계를 실행하지 않는다.
-거래 결과 진단은 `diagnose.py`를 직접 사용한다. 옛 정제·검증 경로(`modules/refinement.py`,
+거래 결과 진단은 `evaluation/diagnose.py`를 직접 사용한다. 옛 정제·검증 경로(`modules/refinement.py`,
 `implementation.py`, `executable.py`, `validation.py`, `grounding.py`)는 2026-10-21 지웠다.
 논문 그림·초안 생성 스크립트는 `workflows/`에서 제거했다. 비교군 실행과 표 계산은 유지한다.
+
+## 기존 실행 결과 조회
+
+`python -m framework result perf2_ask1_top250_20260421`은 저장된 실행 상태와 Final 전략 계좌의 완료·미완료·오류 건수를 보여준다. 순위는 계좌 손익이 확인된 완료 전략의 순손익 순서다. 새 백테스트는 실행하지 않는다.
+
+`--strategy KS001__D1`을 붙이면 한 전략의 기록된 손익, 미청산 포지션, 오류 또는 입력 누락의 근거를 본다. 과거 실행에 세부 사유가 없으면 미기록으로 표시한다. 서버 Agent는 같은 명령에 `--json`을 붙여 전체 순위와 근거 경로를 받는다. 실행 ID 대신 실행 폴더 경로도 쓸 수 있다.
 
 ## 연구 흐름
 
@@ -35,6 +41,11 @@ Knowledge Strategy Agent
    이상인 자식 중 Validation 순손익으로 고른다. 판정 실행이 예외로 중단되면 Discovery로 돌아간다.
 4. 부모와 실행 가능한 자식 전체를 보존한다. Final 직전의 Validation 평가로 대상을 줄이지 않는다.
 5. Agent 메모리에는 Discovery·Validation을 사용하며, Final·OOS2 결과는 넣지 않는다.
+
+발굴 구간의 첫 진입식 파라미터 탐색에서는 주문·거래 원장과 계좌 요약을 저장한다.
+최대 낙폭은 모든 호가에서 계산한다. 이 후보들의 호가별 자산곡선 파일
+(`equity.parquet`)도 필요하면 `research` 명령에 `--save-discovery-equity`를 붙인다.
+청산 탐색, 정제, Validation·Final·OOS2는 기존 저장 방식을 따른다.
 
 정제 라운드가 끝나면 선택되지 않은 파라미터 조합과 라운드 판정에 쓴 원장·주문·자산곡선을 정리한다. 각 동결 전략이 실제로 선택한 발굴 장부와 공유 원장은 다음 정제 및 성과 조회를 위해 보관한다. 탐색 요약, 최종 Validation·Final 장부는 유지한다. 실행 폴더의 `work_log.md`와 `trajectory.jsonl`에 라운드별 정리 파일 수와 바이트를 남긴다.
 
@@ -260,18 +271,20 @@ python -m framework.workflows.resume_research --help
 
 ## 코드 위치
 
+`execution/`에는 주문·체결·계좌 재생 구현이, `evaluation/`에는 결과 지표·진단 구현이 있다. 이동한 모듈의 예전 루트 파일은 기존 import를 새 위치로 연결한다.
+
 | 역할 | 파일 |
 |---|---|
 | CLI | `framework/__main__.py` |
 | Workflow | `framework/workflows/free_research.py` |
 | 반복 캠페인 | `framework/workflows/free_research_campaign.py` |
-| 실행 프로필 | `framework/canonical.py` |
+| 실행 프로필 | `framework/execution/canonical.py` |
 | 임계 보정 | `framework/calibration.py` |
-| 계좌·주문·전송 지연 재생 | `framework/portfolio_replay.py` |
-| 입력 캐시·병렬 재생·파일 저장 | `framework/portfolio.py` |
-| 원장 연결·체결 큐 | `framework/ledger.py`, `framework/fill.py` |
-| Feedback 거래 진단 | `framework/diagnose.py` |
-| 진입식 DSL | `framework/catalog.py`, `framework/contract.py` |
+| 계좌·주문·전송 지연 재생 | `framework/execution/portfolio_replay.py` |
+| 입력 캐시·병렬 재생·파일 저장 | `framework/execution/portfolio.py` |
+| 원장 연결·체결 큐 | `framework/execution/ledger.py`, `framework/execution/fill.py` |
+| Feedback 거래 진단 | `framework/evaluation/diagnose.py` |
+| 진입식 DSL | `framework/catalog/`, `framework/contract.py` |
 | Agent 호출 | `framework/agents/runtime.py`, `framework/agents/refinement.py` |
 | 전략 생성·검사·계약 변환 | `framework/agents/strategy.py` |
 | artifact | `framework/contracts/artifacts.py` |
@@ -280,14 +293,14 @@ python -m framework.workflows.resume_research --help
 
 | 변경 내용 | 수정 위치 |
 |---|---|
-| 관측값·진입식 연산자 | `catalog.py`, `contract.py` |
-| Feedback에 줄 거래 요약 | `diagnose.py` |
+| 관측값·진입식 연산자 | `catalog/`, `contract.py` |
+| Feedback에 줄 거래 요약 | `evaluation/diagnose.py` |
 | 전략 생성 프롬프트·출력 검사 | `agents/strategy.py` |
 | 정제 Agent·모델 호출 | `agents/refinement.py`, `agents/runtime.py` |
 | 탐색·정제·평가 순서 | `workflows/free_research.py`; 일반 실행과 재개는 `replay_stage()` 공유 |
-| 주문·청산·통신 지연 | `portfolio_replay.py`, `fill.py`, `exits.py` |
-| 병렬 실행·입력 캐시·원장 저장 | `portfolio.py` |
-| 시장·실행 설정 | `market.py`, `canonical.py` |
+| 주문·청산·통신 지연 | `execution/portfolio_replay.py`, `execution/fill.py`, `execution/exits.py` |
+| 병렬 실행·입력 캐시·원장 저장 | `execution/portfolio.py` |
+| 시장·실행 설정 | `market.py`, `execution/canonical.py` |
 
 기존 `portfolio.Replay`와 `free_research.validate_strategy` 등의 호출 경로는 유지한다.
 구현은 위 담당 파일에서 수정한다. 분리한 파일도 실행 소스 해시에 포함된다.

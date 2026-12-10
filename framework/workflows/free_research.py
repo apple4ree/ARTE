@@ -34,11 +34,12 @@ from optuna.storages import JournalStorage
 from optuna.storages.journal import JournalFileBackend
 from optuna.trial import TrialState
 
-from .. import (canonical as K, catalog, contract, diagnose, ledger, market,
-                path_alignment as PA, profit_target as PT)
+from .. import catalog, contract, market
+from ..evaluation import diagnose, path_alignment as PA, profit_target as PT
+from ..evaluation.results import account_counts
+from ..execution import canonical as K, exits, ledger
 from ..agents import refinement as refinement_agent, runtime as agent_runtime
 from .. import memory as agent_memory
-from .. import exits
 from ..agents.runtime import (AGENT_TIMEOUT_SECONDS, MODEL, REASONING_EFFORT,
                               AgentCallError, CodexAgentRunner, Runner, invoke)
 from ..config import (REFINEMENT_MIN_FILLS, REPO, TICK_ROOT, git_snapshot, now_utc, read_json,
@@ -77,6 +78,7 @@ RUNTIME_SOURCE_FILES = (
     "framework/FeatureProfile/ExtractLabel/quality.py",
     "framework/__init__.py",
     "framework/__main__.py",
+    "framework/evaluation/results.py",
     "framework/market.py",
     "framework/memory.py",
     "framework/agents/retrieval.py",
@@ -125,6 +127,19 @@ RUNTIME_SOURCE_FILES = (
     "framework/ledger.py",
     "framework/market_wide.py",
     "framework/metrics.py",
+    "framework/execution/__init__.py",
+    "framework/execution/canonical.py",
+    "framework/execution/ledger.py",
+    "framework/execution/fill.py",
+    "framework/execution/exits.py",
+    "framework/execution/portfolio.py",
+    "framework/execution/portfolio_replay.py",
+    "framework/evaluation/__init__.py",
+    "framework/evaluation/metrics.py",
+    "framework/evaluation/diagnose.py",
+    "framework/evaluation/outcome.py",
+    "framework/evaluation/path_alignment.py",
+    "framework/evaluation/profit_target.py",
     "framework/modules/__init__.py",
     "framework/modules/backtest.py",
     "framework/modules/common_stock_cache.py",
@@ -241,6 +256,7 @@ class FreeResearchRequest:
     # 청산 탐색. 발굴이 동결한 부모마다 청산 카탈로그 전 칸과 지금 청산을 발굴 날에 재생해 계좌 순이익 최대를
     # 고른다. 정제 자식은 그 청산을 물려받아 진입을 다시 찾고, 검증·Final 도 그 청산으로 돈다.
     exit_search: bool = True
+    save_discovery_equity: bool = False
 
 
 Replay = Callable[[Mapping[str, Any], Sequence[str], Sequence[str], Path, int, Path], dict[str, Any]]
@@ -573,6 +589,7 @@ def _optimize_strategy(strategy: Mapping[str, Any], request: FreeResearchRequest
                        symbols: Sequence[str], output: Path, replay: Replay,
                        root: Path, runtime: Mapping[str, Any], *,
                        unit_root: Path | None = None,
+                       save_equity: bool = True,
                        execution_profile: Mapping[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any] | None]:
     # 정제 자식은 부모의 (청산 탐색으로 고른) 프로필로 찾는다. 없으면 요청의 프로필.
     profile = copy.deepcopy(dict(execution_profile)) if execution_profile is not None else _request_profile(request)
@@ -608,6 +625,7 @@ def _optimize_strategy(strategy: Mapping[str, Any], request: FreeResearchRequest
         load_if_exists=True,
     )
     immutable = {
+        "save_equity": save_equity,
         "strategy_sha256": sha256_json(strategy),
         "search_space_sha256": sha256_json(search_space),
         "discovery_scope_sha256": sha256_json({
@@ -628,6 +646,7 @@ def _optimize_strategy(strategy: Mapping[str, Any], request: FreeResearchRequest
     _recover_running_trials(study)
 
     use_batch = replay is replay_variant and int(request.optuna_processes) > 1
+    single_replay = partial(replay_variant, save_equity=save_equity) if replay is replay_variant else replay
     processes = min(int(request.optuna_processes), trial_budget) if use_batch else 1
     inner_workers = int(request.workers) if use_batch else max(1, int(request.workers))
     summary_by_variant: dict[str, dict[str, Any]] = {}
@@ -666,7 +685,8 @@ def _optimize_strategy(strategy: Mapping[str, Any], request: FreeResearchRequest
             try:
                 summaries = replay_variant_batch(
                     {variant_id: frozen for variant_id, (frozen, _path) in pending.items()},
-                    symbols, request.discovery_dates, batch_root, inner_workers, Path(root))
+                    symbols, request.discovery_dates, batch_root, inner_workers, Path(root),
+                    save_equity=save_equity)
             except Exception as error:
                 summaries = {
                     variant_id: {"state": "BACKTEST_ERROR", "errors": [repr(error)]}
@@ -681,7 +701,7 @@ def _optimize_strategy(strategy: Mapping[str, Any], request: FreeResearchRequest
         else:
             for variant_id, (frozen, summary_path) in pending.items():
                 try:
-                    summary = replay(
+                    summary = single_replay(
                         frozen, symbols, request.discovery_dates,
                         summary_path.parent, inner_workers, Path(root))
                 except Exception as error:
@@ -858,7 +878,7 @@ def _parameter_table(strategy: Mapping[str, Any], values: Mapping[str, float],
 
 
 def replay_variant(frozen: Mapping[str, Any], symbols: Sequence[str], dates: Sequence[str],
-                   output: Path, workers: int, root: Path) -> dict[str, Any]:
+                   output: Path, workers: int, root: Path, *, save_equity: bool = True) -> dict[str, Any]:
     """Replay one complete strategy with actual quotes and 23 bps accounting."""
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -871,7 +891,7 @@ def replay_variant(frozen: Mapping[str, Any], symbols: Sequence[str], dates: Seq
     frames = []
     manifest = K.run_backtest(
         {contract_id: template}, {contract_id: _replay_members(frozen, symbols, dates)}, list(dates), ledger_path,
-        canonical=profile,
+        canonical=profile, save_equity=save_equity,
         parameter_table=_parameter_table(strategy, values, symbols, dates),
         workers=int(workers), root=Path(root), strict_contract=True, frame_sink=frames.append)
     if manifest.get("errors"):
@@ -907,7 +927,7 @@ def replay_variant(frozen: Mapping[str, Any], symbols: Sequence[str], dates: Seq
 
 def replay_variant_batch(frozen_by_variant: Mapping[str, Mapping[str, Any]],
                          symbols: Sequence[str], dates: Sequence[str], output: Path,
-                         workers: int, root: Path) -> dict[str, dict[str, Any]]:
+                         workers: int, root: Path, *, save_equity: bool = True) -> dict[str, dict[str, Any]]:
     """Optuna 후보들을 한 원본 로드로 재생하고 후보별 지표를 돌려준다."""
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -954,7 +974,7 @@ def replay_variant_batch(frozen_by_variant: Mapping[str, Mapping[str, Any]],
     frames = []
     manifest = K.run_backtest(
         contracts, members, list(dates), ledger_path,
-        canonical=profile,
+        canonical=profile, save_equity=save_equity,
         parameter_table=parameter_table,
         workers=int(workers), root=Path(root), strict_contract=True, frame_sink=frames.append,
         exit_overrides=exit_overrides or None)
@@ -2012,6 +2032,7 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         },
         "optimizer": {
             "name": "OPTUNA",
+            "save_discovery_equity": request.save_discovery_equity,
             "trials_per_strategy": int(request.trials_per_strategy),
             "spread_floor_bps": [float(x) for x in request.spread_floor_bps],
             "spread_floor_quantiles": [float(x) for x in request.spread_floor_quantiles],
@@ -2180,6 +2201,7 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         [(str(strategy["strategy_id"]),
           partial(_optimize_strategy, strategy, request, stage_symbols["discovery"], output,
                   replay, Path(root), runtime,
+                  save_equity=request.save_discovery_equity,
                   execution_profile=(exits.apply_exit_choice(_request_profile(request),
                                                              refinement_agent.exit_choice(strategy["exit"]))
                                      if strategy.get("exit") else None)))
@@ -2277,7 +2299,9 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         agent_memory.load(memory_file),
         agent_memory.entries_from(output.name, frozen_units, validation_units)))
     state = "FINAL_COMPLETE" if frozen_units else "NO_EXECUTABLE_STRATEGY"
+    final_accounts = account_counts(final_units)
     run_artifact = create_artifact("free_research_run", {
+        "final_accounts": final_accounts,
         "state": state,
         "created_at": now_utc(),
         "strategy_count": len(strategies),
@@ -2306,6 +2330,6 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         "final_replay_set": final["artifact_id"],
     })
     write_artifact(output / "research_run.json", run_artifact)
-    return {"state": state, "artifacts": run_artifact["payload"]["artifacts"],
+    return {"state": state, "final_accounts": final_accounts, "artifacts": run_artifact["payload"]["artifacts"],
             "run": run_artifact, "refinement": refinement,
             "validation": validation, "final": final}

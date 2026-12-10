@@ -43,6 +43,8 @@ def parser() -> argparse.ArgumentParser:
                           help="--all-stocks 에서 시가가 이 원 이상인 종목만 (0 = 거르지 않음)")
     research.add_argument("--tick-root", type=Path, default=TICK_ROOT)
     research.add_argument("--discovery-date", action="append", required=True)
+    research.add_argument("--save-discovery-equity", action="store_true",
+                          help="발굴 진입식 후보의 호가별 equity.parquet도 저장한다")
     research.add_argument("--validation-date", action="append", required=True)
     research.add_argument(
         "--final-date", "--backtest-date", dest="final_date", action="append", required=True
@@ -134,6 +136,11 @@ def parser() -> argparse.ArgumentParser:
         help="Optuna 프로세스들이 나눠 쓰는 백테스트 worker 수",
     )
 
+    result = commands.add_parser("result", help="기존 실행의 상태와 Final 계좌 결과를 조회한다")
+    result.add_argument("run", type=Path, help="Experiments 아래 실행 ID 또는 실행 디렉터리")
+    result.add_argument("--strategy", help="상세 조회할 Final 전략 ID")
+    result.add_argument("--json", action="store_true", help="전체 순위를 포함한 JSON 출력")
+
     memory = commands.add_parser(
         "memory", help="지난 run 의 동결 unit 과 Validation 결과를 Agent 메모리 파일로 모은다")
     memory.add_argument("--experiment", action="append", required=True, type=Path,
@@ -165,7 +172,17 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
-    args = parser().parse_args()
+    cli = parser()
+    args = cli.parse_args()
+    if args.command == "result":
+        from .evaluation.results import display, lookup
+        try:
+            result = lookup(args.run, args.strategy)
+        except (ValueError, OSError, KeyError) as error:
+            cli.error(str(error))
+        print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else display(result))
+        return 0
+
     if args.command == "research":
         import fcntl
         args.output.mkdir(parents=True, exist_ok=True)
@@ -196,6 +213,7 @@ def main() -> int:
                 symbols=symbols,
                 symbols_by_date=by_date,
                 discovery_dates=tuple(args.discovery_date),
+                save_discovery_equity=args.save_discovery_equity,
                 validation_dates=tuple(args.validation_date),
                 final_dates=tuple(args.final_date),
                 strategy_source=args.strategy_source,
@@ -240,13 +258,13 @@ def main() -> int:
                 extra = oos2.run(args.output, dates, args.oos2_root, args.tick_root, workers=args.workers)
                 result = {**result, "state": extra["payload"]["state"],
                           "artifacts": {**result["artifacts"], "oos2_replay_set": extra["artifact_id"]}}
-            write_json(args.output / "status.json", {"state": result["state"], "pid": os.getpid(), "updated_at": now_utc(), "artifacts": result["artifacts"]})
+            write_json(args.output / "status.json", {"state": result["state"], "pid": os.getpid(), "updated_at": now_utc(), "artifacts": result["artifacts"], "final_accounts": result["final_accounts"]})
         except BaseException as error:
             write_json(args.output / "status.json", {"state": "ERROR", "error": repr(error), "pid": os.getpid(), "updated_at": now_utc()})
             raise
         print(json.dumps({
             "state": result["state"], "artifacts": result["artifacts"],
-            "output": str(args.output),
+            "output": str(args.output), "final_accounts": result["final_accounts"],
         }, ensure_ascii=False, indent=2))
         return 0
 

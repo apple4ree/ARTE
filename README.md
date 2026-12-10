@@ -9,11 +9,21 @@ python -m framework research --help
 연구 흐름, 실행 규칙, 명령, artifact 설명은
 [`framework/README.md`](framework/README.md)에 있다.
 
+## 자료 찾기
+
+| 찾는 자료 | 위치 |
+|---|---|
+| 공동 작업공간 · 요청함과 완료 일지 | [명세서](docs/workspace/spec.md) · [디렉터리·GitHub 설계](docs/workspace/design.md) · [화면 시안](docs/workspace/preview.html) |
+| 실행 코드·테스트와 비교 실험 | [코어](framework/) · [테스트](framework/tests/) · [비교 실험](baseline/) |
+| 실험 결과와 데이터 설명서 | 서버의 `framework/Experiments/<실행 ID>/` · `data/NAS_DATA_USAGE_GUIDE_KO.md` |
+| 논문·참고문헌과 그림 | 서버의 `paper/` · `paper/references/` · `image/` |
+| 이전 발표·보고서·화면 시안과 실험 자료 | 서버의 `archive/presentations/`, `archive/reports/`, `archive/outputs_page_design/`, `archive/Data_Pair/`. 배포용 ZIP은 `archive/`에 있다. |
+
 ## 저장소 경계
 
 | 경로 | 역할 | Git 대상 |
 |---|---|---|
-| `framework/*.py`, `framework/agents/`, `framework/contracts/`, `framework/modules/`, `framework/workflows/` | 현재 소스 | 포함 대상 |
+| `framework/*.py`, `framework/execution/`, `framework/evaluation/`, `framework/agents/`, `framework/contracts/`, `framework/modules/`, `framework/workflows/` | 현재 소스 | 포함 대상 |
 | `framework/stages/`, `framework/FeatureProfile/ExtractLabel/` | 과거 artifact 호환 코드 | 포함 대상 |
 | `framework/tests/` | 현재 코드 테스트 | 포함 대상 |
 | `framework/Experiments/`, cache·Profile·Replay 디렉터리 | 실행 산출물 | 제외 대상 |

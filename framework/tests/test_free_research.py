@@ -183,6 +183,10 @@ def test_resume_preserves_discovery_execution_profile(tmp_path, mode):
     context = read_json(output / "00_research_context.json")
     recovered = R.request_from(context, workers=2)
     assert recovered.portfolio_mode == mode
+    assert recovered.save_discovery_equity is False
+    legacy_context = json.loads(json.dumps(context))
+    del legacy_context["payload"]["optimizer"]["save_discovery_equity"]
+    assert R.request_from(legacy_context, workers=2).save_discovery_equity is True
     assert F._request_profile(recovered) == F._request_profile(original)
     parents = R.discovery_parents(
         read_json(output / "01_knowledge_strategies.json"),
@@ -292,6 +296,9 @@ def test_resume_runs_validation_final_then_oos2(tmp_path, monkeypatch):
              oos2_start="20260801", oos2_end="20260801", oos2_root=nas)
     assert calls == [tuple(context["validation_dates"]), tuple(context["final_dates"]), ("20260801",)]
     assert read_json(output / "resume_status.json")["state"] == "OOS2_COMPLETE"
+    counts = read_json(output / "resume_status.json")["final_accounts"]
+    assert counts["COMPLETE"] == counts["total"] > 0
+    assert counts == read_json(output / "research_run.json")["payload"]["final_accounts"]
 
 
 def test_strategy_accepts_multidimensional_temporal_catalog_expression():
@@ -373,11 +380,11 @@ def test_refinement_rounds_are_bounded_to_ten():
         F._validate_refinement(configured)
 
 
-def test_cli_exposes_only_research_and_raw_cache():
+def test_cli_exposes_supported_commands():
     subparsers = next(action for action in parser()._actions
                       if isinstance(action, argparse._SubParsersAction))
 
-    assert set(subparsers.choices) == {"research", "common-stock-cache", "memory", "compose"}
+    assert set(subparsers.choices) == {"research", "result", "common-stock-cache", "memory", "compose"}
     with pytest.raises(SystemExit):
         parser().parse_args(["pre-validation"])
 
@@ -528,6 +535,7 @@ def test_discovery_freezes_best_net_and_validation_cannot_change_final(tmp_path)
     assert context["payload"]["search_space"] == "ENTRY_CONDITION_AND_ITS_PARAMETERS_ONLY"
     assert context["payload"]["optimizer"] == {
         "name": "OPTUNA",
+        "save_discovery_equity": False,
         "trials_per_strategy": 50,
         "spread_floor_bps": [], "spread_floor_quantiles": [], "spread_floor_ticks": [],
         "activity_floor_per_minute": [],
