@@ -191,3 +191,34 @@ def test_previous_journal_reaches_both_codex_prompts(monkeypatch):
         jobs.prepare(dict(title="후속 업무", body="선행 Issue: #12", number=13, history=[entry]))
     assert len(prompts) == 2
     assert all(all(v in p for v in entry.values()) for p in prompts)
+
+
+@pytest.mark.parametrize("root_query,existing_inbox", [(False, False), (False, True), (True, False)])
+def test_result_requests_do_not_enroll_parent_in_improvement_queue(monkeypatch, root_query, existing_inbox):
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE replies (event TEXT PRIMARY KEY, actor, request_id, run, strategy, body, url)")
+    labels = {"arte-inbox"} if existing_inbox else set()
+
+    def record(key, body):
+        return {**event(body), "id": key, "url": f"https://example.org/{key}", "createdAt": "2026-12-16T00:00:00Z"}
+
+    issue = {**record("root", "/arte result sample" if root_query else "공지 및 토론"),
+             "number": 10, "title": "업무", "labels": {"nodes": [{"name": k} for k in labels]}}
+    comments = [] if root_query else [record("followup", "/arte result sample")]
+
+    def api(*args, payload=None):
+        path = args[-1]
+        if path.endswith("/permission"):
+            return {"permission": "write"}
+        if payload:
+            labels.update(payload["labels"])
+        elif args[0] == "-X":
+            labels.remove("arte-inbox")
+        else:
+            return [{"name": k} for k in labels]
+    monkeypatch.setattr(worker, "gh", api)
+    monkeypatch.setattr(worker, "post", lambda *args: "https://example.org/reply")
+    monkeypatch.setattr(worker, "lookup_report", lambda *_: ("완료", "조회", "", ("없음", "없음", "없음")))
+    worker.process(db, issue, comments, "worker")
+    assert labels == ({"arte-journal", "arte-inbox"} if existing_inbox else {"arte-journal"})
