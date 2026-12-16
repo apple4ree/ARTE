@@ -13,7 +13,7 @@ python -m framework research --help
 
 | 찾는 자료 | 위치 |
 |---|---|
-| 공동 작업공간 · 요청함과 완료 일지 | [명세서](docs/workspace/spec.md) · [디렉터리·GitHub 설계](docs/workspace/design.md) · [화면 시안](docs/workspace/preview.html) |
+| 공동 작업공간 · 요청함과 완료 일지 | [AI 채팅 연결 및 복사용 프롬프트](docs/workspace/chat-intake.md) · [명세서](docs/workspace/spec.md) · [디렉터리·GitHub 설계](docs/workspace/design.md) · [화면 시안](docs/workspace/preview.html) |
 | 실행 코드·테스트와 비교 실험 | [코어](framework/) · [테스트](framework/tests/) · [비교 실험](baseline/) |
 | 실험 결과와 데이터 설명서 | 서버의 `framework/Experiments/<실행 ID>/` · `data/NAS_DATA_USAGE_GUIDE_KO.md` |
 | 논문·참고문헌과 그림 | 서버의 `paper/` · `paper/references/` · `image/` |
