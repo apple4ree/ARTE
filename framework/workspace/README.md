@@ -55,3 +55,9 @@ Claude 웹·ChatGPT 웹에서 GitHub Issues의 쓰기 도구로 같은 저장소
 백테스트는 서버에서 `python -m framework.workspace.backtests`를 30분마다 호출한다. 별도 잠금으로 한 번에 한 건을 처리하므로 긴 재생 중에도 개선 요청함을 확인한다. 원래 작성자의 쓰기 권한과 본문을 확인하고 Issue에 인수와 결과 일지를 게시한다. 조건과 결과는 `framework/Experiments/issue-backtest-번호/`에 저장한다. 정산 미완료는 Issue에 따로 표시한다. 같은 작성자가 같은 UUID의 `request_id`를 다시 제출하면 원래 Issue를 연결한다. 중단된 실행은 완료 요약이 있으면 회신을 복구하고 부분 결과만 있으면 확인이 필요한 상태로 남긴다.
 
 개선 Agent는 명시적 선행 Issue와 별도로, 제목·추적 요약·판단·결과물에서 요청과 겹치는 단어로 이전 일지를 찾는다. 흔한 단어의 비중을 낮추고 최대 세 Issue를 고른다. 자동 검색한 댓글은 원문과 현재 작성·편집 권한을 다시 확인하고 근거 링크와 함께 읽는다. 이 입력은 개발 작업에만 사용한다.
+
+## 정기 운영 점검
+
+서버는 매일 한국시간 09:17에 요청함·백테스트 스케줄, 요청함의 최근 조회 완료 시각, Pages 게시판과 Atlas 카탈로그 응답을 확인한다. 이상이나 복구가 있으면 [운영 점검 Issue #16](https://github.com/apple4ree/ARTE/issues/16)의 상태 댓글을 갱신한다. 백테스트 스케줄 등록 여부와 개별 백테스트 성공 여부는 별도로 본다.
+
+코드 점검은 백테스트, 요청함, 일지, 개선 작업자, 게시판, 장부 보존, 계좌 재생 순으로 하루 한 곳을 본다. 변경된 소스에 대해서만 Codex를 호출한다. 근거 줄과 확인 방법이 있는 개선 후보는 같은 Issue에 남기며 자동 병합하지 않는다. 서버의 실제 체크아웃을 지정해 `python -m framework.workspace.system_review --checkout /home/dgu/tick/proj_claude_tick_finance --issue 16`으로 실행할 수 있다. 마지막 관측값은 `~/.local/state/arte-workspace/system-review-16.json`에 있다.

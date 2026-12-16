@@ -142,7 +142,8 @@ def process(db, issue, comments, login):
         origin = f"[요청 원문]({event['url']})"
         claim_url = by_worker[claim]["url"] if claim in by_worker else None
         if not claim_url:
-            gh(f"{API}/issues/{number}/labels", payload={"labels": ["arte-inbox"]})
+            if event is issue:
+                gh(f"{API}/issues/{number}/labels", payload={"labels": ["arte-inbox"]})
             claim_url = post(number, f"{claim}\n### ARTE 서버 인수\n\n"
                              f"- 요청자 · `{author}` ({origin})\n"
                              f"- 접수 시각 · {event['createdAt']}\n"
