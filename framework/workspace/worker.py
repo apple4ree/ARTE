@@ -254,7 +254,7 @@ def main():
             since = row[0] if row else None
             # 조회 중 우리 댓글이 Issue 정렬 순서를 바꾸기 전에 페이지를 모두 수집한다.
             scan_start = datetime.now(timezone.utc)
-            indexed = db.execute("SELECT 1 FROM cursor WHERE id=2").fetchone()
+            indexed = db.execute("SELECT 1 FROM cursor WHERE id=3").fetchone()
             issues = list(connection(ISSUES, ["issues"], since=since if indexed else None))
             login = gh("user")["login"] if issues else None
             failed = False
@@ -273,7 +273,7 @@ def main():
                 raise SystemExit(1)
             overlap = (scan_start - timedelta(minutes=2)).isoformat()
             with db:
-                db.executemany("INSERT OR REPLACE INTO cursor VALUES (?,?)", [(1, overlap), (2, overlap)])
+                db.executemany("INSERT OR REPLACE INTO cursor VALUES (?,?)", [(1, overlap), (2, overlap), (3, overlap)])
 
 
 if __name__ == "__main__":

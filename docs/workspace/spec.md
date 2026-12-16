@@ -6,9 +6,7 @@ Claude 웹, ChatGPT 웹, GitHub Pages에서 같은 비공개 GitHub Issue에 일
 
 ## 현재 운영 경로
 
-[배포한 Pages](https://apple4ree.github.io/ARTE-workspace/)에서 기존 실행 조회를 입력하고, 비공개 ARTE의 GitHub 화면에서 제출한다. 서버는 새 Issue와 명시적인 후속 댓글을 30분마다 읽고 같은 Issue에 인수·결과를 회신한다. Pages의 작업 요청함은 저장소 한정 Issues 읽기 토큰으로 비공개 Issue와 댓글을 직접 읽는다. 요청 하나를 선택하면 원문과 회신이 열리고, 작업 일지에서는 같은 Issue의 후속 요청까지 작성 시각순으로 본다. 토큰은 현재 탭 메모리에만 둔다. 실제 처리 예시는 [첫 조회 요청](https://github.com/apple4ree/ARTE/issues/1)에 있다.
-
-아래의 별도 접수 API, GitHub App 세션, 원격 MCP와 새 실험 실행은 다음 구현 범위다. 개선 요청은 서버 Codex가 별도 PR로 제출한다. 현재 버전은 GitHub가 확인한 작성자·편집 여부·저장소 쓰기 권한으로 조회를 접수한다. 현재 요금제로는 비공개 ARTE에서 Pages 생성이 거절되어 화면 전용 공개 저장소를 쓴다. [운영 안내](../../framework/workspace/README.md)
+비공개 GitHub Issues가 공통 접수처다. [채팅 연결](chat-intake.md)에서는 사용자 계정으로 Issue를 만들고, [Pages 게시판](https://apple4ree.github.io/ARTE-workspace/mail.html)에서는 GitHub 양식을 열어 제출한다. 코어 개선은 서버 Codex가 별도 PR로 회신한다. 백테스트는 요청한 종목·날짜에 동결 전략을 재생하고 같은 Issue에 결과를 남긴다. 서버는 각각 30분 주기로 확인한다. 개발 Agent는 선행 Issue와 자동 검색한 과거 일지의 근거 링크를 읽는다. 아래 독립 접수 API와 자체 GitHub App은 확장 설계다. 현재 배포 경로와 입력 형식은 [운영 안내](../../framework/workspace/README.md)를 따른다.
 
 ## 1. 두 사람이 쓰는 흐름
 

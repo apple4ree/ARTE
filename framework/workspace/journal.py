@@ -1,4 +1,6 @@
 """GitHub 요청과 작업 일지의 관계를 로컬 SQLite에 색인한다."""
+from collections import Counter
+from math import log1p
 from pathlib import Path
 import json
 import re
@@ -44,7 +46,35 @@ def journal_excerpt(body, url):
     return entry
 
 
-def prior_journals(gh, repo, number, body, actor):
+def search_terms(text):
+    text = re.sub(r"https?://[^\s)]+", " ", text.lower())
+    terms = re.findall(r"[a-z][a-z0-9_.-]*|[가-힣]{2,}", text)
+    stop = {"작업", "요청", "이슈", "기록", "사용", "확인", "개선", "필요", "부분",
+            "해주세요", "해줘", "원하는", "동작", "선행", "issue", "arte", "github"}
+    words = {re.sub(r"(?<=[가-힣])(?:에서|으로|에는|을|를|와|과|에|이|가|은|는)$", "", w)
+             if len(w) > 2 else w for w in terms}
+    return {w for w in words if len(w) > 1 and w not in stop}
+
+
+def related_journals(db, number, text):
+    """요청과 겹치는 희소 단어가 많은 일지 세 건의 Issue 번호·댓글 URL을 찾는다."""
+    wanted = search_terms(text)
+    if not wanted:
+        return {}
+    docs = [(n, url, set(words.split())) for n, url, words in db.execute(
+        "SELECT issue,url,terms FROM journal_search WHERE issue!=? ORDER BY rowid DESC", (number,))]
+    frequency = Counter(w for _, _, terms in docs for w in terms & wanted)
+    scored = [(sum(log1p(len(docs) / frequency[w]) for w in terms & wanted), n, url)
+              for n, url, terms in docs if terms & wanted]
+    selected = {}
+    for score, n, url in sorted(scored, key=lambda item: -item[0]):
+        selected.setdefault(n, url)
+        if len(selected) == 3:
+            break
+    return selected
+
+
+def prior_journals(gh, repo, number, body, actor, discovered=None):
     owner, name = repo.split("/")
     numbers = [number, *predecessor_numbers(body, repo)]
     page = 1
@@ -55,12 +85,14 @@ def prior_journals(gh, repo, number, body, actor):
         if len(deps) < 100:
             break
         page += 1
+    discovered = {n: url for n, url in (discovered or {}).items() if n not in numbers}
     history = []
     writers = {actor: True}
-    for n in dict.fromkeys(numbers):
+    for n in dict.fromkeys([*numbers, *discovered]):
         before = None
         entries = []
-        while len(entries) < 3:
+        limit = 1 if n in discovered else 3
+        while len(entries) < limit:
             try:
                 response = gh("graphql", payload={"query": HISTORY, "variables": {
                     "owner": owner, "repo": name, "number": n, "before": before}})
@@ -79,6 +111,8 @@ def prior_journals(gh, repo, number, body, actor):
             comments = issue["comments"]
             for comment in reversed(comments["nodes"]):
                 text = (comment["body"] or "").replace("\r\n", "\n").strip()
+                if n in discovered and comment["url"] != discovered[n]:
+                    continue
                 author = (comment["author"] or {}).get("login")
                 if not author or not (text.startswith("### 작업 일지\n") or
                                       (author == actor and RESULT.match(text))):
@@ -93,14 +127,16 @@ def prior_journals(gh, repo, number, body, actor):
                     writers[user] = permission["permission"] in {"admin", "maintain", "write"}
                 if all(writers[user] for user in users):
                     entries.append(journal_excerpt(text, comment["url"]))
-                    if len(entries) == 3:
+                    if n in discovered:
+                        entries[-1]["연결 방식"] = "관련 일지 자동 검색"
+                    if len(entries) == limit:
                         break
             if not comments["pageInfo"]["hasPreviousPage"]:
                 break
             before = comments["pageInfo"]["startCursor"]
         if entries:
             history.extend(reversed(entries))
-        elif n != number:
+        elif n != number and n not in discovered:
             history.append({"선행 Issue": f"https://github.com/{repo}/issues/{n}",
                             "상태": "읽을 수 있는 작업 일지가 없음"})
     return history
@@ -120,6 +156,9 @@ def create_index(db):
     db.execute("""CREATE TABLE IF NOT EXISTS work_journals (
         event TEXT PRIMARY KEY, request_event TEXT NOT NULL REFERENCES work_requests(event)
         ON DELETE CASCADE, url TEXT NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS journal_search (
+        event TEXT PRIMARY KEY REFERENCES work_journals(event) ON DELETE CASCADE,
+        issue INTEGER NOT NULL, url TEXT NOT NULL, terms TEXT NOT NULL)""")
     db.execute("CREATE INDEX IF NOT EXISTS work_requests_issue ON work_requests(issue_number)")
     db.execute("CREATE INDEX IF NOT EXISTS work_journals_request ON work_journals(request_event)")
 
@@ -127,9 +166,10 @@ def create_index(db):
 def index_thread(db, issue, comments, login, command_pattern):
     """원문을 복제하지 않고 Issue 한 건의 현재 연결만 원자적으로 교체한다."""
     root = issue["id"]
-    labeled = any(label["name"] in {"arte-inbox", "arte-journal"} for label in issue["labels"]["nodes"])
+    labeled = any(label["name"] in {"arte-inbox", "arte-journal", "arte-backtest"} for label in issue["labels"]["nodes"])
     requests = {}
     journals = []
+    search = []
     latest = None
     for event in (issue, *comments):
         body = (event["body"] or "").replace("\r\n", "\n").strip()
@@ -145,7 +185,12 @@ def index_thread(db, issue, comments, login, command_pattern):
             target = result[1]
         if target in requests:
             journals.append((event["id"], target, event["url"]))
+            excerpt = journal_excerpt(body, event["url"])
+            text = " ".join([issue["title"], *(excerpt.get(k, "") for k in
+                            ("추적 요약", "판단과 근거", "결과물"))])
+            search.append((event["id"], issue["number"], event["url"], " ".join(sorted(search_terms(text)))))
     with db:
         db.execute("DELETE FROM work_requests WHERE issue_number=?", (issue["number"],))
         db.executemany("INSERT INTO work_requests VALUES (?,?,?,?)", requests.values())
         db.executemany("INSERT INTO work_journals VALUES (?,?,?)", journals)
+        db.executemany("INSERT INTO journal_search VALUES (?,?,?,?)", search)

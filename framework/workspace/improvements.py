@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory, TemporaryFile
 
 from ..agents.runtime import run_agent, AgentCallError
 from ..config import REPO
-from .journal import TEMPLATE, prior_journals
+from .journal import TEMPLATE, prior_journals, related_journals
 
 MODEL = "gpt-5.6-luna"
 TEST = re.compile(r"framework/tests/test_[A-Za-z0-9_]+\.py")
@@ -289,7 +289,8 @@ def poll(db, gh, repo, connection, post, state):
                               f"서버 Codex가 [개선 요청]({info['url']})을 인수했습니다. 별도 브랜치에서 변경하고 PR로 회신합니다.")
         save(db, n, phase, info)
     if phase == "claimed":
-        history = prior_journals(gh, repo, n, info["body"], actor())
+        discovered = related_journals(db, n, info["title"] + "\n" + info["body"])
+        history = prior_journals(gh, repo, n, info["body"], actor(), discovered)
         info["journal_sources"] = [entry["일지 원문"] for entry in history if "일지 원문" in entry]
         try:
             info.update(prepare({**info, "number": n, "history": history}))

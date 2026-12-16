@@ -99,7 +99,7 @@ function threadTasks(issue, comments) {
     a.createdAt.localeCompare(b.createdAt),
   );
   const labeled = issue.labels.nodes.some((v) =>
-    ["arte-inbox", "arte-journal"].includes(v.name),
+    ["arte-inbox", "arte-journal", "arte-backtest"].includes(v.name),
   );
   const thread = [];
   const requests = new Map();
@@ -118,6 +118,8 @@ function threadTasks(issue, comments) {
     if (target) {
       content = body.slice(marker[0].length);
       if (marker[1] === "claim") stage = "Agent 인수";
+      else if (content.includes("\n\n백테스트 완료\n")) stage = "백테스트 완료";
+      else if (content.includes("\n\n백테스트 확인 필요\n")) stage = "확인 필요";
       else if (/\n\n조회 실패(?:\n|$)/.test(content)) stage = "조회 실패";
       else if (/\n\n접수 충돌 ·/.test(content)) stage = "접수 충돌";
       else if (/\n\n이미 회신한 요청입니다\./.test(content))

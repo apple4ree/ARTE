@@ -38,3 +38,20 @@
 - 연구 서버는 `dgu`의 crontab에서 30분마다 저장소 루트로 이동해 `python -m framework.workspace.worker`를 실행한다. GitHub 인증은 이 계정에 설정된 `gh`를 사용한다. 회신 작성자는 해당 GitHub 계정이다. 서버에 외부에서 접속할 주소는 필요 없다.
 - 실행 잠금, 회신 SQLite와 로그는 `~/.local/state/arte-workspace/`에 둔다. 결과 본문을 SQLite에 먼저 기록한 뒤 GitHub에 게시한다. 통신이 끊기면 요청의 GitHub ID가 붙은 댓글을 찾아 이어서 처리한다. 사용자별 Pages 요청 ID가 같으면 앞선 회신으로 연결한다.
 - 운영 확인은 `crontab -l`, `tail ~/.local/state/arte-workspace/worker.log`와 해당 Issue의 인수·회신 시각을 사용한다. 잠금이 잡힌 동안에는 다음 호출이 바로 종료된다. GitHub에서 서버 회신이 붙은 Issue에는 `arte-journal` 라벨을 둔다. 한 Issue의 여러 요청은 각각 자기 원문과 회신으로 연결된다.
+
+## 채팅 접수와 백테스트
+
+Claude 웹·ChatGPT 웹에서 GitHub Issues의 쓰기 도구로 같은 저장소에 개선 요청이나 백테스트를 접수한다. 개인 계정의 OAuth 연결과 프로젝트 지침은 [채팅 접수 안내](../../docs/workspace/chat-intake.md)에 있다.
+
+게시판의 **백테스트 요청**으로 Issue를 열거나, 채팅에서 `arte-backtest` 라벨과 아래 본문으로 요청한다. 종목과 날짜를 바꾸면 새 실행 결과가 나온다.
+
+```text
+/arte backtest
+{"run":"baseline","strategy":"BL_ALWAYS","symbols":["000020"],"dates":["20260316"]}
+```
+
+`baseline/BL_ALWAYS`는 코어의 고정 비교군이다. 저장된 전략은 `run`에 실행 ID를, `strategy`에 동결 전략 ID를 넣는다. 서버에 해당 실행의 `04_frozen_strategies.json`과 날짜별 시세가 있어야 한다. NAS에만 있는 입력은 필요한 파일을 먼저 복원한다. 날짜별 종목 제한이 동결된 전략은 그 범위를 따른다.
+
+백테스트는 서버에서 `python -m framework.workspace.backtests`를 30분마다 호출한다. 별도 잠금으로 한 번에 한 건을 처리하므로 긴 재생 중에도 개선 요청함을 확인한다. 원래 작성자의 쓰기 권한과 본문을 확인하고 Issue에 인수와 결과 일지를 게시한다. 조건과 결과는 `framework/Experiments/issue-backtest-번호/`에 저장한다. 정산 미완료는 Issue에 따로 표시한다. 같은 작성자가 같은 UUID의 `request_id`를 다시 제출하면 원래 Issue를 연결한다. 중단된 실행은 완료 요약이 있으면 회신을 복구하고 부분 결과만 있으면 확인이 필요한 상태로 남긴다.
+
+개선 Agent는 명시적 선행 Issue와 별도로, 제목·추적 요약·판단·결과물에서 요청과 겹치는 단어로 이전 일지를 찾는다. 흔한 단어의 비중을 낮추고 최대 세 Issue를 고른다. 자동 검색한 댓글은 원문과 현재 작성·편집 권한을 다시 확인하고 근거 링크와 함께 읽는다. 이 입력은 개발 작업에만 사용한다.
