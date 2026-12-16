@@ -49,3 +49,11 @@ def test_source_anchor_must_match(monkeypatch):
         "line": 2, "source": "no such line", "symptom": "후보", "check": "확인"}})
     with pytest.raises(ValueError, match="근거 줄"):
         review.inspect_source("worker.py", {2: "actual code"})
+
+
+def test_off_by_one_anchor_requires_unique_exact_source(monkeypatch):
+    monkeypatch.setattr(review, "ask", lambda prompt: {"finding": {
+        "line": 5, "source": "observed()", "symptom": "후보", "check": "확인"}})
+    assert review.inspect_source("worker.py", {4: "  observed()", 5: "other()"})["line"] == 4
+    with pytest.raises(review.UnsupportedFinding):
+        review.inspect_source("worker.py", {4: "observed()", 6: "observed()"})

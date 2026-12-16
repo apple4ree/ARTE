@@ -73,6 +73,10 @@ def source_lines(path, source):
     return dict(enumerate(lines, 1))
 
 
+class UnsupportedFinding(ValueError):
+    """모델이 제시한 위치나 설명을 현재 소스와 연결할 수 없음."""
+
+
 def inspect_source(path, lines):
     numbered = "\n".join(f"{n} {line}" for n, line in lines.items())
     review = ask("다음 ARTE 소스 한 곳의 처리 지연·중복 작업·복구·저장 효율을 점검한다. "
@@ -86,12 +90,17 @@ def inspect_source(path, lines):
     finding = review["finding"]
     if finding is None:
         return None
-    line = finding["line"]
-    if type(line) is not int or line not in lines or not lines[line].strip() or finding["source"].strip() != lines[line].strip():
-        raise ValueError("점검 후보의 근거 줄이 현재 커밋과 일치하지 않습니다.")
-    if not all(isinstance(finding[k], str) and 0 < len(finding[k].strip()) <= 1000 for k in ("symptom", "check")):
-        raise ValueError("점검 후보의 현상 또는 확인 조건이 잘못되었습니다.")
-    return {k: finding[k] for k in ("line", "symptom", "check")}
+    if not isinstance(finding, dict) or not isinstance(finding.get("source"), str):
+        raise UnsupportedFinding("근거 줄이 없습니다.")
+    line, source = finding.get("line"), finding["source"].strip()
+    if type(line) is not int or not source or lines.get(line, "").strip() != source:
+        matches = [n for n, value in lines.items() if source and value.strip() == source]
+        if len(matches) != 1:
+            raise UnsupportedFinding("점검 후보의 근거 줄이 현재 커밋과 일치하지 않습니다.")
+        line = matches[0]
+    if not all(isinstance(finding.get(k), str) and 0 < len(finding[k].strip()) <= 1000 for k in ("symptom", "check")):
+        raise UnsupportedFinding("점검 후보의 현상 또는 확인 조건이 잘못되었습니다.")
+    return {"line": line, "symptom": finding["symptom"], "check": finding["check"]}
 
 
 def publish(number, key, body):
@@ -143,6 +152,9 @@ def run(checkout, number):
                         f"코드에서 찾은 후보이며 재현 여부는 미확인입니다. [근거 코드]({link})")
             state["reviewed"][path] = digest
         state.pop("review_error", None)
+    except UnsupportedFinding as error:
+        # 출처를 검증할 수 없는 후보는 게시하지 않고 다음 순환에서 다시 본다.
+        state["review_error"] = {"source": path, "type": type(error).__name__, "detail": str(error)}
     except Exception as error:
         state["review_error"] = {"source": path, "type": type(error).__name__}
         raise
