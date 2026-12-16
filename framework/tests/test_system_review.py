@@ -23,12 +23,13 @@ def test_rotation_changes_only_and_recovers(monkeypatch, tmp_path):
     monkeypatch.setattr(review, "STATE", tmp_path)
     monkeypatch.setattr(review, "COMPONENTS", ("a.py", "b.py"))
     monkeypatch.setattr(review, "observations", lambda *a: ({}, {}))
-    files = {"sha:a.py": "a = 1", "sha:b.py": "b = 1"}
+    files = {"sha:a.py": "a = 1", "sha:b.py": "b = 1", "sha:framework/workspace/README.md": "운영 규칙"}
     def git(cmd, **kw):
         return "sha" if cmd[-1] == "HEAD" else files[cmd[-1]]
     monkeypatch.setattr(review.subprocess, "check_output", git)
     calls, posts = [], []
-    def inspect(path, lines):
+    def inspect(path, lines, usage):
+        assert usage == "운영 규칙"
         calls.append(path)
         if len(calls) == 1:
             raise ValueError("일시 실패")
@@ -48,12 +49,12 @@ def test_source_anchor_must_match(monkeypatch):
     monkeypatch.setattr(review, "ask", lambda prompt: {"finding": {
         "line": 2, "source": "no such line", "symptom": "후보", "check": "확인"}})
     with pytest.raises(ValueError, match="근거 줄"):
-        review.inspect_source("worker.py", {2: "actual code"})
+        review.inspect_source("worker.py", {2: "actual code"}, "")
 
 
 def test_off_by_one_anchor_requires_unique_exact_source(monkeypatch):
     monkeypatch.setattr(review, "ask", lambda prompt: {"finding": {
         "line": 5, "source": "observed()", "symptom": "후보", "check": "확인"}})
-    assert review.inspect_source("worker.py", {4: "  observed()", 5: "other()"})["line"] == 4
+    assert review.inspect_source("worker.py", {4: "  observed()", 5: "other()"}, "")["line"] == 4
     with pytest.raises(review.UnsupportedFinding):
-        review.inspect_source("worker.py", {4: "observed()", 6: "observed()"})
+        review.inspect_source("worker.py", {4: "observed()", 6: "observed()"}, "")
