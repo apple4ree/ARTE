@@ -643,6 +643,20 @@ def _threshold_targets(program: Mapping[str, Any]) -> list[Any]:
             *declared_nodes(program)]
 
 
+def quantile_binding_problems(expressions, kinds):
+    """같은 이름은 같은 입력과 같은 방향의 분위 컷 하나만 가리킨다."""
+    bound = {}
+    for placeholder, node in _unresolved_nodes(expressions):
+        name = placeholder.removeprefix(catalog.UNRESOLVED_PREFIX)
+        if kinds.get(name) != "rolling_quantile" or node.get("op") not in ("compare", "crossover"):
+            continue
+        lower = (node.get("direction") or node.get("comparator")) in ("<", "<=", "below")
+        bound.setdefault(name, set()).add((_expression_key(node.get("input")), lower))
+    return [f"rolling_quantile {name}에 서로 다른 입력 또는 상·하위 방향을 함께 썼다. "
+            "진입과 청산의 분위수 이름을 나누거나 충돌하는 조건을 제거하라"
+            for name, sources in bound.items() if len(sources) > 1]
+
+
 def _rolling_quantile_bindings(data: Mapping[str, np.ndarray], program: Mapping[str, Any],
                                quantiles: Mapping[str, float]) -> dict[str, np.ndarray]:
     """미결정 자리마다 그 자리의 입력식으로 직전 100 tick cut을 만든다."""

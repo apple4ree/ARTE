@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TypedDict
 from typing import Any, Mapping, Sequence
 
-from .. import catalog, exits, path_alignment as PA
+from .. import catalog, contract, exits, path_alignment as PA
 from .. import memory as agent_memory
 from .runtime import (MODEL, REASONING_EFFORT, AgentInvocation, Runner,
                       invoke)
@@ -75,7 +76,7 @@ def _feature_names(expression: Mapping[str, Any]) -> set[str]:
     }
 
 
-def _unresolved_names(expression: Mapping[str, Any]) -> set[str]:
+def _unresolved_names(expression: Any) -> set[str]:
     return {
         value.removeprefix(catalog.UNRESOLVED_PREFIX)
         for value in _walk(expression)
@@ -158,7 +159,7 @@ def ledger_digest(loss_profile: Mapping[str, Any]) -> str:
     if loss_profile.get("pattern_alignment"):
         lines.append("Original observed_pattern at decision ticks in this population: "
                      + json.dumps(loss_profile["pattern_alignment"]) +
-                     ". Compare group_ledger_rows by pattern_match before proposing changes. "
+                     ". Compare matches and deviations before proposing changes. "
                      "Unknown means insufficient observations. A change sign does not imply a level or zero crossing. "
                      "Distinguish intentional variants from reproductions. Never use pattern_match as an input.")
     if scope:
@@ -598,6 +599,7 @@ def validate_hypotheses(output: Mapping[str, Any], *, catalog_context: Mapping[s
             if problem:
                 problems.append(f"{label}.entry_expression: {problem}")
         declared: dict[str, int] = {}
+        kinds = dict(current_contract.get("parameter_kinds") or {})
         for item in proposal.get("parameters") or []:
             if not isinstance(item, Mapping) or not item.get("name"):
                 problems.append(f"{label}.parameters 항목이 객체가 아니거나 name이 없다")
@@ -612,7 +614,10 @@ def validate_hypotheses(output: Mapping[str, Any], *, catalog_context: Mapping[s
                     isinstance(v, (int, float)) and 0.0 <= float(v) < 1.0 for v in values):
                 problems.append(f"{label}.parameters[{name}] rolling_quantile 값은 0 이상 1 미만이어야 한다")
             declared[name] = len(values)
-        used = _unresolved_names(expression)
+            kinds[name] = kind
+        expressions = [expression, proposal.get("state_exit_expression")]
+        problems.extend(contract.quantile_binding_problems(expressions, kinds))
+        used = _unresolved_names(expressions)
         new_unresolved = used - allowed_unresolved - set(declared)
         if new_unresolved:
             problems.append(f"{label}.entry_expression에 선언되지 않은 새 UNRESOLVED가 있다: "
@@ -714,13 +719,27 @@ alone do not identify a cause. Keep outcomes and waiting times out of entry feat
         # 가설에는 동결된 피드백을, 수리에는 직전 응답을 그대로 제공한다.
         previous = state.get("invocations") or []
         supplied = previous[-1].get("evidence_ids", ()) if previous else ()
+        prefetched = []
+        if (role == "entry_refinement_loss_feedback" and index is not None
+                and index.access.get("ledger_access") and loss_profile.get("pattern_alignment")):
+            # 모델의 선택적 MCP 호출과 구분해, 발굴 장부 집계를 첫 피드백에 직접 제공한다.
+            name = "group_ledger_rows"
+            args = {"group_by": "pattern_match"}
+            started = time.monotonic()
+            value = retrieval.dispatch(index, name, args)
+            record = {"server": "framework", "tool": name, "arguments": args, "automatic": True,
+                      "document_ids": [row["id"] for row in value["results"]]}
+            retrieval.complete_tool(index, None, name, args, value, record, started=started)
+            prefetched.append(record)
+            prompt += "\nDiscovery groups supplied by the framework. Cite relevant group IDs in evidence_ids.\n"
+            prompt += json.dumps(value, ensure_ascii=False)
         try:
             response, invocation = invoke(runner, role=role, prompt=prompt + suffix,
                                          model=config.model, effort=config.effort,
+                                         prefetched_tools=prefetched,
                                          tool_context=tool_context, supplied_evidence=supplied)
         except Exception as error:
             if checkpoint_path:
-                import time
                 path = Path(checkpoint_path).with_suffix(".errors.jsonl")
                 path.parent.mkdir(parents=True, exist_ok=True)
                 record = {"role": role, "time": time.time(), "error": str(error),

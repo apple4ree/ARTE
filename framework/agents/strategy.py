@@ -809,23 +809,12 @@ def validate_strategy(raw: Mapping[str, Any], *,
     # 같은 rolling_quantile 이름은 한 입력에만 붙는다. 입력마다 분위 컷이 다르므로 두 입력에
     # 같은 이름을 쓰면 재생이 "서로 다른 tick 기준" 으로 멈춘다 — 검사에서 못 잡으면 그 unit 의
     # 격자 전체가 BACKTEST_ERROR 로 죽는다 (사전등록 2차 W2b: 18개 중 13개, 시도 630회).
-    bound: dict[str, set[str]] = {}
     # 상태 청산식은 포지션 비교를 떼고 남은 시장 부분식만 진입식과 같은 검사를 받는다
     state_markets, position_problems = (_state_exit_parts(state_exit, parameters) if state_exit
                                         else ([], []))
     problems.extend(position_problems)
-    for node in itertools.chain(_walk(expression), *(_walk(m) for m in state_markets)):
-        if not isinstance(node, Mapping) or node.get("op") not in {"compare", "crossover"}:
-            continue
-        cut = node.get("value") if node.get("op") == "compare" else node.get("threshold")
-        if isinstance(cut, str) and cut.startswith(catalog.UNRESOLVED_PREFIX):
-            bound.setdefault(cut.removeprefix(catalog.UNRESOLVED_PREFIX), set()).add(
-                json.dumps(node.get("input"), sort_keys=True))
-    for name, inputs in sorted(bound.items()):
-        if len(inputs) > 1 and parameters.get(name, {}).get("kind") == "rolling_quantile":
-            problems.append(
-                f"rolling_quantile 파라미터 {name} 를 서로 다른 입력 {len(inputs)}곳에 썼다. "
-                "분위 컷은 입력마다 다르므로 이름을 나눠라")
+    problems.extend(contract.quantile_binding_problems(
+        [expression, *state_markets], {name: item["kind"] for name, item in parameters.items()}))
     for target in (expression, *state_markets):
         problems.extend(_derived_threshold_problems(
             target, {name: str(item["kind"]) for name, item in parameters.items()}))

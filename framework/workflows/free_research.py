@@ -1271,6 +1271,7 @@ def _refinement_contract(frozen: Mapping[str, Any]) -> dict[str, Any]:
         # 부모 파라미터의 격자. 자식이 이름을 복사하면 이 격자를, 새로 선언하면 자기 격자를 쓴다.
         "parameter_grids": {str(item["name"]): list(item["values"])
                             for item in strategy.get("parameters") or []},
+        "parameter_kinds": {item["name"]: item["kind"] for item in strategy.get("parameters") or []},
         "entry_replacement_scope": "COMPLETE_EXPRESSION",
         "observed_pattern": strategy.get("observed_pattern"),
         "path_prediction": copy.deepcopy(strategy.get("path_prediction")),

@@ -396,6 +396,16 @@ def test_hypothesis_validation_accepts_declared_parameters_and_enforces_the_grid
         proposal(both, [{"name": "vol_q", "kind": "rolling_quantile", "values": [0.6, 0.8, 0.9]}]),
         catalog_context=catalog_context, current_contract=contract, config=config)
     assert ok["ok"], ok["problems"]            # 3 × 2 × 4(spread_floor) = 24 ≤ 24
+    shared = proposal(both, [{"name": "vol_q", "kind": "rolling_quantile", "values": [0.6]}])
+    child = shared["proposals"][0]
+    child["state_exit_expression"] = {**compare("vol_flow", "vol_q"), "comparator": "<="}
+    result = refinement_agent.validate_hypotheses(shared, catalog_context=catalog_context,
+                                                  current_contract=contract, config=config)
+    assert any("상·하위" in p for p in result["problems"])
+    child["state_exit_expression"]["value"] = "UNRESOLVED:exit_q"
+    child["parameters"].append({"name": "exit_q", "kind": "rolling_quantile", "values": [0.7]})
+    assert refinement_agent.validate_hypotheses(shared, catalog_context=catalog_context,
+                                                current_contract=contract, config=config)["ok"]
     too_big = refinement_agent.validate_hypotheses(
         proposal(both, [{"name": "vol_q", "kind": "rolling_quantile", "values": [0.5, 0.6, 0.8, 0.9]}]),
         catalog_context=catalog_context, current_contract=contract, config=config)
