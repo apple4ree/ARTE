@@ -9,6 +9,22 @@ python -m framework research --help
 연구 흐름, 실행 규칙, 명령, artifact 설명은
 [`framework/README.md`](framework/README.md)에 있다.
 
+## ARTE 서버 이전
+
+[설치·NAS 복원·서비스 전환 안내](docs/workspace/migration.md) · [이전 도구가 있는 브랜치](https://github.com/apple4ree/ARTE/tree/ops/arte-migration)
+
+새 서버의 Codex에 아래 요청을 그대로 붙여 넣는다.
+
+```text
+https://github.com/apple4ree/ARTE 의 ops/arte-migration 브랜치를 새 서버의 빈 폴더에 받아 줘.
+docs/workspace/migration.md를 읽고 실행 환경, 연구 기억, 작업 요청 처리 기록과 Atlas를 복원해 줘.
+학교 내부망에서 NAS에 연결할 때 비밀번호는 내가 터미널에서 입력할게. 복구 키는 파일로 전달할게.
+기존 서버의 데이터와 예약 작업은 유지해. 복원한 스냅샷과 조회한 전략을 알려 주고,
+기존 서버의 자동 작업이 멈춘 걸 확인한 뒤에만 새 서버의 자동 작업과 도메인을 전환해 줘.
+```
+
+기존 서버를 정리하기 전에 `~/.local/state/arte-workspace/recovery/password`를 별도 보관한다. 원본 틱과 상세 거래 장부는 별도로 준비한다.
+
 ## 자료 찾기
 
 | 찾는 자료 | 위치 |
