@@ -143,9 +143,12 @@ Split each hypothesis into atomic `claims` before writing any expression. One cl
 observable thing. A claim is not an interpretation and not a prediction — "aggressive selling is
 sustained" is a claim, "sellers are exhausted" is not.
 
-A claim's `feature` is either a catalog name, or an expression that combines catalog features into
-one quantity the catalog does not already hold. Combining is how you observe something the
-catalog features cannot say on their own:
+A claim's `feature` can be a catalog name or a numeric expression over `raw`,
+`level_aggregate` and/or `primitive`. A raw-only expression is valid. Cite the exact raw
+fields and book levels used by each variant in its claims. For example:
+
+  {{"op": "subtract", "left": {{"op": "raw", "field": "buy_volume"}},
+    "right": {{"op": "raw", "field": "sell_volume"}}}}
 
   {{"op": "ratio", "numerator": {{"op": "primitive", "primitive_id": "bid_depth_total_5"}},
     "denominator": {{"op": "primitive", "primitive_id": "ask_depth_total_5"}},
@@ -153,7 +156,7 @@ catalog features cannot say on their own:
   {{"op": "subtract", "left": {{"op": "primitive", "primitive_id": "book_slope_bid"}},
     "right": {{"op": "primitive", "primitive_id": "book_slope_ask"}}}}
 
-These two are shapes, not recommendations — the operators you combine with and the features you
+These are examples — the operators you combine with and the features you
 combine are yours to choose. Only same-instant operators are allowed here ({claim_ops}); time
 operators and comparisons belong to variants, and a claim is a quantity, not a condition.
 
@@ -537,7 +540,7 @@ def _tagged_nodes(expression: Any) -> list[dict[str, Any]]:
 def _claim_features(claim_id: str, feature: Any) -> tuple[frozenset[str], list[str]]:
     """claim 이 지목한 관측의 feature 들.
 
-    Catalog 이름 하나이거나, 그 이름들을 같은 순간에 합친 식이다. 합치면 카탈로그에
+    Catalog 이름 하나이거나, 원시 필드와 등록 지표를 같은 순간에 조합한 식이다. 합치면 카탈로그에
     없던 관측을 만들 수 있다 — `ratio(bid_depth_total_5, ask_depth_total_5)` 는
     "매수 깊이가 매도보다 두껍다" 를 종목 크기와 무관하게 재는 하나의 수량이다.
     """
@@ -564,7 +567,7 @@ def _claim_features(claim_id: str, feature: Any) -> tuple[frozenset[str], list[s
             return frozenset(), [f"{claim_id}.feature 조합이 수량이 아니다"]
     except (KeyError, TypeError, ValueError) as error:
         return frozenset(), [f"{claim_id}.feature 조합 DSL 오류: {error}"]
-    names: set[str] = set()
+    names = catalog.observation_sources(feature)
     for name in _feature_names(feature):
         try:
             resolved = catalog.resolve(name)
@@ -574,13 +577,12 @@ def _claim_features(claim_id: str, feature: Any) -> tuple[frozenset[str], list[s
             return frozenset(), [f"{claim_id}.feature 조합에 Catalog에 없는 feature: {name}"]
         if not catalog.FEATURES[resolved].causal:
             return frozenset(), [f"{claim_id}.feature 조합에 미래를 보는 feature: {resolved}"]
-        names.add(resolved)
     if not names:
         return frozenset(), [f"{claim_id}.feature 조합이 feature를 하나도 안 쓴다"]
     return frozenset(names), []
 
 
-def _variant_problems(raw: Mapping[str, Any], claims: Mapping[str, str],
+def _variant_problems(raw: Mapping[str, Any], claims: Mapping[str, frozenset[str]],
                       expected_count: int | None = None) -> list[str]:
     """variant 는 같은 가설의 **다른 표현**이어야 한다. 이름만 바꾼 것은 거절한다."""
     variants = raw.get("variants")
@@ -630,7 +632,7 @@ def _variant_problems(raw: Mapping[str, Any], claims: Mapping[str, str],
             problems.append(f"{label}.claim_ids가 없는 claim을 가리킨다: {missing}")
         # 말과 식의 기계적 대조 — 식에 쓴 feature 는 인용한 주장의 feature 여야 한다.
         allowed = {name for c in cited if c in claims for name in claims[c]}
-        used = {catalog.resolve(name) for name in _feature_names(expression)}
+        used = catalog.observation_sources(expression)
         extra = sorted(used - allowed)
         if extra and allowed:
             problems.append(
@@ -667,7 +669,11 @@ def _claim_node_problems(label: str, expression: Mapping[str, Any], cited: Seque
         if not boolean:
             problems.append(f"{label}의 claim_ids {ids}가 불리언 노드가 아닌 곳에 달렸다: {node.get('op')}")
         allowed = {name for c in ids if c in claims for name in claims[c]}
-        extra = sorted({catalog.resolve(n) for n in _feature_names(node)} - allowed)
+        used = catalog.observation_sources(node)
+        for claim_id in ids:
+            if claim_id in claims and not used.intersection(claims[claim_id]):
+                problems.append(f"{label}의 노드가 {claim_id}의 관측 입력을 쓰지 않는다")
+        extra = sorted(used - allowed)
         if extra and allowed:
             problems.append(f"{label}의 claim_ids {ids} 노드가 그 claim에 없는 feature를 쓴다: {extra}")
         tagged.update(ids)

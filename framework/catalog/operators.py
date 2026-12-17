@@ -339,6 +339,9 @@ def _infer(node: Any, path: str, problems: list[str], allow_unresolved: bool) ->
                     or not all(_is_integer(v) for v in value)):
                 problems.append(f"{path}.levels: 정수 두 개의 목록이어야 한다 ({value!r})")
                 ok = False
+            elif not 1 <= value[0] <= value[1] <= 10:
+                problems.append(f"{path}.levels: 1 <= 시작 <= 끝 <= 10 이어야 한다")
+                ok = False
         elif (name in {"lag", "min_lag", "max_lag"}
               and str(node.get("time_basis")) == "clock"):
             if (isinstance(value, bool) or not isinstance(value, numbers.Real)

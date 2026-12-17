@@ -10,7 +10,7 @@ import numpy as np
 from numba import njit
 from ..config import FEE_BPS, sha256_json
 from .profile import DEFAULT_PROFILE, ObservationProfile
-from .data import DataCapabilities
+from .data import DataCapabilities, RAW_FIELD_TYPES, _is_integer
 from .features import FEATURES, THRESHOLD_DERIVED_DUPLICATE, THRESHOLD_DERIVED_INPUT_ONLY, THRESHOLD_EXECUTION_ONLY, THRESHOLD_ROLLING_PRIOR_100_TICKS_QUANTILE, feature_availability, feature_use_policy, resolve
 from .operators import OPERATORS, STRUCTURAL_PARAMS, UNRESOLVED_PREFIX
 
@@ -140,6 +140,41 @@ def _cut_count(expression: Any) -> int:
                if isinstance(node, Mapping) and node.get("op") in {"compare", "crossover"})
 
 
+def observation_sources(expression: Any) -> set[str]:
+    """실행기가 실제로 읽는 Feature와 원시 필드(호가 단계 포함)."""
+    result = set()
+    stack = [expression]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack.extend(node)
+            continue
+        if not isinstance(node, Mapping):
+            continue
+        op = str(node.get("op"))
+        if op == "primitive":
+            result.add(resolve(str(node.get("primitive_id", ""))))
+        elif op == "raw":
+            level = f"[{node['level']}]" if "level" in node else ""
+            result.add(f"raw:{node.get('field')}{level}")
+        elif op == "level_aggregate":
+            levels = node.get("levels")
+            if not (isinstance(levels, (list, tuple)) and len(levels) == 2
+                    and all(_is_integer(i) for i in levels) and 1 <= levels[0] <= levels[1] <= 10):
+                continue  # 잘못된 범위는 validate_expression에서 보고한다.
+            start, end = levels
+            if node.get("reducer") == "first":
+                end = start
+            elif node.get("reducer") == "last":
+                start = end
+            sides = ("bid", "ask") if node.get("side") == "both" else (node.get("side"),)
+            field = "qty" if node.get("field") == "quantity" else "price"
+            result.update(f"raw:{side}_{field}[{i}]" for side in sides for i in range(start, end + 1))
+        elif op in OPERATORS:
+            stack.extend(node.get(key) for key in OPERATORS[op].inputs)
+    return result
+
+
 def _merges_features(expression: Any) -> bool:
     """비교 하나의 입력이 feature 둘 이상을 하나의 수량으로 합쳤는가."""
     for node in _walk_expression(expression):
@@ -148,8 +183,8 @@ def _merges_features(expression: Any) -> bool:
         target = node.get("input")
         if not isinstance(target, Mapping):
             continue
-        names = {str(x["primitive_id"]) for x in _walk_expression(target)
-                 if isinstance(x, Mapping) and x.get("op") == "primitive"}
+        names = {frozenset(observation_sources(x)) for x in _walk_expression(target)
+                 if isinstance(x, Mapping) and x.get("op") in ("primitive", "raw", "level_aggregate")}
         if len(names) > 1:
             return True
     return False
@@ -304,6 +339,9 @@ def agent_vocabulary(
                       "features": [f["name"] for f in features if f["family"] == family]}
                      for family, text in FAMILY_CARDS],
         "features": features,
+        "raw_fields": {name: {"dimension": t.dimension, "unit": t.unit,
+                              "level": [1, 10] if name in ("bid_price", "ask_price", "bid_qty", "ask_qty") else None}
+                       for name, t in RAW_FIELD_TYPES.items()},
         "operators": [
             {"op": o.op, "required": list(o.required),
              "inputs": dict(o.inputs),
