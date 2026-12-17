@@ -1069,6 +1069,7 @@ def _record_evaluation(key, frozen, stage, dates, summary, summary_path=None, *,
                    variant_id=frozen.get("variant_id"), dates=list(map(str, dates)),
                    state=summary.get("state"), metrics=summary.get("metrics"),
                    path_alignment=summary.get("path_alignment"),
+                   declared_consistency=summary.get("declared_consistency"),
                    parent_overlap=lineage.get("parent_overlap") if stage == "03_refinement" else None,
                    summary_path=str(Path(saved).resolve()) if saved else summary.get("ledger"),
                    summary_sha256=sha256_file(saved) if saved else None)

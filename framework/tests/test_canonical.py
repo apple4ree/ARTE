@@ -988,6 +988,21 @@ def test_build_ledger_reports_declared_consistency_per_contract(monkeypatch, tmp
     assert manifest["by_partition"][0]["declared"]["matrix"]["TP"] == 40
 
 
+def test_portfolio_keeps_declarations_separate_for_batch(monkeypatch, tmp_path):
+    arrays = book(80, bid_qty=10, sell_volume=20)
+    monkeypatch.setattr(ledger.tickdata, "load", lambda *_a, **_kw: (arrays, "fixture"))
+    other = declared_template()
+    del other["entry_program"]["declared"]
+    manifest = K.run_backtest({"C": declared_template(), "D": other},
+                              {"C": ["A", "B"], "D": ["A"]}, ["20260318"],
+                              tmp_path / "ledger.parquet", canonical=K.portfolio_profile(),
+                              workers=1, root=tmp_path)
+    assert not manifest["errors"]
+    assert set(manifest["declared"]) == {"C"}
+    assert manifest["declared"]["C"]["matrix"] == {"TP": 80, "FP": 0, "FN": 80, "TN": 0}
+    assert manifest["declared"]["C"]["states"]["C1"]["verdict"] == "PASS"
+
+
 def test_exit_catalog_grid_is_774_unique_choices():
     from framework import exits
     grid = exits.exit_grid()

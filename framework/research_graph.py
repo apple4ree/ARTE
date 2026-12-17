@@ -15,7 +15,7 @@ def _evaluation_data(event):
     return {key: event.get(key) for key in (
         'id', 'at', 'attempt_id', 'strategy_id', 'stage', 'state', 'metrics', 'summary_path',
         'summary_sha256', 'variant_id', 'dates', 'path_alignment', 'parent_overlap',
-        'parent_id', 'change_alignment')}
+        'parent_id', 'change_alignment', 'declared_consistency')}
 
 
 def _upgrade_evaluations(db):
