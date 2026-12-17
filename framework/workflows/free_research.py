@@ -1272,6 +1272,7 @@ def _refinement_contract(frozen: Mapping[str, Any]) -> dict[str, Any]:
         "parameter_grids": {str(item["name"]): list(item["values"])
                             for item in strategy.get("parameters") or []},
         "entry_replacement_scope": "COMPLETE_EXPRESSION",
+        "observed_pattern": strategy.get("observed_pattern"),
         "path_prediction": copy.deepcopy(strategy.get("path_prediction")),
     }
 
@@ -1334,6 +1335,8 @@ def _refinement_loss_profile(frozen: Mapping[str, Any], population: str, *,
     # FILLED_ONLY 는 체결만 남긴 프레임이라 미체결과 견주는 세 항목을 잴 수 없다.
     # 재면 필터가 만든 값이 나오는데 그것을 관측인 척하면 안 된다.
     profile = {**profile, "observation_scope": observation_scope, "ledger_summary": ledger_summary,
+        "declared_consistency": summary.get("declared_consistency"),
+        "pattern_alignment": alpha_schema.pattern_alignment(frame, frozen["strategy"]),
         "path_observation": PA.observe(
         frame, unfilled_available=(population != "FILLED_ONLY")),
         # 이 부모가 정제 자식이면, 자기 부모 체결 대비 남긴/버린/새 체결. 라운드 1 부모는 없다.

@@ -14,9 +14,9 @@ from framework.agents.runtime import assert_no_test_artifact
 
 KEY = ["symbol", "date", "entry_tick"]
 FEATURES = ["spread_ticks", "book_imbalance", "mid_return_20t_bps"]
-GROUPS = ["symbol", "date", "status", "entry_order_terminal_status", "exit_reason", "wait_bucket"]
+GROUPS = ["symbol", "date", "status", "entry_order_terminal_status", "exit_reason", "wait_bucket", "pattern_match"]
 COLUMNS = KEY + FEATURES + ["queue_imbalance_best", "contract_id", "status", "entry_order_terminal_status", "exit_reason",
-    "entry_time", "fill_time", "executed_quantity", "order_qty", "net_pnl_krw", "net_bps"]
+    "entry_time", "fill_time", "executed_quantity", "order_qty", "net_pnl_krw", "net_bps", "pattern_match"]
 LIMIT = {"type": "integer", "minimum": 1, "maximum": 20}
 SCOPE = {"symbol": {"type": "string"}, "date": {"type": "string"}}
 PAGE = {"limit": LIMIT, "offset": {"type": "integer", "minimum": 0}}

@@ -151,6 +151,16 @@ def ledger_digest(loss_profile: Mapping[str, Any]) -> str:
         lines.append(f"Decisions: {d.get('rows')} rows, {d.get('filled')} filled, {d.get('loss_or_flat_filled')} "
                      f"loss-or-flat, {d.get('profitable_filled')} profitable, {d.get('unfilled')} unfilled.")
     scope = loss_profile.get("observation_scope") or {}
+    declared = loss_profile.get("declared_consistency") or {}
+    if declared.get("matrix"):
+        lines.append("All eligible Discovery ticks, tagged claims vs strategy signals (not fills): "
+                     + json.dumps(declared["matrix"]))
+    if loss_profile.get("pattern_alignment"):
+        lines.append("Original observed_pattern at decision ticks in this population: "
+                     + json.dumps(loss_profile["pattern_alignment"]) +
+                     ". Compare group_ledger_rows by pattern_match before proposing changes. "
+                     "Unknown means insufficient observations. A change sign does not imply a level or zero crossing. "
+                     "Distinguish intentional variants from reproductions. Never use pattern_match as an input.")
     if scope:
         lines.append("Observation scope: " + json.dumps(scope, ensure_ascii=False) + ".")
         if scope.get("population") == "FILLED_ONLY":
