@@ -21,6 +21,30 @@ case ${1:-} in
     conda run -n arte python -s -m pip check
     conda run -n arte python -s -m framework research --help >/dev/null
     exit ;;
+  session)
+    # 암호는 SSH가 터미널에서 직접 받는다. 연결 소켓만 백업 작업에 공유한다.
+    host=${2:?NAS 로그인 주소 필요}
+    port=${3:?SSH 포트 필요}
+    repo=${4:?NAS 백업 경로 필요}
+    [[ $host =~ ^[a-zA-Z0-9_.]+@[a-zA-Z0-9_.-]+$ && $port =~ ^[0-9]+$ && $repo =~ ^/[a-zA-Z0-9_./-]+$ ]] || exit 2
+    socket=$private/nas.sock
+    if [[ -e $private/bin/nas ]] && ! grep -qx '# ARTE NAS session' "$private/bin/nas"; then
+      echo '기존 NAS 연결 설정을 유지합니다.' >&2
+      exit 1
+    fi
+    if ! ssh -S "$socket" -O check "$host" 2>/dev/null; then
+      ssh -M -S "$socket" -fNT -p "$port" -o ServerAliveInterval=30 -o ServerAliveCountMax=3 "$host"
+    fi
+    ssh -S "$socket" -O check "$host"
+    cat > "$private/bin/nas" <<'EOF'
+#!/bin/sh
+# ARTE NAS session
+set -eu
+socket="$(dirname "$0")/../nas.sock"
+EOF
+    printf '%s\n' "exec ssh -T -S \"\$socket\" -o ProxyCommand=false -o BatchMode=yes $host 'umask 077; exec \"\$HOME/.arte-workspace-20261209/rclone\" serve restic --stdio --append-only $repo'" >> "$private/bin/nas"
+    chmod 700 "$private/bin/nas"
+    exit ;;
   connect)
     # SSH 별칭은 새 서버에서 준비한다. NAS의 전용 키가 강제 명령을 실행한다.
     (set -C; cat > "$private/bin/nas" <<'EOF'
@@ -47,7 +71,7 @@ EOF
     if [[ -f state/system-review-16.json ]]; then mv state/system-review-16.json "$state/"; fi
     exit ;;
   schedule-backup|enable) ;;
-  *) echo "사용법 · bash framework/workspace/migrate.sh env|connect|restore [snapshot]|schedule-backup|enable" >&2; exit 2 ;;
+  *) echo "사용법 · bash framework/workspace/migrate.sh env|session USER@HOST PORT PATH|connect|restore [snapshot]|schedule-backup|enable" >&2; exit 2 ;;
 esac
 
 # cron의 명령문에 사용하므로 셸 메타 문자와 %가 든 경로는 거부한다.

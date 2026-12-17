@@ -4,7 +4,7 @@
 
 ## AI에 보낼 요청
 
-> apple4ree/ARTE의 ops/arte-migration 브랜치를 새 Linux 서버의 빈 폴더에 받아 docs/workspace/migration.md 순서로 복원해 줘. 기존 서버의 작업과 데이터는 유지해. GitHub와 Codex 인증, NAS용 SSH 별칭, Restic 복구 키, TICK_ROOT 준비 여부를 먼저 확인해. 인증값은 채팅이나 저장소에 기록하지 마. 새 서버에서 연구 기록과 Atlas를 읽어 본 뒤 기존 서버의 예약 작업이 중지된 것을 확인할 때까지 enable과 공개 도메인 전환은 보류해. 마지막으로 복원한 스냅샷과 다음 확인 시간을 알려줘.
+> apple4ree/ARTE의 ops/arte-migration 브랜치를 새 Linux 서버의 빈 폴더에 받아 docs/workspace/migration.md 순서로 복원해 줘. 기존 서버의 작업과 데이터는 유지해. GitHub와 Codex 인증, NAS 접속 경로, Restic 복구 키, TICK_ROOT 준비 여부를 먼저 확인해. NAS 비밀번호는 사용자가 터미널에서 직접 입력하도록 해. 인증값은 채팅이나 저장소에 기록하지 마. 새 서버에서 연구 기록과 Atlas를 읽어 본 뒤 기존 서버의 예약 작업이 중지된 것을 확인할 때까지 enable과 공개 도메인 전환은 보류해. 마지막으로 복원한 스냅샷과 다음 확인 시간을 알려줘.
 
 ## 백업 범위
 
@@ -49,19 +49,21 @@ Git 작성자 이름과 이메일은 새 서버에서 설정한다. 확인할 �
 
 ## 3. NAS 연결과 복원
 
-NAS 관리자가 전용 공개 키에 해당 저장소만 접근하는 강제 명령을 지정한다. SSH 별칭은 `arte-research-nas`로 두고 호스트 키를 확인한다. 서버별 개인 키와 주소는 운영 계정의 SSH 설정에서만 관리한다. NAS의 강제 명령 예시는 아래와 같다. 경로는 NAS에서 사용하는 실제 절대경로로 바꾼다.
+학교 내부망에서 기존 NAS에 접속한다. 아래는 이전에 사용하던 NAS의 rclone 설치 경로를 그대로 쓰는 방법이다. NAS 로그인 비밀번호와 백업을 열 때 쓰는 Restic 복구 키는 별개다.
 
-```text
-restrict,command="/path/to/rclone serve restic --stdio --append-only /path/to/ARTE-research/snapshots-v1" ssh-ed25519 PUBLIC_KEY
-```
-
-새 서버에서는 복구 키 파일을 원래 상대 위치에 권한 600으로 준비한다. 전용 연결을 처음 설정하면 `connect`를 한 번만 실행한다. 이미 복사해 둔 암호화 저장소에서 복원할 때는 `connect` 대신 `RESTIC_REPOSITORY`를 해당 경로로 설정할 수 있다. 정기 백업을 켜기 전에는 이 변수를 해제하고 NAS 연결을 별도로 확인한다.
+1. 새 서버에서 `install -d -m 700 ~/.local/state/arte-workspace/recovery`를 실행한다. 기존 서버의 복구 키를 안전하게 전달받아 같은 상대 경로의 `password` 파일에 권한 600으로 둔다.
+2. 아래의 계정, 주소, 포트와 NAS 백업 디렉토리를 학교에서 사용하는 값으로 바꾼다. 처음 접속할 때는 NAS 호스트 키를 확인한다. 비밀번호는 SSH가 요청할 때 터미널에서만 입력한다.
+3. 스냅샷 목록을 확인한 뒤 비어 있는 새 서버에 적용한다.
 
 ```bash
-bash framework/workspace/migrate.sh connect
+bash framework/workspace/migrate.sh session USER@NAS_HOST PORT /path/to/ARTE-research/snapshots-v1
 python -m framework.workspace.recovery snapshots
 bash framework/workspace/migrate.sh restore
 ```
+
+`session`은 SSH 연결을 백그라운드에 유지한다. 비밀번호를 파일에 저장하지 않으므로 재부팅이나 연결 종료 후에는 같은 명령으로 다시 로그인한다. 단순히 SSH 셸로 접속할 때는 `ssh -p PORT USER@NAS_HOST`를 쓴다.
+
+이미 복사해 둔 암호화 저장소에서 복원할 때는 `session` 대신 `RESTIC_REPOSITORY`를 해당 경로로 설정할 수 있다. 정기 백업을 켜기 전에는 이 변수를 해제하고 NAS 연결을 확인한다. 관리자가 별도로 백업 전용 키와 강제 명령을 구성한 서버에서는 SSH 별칭 `arte-research-nas`를 지정하고 `session` 대신 최초에 `bash framework/workspace/migrate.sh connect`를 실행한다. 이 선택지는 해당 저장소의 `rclone serve restic --stdio --append-only` 명령으로 제한된 키를 전제로 한다.
 
 기본 복원 대상은 최신 스냅샷이다. 특정 시점은 `restore` 뒤에 스냅샷 ID를 붙인다. 기존 실험이나 운영 DB가 있으면 적용을 중단한다. 내용만 확인할 때는 `python -m framework.workspace.recovery restore ~/arte-inspect`처럼 아직 없는 폴더를 지정한다. 복원 후에는 `manifest.json`의 코드 커밋을 참고한다.
 
