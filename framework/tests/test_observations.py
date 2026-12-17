@@ -1,5 +1,6 @@
 """원시 시세에서 가설과 실행식까지 같은 관측 입력을 쓴다."""
 
+import pytest
 from framework import catalog
 from framework.agents import strategy
 from framework.tests.test_free_research import hypothesis
@@ -37,3 +38,28 @@ def test_raw_sources_include_both_sides_and_exclude_unused_metadata():
     assert strategy._claim_features("C", {**depth, "levels": [3, 2]})[1]
     assert strategy._claim_features("C", {**depth, "levels": [1, 11]})[1]
     assert set(catalog.agent_vocabulary()["raw_fields"]) == set(catalog.RAW_FIELD_TYPES)
+
+
+def test_scaled_mid_and_weighted_price_keep_units():
+    bid, ask = raw("bid_price", 1), raw("ask_price", 1)
+    total = {"op": "add", "left": bid, "right": ask}
+    mid = {"op": "divide", "left": total, "right": {"op": "literal", "value": 2}}
+    price = catalog.FEATURES["mid_price"].type_info
+    assert catalog.infer_expression_type(mid) == price
+    amount = {"op": "multiply", "left": bid, "right": raw("buy_volume")}
+    weighted = {"op": "divide", "left": amount, "right": raw("buy_volume")}
+    assert catalog.infer_expression_type(weighted) == price
+    assert catalog.infer_expression_type({**mid, "right": raw("buy_volume")}).dimension == "price_per_quantity"
+    for op in ("compare_values", "add", "subtract"):
+        with pytest.raises(catalog.ExpressionError, match="차원"):
+            catalog.validate_expression({"op": op, "left": mid, "right": raw("bid_qty", 1),
+                                         "comparator": ">"})
+
+
+def test_agent_can_reuse_a_definition_without_mutating_the_catalog():
+    vocabulary = catalog.agent_vocabulary(policy=catalog.agent_causal_policy())
+    mid = next(row["definition"] for row in vocabulary["features"] if row["name"] == "mid_price")
+    assert not strategy._claim_features("C", mid)[1]
+    assert strategy._claim_features("C", mid["right"])[1]
+    mid["right"]["value"] = 3
+    assert catalog.FEATURES["mid_price"].definition["right"]["value"] == 2

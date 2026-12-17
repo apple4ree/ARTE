@@ -36,10 +36,42 @@ class Operator:
 
 def _ratio_type(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
     numerator, denominator = kids["numerator"], kids["denominator"]
+    if denominator.dimension == "dimensionless" and numerator.dimension != "dimensionless":
+        return numerator
+    if numerator.dimension == "price_times_quantity" and denominator.dimension in ("price", "quantity"):
+        return RAW_FIELD_TYPES["bid_price" if denominator.dimension == "quantity" else "bid_qty"]
     if numerator.dimension == denominator.dimension:
         return TypeInfo("numeric", "dimensionless", "ratio")
     return TypeInfo("numeric", f"{numerator.dimension}_per_{denominator.dimension}",
                     f"{numerator.unit}/{denominator.unit}")
+
+
+def _product_type(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
+    left, right = kids["left"], kids["right"]
+    if left.dimension == "dimensionless":
+        return right
+    if right.dimension == "dimensionless":
+        return left
+    if {left.dimension, right.dimension} == {"price", "return"}:
+        return left if left.dimension == "price" else right
+    if {left.dimension, right.dimension} == {"price", "quantity"}:
+        return TypeInfo("numeric", "price_times_quantity", f"{RAW_FIELD_TYPES['bid_price'].unit}×quantity")
+    if left == right:
+        return TypeInfo("numeric", left.dimension + "_squared", left.unit + "²")
+    return DERIVED_NUMERIC
+
+
+def _compatible(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
+    left, right = kids["left"], kids["right"]
+    if node["left"]["op"] == "literal":
+        return right
+    if node["right"]["op"] == "literal":
+        return left
+    if left.dimension != right.dimension:
+        raise ValueError(f"차원이 다른 값이다: {left.dimension}, {right.dimension}")
+    if left.dimension in {"price", "return", "count"} and left.unit != right.unit:
+        raise ValueError(f"단위가 다른 값이다: {left.unit}, {right.unit}")
+    return left
 
 
 def _raw_type(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
@@ -60,11 +92,6 @@ def _literal_type(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> Type
     if isinstance(value, bool) or not isinstance(value, numbers.Real) or not np.isfinite(float(value)):
         raise ValueError("literal.value는 유한한 숫자여야 한다")
     return DERIVED_NUMERIC
-
-
-def _same_or_derived(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
-    left, right = kids["left"], kids["right"]
-    return left if left.dimension == right.dimension else DERIVED_NUMERIC
 
 
 # volume (2026-10-26): window 는 거래대금(백만원)이다. 구간은 지금까지 체결된 대금의 마지막 window 백만원 —
@@ -104,16 +131,17 @@ OPERATORS: dict[str, Operator] = {op.op: op for op in (
              domains={"zero_policy": ("nan", "reject", "zero")},
              output_doc="차원이 같으면 dimensionless, 다르면 a_per_b", doc="나눗셈"),
     Operator("add", ("left", "right"), inputs={"left": "numeric", "right": "numeric"},
-             output=_same_or_derived, output_doc="numeric", doc="덧셈"),
+             output=_compatible, output_doc="numeric", doc="덧셈"),
     Operator("subtract", ("left", "right"),
              inputs={"left": "numeric", "right": "numeric"},
-             output=_same_or_derived, output_doc="numeric", doc="뺄셈"),
+             output=_compatible, output_doc="numeric", doc="뺄셈"),
     Operator("multiply", ("left", "right"),
              inputs={"left": "numeric", "right": "numeric"},
-             output=lambda kids, node: DERIVED_NUMERIC, output_doc="numeric", doc="곱셈"),
+             output=_product_type, output_doc="스칼라 배율은 차원 유지, 가격×수량은 거래대금", doc="곱셈"),
     Operator("divide", ("left", "right"),
              inputs={"left": "numeric", "right": "numeric"},
-             output=lambda kids, node: DERIVED_NUMERIC, output_doc="numeric", doc="안전 나눗셈"),
+             output=lambda kids, node: _ratio_type({"numerator": kids["left"], "denominator": kids["right"]}, node),
+             output_doc="같은 차원은 비율, 스칼라로 나누면 차원 유지", doc="안전 나눗셈"),
     Operator("absolute", ("input",), inputs={"input": "numeric"},
              output=lambda kids, node: kids["input"], output_doc="numeric", doc="절댓값"),
     Operator("negate", ("input",), inputs={"input": "numeric"},
@@ -402,6 +430,8 @@ def _infer(node: Any, path: str, problems: list[str], allow_unresolved: bool) ->
     if not ok or operator.output is None:
         return None
     try:
+        if op == "compare_values":
+            _compatible(kids, node)
         return operator.output(kids, node)
     except Exception as error:                          # pragma: no cover - 방어
         problems.append(f"{path}: 출력 타입을 정할 수 없다 ({error})")

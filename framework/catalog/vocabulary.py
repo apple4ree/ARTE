@@ -12,7 +12,7 @@ from ..config import FEE_BPS, sha256_json
 from .profile import DEFAULT_PROFILE, ObservationProfile
 from .data import DataCapabilities, RAW_FIELD_TYPES, _is_integer
 from .features import FEATURES, THRESHOLD_DERIVED_DUPLICATE, THRESHOLD_DERIVED_INPUT_ONLY, THRESHOLD_EXECUTION_ONLY, THRESHOLD_ROLLING_PRIOR_100_TICKS_QUANTILE, feature_availability, feature_use_policy, resolve
-from .operators import OPERATORS, STRUCTURAL_PARAMS, UNRESOLVED_PREFIX
+from .operators import OPERATORS, STRUCTURAL_PARAMS, UNRESOLVED_PREFIX, normalize_expression
 
 
 # 우선순위 기본값. 가설이 `priority` 를 안 내면 이 feature 로 신호 강도를 잰다.
@@ -98,7 +98,7 @@ REPRESENTATIONS = ("LEVEL", "PRE_ANCHOR_CHANGE", "PERSISTENCE", "SEQUENCE", "COM
 # 시간 연산(difference·persistence·sequence·rolling_*)은 variant 쪽 형태이므로 여기 없다.
 # 그것까지 claim 으로 내리면 representation 이 뜻을 잃는다.
 # 비교 연산도 없다 — claim 은 수량이지 조건이 아니다. 어디서 자를지는 variant 가 정한다.
-CLAIM_OPS = frozenset({"primitive", "raw", "level_aggregate",
+CLAIM_OPS = frozenset({"literal", "primitive", "raw", "level_aggregate",
                        "ratio", "add", "subtract", "multiply", "divide",
                        "absolute", "negate", "log1p", "positive_part"})
 
@@ -302,6 +302,7 @@ def agent_vocabulary(
             "name": spec.name,
             "family": spec.family,
             "definition_id": spec.definition_id,
+            **({"definition": normalize_expression(spec.definition)} if spec.definition else {}),
             "value_type": spec.value_type,
             "dimension": spec.dimension,
             "unit": spec.unit,
