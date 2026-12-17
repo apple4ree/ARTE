@@ -20,6 +20,7 @@ Test 에 의존하지 않는다. 사람이 볼 Final·OOS2 산출물 파일은 �
 """
 from __future__ import annotations
 
+import fcntl
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -66,17 +67,22 @@ def build_entries(experiment_dir: Path | str) -> list[dict[str, Any]]:
     stage = lambda name: {  # noqa: E731
         unit_id: read_json(root / name / "units" / unit_id / "summary.json")
         for unit_id in units if (root / name / "units" / unit_id / "summary.json").is_file()}
-    return entries_from(root.name, units, stage("05_validation"))
+    context = root / "00_research_context.json"
+    market = (read_json(context).get("payload", {}).get("market") or {}) if context.is_file() else {}
+    currency = market.get("currency") or ("KRW" if market.get("market_id") == "KRX" else None)
+    return entries_from(root.name, units, stage("05_validation"), root=root, currency=currency)
 
 
 def entries_from(run: str, frozen_units: Mapping[str, Any],
-                 validation_units: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """run 이 끝날 때 손에 든 결과로 바로 만든다. 파일을 다시 읽지 않는다.
+                 validation_units: Mapping[str, Any], *, root=None, currency=None) -> list[dict[str, Any]]:
+    """run 이 끝날 때 손에 든 결과에 작업 이력만 연결한다.
 
     **Final·OOS2 는 받지 않는다.** 항목이 들어갈지 말지도 검증 결과만 본다 — 전에는 Final 이
     있어야 항목이 생겨서, 포함 여부 자체가 Test 에 달려 있었다.
     """
     entries = []
+    parents = {(unit.get("refinement_lineage") or {}).get("parent_strategy_id")
+               for unit in frozen_units.values()}
     for unit_id, unit in sorted(frozen_units.items()):
         validation = _metrics(validation_units.get(unit_id))
         if validation is None:
@@ -84,10 +90,14 @@ def entries_from(run: str, frozen_units: Mapping[str, Any],
         strategy = unit.get("strategy") or {}
         discovery = _metrics(unit.get("discovery_summary"))
         dates = {d for stage in (discovery, validation) if stage for d in stage["dates"]}
-        validation.pop("dates")
+        dates.update(map(str, (unit.get("refinement_judgment") or {}).get("dates") or []))
+        validation_dates = sorted(set(validation.pop("dates")))
         entries.append({
             "run": str(run),
             "unit": str(unit_id),
+            **({"validation_dates": validation_dates} if unit_id in parents or unit.get("refinement_lineage")
+               or "net_pnl_krw" in validation else {}),
+            **({"currency": currency} if currency and "net_pnl_krw" in validation else {}),
             "hypothesis": {
                 "title": strategy.get("title"),
                 "rationale": strategy.get("rationale"),
@@ -112,6 +122,9 @@ def entries_from(run: str, frozen_units: Mapping[str, Any],
             # Test 날짜는 넣지 않는다 — 넣으면 어떤 항목이 보일지가 Test 구간에 달린다.
             "dates": sorted(dates),
         })
+    if root is not None and entries:
+        from . import experience
+        experience.attach(root, entries, frozen_units)
     return entries
 
 
@@ -149,6 +162,17 @@ def load(path: Path | str) -> list[dict[str, Any]]:
 
 def save(path: Path | str, entries: list[dict[str, Any]]) -> None:
     write_json(Path(path), {"schema": SCHEMA, "entries": list(entries)})
+
+
+def update(path, entries):
+    """동시에 완료된 다른 실행의 기록을 덮어쓰지 않도록 읽기부터 교체까지 잠근다."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_name(path.name + ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        combined = merge(load(path), entries)
+        save(path, combined)
+        return combined
 
 
 def merge(existing: list[dict[str, Any]], new: list[dict[str, Any]]) -> list[dict[str, Any]]:

@@ -235,11 +235,13 @@ class AgentInvocation:
     call_id: str | None = None
     strategy_ids: tuple[str, ...] = ()
     execution_actions: tuple[dict[str, Any], ...] | None = None
+    evidence_ids: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, Any]:
         value = asdict(self)
         value["tool_calls"] = [dict(item) for item in self.tool_calls]
         value["strategy_ids"] = list(self.strategy_ids)
+        value["evidence_ids"] = list(self.evidence_ids)
         if self.execution_actions is not None:
             value['execution_actions'] = [dict(item) for item in self.execution_actions]
         return value
@@ -309,6 +311,7 @@ class CodexAgentRunner:
 
 def invoke(runner: Runner | Callable[[str], Mapping[str, Any]] | None, *, role: str,
            prompt: str, model: str, effort: str,
+           supplied_evidence: Sequence[str] = (),
            tool_context: Mapping[str, Any] | None = None) -> tuple[dict[str, Any], AgentInvocation]:
     # Agent 로 나가는 모든 값이 이 문을 지난다. Test 산출물 경로는 여기서 막는다.
     assert_no_test_artifact(prompt, where=f"{role} 프롬프트")
@@ -334,23 +337,41 @@ def invoke(runner: Runner | Callable[[str], Mapping[str, Any]] | None, *, role: 
         if not isinstance(response, Mapping):
             raise TypeError(f"{role} Agent 응답이 JSON 객체가 아니다")
     except BaseException as error:
+        failed_tools = [{k: v for k, v in tool.items() if k != "ledger_rows"}
+                        for tool in getattr(active, "last_tool_calls", ()) if isinstance(tool, Mapping)]
         if isinstance(error, AgentCallError):
             error.elapsed_seconds = round(time.monotonic() - started, 6)
-            error.tool_calls = tuple(getattr(active, "last_tool_calls", ()))
+            error.tool_calls = tuple(failed_tools)
             error.usage = getattr(active, "last_usage", None)
         journal.record("agent_failed", call_id=call_id, role=role,
                        elapsed_seconds=time.monotonic() - started, error_type=type(error).__name__,
-                       error=str(error)[:1000], tool_calls=list(getattr(active, "last_tool_calls", ())))
+                       error=str(error)[:1000], tool_calls=failed_tools)
         raise
     value = dict(response)
+    declared = journal.ledger_ids(value)
+    tools = []
+    available = set(supplied_evidence)
+    for item in getattr(active, "last_tool_calls", ()):
+        if not isinstance(item, Mapping):
+            continue
+        tool = dict(item)
+        rows = tool.pop("ledger_rows", [])
+        if "error" not in tool and tool.get("ledger_scope"):
+            returned = set(tool.get("document_ids", []))
+            cited = [row for row in rows if row["id"] in declared and row["id"] in returned]
+            available.update(row["id"] for row in cited)
+            if cited:
+                tool["ledger_evidence"] = cited
+        journal.record("tool_completed" if "error" not in tool else "tool_failed", call_id=call_id, **tool)
+        tool.pop("ledger_evidence", None)
+        tools.append(tool)
     invocation = AgentInvocation(
         role=role, model=model, effort=effort, call_id=call_id,
         strategy_ids=tuple(str(row["strategy_id"]) for row in value.get("strategies", [])
                            if isinstance(row, Mapping) and row.get("strategy_id")),
         prompt_sha256=hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16],
         response_sha256=sha256_json(value)[:16],
-        tool_calls=tuple(dict(item) for item in getattr(active, "last_tool_calls", ())
-                         if isinstance(item, Mapping)),
+        tool_calls=tuple(tools), evidence_ids=tuple(sorted(declared & available)),
         elapsed_seconds=round(time.monotonic() - started, 6),
         prompt_characters=len(prompt),
         response_characters=len(json.dumps(value, ensure_ascii=False)),
@@ -359,9 +380,9 @@ def invoke(runner: Runner | Callable[[str], Mapping[str, Any]] | None, *, role: 
         execution_actions=getattr(active, 'last_execution_actions', None),
     )
 
-    for tool in invocation.tool_calls:
-        journal.record("tool_completed" if "error" not in tool else "tool_failed", call_id=call_id, **tool)
     journal.record("agent_completed", call_id=call_id, role=role,
+                   supplied_evidence_ids=list(supplied_evidence),
+                   unverified_evidence_ids=sorted(declared - available),
                    decision_summary=journal.decision_summary(value), invocation=invocation.as_dict())
     return value, invocation
 

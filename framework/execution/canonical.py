@@ -527,6 +527,7 @@ def run_backtest(contracts: Mapping[str, Mapping[str, Any]],
                  workers: int = 8, root: Path = cfg.TICK_ROOT,
                  reference_dates: Sequence[str] = (),
                  strict_contract: bool = True, frame_sink=None, save_equity: bool = True,
+                 save_combined_ledger: bool = True,
                  exit_overrides: Mapping[str, Mapping[str, Any]] | None = None,
                  composites: Mapping[str, Mapping[str, Mapping[str, Any]]] | None = None) -> dict[str, Any]:
     """정본 규칙으로 돌린다. 실행 설정을 인자로 받지 않는다 — 프로필이 정한다.
@@ -549,6 +550,8 @@ def run_backtest(contracts: Mapping[str, Mapping[str, Any]],
     portfolio = canonical.get("portfolio")
     if portfolio is not None and not save_equity:
         portfolio = {**portfolio, "save_equity": False}
+    if portfolio is not None and not save_combined_ledger:
+        portfolio = {**portfolio, "save_combined_ledger": False}
     manifest = ledger.build_ledger(
         contracts=contracts, members=members, dates=dates, output=Path(output),
         workers=workers, root=root,

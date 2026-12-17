@@ -116,6 +116,20 @@ def test_episode_selection_deduplicates_and_obeys_limit(tmp_path):
     assert len({r['episode_id'] for r in access['episodes']})==len(access['episodes'])
 
 
+def test_unfilled_book_episodes_are_distinct_from_nonpositive_fills(monkeypatch, tmp_path):
+    fixture_book(monkeypatch, tmp_path)
+    frame = pd.DataFrame([dict(symbol="001", date="20260101", entry_tick=40+i, status=status, net_bps=net)
+                          for i, (status, net) in enumerate(
+                              [("UNFILLED", None), ("FILLED", -1), ("FILLED", 1)] * 5)])
+    access = B.access(frame, strategy_id="S", ledger_path=tmp_path/"ledger.parquet",
+                      tick_root=tmp_path, allowed_dates=["20260101"])
+    assert len(access["episodes"]) == 8
+    assert B.find(access, outcome="nonpositive")["total"] == 3
+    unfilled = B.find(access, outcome="unfilled")
+    assert unfilled["total"] == 2
+    assert all(row["diagnostic_outcome"]["net_bps"] is None for row in unfilled["results"])
+
+
 def test_evaluation_relative_path_connects_the_same_saved_artifact(tmp_path):
     path=tmp_path/'05_validation/units/S/summary.json'
     path.parent.mkdir(parents=True)
@@ -250,3 +264,90 @@ def test_book_similarity_uses_observed_shapes_not_outcome_or_missing_windows(mon
     before=[r['similarity']['distance'] for r in result['results']]
     rows['near']['diagnostic_outcome']['net_bps']=999999
     assert [r['similarity']['distance'] for r in B.find(access,reference_episode_id='reference')['results']]==before
+
+
+def test_trace_verifies_ledger_citations_and_preserves_prediction_attempts(tmp_path):
+    from framework.agents import runtime
+    from framework.workflows import free_research as F
+    from framework.config import sha256_file
+
+    date = "20260101"
+    path = tmp_path / "ledger.parquet"
+    frame = pd.DataFrame({"symbol": ["001", "002"], "date": [date, date], "entry_tick": [4, 5],
+                          "status": ["FILLED", "FILLED"], "net_pnl_krw": [-20, 10], "bid_move_bps": [-2, -3]})
+    frame.to_parquet(path)
+    source = dict(ledger=str(path), ledger_sha256=sha256_file(path), strategy_id="P", ledger_contract_id=None)
+    scope = dict(current=source, population="ALL_DECISIONS", currency="KRW", dates=[date])
+    access = {**R.access_manifest(CATALOG), "ledger_access": scope}
+
+    class Runner:
+        def run(self, **kwargs):
+            index = R.ResearchIndex(access)
+            rows = R.dispatch(index, "list_ledger_rows", {})
+            ids = [r["id"] for r in rows["results"]]
+            tool = dict(tool="list_ledger_rows", arguments={}, document_ids=ids)
+            R.complete_tool(index, None, tool["tool"], {}, rows, tool, started=R.time.monotonic())
+            self.last_tool_calls = [tool]
+            return {"observation": "one loss", "evidence_ids": [ids[0], "group:absent"]}
+
+    def summary(net):
+        return {"state": "BACKTEST_COMPLETE", "metrics": {"fills": 2,
+                "portfolio": {"state": "COMPLETE", "accounting_identity_ok": True, "net_pnl_krw": net}},
+                "path_alignment": F.PA.evaluate(frame, {"bid_move_bps": "NEGATIVE"})}
+
+    with journal.scope(tmp_path):
+        feedback, first = runtime.invoke(Runner(), prompt="inspect", role="entry_refinement_loss_feedback",
+                                         model="fake", effort="low", tool_context={"research": access})
+        key = feedback["evidence_ids"][0]
+        proposal = {"hypothesis": "avoid adverse fills", "evidence_ids": [key, "fill:absent"]}
+        _, second = runtime.invoke(lambda _: {"proposals": [proposal]}, prompt="propose",
+                                   role="entry_refinement_feedback_hypothesis", model="fake",
+                                   effort="low", supplied_evidence=first.evidence_ids)
+        observed = F._record_refinement({"agent_invocations": [first.as_dict(), second.as_dict()],
+                                         "feedback": feedback}, [proposal], branch_id="B",
+                                        round_index=1, parent_id="P", ledger_access=scope)
+        journal.record("strategy_recorded", strategy_id="C", observation_id=observed, proposal_rank=1,
+                       parent_strategy_id="P", changes={"entry_price": {"before": "BID1", "after": "ASK1"}})
+        frozen = {"refinement_lineage": {"parent_strategy_id": "P", "change_prediction":
+                  {"net_pnl_krw": "UP", "fills": "DOWN", "fill_rate": "UP"}}}
+        for net in (0, -30):
+            F._record_evaluation("C", frozen, "03_refinement", [date], summary(net), previous=summary(-10))
+
+    graph = G.query(tmp_path)
+    assert len([n for n in graph["nodes"] if n["kind"] == "evaluation"]) == 2
+    assert {"cites", "examined_in", "motivated", "implemented_by", "evaluated_by"} <= {
+        edge["relation"] for edge in graph["edges"]}
+    trace = G.strategy_trace(tmp_path, "C")
+    step = trace["refinements"][0]
+    assert step["observation"]["feedback"]["unverified_evidence_ids"] == ["group:absent"]
+    assert step["hypothesis"]["unverified_evidence_ids"] == ["fill:absent"]
+    assert len(step["evidence"]) == 1 and step["evidence"][0]["row"]["net_pnl_krw"] == -20
+    assert step["evidence"][0]["scope"]["ledger_sha256"] == source["ledger_sha256"]
+    assert step["evidence"][0]["queries"][0]["call_id"] == first.call_id
+    assert trace["prediction_summary"]["03_refinement"]["unmeasurable"] == 10
+    changes = trace["change_prediction_summary"]["03_refinement"]
+    assert changes["hit_rate"] == .25 and changes["unmeasurable"] == 2
+    assert changes["fields"]["fill_rate"]["hit_rate"] is None
+    assert changes["fields"]["net_pnl_krw"]["hits"] == 1
+    docs = G.trajectory_documents(tmp_path, allowed_book_dates=[date])
+    assert docs[0]["definition"]["steps"][0]["ledger_evidence"][0]["id"] == key
+    assert "ledger_evidence" not in G.trajectory_documents(tmp_path)[0]["definition"]["steps"][0]
+    assert docs[1]["definition"]["analysis"]["declared_ids_not_in_tool_results"] == ["fill:absent"]
+    G.rebuild(tmp_path)
+    assert G.strategy_trace(tmp_path, "C") == trace
+
+
+def test_old_graph_recovers_two_evaluations_from_one_node(tmp_path):
+    rid = G.run_id(tmp_path)
+    old = rid + ":evaluation:05_validation:S"
+    with G.connect(tmp_path) as db:
+        db.execute("PRAGMA user_version=0")
+        db.execute("INSERT INTO nodes VALUES(?, 'evaluation', '{}')", (old,))
+        for i in ("first", "second"):
+            event = dict(id=i, event="evaluation_recorded", strategy_id="S", stage="05_validation", metrics={"id": i})
+            db.execute("INSERT INTO nodes VALUES(?, 'event', ?)", ("event:" + i, json.dumps(event)))
+            db.execute("INSERT INTO edges VALUES(?, 'evaluated_by', ?, ?)", (rid + ":strategy:S", old, i))
+    recovered = G.query(tmp_path)
+    assert {n["data"]["metrics"]["id"] for n in recovered["nodes"] if n["kind"] == "evaluation"} == {"first", "second"}
+    assert len({e["target"] for e in recovered["edges"]}) == 2
+    assert G.query(tmp_path) == recovered

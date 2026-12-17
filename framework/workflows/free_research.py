@@ -28,7 +28,7 @@ from functools import partial
 from typing import Any, Callable, Mapping, Sequence
 
 import optuna
-from ..agents import journal
+from ..agents import journal, ledger_tools
 import pandas as pd
 from optuna.storages import JournalStorage
 from optuna.storages.journal import JournalFileBackend
@@ -80,11 +80,14 @@ RUNTIME_SOURCE_FILES = (
     "framework/__main__.py",
     "framework/evaluation/results.py",
     "framework/market.py",
+    "framework/market_discovery.py",
     "framework/memory.py",
+    "framework/experience.py",
     "framework/agents/retrieval.py",
     "framework/agents/journal.py",
     "framework/research_graph.py",
     "framework/agents/book_episodes.py",
+    "framework/agents/ledger_tools.py",
     "framework/agents/models.py",
     "framework/agents/requirements.txt",
     "framework/agents/__init__.py",
@@ -257,6 +260,7 @@ class FreeResearchRequest:
     # 고른다. 정제 자식은 그 청산을 물려받아 진입을 다시 찾고, 검증·Final 도 그 청산으로 돈다.
     exit_search: bool = True
     save_discovery_equity: bool = False
+    market_discovery: bool = False
 
 
 Replay = Callable[[Mapping[str, Any], Sequence[str], Sequence[str], Path, int, Path], dict[str, Any]]
@@ -490,21 +494,25 @@ def _trial_tiebreak(variant_id: str, summary: Mapping[str, Any]) -> tuple[int, s
 
 
 def _prune_batch_ledgers(summaries: Sequence[Mapping[str, Any]]) -> None:
-    """같은 배치 원장을 나눠 쓰는 칸들 중, 고르는 점수 1등 칸의 행만 남긴다. 나머지 칸은 요약만 남는다.
+    """배치마다 선택 점수 1등의 장부만 남긴다. 예전 통합 장부는 그 계약의 행만 추린다.
 
     청산 탐색 372칸은 배치마다 원장이 21GB 라 부모 하나에 150GB 가 쌓였다 (2026-10-25, 디스크가 찰 뻔해
     run 을 멈췄다). 나중에 읽는 원장은 고른 칸 것뿐이고(정제 손실 장부·부모 겹침·경로 대조), 고른 칸은
     언제나 자기 배치의 1등이라 이렇게 줄여도 남는다.
     """
     import pyarrow.parquet as pq
-    groups: dict[Path, list[Mapping[str, Any]]] = {}
+    groups = {}
     for summary in summaries:
         ledger, cid = summary.get("ledger"), summary.get("ledger_contract_id")
         if ledger and cid:
             path = Path(str(ledger))
-            groups.setdefault(path if path.is_absolute() else REPO / path, []).append(summary)
-    for path, group in groups.items():
-        if not path.is_file():
+            path = path if path.is_absolute() else REPO / path
+            separate = (path.parent.parent.name == "portfolio" and path.name == "ledger.parquet"
+                        and path.parent.name == sha256_json(str(cid))[:16])
+            folder = path.parent.parent.parent if separate else path.parent
+            groups.setdefault((folder, None if separate else path), []).append(summary)
+    for (folder, path), group in groups.items():
+        if path is not None and not path.is_file():
             continue
         scored = [(value, str(item["ledger_contract_id"])) for item in group
                   if (value := _selection(item)) is not None]
@@ -515,8 +523,10 @@ def _prune_batch_ledgers(summaries: Sequence[Mapping[str, Any]]) -> None:
         for item in group:
             cid = str(item["ledger_contract_id"])
             if cid != keep:
-                for stale in (path.parent / "portfolio" / sha256_json(cid)[:16]).glob("*.parquet"):
+                for stale in (folder / "portfolio" / sha256_json(cid)[:16]).glob("*.parquet"):
                     stale.unlink()
+        if path is None:
+            continue
         if keep is None:
             path.unlink()
             continue
@@ -686,7 +696,7 @@ def _optimize_strategy(strategy: Mapping[str, Any], request: FreeResearchRequest
                 summaries = replay_variant_batch(
                     {variant_id: frozen for variant_id, (frozen, _path) in pending.items()},
                     symbols, request.discovery_dates, batch_root, inner_workers, Path(root),
-                    save_equity=save_equity)
+                    save_equity=save_equity, save_combined_ledger=False)
             except Exception as error:
                 summaries = {
                     variant_id: {"state": "BACKTEST_ERROR", "errors": [repr(error)]}
@@ -820,7 +830,8 @@ def _search_exit(frozen: Mapping[str, Any], request: FreeResearchRequest, symbol
             try:
                 got = replay_variant_batch({key: pending[key] for key in part}, symbols, request.discovery_dates,
                                            unit_root / "batches" / f"{start // batch_size:03d}",
-                                           int(request.workers), Path(root))
+                                           int(request.workers), Path(root), save_equity=request.save_discovery_equity,
+                                           save_combined_ledger=False)
             except Exception as error:
                 got = {key: {"state": "BACKTEST_ERROR", "errors": [repr(error)]} for key in part}
         else:
@@ -927,7 +938,8 @@ def replay_variant(frozen: Mapping[str, Any], symbols: Sequence[str], dates: Seq
 
 def replay_variant_batch(frozen_by_variant: Mapping[str, Mapping[str, Any]],
                          symbols: Sequence[str], dates: Sequence[str], output: Path,
-                         workers: int, root: Path, *, save_equity: bool = True) -> dict[str, dict[str, Any]]:
+                         workers: int, root: Path, *, save_equity: bool = True,
+                         save_combined_ledger: bool = True) -> dict[str, dict[str, Any]]:
     """Optuna 후보들을 한 원본 로드로 재생하고 후보별 지표를 돌려준다."""
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -977,7 +989,7 @@ def replay_variant_batch(frozen_by_variant: Mapping[str, Mapping[str, Any]],
         canonical=profile, save_equity=save_equity,
         parameter_table=parameter_table,
         workers=int(workers), root=Path(root), strict_contract=True, frame_sink=frames.append,
-        exit_overrides=exit_overrides or None)
+        exit_overrides=exit_overrides or None, save_combined_ledger=save_combined_ledger)
     frame = frames.pop() if frames else pd.read_parquet(ledger_path)
     ledger.verify_invariants(frame, manifest)
     partitions = frame.groupby("contract_id", sort=False, observed=True).indices
@@ -989,11 +1001,14 @@ def replay_variant_batch(frozen_by_variant: Mapping[str, Mapping[str, Any]],
         unit_frame = frame.iloc[partitions.get(contract_id, [])].copy()
         unit_manifest = backtest_module._contract_manifest(
             manifest, unit_frame, contract_id, index=manifest_index)
+        unit_path = ledger_path
+        if not save_combined_ledger and "portfolio" in manifest:
+            unit_path = output / "portfolio" / sha256_json(contract_id)[:16] / "ledger.parquet"
         if unit_manifest.get("errors"):
             summaries[str(variant_id)] = {
                 "state": "BACKTEST_ERROR",
                 "errors": list(unit_manifest["errors"]),
-                "ledger": str(ledger_path),
+                "ledger": str(unit_path),
                 "ledger_contract_id": contract_id,
             }
             continue
@@ -1003,7 +1018,7 @@ def replay_variant_batch(frozen_by_variant: Mapping[str, Mapping[str, Any]],
         summaries[str(variant_id)] = {
             "state": "BACKTEST_COMPLETE",
             "dates": list(map(str, dates)),
-            "ledger": str(ledger_path),
+            "ledger": str(unit_path),
             "ledger_contract_id": contract_id,
             "metrics": measured,
             "accounting": K.spread_accounting_audit(unit_frame, unit_manifest, profile),
@@ -1021,24 +1036,78 @@ def replay_variant_batch(frozen_by_variant: Mapping[str, Mapping[str, Any]],
     return summaries
 
 
+def _change_alignment(prediction, previous, current):
+    """같은 구간에서 부모와 자식을 모두 평가한 경우만 방향을 비교한다."""
+    if not prediction:
+        return None
+    items = []
+    old, new = previous.get("metrics") or {}, current.get("metrics") or {}
+    for field, expected in prediction.items():
+        before, after = None, None
+        if field == "net_pnl_krw":
+            before, after = _objective(previous), _objective(current)
+        elif (previous.get("state") == current.get("state") == "BACKTEST_COMPLETE"
+              and (field != "fill_rate" or old.get("fill_rate_basis") == new.get("fill_rate_basis"))):
+            before, after = old.get(field), new.get(field)
+        actual = delta = None
+        if all(isinstance(v, (int, float)) and math.isfinite(v) for v in (before, after)):
+            delta = after - before
+            actual = "UP" if delta > 0 else "DOWN" if delta < 0 else "SAME"
+        items.append({"field": field, "predicted": expected, "before": before, "after": after,
+                      "delta": delta, "actual": actual, "hit": actual == expected if actual else None})
+    return {"items": items, "currency": refinement_agent.currency()}
+
+
+def _record_evaluation(key, frozen, stage, dates, summary, summary_path=None, *, previous=None):
+    lineage = frozen.get("refinement_lineage") or {}
+    saved = summary_path if summary_path and Path(summary_path).is_file() else None
+    change = _change_alignment(lineage.get("change_prediction"), previous, summary) if previous is not None else None
+    journal.record("evaluation_recorded", strategy_id=key, stage=stage,
+                   change_alignment=change, parent_id=lineage.get("parent_strategy_id"),
+                   variant_id=frozen.get("variant_id"), dates=list(map(str, dates)),
+                   state=summary.get("state"), metrics=summary.get("metrics"),
+                   path_alignment=summary.get("path_alignment"),
+                   parent_overlap=lineage.get("parent_overlap") if stage == "03_refinement" else None,
+                   summary_path=str(Path(saved).resolve()) if saved else summary.get("ledger"),
+                   summary_sha256=sha256_file(saved) if saved else None)
+
+
+def _validation_key(unit, symbols, dates, root):
+    # 같은 실행 안에서만 공유한다. 계약·파라미터·실행 프로필은 동결 단위에 있다.
+    return sha256_json([unit, list(symbols), list(dates), str(Path(root).resolve())])
+
+
 def replay_stage(frozen_units: Mapping[str, Mapping[str, Any]], symbols: Sequence[str],
                  dates: Sequence[str], output: Path, workers: int, root: Path, *,
-                 replay: Replay = replay_variant, batch_name: str = "batch") -> dict[str, Any]:
+                 replay: Replay = replay_variant, batch_name: str = "batch",
+                 validation_cache=None) -> dict[str, Any]:
     """Evaluate a frozen set and save per-strategy summaries for run and resume."""
     output = Path(output)
-    if replay is replay_variant and frozen_units:
-        summaries = replay_variant_batch(
-            frozen_units, symbols, dates, output / batch_name, workers, root)
+    summaries, pending = {}, {}
+    for key, unit in frozen_units.items():
+        cached = (validation_cache.get(_validation_key(unit, symbols, dates, root))
+                  if validation_cache and output.name == "05_validation" else None)
+        if cached and all(p.is_file() for p in _replay_detail_files(cached)):
+            summaries[key] = cached
+        else:
+            pending[key] = unit
+    if summaries:
+        journal.record("validation_reused", strategy_ids=sorted(summaries), dates=list(dates))
+    if replay is replay_variant and pending:
+        summaries.update(replay_variant_batch(
+            pending, symbols, dates, output / batch_name, workers, root))
     else:
-        summaries = {
+        summaries.update({
             key: replay(unit, symbols, dates, output / "units" / key, workers, root)
-            for key, unit in frozen_units.items()
-        }
+            for key, unit in pending.items()
+        })
+    summaries = {key: summaries[key] for key in frozen_units}
     for key, summary in summaries.items():
         summary_path = output / "units" / key / "summary.json"
         write_json(summary_path, summary)
-        journal.record("evaluation_recorded", strategy_id=key, stage=output.name,
-                       state=summary.get("state"), metrics=summary.get("metrics"), summary_path=str(summary_path))
+        parent_id = (frozen_units[key].get("refinement_lineage") or {}).get("parent_strategy_id")
+        _record_evaluation(key, frozen_units[key], output.name, dates, summary, summary_path,
+                           previous=summaries.get(parent_id, {}))
         journal.artifact_saved(summary_path)
     return summaries
 
@@ -1054,17 +1123,13 @@ def _research_access(request: FreeResearchRequest, output: Path, catalog_context
     raw_entries = agent_memory.load(_memory_path(request, output))
     access = retrieval.access_manifest(
         _catalog_for_agent() if catalog_context is None else catalog_context,
-        raw_entries, exclude_dates=own_dates,
+        raw_entries, exclude_dates=own_dates, current_run=Path(output).name,
         before=min(own_dates) if request.memory_past_only and own_dates else None)
     # 과거 메모리의 날짜 필터를 통과한 run만 읽는다. 현재 실행 기록은 snapshot에 섞지 않는다.
     parent = _memory_path(request, output).parent.resolve()
     # 작업 기록은 run 전체이므로, 그 run의 다른 항목이 날짜 차단 대상이면 읽지 않는다.
-    blocked_runs = set()
-    for row in raw_entries:
-        dates = agent_memory._dates(row)
-        if not dates or dates & own_dates or (request.memory_past_only and own_dates
-                                and (not dates or max(dates) >= min(own_dates))):
-            blocked_runs.add(row['run'])
+    blocked_runs = retrieval.blocked_runs(raw_entries, own_dates,
+                                         min(own_dates) if request.memory_past_only and own_dates else None)
     roots = [parent / name for name in sorted({row['run'] for row in access['entries']})
              if name not in blocked_runs and (parent / name).resolve().parent == parent
              and (parent / name).resolve() != Path(output).resolve()]
@@ -1096,7 +1161,7 @@ def _memory_identity(request: FreeResearchRequest, output: Path) -> dict[str, An
 
 
 def _load_or_generate(request: FreeResearchRequest, output: Path,
-                      runner: Runner | None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+                      runner: Runner | None, *, observations=None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     if request.strategy_source is not None:
         return read_json(Path(request.strategy_source)), []
     response_path = Path(output) / "strategy_agent_response.json"
@@ -1115,6 +1180,12 @@ def _load_or_generate(request: FreeResearchRequest, output: Path,
                                request.order_latency_ms,
                                catalog_context=retrieval.compact_catalog(access["catalog"]))
     prompt += retrieval.PROMPT_INSTRUCTIONS
+    if observations is not None:
+        prompt += ("\nMarket Discovery observations from discovery dates only. Each pair shows the signs "
+                   "of two successive changes ending at anchor_tick, spaced by step_ticks (-1 down, 0 flat, "
+                   "1 up). Counts describe sampled windows, including times without orders. Use these as "
+                   "hypothesis leads only. No return or execution outcome is inferred. Respect each feature's "
+                   "catalog policy.\n" + json.dumps(observations, sort_keys=True))
     request_identity = {
         "schema": "knowledge_strategy_agent_request.v1",
         "model": str(request.model),
@@ -1198,19 +1269,33 @@ def _refinement_contract(frozen: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _refinement_loss_profile(frozen: Mapping[str, Any], population: str, *,
-                             root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+                             root: Path, cache=None) -> tuple[dict[str, Any], dict[str, Any]]:
     summary = frozen.get("discovery_summary") or {}
     ledger_path = _refinement_ledger_path(summary)
-    frame = pd.read_parquet(ledger_path)
     ledger_contract_id = summary.get("ledger_contract_id")
-    if ledger_contract_id is not None:
-        frame = frame.loc[frame["contract_id"].eq(str(ledger_contract_id))].copy()
-    ledger_summary = diagnose._decision_summary(frame)
+    latency_ms = ((frozen.get("execution_profile") or {}).get("portfolio") or {}).get("order_latency_ms", 0.0)
+    stat = ledger_path.stat()
+    identity = (ledger_path, stat.st_ino, stat.st_size, stat.st_mtime_ns, ledger_contract_id, latency_ms)
+    if cache is None:
+        cache = {}
+    reuse = cache.get("identity") == identity
+    filters = [("contract_id", "==", str(ledger_contract_id))] if ledger_contract_id is not None else []
+    if reuse and population == "FILLED_ONLY":
+        filters.append(("status", "==", ledger.FILLED))
+    frame = pd.read_parquet(ledger_path, filters=filters or None)
+    if not reuse:
+        # 한 부모의 공통 통계만 보존한다. 미체결 사유는 체결 행만 추리기 전에 센다.
+        cache.clear()
+        cache.update(identity=identity, digest=sha256_file(ledger_path),
+                     summary=diagnose._decision_summary(frame),
+                     latency=diagnose._latency_profile(frame, latency_ms),
+                     dates=sorted(frame["date"].dropna().astype(str).unique()) if "date" in frame else [])
+    ledger_summary = cache["summary"]
     portfolio = (summary.get("metrics") or {}).get("portfolio") or {}
     execution_profile = frozen.get("execution_profile") or K.CANONICAL
     observation_scope = {
         "population": population, "aggregation_unit": "ledger_row",
-        "ledger_dates": sorted(frame["date"].dropna().astype(str).unique()) if "date" in frame else [],
+        "ledger_dates": cache["dates"],
         "ledger_contract_id": ledger_contract_id,
         "execution_profile_id": execution_profile.get("profile_id"),
         "execution_profile_sha256": execution_profile.get("profile_sha256"),
@@ -1219,10 +1304,7 @@ def _refinement_loss_profile(frozen: Mapping[str, Any], population: str, *,
         "skipped_slots_full": portfolio.get("skipped_slots_full"),
         "skipped_insufficient_cash": portfolio.get("skipped_insufficient_cash"),
     }
-    # 미체결 사유는 FILLED_ONLY 로 거르기 전 장부에서 센다
-    latency = diagnose._latency_profile(
-        frame, ((frozen.get("execution_profile") or {}).get("portfolio") or {}).get("order_latency_ms", 0.0))
-    if population == "FILLED_ONLY":
+    if not reuse and population == "FILLED_ONLY":
         frame = frame.loc[frame["status"].eq(ledger.FILLED)].copy()
     observation_scope["excluded_rows"] = ledger_summary["rows"] - len(frame)
     loss_ledger = diagnose._loss_ledger_frame(frame)
@@ -1248,7 +1330,7 @@ def _refinement_loss_profile(frozen: Mapping[str, Any], population: str, *,
         frame, unfilled_available=(population != "FILLED_ONLY")),
         # 이 부모가 정제 자식이면, 자기 부모 체결 대비 남긴/버린/새 체결. 라운드 1 부모는 없다.
         "parent_overlap": (frozen.get("refinement_lineage") or {}).get("parent_overlap"),
-        "order_latency": latency}
+        "order_latency": cache["latency"]}
     from ..agents import book_episodes
     book_access = book_episodes.access(
         frame, strategy_id=strategy_id, ledger_path=ledger_path, tick_root=root,
@@ -1258,7 +1340,7 @@ def _refinement_loss_profile(frozen: Mapping[str, Any], population: str, *,
         "population": population,
         "ledger": str(ledger_path),
         "ledger_contract_id": ledger_contract_id,
-        "ledger_sha256": sha256_file(ledger_path),
+        "ledger_sha256": cache["digest"],
         "rows": int(len(loss_ledger)),
     }
 
@@ -1558,18 +1640,21 @@ def _fills_by_key(frozen: Mapping[str, Any]) -> pd.Series:
     ledger_contract_id = summary.get("ledger_contract_id")
     if ledger_contract_id is not None:
         frame = frame.loc[frame["contract_id"].eq(str(ledger_contract_id))]
-    frame = frame.loc[frame["status"].eq(ledger.FILLED)]
-    return frame.groupby(["symbol", "date", "entry_tick"])["net_pnl_krw"].sum()
+    return ledger_tools.fills_by_key(frame)
 
 
-def _parent_overlap(parent: Mapping[str, Any], child: Mapping[str, Any]) -> dict[str, Any]:
+def _parent_overlap(parent: Mapping[str, Any], child: Mapping[str, Any], *, cache=None) -> dict[str, Any]:
     """자식 체결을 부모 체결과 (종목, 날짜, 진입 틱) 으로 맞춘다. 남긴/버린/새 체결의 원화 순손익.
 
     "거래가 줄어서 손실이 줄었다" 는 경쟁 설명을 숫자로 만든다. 버린 체결의 건당 net 이
     남긴 것보다 훨씬 나쁘면 손실을 골라 뺀 것이고, 비슷하면 그냥 줄인 것이다.
     """
     try:
-        parent_fills, child_fills = _fills_by_key(parent), _fills_by_key(child)
+        if cache is None:
+            cache = {}
+        if "fills" not in cache:
+            cache["fills"] = _fills_by_key(parent)
+        parent_fills, child_fills = cache["fills"], _fills_by_key(child)
     except (FileNotFoundError, ValueError, KeyError) as error:
         return {"error": f"{type(error).__name__}: {error}"}
     kept = parent_fills.index.intersection(child_fills.index)
@@ -1577,10 +1662,15 @@ def _parent_overlap(parent: Mapping[str, Any], child: Mapping[str, Any]) -> dict
     new = child_fills.index.difference(parent_fills.index)
 
     def part(series: pd.Series, index) -> dict[str, Any]:
-        return {"fills": int(len(index)),
-                "net_pnl_krw": float(series.loc[index].sum()) if len(index) else 0.0}
+        values = series.loc[index]
+        return {"fills": len(index), "net_pnl_krw": None if values.isna().any() else float(values.sum())}
+
+    before, after = part(parent_fills, kept), part(child_fills, kept)
+    old_net, new_net = before["net_pnl_krw"], after["net_pnl_krw"]
     return {"parent_fills": int(len(parent_fills)), "child_fills": int(len(child_fills)),
-            "kept": part(parent_fills, kept), "dropped": part(parent_fills, dropped),
+            "kept": before, "kept_child": after,
+            "kept_delta": None if old_net is None or new_net is None else new_net - old_net,
+            "dropped": part(parent_fills, dropped),
             "new": part(child_fills, new)}
 
 
@@ -1615,7 +1705,7 @@ def _next_round_parents(candidate_frozen: Sequence[Mapping[str, Any]], beam: int
 
 def _judge_candidates(candidate_frozen: Sequence[Mapping[str, Any]], request: FreeResearchRequest,
                       symbols: Sequence[str], replay: Replay, root: Path,
-                      output: Path) -> list[dict[str, Any]]:
+                      output: Path, *, validation_cache=None) -> list[dict[str, Any]]:
     """자식들이 고른 칸을 검증 날에 한 번 재생해 `refinement_judgment_summary` 를 붙인다.
 
     파라미터 탐색은 발굴에서 끝났다. 여기서는 어느 자식이 다음 라운드로 가느냐만 판정한다.
@@ -1634,11 +1724,13 @@ def _judge_candidates(candidate_frozen: Sequence[Mapping[str, Any]], request: Fr
         return judged
     if not judged:
         return judged
-    batch = {str(f["strategy"]["strategy_id"]): f for f in judged}
+    reuse = basis == "validation" and validation_cache is not None
+    batch = {str(f["strategy"]["strategy_id"]): f for f in (candidate_frozen if reuse else judged)}
     try:
         if replay is replay_variant:
             got = replay_variant_batch(batch, symbols, dates,
-                                       Path(output), int(request.workers), Path(root))
+                                       Path(output), int(request.workers), Path(root),
+                                       save_equity=reuse, save_combined_ledger=reuse)
         else:
             got = {key: replay(value, symbols, dates, Path(output) / key,
                                int(request.workers), Path(root))
@@ -1647,12 +1739,11 @@ def _judge_candidates(candidate_frozen: Sequence[Mapping[str, Any]], request: Fr
         for frozen in judged:
             frozen["refinement_judgment"].update(state="JUDGMENT_ERROR", errors=[repr(error)])
         return judged
-    # 판정은 점수만 쓴다. 원장은 남기지 않는다
-    for path in Path(output).rglob("ledger.parquet"):
-        path.unlink()
     for frozen in judged:
         key = str(frozen["strategy"]["strategy_id"])
         summary = got.get(key) or {}
+        if reuse and summary.get("state") == "BACKTEST_COMPLETE":
+            validation_cache[_validation_key(batch[key], symbols, dates, root)] = summary
         frozen["refinement_judgment_summary"] = summary
         frozen["refinement_judgment"] = {
             "state": summary.get("state"), "basis": basis,
@@ -1693,13 +1784,50 @@ def _prune_round_ledgers(round_dir: Path, temporary: set[Path], retained: set[Pa
         if path.resolve() != path or not path.is_file():
             continue
         try:
-            length = path.stat().st_size
+            stat = path.stat()
             path.unlink()
         except FileNotFoundError:
             continue
         files += 1
-        size += length
+        if stat.st_nlink == 1:
+            size += stat.st_size
     return {"removed_files": files, "removed_bytes": size}
+
+
+def _record_refinement(agent_result, proposals, *, branch_id, round_index, parent_id, ledger_access):
+    invocations = agent_result.get("agent_invocations", [])
+
+    def claim(value, roles):
+        invocation = next((row for row in reversed(invocations) if row.get("role") in roles), {})
+        declared = journal.ledger_ids(value)
+        verified = set(invocation.get("evidence_ids", []))
+        return {**journal.decision_summary(value), "call_id": invocation.get("call_id"),
+                "evidence_ids": sorted(declared & verified),
+                "unverified_evidence_ids": sorted(declared - verified)}
+
+    feedback = claim(agent_result.get("feedback") or {},
+                     ("entry_refinement_loss_feedback", "entry_refinement_feedback_repair"))
+    hypotheses = []
+    for proposal in proposals:
+        item = claim(proposal, ("entry_refinement_feedback_hypothesis", "entry_refinement_hypothesis_repair"))
+        hypotheses.append({**item, "path_prediction": proposal.get("path_prediction"),
+                           "change_prediction": proposal.get("change_prediction")})
+    return journal.record("refinement_observed", branch_id=branch_id, round=round_index,
+                          parent_strategy_id=parent_id, population=ledger_access["population"],
+                          retrieved_memory_ids=[item["id"] for item in (agent_result.get("retrieval") or {}).get("results", [])
+                                                if item.get("kind") == "memory"],
+                          call_ids=[item["call_id"] for item in invocations if item.get("call_id")],
+                          ledger_sha256=ledger_access["current"]["ledger_sha256"],
+                          ledger_contract_id=ledger_access["current"]["ledger_contract_id"],
+                          dates=ledger_access["dates"], state=agent_result.get("state"),
+                          feedback=feedback, hypotheses=hypotheses)
+
+
+def _contract_changes(before, child):
+    after = _refinement_contract(child)
+    fields = ("entry_expression", "selected_parameters", "entry_price", "exit_choice", "state_exit_expression")
+    return {field: {"before": before.get(field), "after": after.get(field)}
+            for field in fields if before.get(field) != after.get(field)}
 
 
 def _run_refinement(request: FreeResearchRequest, output: Path, *,
@@ -1707,7 +1835,7 @@ def _run_refinement(request: FreeResearchRequest, output: Path, *,
                     context_id: str, strategy_set_id: str, discovery_id: str,
                     runner: Runner | None, replay: Replay, root: Path,
                     runtime: Mapping[str, Any],
-                    judgment_symbols: Sequence[str] | None = None) -> dict[str, Any]:
+                    judgment_symbols: Sequence[str] | None = None, validation_cache=None) -> dict[str, Any]:
     """Discovery 손실 장부만 읽어 새 진입식을 만들고 Optuna로 다시 탐색한다."""
     stage_root = Path(output) / "03_refinement"
     rounds_requested = int(request.refinement_rounds)
@@ -1763,18 +1891,27 @@ def _run_refinement(request: FreeResearchRequest, output: Path, *,
         branch_records: list[dict[str, Any]] = []
         temporary: set[Path] = set()
         retained: set[Path] = set()
+        parent_cache = {}
         for branch_id, branch in sorted(active.items()):
             parent = branch["frozen"]
             root_strategy_id = str(branch["root_strategy_id"])
             population = str(branch["population"])
             loss_profile, ledger_source = _refinement_loss_profile(
-                parent, population, root=Path(root))
+                parent, population, root=Path(root), cache=parent_cache)
             current_contract = _refinement_contract(parent)
-            branch_root = stage_root / "rounds" / f"{round_index:02d}" / population / root_strategy_id
+            branch_name = root_strategy_id + branch.get("suffix", "")
+            branch_root = stage_root / "rounds" / f"{round_index:02d}" / population / branch_name
             book_access = dict(ledger_source.get("book_access") or {"episodes": [], "tick_root": str(root)})
             book_access["episodes"] = [episode for episode in book_access["episodes"]
                                        if episode["date"] in set(map(str, request.discovery_dates))]
-            branch_access = {**research_access, "book_access": book_access}
+            current = {"strategy_id": str(parent["strategy"]["strategy_id"]),
+                       "ledger": str(Path(ledger_source["ledger"]).resolve()),
+                       "ledger_contract_id": ledger_source.get("ledger_contract_id"),
+                       "ledger_sha256": ledger_source["ledger_sha256"]}
+            ledger_access = {"current": current, "previous": branch.get("previous"),
+                             "population": population, "dates": list(map(str, request.discovery_dates)),
+                             "currency": refinement_agent.currency()}
+            branch_access = {**research_access, "book_access": book_access, "ledger_access": ledger_access}
             write_json(branch_root / "research_access.json", branch_access)
             journal.artifact_saved(branch_root / "research_access.json")
             agent_result = refinement_agent.run(
@@ -1795,6 +1932,15 @@ def _run_refinement(request: FreeResearchRequest, output: Path, *,
                                if agent_result.get("state") == "READY" else [])
             proposals = [dict(value) for value in proposal_values
                          if isinstance(value, Mapping)]
+            for proposal in proposals:
+                prediction = proposal.get("change_prediction")
+                proposal["change_prediction"] = {
+                    key: value for key, value in prediction.items()
+                    if key in ("net_pnl_krw", "fills", "fill_rate") and value in ("UP", "DOWN", "SAME")
+                } if isinstance(prediction, Mapping) else {}
+            observation_id = _record_refinement(
+                agent_result, proposals, branch_id=branch_id, round_index=round_index,
+                parent_id=current["strategy_id"], ledger_access=ledger_access)
             population_code = "AD" if population == "ALL_DECISIONS" else "FO"
             candidates: list[dict[str, Any]] = []
             candidate_frozen: list[dict[str, Any]] = []
@@ -1802,7 +1948,7 @@ def _run_refinement(request: FreeResearchRequest, output: Path, *,
             planned: list[tuple[int, dict[str, Any], dict[str, Any], Path]] = []
             for rank, proposal in enumerate(proposals, start=1):
                 candidate_id = (
-                    f"{root_strategy_id}__R{round_index:02d}__{population_code}{rank:02d}")
+                    f"{branch_name}__R{round_index:02d}__{population_code}{rank:02d}")
                 candidate, problems = _refined_strategy(
                     parent, proposal, candidate_id,
                     grid_cap=max(1, int(request.refinement_trials_per_strategy)))
@@ -1814,8 +1960,7 @@ def _run_refinement(request: FreeResearchRequest, output: Path, *,
                         "proposal": proposal,
                     })
                     continue
-                unit_root = (stage_root / "rounds" / f"{round_index:02d}" /
-                             population / root_strategy_id / "candidates" / candidate_id)
+                unit_root = branch_root / "candidates" / candidate_id
                 write_json(unit_root / "strategy.json", candidate)
                 # 자식이 청산을 직접 고르면 그 청산 위에서 진입을 찾는다. 안 고르면 부모 청산 그대로
                 profile = parent.get("execution_profile")
@@ -1826,7 +1971,8 @@ def _run_refinement(request: FreeResearchRequest, output: Path, *,
             outcomes = _run_units(
                 [(str(candidate["strategy_id"]),
                   partial(_optimize_strategy, candidate, request, symbols, output, replay,
-                          Path(root), runtime, unit_root=unit_root, execution_profile=profile))
+                          Path(root), runtime, unit_root=unit_root, execution_profile=profile,
+                          save_equity=request.save_discovery_equity))
                  for _, _, candidate, unit_root, profile in planned],
                 concurrency=_unit_concurrency(request, replay))
             for rank, proposal, candidate, unit_root, profile in planned:
@@ -1849,38 +1995,57 @@ def _run_refinement(request: FreeResearchRequest, output: Path, *,
                     frozen = {
                         **frozen,
                         "refinement_lineage": {
+                            "branch_id": branch_id,
                             "root_strategy_id": root_strategy_id,
                             "parent_strategy_id": str(parent["strategy"]["strategy_id"]),
                             "round": round_index,
                             "population": population,
                             "proposal_rank": rank,
+                            "change_prediction": proposal["change_prediction"],
                             "exit_designed_by_child": proposal.get("exit") is not None,
-                            "parent_overlap": _parent_overlap(parent, frozen),
+                            "parent_overlap": _parent_overlap(parent, frozen, cache=parent_cache),
                         },
                     }
                     record["parent_overlap"] = frozen["refinement_lineage"]["parent_overlap"]
                     write_json(unit_root / "optimization.json", record)
                     journal.record("strategy_recorded", strategy_id=candidate_id, strategy=candidate,
+                                   observation_id=observation_id, proposal_rank=rank,
+                                   changes=_contract_changes(current_contract, frozen),
                                    features=sorted(_feature_names(candidate.get("entry_expression") or {})),
                                    parent_strategy_id=str(parent["strategy"]["strategy_id"]),
                                    call_ids=[item["call_id"] for item in agent_result.get("agent_invocations", [])
                                              if item.get("call_id") and item.get("role") in ("entry_refinement_feedback_hypothesis", "entry_refinement_hypothesis_repair")])
+                    _record_evaluation(candidate_id, frozen, "03_refinement", request.discovery_dates,
+                                       frozen["discovery_summary"],
+                                       unit_root / "variants" / frozen["variant_id"] / "summary.json",
+                                       previous=parent.get("discovery_summary") or {})
                     refined_units[candidate_id] = frozen
                     write_json(unit_root / "frozen_strategy.json", frozen)
                     candidate_frozen.append(frozen)
-            candidate_frozen = _judge_candidates(
+            # 마지막 라운드에는 다음 부모가 없다. 검증을 앞당겨 수행한 경우 상세 파일도 그대로 쓴다.
+            judgment_dir = branch_root / "judgment"
+            if validation_cache is not None and not request.refinement_judgment_dates:
+                judgment_dir = Path(output) / "05_validation" / "early" / branch_root.relative_to(stage_root)
+            candidate_frozen = (_judge_candidates(
                 candidate_frozen, request, judgment_symbols or symbols, replay, Path(root),
-                stage_root / "rounds" / f"{round_index:02d}" / population / root_strategy_id / "judgment")
+                judgment_dir, validation_cache=validation_cache) if round_index < rounds_requested else [])
             for judged in candidate_frozen:
+                judgment = judged["refinement_judgment"]
+                _record_evaluation(judged["strategy"]["strategy_id"], judged, "03_judgment",
+                                   judgment["dates"], judged.get("refinement_judgment_summary") or judgment)
                 temporary.update(_replay_detail_files(judged.get("refinement_judgment_summary") or {}))
             beam = int(request.refinement_beam) if round_index <= int(request.refinement_beam_rounds) else 1
             followers = _next_round_parents(candidate_frozen, beam)
             selected = followers[0] if followers else None
-            for rank_next, follower in enumerate(followers):
-                next_active[branch_id if rank_next == 0 else f"{branch_id}::b{round_index}{rank_next}"] = {
+            for rank_next, follower in enumerate(followers, start=1):
+                # 분기한 뒤 한 후보만 남아도 상위 분기 경로를 유지한다.
+                split = f"__B{round_index:02d}_{rank_next:02d}" if len(followers) > 1 else ""
+                next_active[branch_id + split] = {
+                    "suffix": branch.get("suffix", "") + split,
                     "root_strategy_id": root_strategy_id,
                     "population": population,
                     "frozen": follower,
+                    "previous": current,
                 }
             journal.record("refinement_selection", branch_id=branch_id, round=round_index,
                            selected_strategy_ids=[str(f["strategy"]["strategy_id"]) for f in followers],
@@ -1965,6 +2130,8 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         write_json(output / "status.json", {"state": state, "pid": os.getpid(), "updated_at": now_utc(), **details})
         journal.record("stage", state=state, details=details)
         print(now_utc(), state, details, flush=True)
+    if request.market_discovery and request.strategy_source is not None:
+        raise ValueError("--market-discovery는 Agent가 가설을 생성할 때만 사용한다")
     if request.strategy_source is None and int(request.strategy_count) < 1:
         raise ValueError("strategy_count는 1 이상이어야 한다")
     if request.variants_per_hypothesis is not None and request.variants_per_hypothesis not in (2, 3, 4):
@@ -2009,11 +2176,12 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
             for name, values in stage_symbols.items()
         },
         "discovery_dates": list(map(str, request.discovery_dates)),
+        **({"market_discovery": True} if request.market_discovery else {}),
         "validation_dates": list(map(str, request.validation_dates)),
         "final_dates": list(map(str, request.final_dates)),
         "memory": _memory_identity(request, output),
         # 어느 시장 설정으로 돌았는지. 이게 없으면 나중에 산출물만 보고 알 수 없다
-        "market": market.identity(),
+        "market": {**market.identity(), "currency": refinement_agent.currency()},
         "constraints": [
             "DECISION_TIME_CAUSAL_INPUTS_ONLY",
             f"ACTUAL_BID_ASK_AND_EXPLICIT_{catalog.FEE_BPS:g}BPS",
@@ -2049,6 +2217,9 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         },
         "refinement": {
             "rounds": int(request.refinement_rounds),
+            "judgment_dates": list(request.refinement_judgment_dates),
+            "beam": request.refinement_beam,
+            "beam_rounds": request.refinement_beam_rounds,
             "max_rounds": MAX_REFINEMENT_ROUNDS,
             "max_proposals_per_branch": int(request.refinement_max_proposals),
             "trials_per_strategy": int(request.refinement_trials_per_strategy),
@@ -2060,16 +2231,26 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         "runtime_identity": runtime,
     })
     write_artifact(output / "00_research_context.json", context)
+    observations = None
+    if request.market_discovery:
+        from ..market_discovery import discover
+        progress("MARKET_DISCOVERY")
+        allowed = set(stage_symbols["discovery"])
+        members = {str(date): allowed if request.symbols_by_date is None else
+                   allowed.intersection(request.symbols_by_date[str(date)]) for date in request.discovery_dates}
+        observations = discover(members, Path(root))
+        write_json(output / "market_discovery.json", observations)
+        journal.artifact_saved(output / "market_discovery.json")
     progress("HYPOTHESIS_GENERATION", hypotheses=request.strategy_count, variants=request.variants_per_hypothesis)
 
-    raw, invocations = _load_or_generate(request, output, runner)
+    raw, invocations = _load_or_generate(request, output, runner, observations=observations)
     raw_strategies = raw.get("strategies") if isinstance(raw, Mapping) else None
     if not isinstance(raw_strategies, list) and request.strategy_source is None:
         # 응답 JSON 의 바깥 객체가 깨져 안쪽 전략 하나만 해독된 적이 있다 (2026-10-26, 가설 6개 run 이
         # KS006 하나만 받고 죽었다). 한 번 다시 부른다
         progress("GENERATION_RETRY", reason="strategies 목록이 없다", keys=sorted(raw)[:8] if isinstance(raw, Mapping) else None)
         (Path(output) / "strategy_agent_response.json").unlink(missing_ok=True)
-        raw, retried = _load_or_generate(request, output, runner)
+        raw, retried = _load_or_generate(request, output, runner, observations=observations)
         invocations = [*invocations, *retried]
         raw_strategies = raw.get("strategies") if isinstance(raw, Mapping) else None
     if not isinstance(raw_strategies, list):
@@ -2219,10 +2400,8 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
     }, parents={"research_context": context["artifact_id"],
                 "knowledge_strategy_set": strategy_set["artifact_id"]})
     for identity, frozen in discovery_frozen_units.items():
-        summary = frozen.get("discovery_summary") or {}
-        journal.record("evaluation_recorded", strategy_id=identity, stage="02_discovery",
-                       state=summary.get("state"), metrics=summary.get("metrics"),
-                       summary_path=summary.get("ledger"))
+        _record_evaluation(identity, frozen, "02_discovery", request.discovery_dates,
+                           frozen.get("discovery_summary") or {})
     write_artifact(output / "02_discovery" / "discovery_artifact.json", discovery)
 
     exit_search_set = None
@@ -2233,6 +2412,9 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
                      total=len(discovery_frozen_units))
             exit_units[strategy_id], discovery_frozen_units[strategy_id] = _search_exit(
                 frozen, request, stage_symbols["discovery"], output, replay, Path(root))
+            chosen = discovery_frozen_units[strategy_id]
+            _record_evaluation(strategy_id, chosen, "02_exit_search", request.discovery_dates,
+                               chosen["discovery_summary"])
         exit_search_set = create_artifact("exit_search_set", {
             "state": "EXIT_SEARCH_COMPLETE", "catalog_schema": exits.EXIT_CATALOG_SCHEMA, "units": exit_units,
         }, parents={"research_context": context["artifact_id"],
@@ -2240,6 +2422,7 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         write_artifact(output / "02_discovery" / "exit_search_artifact.json", exit_search_set)
 
     progress("REFINEMENT_RUNNING", parents=len(discovery_frozen_units))
+    validation_cache = {}
     refinement = _run_refinement(
         request,
         output,
@@ -2253,6 +2436,7 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         root=Path(root),
         runtime=runtime,
         judgment_symbols=stage_symbols["judgment" if request.refinement_judgment_dates else "validation"],
+        validation_cache=validation_cache,
     )
     frozen_units = refinement["payload"]["units"]
     frozen_set = create_artifact("frozen_strategy_set", {
@@ -2270,7 +2454,8 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
     progress("VALIDATION_RUNNING", strategies=len(frozen_units))
     validation_units = replay_stage(
         frozen_units, stage_symbols["validation"], request.validation_dates,
-        output / "05_validation", int(request.workers), Path(root), replay=replay)
+        output / "05_validation", int(request.workers), Path(root), replay=replay,
+        validation_cache=validation_cache)
     validation = create_artifact("validation_replay_set", {
         "state": "VALIDATION_COMPLETE", "units": validation_units,
         "strategy_changed": False,
@@ -2295,9 +2480,8 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
     write_artifact(output / "06_final" / "final_artifact.json", final)
     # 이 run 의 동결 unit 과 Validation 결과를 메모리에 덧붙인다. 다음 run 의 Agent 가 읽는다. 항상.
     memory_file = _memory_path(request, output)
-    agent_memory.save(memory_file, agent_memory.merge(
-        agent_memory.load(memory_file),
-        agent_memory.entries_from(output.name, frozen_units, validation_units)))
+    agent_memory.update(memory_file, agent_memory.entries_from(
+        output.name, frozen_units, validation_units, root=output, currency=refinement_agent.currency()))
     state = "FINAL_COMPLETE" if frozen_units else "NO_EXECUTABLE_STRATEGY"
     final_accounts = account_counts(final_units)
     run_artifact = create_artifact("free_research_run", {

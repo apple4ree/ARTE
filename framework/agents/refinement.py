@@ -239,15 +239,22 @@ def ledger_digest(loss_profile: Mapping[str, Any]) -> str:
     overlap = loss_profile.get("parent_overlap")
     if isinstance(overlap, Mapping) and "kept" in overlap:
         k, dr, nw = overlap["kept"], overlap["dropped"], overlap["new"]
-        per = lambda part: (part["net_pnl_krw"] / part["fills"]) if part["fills"] else 0.0
+        def amount(value):
+            return "unknown" if value is None else f"{value:+,.2f}".removesuffix(".00")
+
+        def net(part):
+            value = part["net_pnl_krw"]
+            mean = value / part["fills"] if part["fills"] and value is not None else None
+            return f"net {amount(value)} {currency()} ({amount(mean)} per fill)"
+
         lines += ["", "Previous round check. The current entry expression was itself a refinement; matching its fills "
                       "against its parent's fills by (symbol, date, entry tick):",
-                  f" kept   {k['fills']} of the parent's {overlap['parent_fills']} fills   net {k['net_pnl_krw']:+,.0f} {currency()}   "
-                  f"({per(k):+,.0f} per fill)",
-                  f" dropped {dr['fills']} parent fills   net {dr['net_pnl_krw']:+,.0f} {currency()}   ({per(dr):+,.0f} per fill)",
-                  f" new    {nw['fills']} fills the parent did not take   net {nw['net_pnl_krw']:+,.0f} {currency()}",
-                  " If dropped fills lost far more per fill than kept ones, the refinement selected losses out. If per-fill "
-                  "nets are similar, it only reduced trading, which is the rival explanation."]
+                  f" kept   {k['fills']} of the parent's {overlap['parent_fills']} fills   parent {net(k)}",
+                  f" dropped {dr['fills']} parent fills   {net(dr)}",
+                  f" new    {nw['fills']} fills the parent did not take   {net(nw)}"]
+        if "kept_child" in overlap:
+            lines.append(f" kept current {net(overlap['kept_child'])}, change {amount(overlap['kept_delta'])} "
+                         f"{currency()}. Matched entry ticks may differ in quantity, fill price or exit.")
     return "\n".join(lines) + "\n"
 
 
@@ -261,6 +268,7 @@ def feedback_prompt(loss_profile: Mapping[str, Any], current_contract: Mapping[s
         "loss_mechanism": "관찰을 설명할 수 있는 후보 메커니즘",
         "rival_explanation": "단순 거래 감소 등 경쟁 설명",
         "prediction": "후보 메커니즘이 맞다면 다음 재생에서 보여야 할 결과",
+        "evidence_ids": [],
         "evidence_features": ["catalog feature name"],
     }
     return f"""# Role
@@ -331,9 +339,12 @@ def hypothesis_prompt(feedback: Mapping[str, Any], current_contract: Mapping[str
         "state": "PROPOSED | NO_CHANGE",
         "proposals": [{
             "hypothesis": "feedback에서 도출한 검증 가능한 진입 가설",
+            "evidence_ids": [],
             "mechanism": "왜 이 entry-time 상태가 손실을 줄일 수 있는지",
             "rival_explanation": "거래 감소 등 경쟁 설명",
             "path_prediction": {name: " | ".join(values) for name, values in PA.FIELDS.items()},
+            "change_prediction": {"net_pnl_krw": "UP | DOWN | SAME", "fills": "UP | DOWN | SAME",
+                                  "fill_rate": "UP | DOWN | SAME"},
             "evidence_features": ["Catalog feature"],
             "entry_expression": {"op": "any valid injected Catalog expression tree"},
             "parameters": [{"name": "new_unresolved_name", "kind": "rolling_quantile or literal",
@@ -427,6 +438,9 @@ Each proposal replaces the complete current entry expression.
   No answer is preferred or penalised. On fill_spread_selection say what you actually expect;
   fills usually land in narrower books than misses. NEUTRAL and SAME describe the specified
   numerical ranges, not missing expectations.
+- Before replay, record the expected changes versus the parent in `change_prediction`.
+  Use UP, DOWN or SAME (exact equality) for account net, closed fills and posted-order fill rate.
+  Omit a field when the hypothesis makes no prediction for it. Compare the same date block.
 - Return `NO_CHANGE` with an empty proposal list if the feedback does not support a formula.
 - If a memory of earlier runs is given below, it is evidence about what moved the price after the
   fill on other dates. Use it; do not copy an expression from it.
@@ -671,15 +685,29 @@ def run(loss_profile: Mapping[str, Any], *, current_contract: Mapping[str, Any],
 
     overview = retrieval.compact_catalog(catalog_context) if tool_context else catalog_context
     suffix = retrieval.PROMPT_INSTRUCTIONS if tool_context else ""
+    if tool_context and tool_context.get("research", {}).get("ledger_access"):
+        suffix += """
+Use group_ledger_rows to check cohort sizes and filled monetary PnL in this Discovery branch.
+In feedback and each proposal, put only the exact decision:, group: or fill: IDs supporting
+that claim in evidence_ids. Use IDs from this call or the supplied feedback. Use [] for
+digest-only observations. Do not cite a row simply because it was returned.
+Inspect examples with list_ledger_rows and use their id as reference_id in find_similar_decisions
+to contrast outcomes under similar entry conditions. Only sampled rows have a book episode_id.
+When available, compare_strategy_fills shows previous and current net by matching entry tick.
+Distinguish changed outcomes on shared fills from lost or added fills. Similarity and PnL changes
+alone do not identify a cause. Keep outcomes and waiting times out of entry features."""
     if tool_context and tool_context.get("research", {}).get("book_access"):
         suffix += "\nAllowed Discovery book episodes in this branch: " + str(len(tool_context["research"]["book_access"].get("episodes", [])))
     index = retrieval.ResearchIndex(tool_context["research"]) if tool_context and "research" in tool_context else None
 
     def call(state, role, prompt, key):
+        # 가설에는 동결된 피드백을, 수리에는 직전 응답을 그대로 제공한다.
+        previous = state.get("invocations") or []
+        supplied = previous[-1].get("evidence_ids", ()) if previous else ()
         try:
             response, invocation = invoke(runner, role=role, prompt=prompt + suffix,
                                          model=config.model, effort=config.effort,
-                                         tool_context=tool_context)
+                                         tool_context=tool_context, supplied_evidence=supplied)
         except Exception as error:
             if checkpoint_path:
                 import time
@@ -767,9 +795,11 @@ def run(loss_profile: Mapping[str, Any], *, current_contract: Mapping[str, Any],
                            "catalog": catalog_context, "config": asdict(config),
                            "alignment": parent_alignment, "memory": memory_text,
                            "tools": tool_context, "retrieval_config": retrieval.configuration(),
+                           "experience_sha256": sha256_file(Path(__file__).resolve().parents[1] / "experience.py"),
                            "runner": (runner.spec.identity() if hasattr(runner, "spec") else type(runner).__qualname__),
                            "sources": {name: sha256_file(Path(__file__).with_name(name))
-                                       for name in ("refinement.py", "retrieval.py", "runtime.py", "models.py")}})
+                                       for name in ("refinement.py", "retrieval.py", "runtime.py", "models.py",
+                                                    "ledger_tools.py", "book_episodes.py")}})
     graph_config = {"configurable": {"thread_id": identity}}
     if checkpoint_path:
         from langgraph.checkpoint.sqlite import SqliteSaver

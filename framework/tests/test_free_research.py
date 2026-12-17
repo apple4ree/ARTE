@@ -171,7 +171,8 @@ def test_resume_preserves_discovery_execution_profile(tmp_path, mode):
 
     source = tmp_path / "strategies.json"
     source.write_text(json.dumps({"strategies": [hypothesis()]}), encoding="utf-8")
-    original = replace(request(source), portfolio_mode=mode)
+    original = replace(request(source), portfolio_mode=mode, final_dates=("20260319",),
+                       refinement_judgment_dates=("20260318",), refinement_beam=2, refinement_beam_rounds=3)
     output = tmp_path / "run"
 
     def fake_replay(frozen, symbols, dates, output, workers, root):
@@ -183,6 +184,8 @@ def test_resume_preserves_discovery_execution_profile(tmp_path, mode):
     context = read_json(output / "00_research_context.json")
     recovered = R.request_from(context, workers=2)
     assert recovered.portfolio_mode == mode
+    assert recovered.refinement_judgment_dates == original.refinement_judgment_dates
+    assert (recovered.refinement_beam, recovered.refinement_beam_rounds) == (2, 3)
     assert recovered.save_discovery_equity is False
     legacy_context = json.loads(json.dumps(context))
     del legacy_context["payload"]["optimizer"]["save_discovery_equity"]
@@ -384,7 +387,7 @@ def test_cli_exposes_supported_commands():
     subparsers = next(action for action in parser()._actions
                       if isinstance(action, argparse._SubParsersAction))
 
-    assert set(subparsers.choices) == {"research", "result", "common-stock-cache", "memory", "compose"}
+    assert set(subparsers.choices) == {"research", "result", "common-stock-cache", "memory", "experience", "compose"}
     with pytest.raises(SystemExit):
         parser().parse_args(["pre-validation"])
 
@@ -645,9 +648,9 @@ def test_optuna_refuses_resume_with_a_different_discovery_scope(tmp_path):
         F.run(changed, output, replay=fake_replay, root=tmp_path)
 
 
-@pytest.mark.parametrize("rounds", [1, 2])
+@pytest.mark.parametrize("rounds,beam", [(1, 1), (2, 1), (2, 2)])
 def test_refinement_uses_discovery_reoptimizes_and_freezes_before_validation(
-        tmp_path, monkeypatch, rounds):
+        tmp_path, monkeypatch, rounds, beam):
     source = tmp_path / "strategies.json"
     source.write_text(json.dumps({"strategies": [hypothesis()]}), encoding="utf-8")
     calls = []
@@ -670,7 +673,7 @@ def test_refinement_uses_discovery_reoptimizes_and_freezes_before_validation(
         output.mkdir(parents=True, exist_ok=True)
         orders = output / "orders.parquet"
         orders.write_bytes(b"orders")
-        return {"state": "BACKTEST_COMPLETE", "metrics": {
+        return {"state": "BACKTEST_COMPLETE", "dates": list(dates), "metrics": {
             "net_bps_total": -q * 100.0,
             "portfolio": {**money_portfolio(q * 100.0), "artifacts": {"orders": str(orders)}},
             "scorable": 50, "fills": 50,
@@ -679,7 +682,7 @@ def test_refinement_uses_discovery_reoptimizes_and_freezes_before_validation(
     monkeypatch.setattr(
         F,
         "_refinement_loss_profile",
-        lambda frozen, population, root: (
+        lambda frozen, population, root, cache=None: (
             {"decision_summary": {"rows": 10}, "population": population},
             {"population": population, "ledger": "fake.parquet",
              "ledger_sha256": "a" * 64, "rows": 10},
@@ -687,13 +690,14 @@ def test_refinement_uses_discovery_reoptimizes_and_freezes_before_validation(
     )
 
     def fake_refinement_agent(*args, **kwargs):
-        return {
+        response = {
             "state": "READY",
             "feedback": {"state": "FEEDBACK_READY"},
             "payload": {"state": "PROPOSED", "proposals": [{
                 "hypothesis": "negative imbalance reversal",
                 "mechanism": "loss-side imbalance reversal",
                 "rival_explanation": "fewer decisions",
+                "change_prediction": {"fills": "SAME", "fill_rate": "DOWN"},
                 "path_prediction": {
                     "bid_move_bps": "POSITIVE_UNDER_COST", "fill_slippage_bps": "NEUTRAL",
                     "fill_rate": "LOW", "fill_spread_selection": "SAME",
@@ -708,15 +712,20 @@ def test_refinement_uses_discovery_reoptimizes_and_freezes_before_validation(
             }]},
             "validation": {"feedback": {"ok": True}, "hypotheses": {"ok": True}},
             "agent_invocations": [],
-            "config": {"max_proposals": 1},
+            "config": {"max_proposals": beam},
         }
+        if beam == 2:
+            proposals = response["payload"]["proposals"]
+            proposals.append({**proposals[0], "entry_expression": {
+                **proposals[0]["entry_expression"], "comparator": "<="}})
+        return response
 
     monkeypatch.setattr(F.refinement_agent, "run", fake_refinement_agent)
     configured = F.FreeResearchRequest(
         symbols=("001",), discovery_dates=("20260316",),
         validation_dates=("20260317",), final_dates=("20260318",),
         strategy_source=source, workers=1, refinement_rounds=rounds,
-        refinement_max_proposals=1,
+        refinement_max_proposals=beam, refinement_beam=beam,
         spread_floor_bps=(), spread_floor_ticks=(),   # 문턱은 이 테스트의 대상이 아니다
     )
 
@@ -728,10 +737,17 @@ def test_refinement_uses_discovery_reoptimizes_and_freezes_before_validation(
     assert refinement["kind"] == "refined_strategy_set"
     assert refinement["payload"]["state"] == "REFINEMENT_COMPLETE"
     # variant 2개가 각각 두 population으로 갈라져 자식 4개가 된다.
-    assert refinement["payload"]["refined_candidate_count"] == 4 * rounds
+    expected_count = 4 * beam + (rounds - 1) * 4 * beam ** 2
+    assert refinement["payload"]["refined_candidate_count"] == expected_count
     assert refinement["payload"]["parent_retained_count"] == 2
+    history = F.agent_memory.load(tmp_path / "agent_memory.json")
+    assert history == F.agent_memory.build_entries(tmp_path / "run")
+    refined = [item for item in history if item.get("parent_unit")]
+    assert len(refined) == expected_count
+    assert all(item["experience"]["rival"] == "fewer decisions" for item in refined)
+    assert all(item["validation_dates"] == ["20260317"] for item in history)
     saved = list((tmp_path / "run/03_refinement").rglob("frozen_strategy.json"))
-    assert len(saved) == 4 * rounds
+    assert len(saved) == expected_count
     for path in saved:
         value = read_json(path)
         assert value == refinement["payload"]["units"][value["strategy"]["strategy_id"]]
@@ -748,14 +764,31 @@ def test_refinement_uses_discovery_reoptimizes_and_freezes_before_validation(
     assert not list((tmp_path / "run/03_refinement").glob("rounds/*/*/*/judgment/*/orders.parquet"))
     assert list((tmp_path / "run/06_final").rglob("orders.parquet"))
     parents = {"KS001__D1", "KS001__D2"}
-    children = {f"{parent}__R{r:02d}__{population}01" for parent in parents
-                for r in range(1, rounds + 1) for population in ("AD", "FO")}
+    children = {f"{parent}{suffix}__R{r:02d}__{population}{rank:02d}" for parent in parents
+                for r in range(1, rounds + 1) for population in ("AD", "FO")
+                for rank in range(1, beam + 1)
+                for suffix in (["__B01_01", "__B01_02"] if r == 2 and beam == 2 else [""])}
+    if rounds == 2:
+        results = list((tmp_path / "run/03_refinement/rounds/02").rglob("agent_result.json"))
+        assert len({read_json(path)["parent_strategy_id"] for path in results}) == 4 * beam
+        from framework import research_graph as graph
+        edges = graph.query(tmp_path / "run")["edges"]
+        descendants = [e["source"] for e in edges if e["relation"] == "refined_from"]
+        assert len(descendants) == len(set(descendants)) == expected_count
+        trace = graph.strategy_trace(tmp_path / "run", sorted(children)[0])
+        assert trace["refinements"][0]["hypothesis"]["change_prediction"]["fills"] == "SAME"
+        assert "entry_expression" in trace["refinements"][0]["changes"]
+        for stage in ("03_refinement", "05_validation", "06_final"):
+            scores = trace["change_prediction_summary"][stage]
+            assert scores["hits"] == scores["measurable"] == scores["unmeasurable"] == 1
     assert set(refinement["payload"]["units"]) == parents | children
     frozen = read_json(tmp_path / "run" / "04_frozen_strategies.json")
     assert frozen["parents"]["refined_strategy_set"] == refinement["artifact_id"]
-    assert frozen["payload"]["frozen_before_validation"] is False
+    assert frozen["payload"]["frozen_before_validation"] is (rounds == 1)
     assert frozen["payload"]["frozen_before_final"] is True
-    assert refinement["payload"]["validation_used_during_refinement"] is True
+    assert refinement["payload"]["validation_used_during_refinement"] is (rounds > 1)
+    assert not any(b["judgment"] for b in refinement["payload"]["rounds"][-1]["branches"])
+    assert len([c for c in calls if c["dates"] == ("20260317",)]) == len(parents | children)
     validation_ids = {
         call["strategy_id"] for call in calls if call["dates"] == ("20260317",)}
     final_ids = {
@@ -828,6 +861,53 @@ def test_generation_is_asked_again_once_when_the_strategies_list_is_missing(tmp_
     result = F.run(replace(request(None), strategy_count=1, variants_per_hypothesis=2),
                    tmp_path, runner=FakeRunner(), replay=replay, root=tmp_path)
     assert result["state"] == "FINAL_COMPLETE" and not answers
+
+
+def test_market_discovery_only_scans_discovery_members_and_reaches_agent(tmp_path, monkeypatch):
+    from dataclasses import replace
+    import numpy as np
+    from framework import market_discovery as md
+
+    loaded, prompts = [], []
+    def load(symbol, date, root):
+        loaded.append((symbol, date))
+        ticks = np.arange(500)
+        return {"bid_price": np.tile([100, 99], (500, 1)), "ask_price": np.tile([101, 102], (500, 1)),
+                "bid_qty": np.column_stack((ticks + 1, ticks)), "ask_qty": np.ones((500, 2)),
+                "time_s": ticks.astype(float), "local_time": ticks,
+                "buy_volume": np.zeros(500), "sell_volume": np.zeros(500)}, root
+    monkeypatch.setattr(md.data, "load", load)
+    class Runner:
+        def run(self, **kwargs):
+            if kwargs["role"] == "knowledge_strategy_generation":
+                prompts.append(kwargs["prompt"])
+                return {"strategies": [hypothesis()]}
+            return {"strategies": []}
+    def replay(*args):
+        return {"state": "BACKTEST_COMPLETE", "metrics": {"portfolio": money_portfolio(10)}}
+    configured = replace(request(None), strategy_count=1, market_discovery=True,
+                         symbols=("001", "002"), discovery_symbols=("001",),
+                         symbols_by_date={"20260316": ("000001", "000002"), "20260317": ("000002",),
+                                          "20260318": ("000002",)})
+    F.run(configured, tmp_path, runner=Runner(), replay=replay, root=tmp_path)
+    report = read_json(tmp_path / "market_discovery.json")
+    assert loaded == [("000001", "20260316")]
+    assert report["patterns"] and json.dumps(report, sort_keys=True) in prompts[0]
+    assert "signed_aggr_flow_20" not in report["feature_symbol_days"]
+    row = report["patterns"][0]
+    assert row["changes"]["book_imbalance"] == [1, 1]
+    assert row["occurrences"] == row["observed_windows"] == 11
+    assert row["examples"][0]["anchor_tick"] == 60
+
+
+def test_market_discovery_paths_ignore_later_ticks_and_missing_samples():
+    import numpy as np
+    from framework import market_discovery as md
+    values = np.arange(200, dtype=float)
+    anchors, codes = md._paths(values, 20)
+    values[61:] = np.nan
+    assert anchors[0] == 60
+    assert md._paths(values, 20)[1].tolist() == [codes[0], -1, -1, -1]
 
 
 def test_saved_agent_response_is_bound_to_the_generation_request(tmp_path):
@@ -1231,6 +1311,29 @@ def test_replay_stage_preserves_per_strategy_results(tmp_path, monkeypatch, batc
         assert calls == [(("A", "B"), ("AAA",), ("20260901",), "resume_batch")]
     for key, value in expected.items():
         assert read_json(tmp_path / "stage" / "units" / key / "summary.json") == value
+
+
+def test_validation_cache_requires_matching_unit_and_retained_files(tmp_path):
+    calls = []
+    def replay(unit, symbols, dates, output, workers, root):
+        calls.append(unit)
+        return {"state": "BACKTEST_COMPLETE", "metrics": {"fills": 1}}
+    unit = {"strategy": {"strategy_id": "A"}, "parameters": {"q": 1}}
+    symbols, dates = ("AAA",), ("20260316",)
+    path = tmp_path / "orders.parquet"
+    path.touch()
+    cached = {"state": "BACKTEST_COMPLETE", "metrics": {"portfolio": {"artifacts": {"orders": str(path)}}}}
+    cache = {F._validation_key(unit, symbols, dates, tmp_path): cached}
+    def run(value, stage="05_validation"):
+        return F.replay_stage({"A": value}, symbols, dates, tmp_path / stage, 1, tmp_path,
+                              replay=replay, validation_cache=cache)["A"]
+    assert run(unit) == cached and not calls
+    changed = {**unit, "parameters": {"q": 2}}
+    run(changed)
+    run(unit, "06_final")
+    path.unlink()
+    run(unit)
+    assert calls == [changed, unit, unit]
 
 
 def test_batch_manifest_index_scans_once_and_keeps_contract_boundaries():
