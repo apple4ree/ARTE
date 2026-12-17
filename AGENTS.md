@@ -134,6 +134,10 @@ Talk like a friend — warm and casual — but explain ELI5-style: plain enough 
 
 No unsolicited rigor, gates, reviewers, validators, extra strictness, or unrequested modifications. If the user asks for an answer, answer. If the user asks for an edit, edit only the requested part. Then stop. 예외는 10번 하나 — OOS 확증 주장을 할 때뿐이다.
 
+## ARTE 서버 이전 요청을 받았을 때
+
+[서버 이전 안내](docs/workspace/migration.md)를 먼저 읽는다. 설치·복원 명령은 `ops/arte-migration` 브랜치에서 실행한다. 기존 운영 폴더의 브랜치는 그대로 둔다. NAS 비밀번호는 사용자가 터미널에 입력하고 Restic 복구 키는 파일로 받는다. 기존 서버가 자동 인수를 중지한 뒤에만 새 서버에서 `enable`을 실행한다.
+
 ## 이 저장소에서 코드를 찾는 법
 
 - `framework/` 가 유일한 정본. 코드를 읽고 고치는 곳은 여기뿐이다.
