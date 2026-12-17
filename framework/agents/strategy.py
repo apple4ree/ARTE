@@ -157,8 +157,11 @@ fields and book levels used by each variant in its claims. For example:
     "right": {{"op": "primitive", "primitive_id": "book_slope_ask"}}}}
 
 These are examples — the operators you combine with and the features you
-combine are yours to choose. Only same-instant operators are allowed here ({claim_ops}); time
-operators and comparisons belong to variants, and a claim is a quantity, not a condition.
+combine are yours to choose. Use {claim_ops} for quantities.
+`rolling_median` reads individual trade_prices or trade_volumes through this tick
+(time_basis "trade", window in trades). Use it only when individual trades are available.
+Put comparisons, branching and changes over time in variants. To keep the quantity just
+before an event, use value_when(condition, lag(input, 1 tick)).
 
 Any value you derive has no `observed` range, so it must be cut with a `rolling_quantile`
 parameter, never a literal number. This holds for every derivation, not only for combining — a
@@ -172,7 +175,7 @@ Then write `variants`: the same hypothesis expressed in genuinely different obse
 
   LEVEL              a state right now, no temporal operator. Each claim gets its own cut,
                      joined with `all` — every cut must pass
-  PRE_ANCHOR_CHANGE  a change against a fixed lag, uses `difference`
+  PRE_ANCHOR_CHANGE  a change against a prior observation, uses `difference`, `lag` or `value_when`
   PERSISTENCE        holds over a window, uses `persistence`
   SEQUENCE           one thing after another, uses `sequence`
   COMPOSITE          the claims merged into ONE quantity, cut once. Not several conditions
@@ -950,7 +953,7 @@ def _warmup_ticks(expression: Mapping[str, Any], rolling: bool) -> int:
         if not isinstance(node, Mapping):
             continue
         op = str(node.get("op") or "")
-        if op == "difference" and str(node.get("time_basis")) == "tick":
+        if op in {"lag", "difference"} and str(node.get("time_basis")) == "tick":
             warmup = max(warmup, int(node.get("lag") or 0))
         if op in {"rolling_zscore", "rolling_sum", "rolling_mean", "rolling_std",
                   "rolling_min", "rolling_max", "persistence", "ema"} \

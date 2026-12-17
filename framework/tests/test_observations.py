@@ -1,8 +1,11 @@
 """원시 시세에서 가설과 실행식까지 같은 관측 입력을 쓴다."""
 
+import numpy as np
 import pytest
-from framework import catalog
+
+from framework import catalog, contract
 from framework.agents import strategy
+from framework.tests.test_catalog import arrays
 from framework.tests.test_free_research import hypothesis
 
 
@@ -63,3 +66,52 @@ def test_agent_can_reuse_a_definition_without_mutating_the_catalog():
     assert strategy._claim_features("C", mid["right"])[1]
     mid["right"]["value"] = 3
     assert catalog.FEATURES["mid_price"].definition["right"]["value"] == 2
+
+
+def test_event_observations_use_only_data_available_at_each_tick():
+    data = arrays(n=6)
+    data["time_s"] = np.array([0, .25, .5, .5, 1., 1.25])
+    data["buy_volume"] = np.array([3., 9., 2., 7., 1., 4.])
+    rt = contract.ExpressionRuntime(data)
+    volume = raw("buy_volume")
+    before = {"op": "lag", "input": volume, "lag": 1, "time_basis": "tick"}
+    event = {"op": "compare", "input": volume, "value": 6, "comparator": ">"}
+    anchor = {"op": "value_when", "condition": event, "input": before}
+    np.testing.assert_allclose(rt.evaluate(anchor), [np.nan, 3, 3, 2, 2, 2])
+    assert catalog.representation_matches("PRE_ANCHOR_CHANGE", anchor)
+    assert not catalog.representation_matches("LEVEL", anchor)
+    clock = {**before, "time_basis": "clock", "lag": .5}
+    np.testing.assert_allclose(rt.evaluate(clock), [np.nan, np.nan, 3, 3, 7, 7])
+    np.testing.assert_allclose(rt.evaluate({**clock, "op": "difference"}), [np.nan, np.nan, -1, 4, -6, -3])
+    selected = {"op": "where", "condition": event, "left": before, "right": volume}
+    np.testing.assert_allclose(rt.evaluate(selected), [3, 3, 2, 2, 1, 4])
+    for bad in (0, -1):
+        for op in ("lag", "difference"):
+            with pytest.raises(catalog.ExpressionError):
+                rt.evaluate({**before, "op": op, "lag": bad})
+
+
+def test_sqrt_preserves_squared_price_and_masks_negative_values():
+    rt = contract.ExpressionRuntime(arrays(n=6))
+    bid = raw("bid_price", 1)
+    square = {"op": "multiply", "left": bid, "right": bid}
+    root = {"op": "sqrt", "input": square}
+    assert catalog.infer_expression_type(root) == catalog.infer_expression_type(bid)
+    np.testing.assert_allclose(rt.evaluate(root), rt.evaluate(bid))
+    assert np.isnan(rt.evaluate({**root, "input": {"op": "negate", "input": bid}})).all()
+
+
+def test_median_uses_individual_trades_including_multiple_and_empty_ticks():
+    data = arrays(n=5)
+    data.update(trade_offsets=np.array([0, 0, 2, 2, 3, 5]),
+                trade_volumes=np.array([10., 40., 20., 200., 12.]))
+    rt = contract.ExpressionRuntime(data)
+    median = {"op": "rolling_median", "field": "trade_volumes", "time_basis": "trade", "window": 2}
+    assert strategy._claim_features("C", median) == (frozenset({"trade:trade_volumes"}), [])
+    np.testing.assert_allclose(rt.evaluate(median), [np.nan, 25, 25, 30, 106])
+    with pytest.raises(catalog.ExpressionError):
+        rt.evaluate({**median, "min_observations": 3})
+    with pytest.raises(catalog.ExpressionError):
+        rt.evaluate({**median, "field": "future_fill"})
+    with pytest.raises(ValueError, match="trade_offsets"):
+        contract.ExpressionRuntime({**data, "trade_offsets": np.array([0, 3, 2, 2, 3, 5])}).evaluate(median)

@@ -95,14 +95,14 @@ NON_CONDITION_THRESHOLD_KINDS = frozenset({
 REPRESENTATIONS = ("LEVEL", "PRE_ANCHOR_CHANGE", "PERSISTENCE", "SEQUENCE", "COMPOSITE")
 
 # claim 이 관측을 만들 때 쓸 수 있는 연산. **같은 순간에 feature 를 합치는 것만** 둔다.
-# 시간 연산(difference·persistence·sequence·rolling_*)은 variant 쪽 형태이므로 여기 없다.
+# 개별 체결은 틱에 맞춘 중앙값으로 노출한다. 틱 간 변화와 순서 비교는 variant에 둔다.
 # 그것까지 claim 으로 내리면 representation 이 뜻을 잃는다.
 # 비교 연산도 없다 — claim 은 수량이지 조건이 아니다. 어디서 자를지는 variant 가 정한다.
-CLAIM_OPS = frozenset({"literal", "primitive", "raw", "level_aggregate",
+CLAIM_OPS = frozenset({"rolling_median", "sqrt", "literal", "primitive", "raw", "level_aggregate",
                        "ratio", "add", "subtract", "multiply", "divide",
                        "absolute", "negate", "log1p", "positive_part"})
 
-_TEMPORAL_OPS = frozenset({"difference", "persistence", "sequence", "sequence_once"})
+_TEMPORAL_OPS = frozenset({"lag", "value_when", "difference", "persistence", "sequence", "sequence_once"})
 
 
 def expression_ops(expression: Any) -> set[str]:
@@ -154,6 +154,8 @@ def observation_sources(expression: Any) -> set[str]:
         op = str(node.get("op"))
         if op == "primitive":
             result.add(resolve(str(node.get("primitive_id", ""))))
+        elif op == "rolling_median":
+            result.add(f"trade:{node.get('field')}")
         elif op == "raw":
             level = f"[{node['level']}]" if "level" in node else ""
             result.add(f"raw:{node.get('field')}{level}")
@@ -184,7 +186,7 @@ def _merges_features(expression: Any) -> bool:
         if not isinstance(target, Mapping):
             continue
         names = {frozenset(observation_sources(x)) for x in _walk_expression(target)
-                 if isinstance(x, Mapping) and x.get("op") in ("primitive", "raw", "level_aggregate")}
+                 if isinstance(x, Mapping) and x.get("op") in ("primitive", "raw", "level_aggregate", "rolling_median")}
         if len(names) > 1:
             return True
     return False
@@ -193,7 +195,7 @@ def _merges_features(expression: Any) -> bool:
 def representation_matches(representation: str, expression: Any) -> bool:
     """선언한 표현 형태가 식과 실제로 맞는가.
 
-    `PRE_ANCHOR_CHANGE` 라고 써놓고 `difference` 를 안 쓰면 거짓이다. 선언만 바꾼
+    `PRE_ANCHOR_CHANGE` 라고 써놓고 이전 값이나 사건을 전혀 참조하지 않으면 거짓이다. 선언만 바꾼
     variant 를 걸러내려고 기계적으로 확인한다.
 
     `COMPOSITE` 은 **여러 관측을 하나의 수량으로 합쳐 한 번만 자른 것** 이다. 조건을
@@ -208,7 +210,7 @@ def representation_matches(representation: str, expression: Any) -> bool:
     if representation == "LEVEL":
         return not ops & _TEMPORAL_OPS and not composite
     if representation == "PRE_ANCHOR_CHANGE":
-        return "difference" in ops
+        return bool(ops & {"difference", "lag", "value_when"})
     if representation == "PERSISTENCE":
         return "persistence" in ops
     if representation == "SEQUENCE":

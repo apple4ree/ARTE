@@ -74,6 +74,15 @@ def _compatible(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeIn
     return left
 
 
+def _sqrt_type(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
+    arg = kids["input"]
+    if arg.dimension.endswith("_squared"):
+        return TypeInfo("numeric", arg.dimension.removesuffix("_squared"), arg.unit.removesuffix("²"))
+    if arg.dimension == "dimensionless":
+        return DERIVED_NUMERIC
+    return TypeInfo("numeric", f"sqrt_{arg.dimension}", f"√({arg.unit})")
+
+
 def _raw_type(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
     field = str(node.get("field") or "")
     if field not in RAW_FIELD_TYPES:
@@ -148,6 +157,25 @@ OPERATORS: dict[str, Operator] = {op.op: op for op in (
              output=lambda kids, node: kids["input"], output_doc="numeric", doc="부호 반전"),
     Operator("log1p", ("input",), inputs={"input": "numeric"},
              output=lambda kids, node: DERIVED_NUMERIC, output_doc="numeric", doc="log(1+x)"),
+    Operator("sqrt", ("input",), inputs={"input": "numeric"}, output=_sqrt_type,
+             output_doc="제곱한 입력은 원래 차원", doc="제곱근. 음수와 비유한 값은 결측"),
+    Operator("where", ("condition", "left", "right"),
+             inputs={"condition": "boolean", "left": "numeric", "right": "numeric"},
+             output=_compatible, output_doc="같은 차원의 두 값 중 하나",
+             doc="조건이 참이면 left, 거짓이면 right. 두 식 모두 평가한다"),
+    Operator("lag", ("input", "lag", "time_basis"), inputs={"input": "numeric"},
+             output=lambda kids, node: kids["input"], domains={"time_basis": ("tick", "clock")},
+             temporal=True, output_doc="입력과 같은 차원",
+             doc="양수 N틱 전 값 또는 N초 전까지의 마지막 값. 과거가 부족하면 결측"),
+    Operator("value_when", ("condition", "input"),
+             inputs={"condition": "boolean", "input": "numeric"},
+             output=lambda kids, node: kids["input"], temporal=True, output_doc="입력과 같은 차원",
+             doc="현재까지 조건이 참이었던 마지막 틱의 입력값. 첫 사건 전은 결측"),
+    Operator("rolling_median", ("field", "window", "time_basis"),
+             domains={"field": ("trade_prices", "trade_volumes"), "time_basis": ("trade",)},
+             output=lambda kids, node: RAW_FIELD_TYPES["bid_price" if node["field"] == "trade_prices" else "bid_qty"],
+             temporal=True, output_doc="체결가 또는 체결 수량",
+             doc="현재 틱까지 최근 window건의 개별 체결 중앙값. min_observations 기본값은 window, 개별 체결 배열 필요"),
     Operator("difference", ("input", "lag", "time_basis"),
              inputs={"input": "numeric"},
              output=lambda kids, node: kids["input"],
@@ -380,6 +408,12 @@ def _infer(node: Any, path: str, problems: list[str], allow_unresolved: bool) ->
             # 실행기가 `int(...)` 로 조용히 잘라내면 계약이 뜻과 다르게 돈다.
             problems.append(f"{path}.{name}: 구조 인자는 정수여야 한다 ({value!r})")
             ok = False
+    if ok and op in ("lag", "difference") and node["lag"] <= 0:
+        problems.append(f"{path}.lag: 과거 간격은 0보다 커야 한다")
+        ok = False
+    if ok and op == "rolling_median" and not 1 <= node.get("min_observations", node["window"]) <= node["window"]:
+        problems.append(f"{path}: 1 <= min_observations <= window 여야 한다")
+        ok = False
     for name in operator.thresholds:
         if name in node:
             problem = _threshold_problem(node[name], f"{path}.{name}", allow_unresolved)

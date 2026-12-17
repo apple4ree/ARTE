@@ -191,20 +191,53 @@ class ExpressionRuntime:
         out[valid] = np.log1p(values[valid])
         return out
 
+    def _op_sqrt(self, node):
+        values = np.asarray(self.evaluate(node["input"]), dtype=float)
+        return np.sqrt(values, out=np.full(self.n, np.nan), where=np.isfinite(values) & (values >= 0))
+
+    def _op_where(self, node):
+        return np.where(self.evaluate(node["condition"]), self.evaluate(node["left"]),
+                        self.evaluate(node["right"]))
+
+    def _op_value_when(self, node):
+        condition = self.evaluate(node["condition"])
+        values = self.evaluate(node["input"])
+        last = np.maximum.accumulate(np.where(condition, np.arange(self.n), -1))
+        return np.where(last >= 0, values[last], np.nan)
+
+    def _op_rolling_median(self, node):
+        # 한 호가 틱에 여러 체결이 있을 수 있다. 개별 체결에서 먼저 집계한다.
+        offsets = np.asarray(self.book.data["trade_offsets"])
+        trades = np.asarray(self.book.data[node["field"]], dtype=float)
+        if (offsets.shape != (self.n + 1,) or offsets.dtype.kind not in "iu"
+                or offsets[0] != 0 or offsets[-1] != len(trades) or np.any(offsets[1:] < offsets[:-1])):
+            raise ValueError("trade_offsets와 개별 체결 배열이 맞지 않는다")
+        window = int(node["window"])
+        medians = pd.Series(trades).rolling(window, min_periods=int(node.get("min_observations", window))).median()
+        return catalog._at_last_trade(medians.to_numpy(), offsets.astype(np.int64, copy=False))
+
+    def _op_lag(self, node):
+        return self._past_values(node, np.asarray(self.evaluate(node["input"]), dtype=float))
+
+    def _past_values(self, node, source):
+        out = np.full(self.n, np.nan)
+        if node["time_basis"] == "tick":
+            lag = int(node["lag"])
+            out[lag:] = source[:-lag]
+        else:
+            time_s = np.asarray(self.book.data["time_s"], dtype=float)
+            prior = np.searchsorted(time_s, time_s - float(node["lag"]), side="right") - 1
+            # 아주 작은 간격이 반올림돼도 같은 시각의 뒤쪽 틱은 읽지 않는다.
+            prior = np.minimum(prior, np.arange(self.n) - 1)
+            valid = prior >= 0
+            out[valid] = source[prior[valid]]
+        return out
+
     def _op_difference(self, node):
         source = np.asarray(self.evaluate(node["input"]), dtype=float)
-        lag = int(node["lag"])
-        if str(node["time_basis"]) == "tick":
-            out = np.full(self.n, np.nan)
-            if self.n > lag:
-                out[lag:] = source[lag:] - source[:-lag]
-            return out
-        time_s = np.asarray(self.book.data["time_s"], dtype=float)
-        prior = np.searchsorted(time_s, time_s - float(lag), side="right") - 1
-        out = np.full(self.n, np.nan)
-        valid = (prior >= 0) & np.isfinite(source)
-        out[valid] = source[valid] - source[prior[valid]]
-        return out
+        previous = self._past_values(node, source)
+        return np.subtract(source, previous, out=np.full(self.n, np.nan),
+                           where=np.isfinite(source) & np.isfinite(previous))
 
     def _window(self, node):
         """(window, 구간 시작 틱, 구간이 꽉 찬 틱). tick 이면 뒤 둘은 None.
