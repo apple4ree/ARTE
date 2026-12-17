@@ -1150,14 +1150,6 @@ def _research_access(request: FreeResearchRequest, output: Path, catalog_context
     return access
 
 
-def _memory_text(request: FreeResearchRequest, output: Path) -> str:
-    own_dates = {str(d) for dates in (request.discovery_dates, request.validation_dates,
-                                       request.final_dates, request.refinement_judgment_dates) for d in dates}
-    return agent_memory.prompt_section(
-        agent_memory.load(_memory_path(request, output)), exclude_dates=own_dates,
-        before=min(own_dates) if request.memory_past_only and own_dates else None)
-
-
 def _memory_identity(request: FreeResearchRequest, output: Path) -> dict[str, Any]:
     path = _memory_path(request, output)
     entries = agent_memory.load(path)
@@ -1701,16 +1693,8 @@ def _fills(frozen: Mapping[str, Any]) -> int:
     return int(((frozen.get("discovery_summary") or {}).get("metrics") or {}).get("fills") or 0)
 
 
-def _next_round_parent(candidate_frozen: Sequence[Mapping[str, Any]]) -> Mapping[str, Any] | None:
-    """최소 발굴 체결 수와 유효한 판정 점수를 갖춘 자식 중 판정 점수 최대."""
-    eligible = [f for f in candidate_frozen if _fills(f) >= REFINEMENT_MIN_FILLS
-                and _refinement_net(f) is not None]
-    return max(eligible, key=lambda value: (_refinement_net(value), _fills(value),
-                                            str(value["strategy"]["strategy_id"])), default=None)
-
-
 def _next_round_parents(candidate_frozen: Sequence[Mapping[str, Any]], beam: int) -> list[Mapping[str, Any]]:
-    """다음 라운드 부모 `beam` 개. 고르는 기준은 `_next_round_parent` 와 같다 (판정 점수 높은 순)."""
+    """최소 발굴 체결 수를 채운 후보 중 판정 점수가 높은 순으로 부모를 고른다."""
     eligible = [f for f in candidate_frozen if _fills(f) >= REFINEMENT_MIN_FILLS
                 and _refinement_net(f) is not None]
     ranked = sorted(eligible, key=lambda value: (_refinement_net(value), _fills(value),

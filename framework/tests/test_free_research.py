@@ -1170,9 +1170,9 @@ def test_next_round_parent_needs_minimum_discovery_fills():
                 "refinement_judgment_summary": summary}
     empty = frozen("A", 0, 0.0)
     losing = frozen("B", 100, -500.0)
-    assert F._next_round_parent([empty, losing]) is losing
-    assert F._next_round_parent([empty, frozen("C", F.REFINEMENT_MIN_FILLS - 1, 10.0)]) is None
-    assert F._next_round_parent([losing, frozen("D", 200, -100.0)])["strategy"]["strategy_id"] == "D"
+    assert F._next_round_parents([empty, losing], 1)[0] is losing
+    assert F._next_round_parents([empty, frozen("C", F.REFINEMENT_MIN_FILLS - 1, 10.0)], 1) == []
+    assert F._next_round_parents([losing, frozen("D", 200, -100.0)], 1)[0]["strategy"]["strategy_id"] == "D"
 
 
 def test_hypothesis_priority_is_validated_and_reaches_the_contract():

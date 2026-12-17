@@ -446,15 +446,15 @@ def test_next_round_parent_uses_validation_net_when_judged():
 
     # 발굴은 A 가 이기지만 검증은 B 가 이긴다 → B 가 다음 라운드로 간다
     a, b = unit("A", 100.0, 10.0), unit("B", 50.0, 90.0)
-    assert F._next_round_parent([a, b])["strategy"]["strategy_id"] == "B"
+    assert F._next_round_parents([a, b], 1)[0]["strategy"]["strategy_id"] == "B"
     # 판정 재생이 없으면 발굴 점수로 대체하지 않는다
     a2, b2 = unit("A", 100.0, None), unit("B", 50.0, None)
-    assert F._next_round_parent([a2, b2]) is None
+    assert F._next_round_parents([a2, b2], 1) == []
     assert F._next_round_parents([a2, b2], 2) == []
     # 실제 0점은 유효하며 음수 점수보다 높다
     negative, zero = unit("negative", 100.0, -100.0), unit("zero", 50.0, 0.0)
     assert F._refinement_net(zero) == 0.0
-    assert F._next_round_parent([negative, zero]) is zero
+    assert F._next_round_parents([negative, zero], 1)[0] is zero
     for invalid in ({}, {"state": "BACKTEST_COMPLETE", "metrics": {"portfolio": {
             "state": "INCOMPLETE", "accounting_identity_ok": True, "net_pnl_krw": 999.0}}},
             {"state": "BACKTEST_COMPLETE", "metrics": {"portfolio": {
@@ -463,11 +463,11 @@ def test_next_round_parent_uses_validation_net_when_judged():
         missing = unit("missing", 999.0, None)
         missing["refinement_judgment_summary"] = invalid
         assert F._refinement_net(missing) is None
-        assert F._next_round_parent([negative, missing]) is negative
+        assert F._next_round_parents([negative, missing], 1)[0] is negative
         assert F._next_round_parents([missing, zero, negative], 3) == [zero, negative]
     # 발굴 체결이 바닥 미만인 자식은 검증 net 이 높아도 제외된다
     weak = unit("C", 10.0, 999.0, fills=F.REFINEMENT_MIN_FILLS - 1)
-    assert F._next_round_parent([a, b, weak])["strategy"]["strategy_id"] == "B"
+    assert F._next_round_parents([a, b, weak], 1)[0]["strategy"]["strategy_id"] == "B"
 
 
 def test_judge_candidates_excludes_when_validation_dates_are_empty():
@@ -498,7 +498,7 @@ def test_failed_judgment_cannot_reuse_discovery_or_stale_judgment(tmp_path):
     assert got[0]["refinement_judgment"] == {"state": "JUDGMENT_ERROR", "basis": "validation",
         "dates": ["20260310"], "errors": ["OSError('judgment failed')"]}
     assert F._refinement_net(got[0]) is None
-    assert F._next_round_parent(got) is None
+    assert F._next_round_parents(got, 1) == []
     assert F._next_round_parents(got, 2) == []
 
 
