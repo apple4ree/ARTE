@@ -194,6 +194,28 @@ def test_plan_rejects_unknown_inputs_duplicate_and_future_lookups():
             md._plan({**plan, "context": expr}, [])
 
 
+def test_pattern_match_uses_both_steps_at_decision_even_below_zero():
+    from framework import alpha_schema, market_discovery as md
+    import pandas as pd
+
+    pattern = dict(pattern_id="R2P6", signal=raw("buy_volume"), context=raw("sell_volume"),
+                   step_ticks=2, changes={"signal": [1, 1], "context": [-1, 1]})
+    data = arrays(n=30)
+    data["buy_volume"] = np.arange(30, dtype=float)
+    data["sell_volume"] = np.arange(30, dtype=float) - 40
+    data["sell_volume"][22] = -25
+    data["sell_volume"][26] = np.nan
+    signal = np.ones(30, dtype=bool)
+    matches = md.pattern_matches(contract.ExpressionRuntime(data), pattern, signal)
+    assert matches[[3, 24, 25, 26]].tolist() == [-1, 1, 0, -1]
+    frame = pd.DataFrame({"pattern_match": [True, False, None],
+                          "status": ["FILLED", "UNFILLED", "FILLED"]})
+    result = alpha_schema.pattern_alignment(frame, {"observed_pattern": pattern})
+    assert result["fills"] == dict(total=2, matched=1, different=0, unknown=1)
+    assert result["decisions"]["different"] == 1
+    assert alpha_schema.pattern_alignment(frame, {}) is None
+
+
 def test_schema_requires_existing_pattern_and_actual_signal():
     from framework import alpha_schema
 

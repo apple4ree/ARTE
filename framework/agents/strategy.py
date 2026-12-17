@@ -993,6 +993,7 @@ def _contract(strategy: Mapping[str, Any], values: Mapping[str, float]) -> dict[
         "side": "LONG",
         "entry_program": {
             "signal": expression,
+            **({"observed_pattern": strategy["observed_pattern"]} if strategy.get("observed_pattern") else {}),
             "warmup_ticks": max(_warmup_ticks(expression, bool(interfaces)),
                                 _warmup_ticks(state_exit, bool(interfaces)) if state_exit else 0),
             **({"state_exit": state_exit} if state_exit else {}),

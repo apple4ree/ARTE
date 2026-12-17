@@ -47,16 +47,45 @@ Five economic fields:
 event (observed signal changes), context (simultaneous context changes), qualities (list of 1-3
 observable properties), direction (hypothesized price response and mechanism), output (entry signal).
 Directions in changes are successive signs -1 down, 0 flat, +1 up, separated by step_ticks.
+These signs measure differences only. A rising imbalance may still be negative.
+Do not claim dominance, a zero crossing or a magnitude from change signs alone.
 Distinguish observations from predictions. Counts are neither fills nor profit evidence.
 Do not introduce measurements absent from the cited pattern.\n""" + json.dumps(report, ensure_ascii=False)
     rows, call = _proposal(output / "alpha_schema_agent.json", "alpha_schema_generation", prompt,
                            request, runner, lambda reply: _schemas(reply, patterns, request.strategy_count))
+    for row in rows:
+        row["observed_pattern"] = observed_pattern(report, row["pattern_id"])
     path = output / "alpha_schema.json"
     write_json(path, {"schema": "alpha_schema.v1", "schemas": rows})
     journal.artifact_saved(path)
     for row in rows:
         journal.record("schema_recorded", schema=row, call_id=call)
     return rows
+
+
+def observed_pattern(report, pattern_id):
+    for row in report["rounds"]:
+        for pattern in row["patterns"]:
+            if pattern["pattern_id"] == pattern_id:
+                return {"pattern_id": pattern_id, "step_ticks": pattern["step_ticks"],
+                        "changes": pattern["changes"], "signal": row["plan"]["signal"],
+                        "context": row["plan"]["context"]}
+    raise ValueError("발굴한 pattern_id를 인용해야 한다")
+
+
+def pattern_alignment(frame, strategy):
+    """진입 판단 시점의 원형 일치 여부. 체결 시점의 재측정은 하지 않는다."""
+    pattern = strategy.get("observed_pattern")
+    if not pattern:
+        return None
+    def counts(rows):
+        column = rows.get("pattern_match")
+        measured = int(column.count()) if column is not None else 0
+        matched = int(column.sum()) if measured else 0
+        return {"total": len(rows), "matched": matched, "different": measured - matched,
+                "unknown": len(rows) - measured}
+    return {"pattern_id": pattern["pattern_id"], "decisions": counts(frame),
+            "fills": counts(frame.loc[frame["status"].eq("FILLED")])}
 
 
 def instructions(schemas):
@@ -71,6 +100,9 @@ as a shorthand anywhere a numeric expression is allowed. It expands to the exact
 COMPOSITE applies when a single cut combines multiple distinct raw inputs, even within a shorthand.
 Use PRE_ANCHOR_CHANGE and PERSISTENCE for two different temporal forms when suitable.
 Keep the pattern's event, context and time scale in the strategy rationale. Do not infer profitability.
+Use observed_pattern as the measured reference. Changes are not levels or zero crossings.
+Implement both successive changes of both expressions in the first variant. Explain any
+relaxation in the other variants. Their actual entry ticks are compared to the same reference.
 Schemas:
 """ + json.dumps(schemas, ensure_ascii=False)
 

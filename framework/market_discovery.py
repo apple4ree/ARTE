@@ -23,14 +23,37 @@ def _features(arrays, include_market):
     return values
 
 
-def _paths(values, step):
+def _paths(values, step, anchors=None):
     # t-2k, t-k, t 의 두 변화 부호를 0~8로 부호화한다. 앞 20틱은 준비 구간.
-    anchors = np.arange(20 + 2 * step, len(values), 2 * step + 1)
+    if anchors is None:
+        anchors = np.arange(20 + 2 * step, len(values), 2 * step + 1)
     a, b, c = values[anchors - 2 * step], values[anchors - step], values[anchors]
     valid = np.isfinite(a) & np.isfinite(b) & np.isfinite(c)
     code = np.full(len(anchors), -1, dtype=np.int8)
     code[valid] = (np.sign(b[valid] - a[valid]) + 1) * 3 + np.sign(c[valid] - b[valid]) + 1
     return anchors, code
+
+
+def pattern_matches(engine, pattern, signal):
+    """발굴과 같은 두 변화 부호를 실제 신호 틱에서만 대조한다. -1은 관측 불가."""
+    step = pattern["step_ticks"]
+    ticks = np.flatnonzero(signal)
+    # 발굴 표본의 시작점과 별개로 실제 판단에는 t-2k까지 유효한 값이 필요하다.
+    ticks = ticks[ticks >= 2 * step]
+    match = np.full(len(signal), -1, dtype=np.int8)
+    valid = np.ones(len(ticks), dtype=bool)
+    same = valid.copy()
+    for key in ("signal", "context"):
+        try:
+            series = engine.evaluate(pattern[key])
+        except (KeyError, IndexError):
+            return match
+        _, codes = _paths(series, step, ticks)
+        first, second = pattern["changes"][key]
+        valid &= codes >= 0
+        same &= codes == (first + 1) * 3 + second + 1
+    match[ticks[valid]] = same[valid]
+    return match
 
 
 def _directions(code):

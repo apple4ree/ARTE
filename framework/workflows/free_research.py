@@ -927,6 +927,7 @@ def replay_variant(frozen: Mapping[str, Any], symbols: Sequence[str], dates: Seq
         "path_alignment": PA.evaluate(frame, strategy.get("path_prediction")),
         # 선언(claim 노드·raw 상태) 과 실제 신호의 대조. 역시 기록이며 선택에 쓰지 않는다.
         "declared_consistency": (manifest.get("declared") or {}).get(contract_id),
+        "pattern_alignment": alpha_schema.pattern_alignment(frame, strategy),
         "variant_id": str(frozen["variant_id"]),
         "strategy_sha256": sha256_json(strategy),
         "contract_sha256": str(template["contract_sha256"]),
@@ -1028,6 +1029,7 @@ def replay_variant_batch(frozen_by_variant: Mapping[str, Mapping[str, Any]],
             "path_alignment": PA.evaluate(
                 unit_frame, (frozen.get("strategy") or {}).get("path_prediction")),
             "declared_consistency": (unit_manifest.get("declared") or {}).get(contract_id),
+            "pattern_alignment": alpha_schema.pattern_alignment(unit_frame, frozen["strategy"]),
             "variant_id": str(frozen["variant_id"]),
             "strategy_sha256": sha256_json(frozen["strategy"]),
             "contract_sha256": str(frozen["contract"]["contract_sha256"]),
@@ -1070,6 +1072,7 @@ def _record_evaluation(key, frozen, stage, dates, summary, summary_path=None, *,
                    state=summary.get("state"), metrics=summary.get("metrics"),
                    path_alignment=summary.get("path_alignment"),
                    declared_consistency=summary.get("declared_consistency"),
+                   pattern_alignment=summary.get("pattern_alignment"),
                    parent_overlap=lineage.get("parent_overlap") if stage == "03_refinement" else None,
                    summary_path=str(Path(saved).resolve()) if saved else summary.get("ledger"),
                    summary_sha256=sha256_file(saved) if saved else None)
@@ -1633,6 +1636,9 @@ def _refined_strategy(parent: Mapping[str, Any], proposal: Mapping[str, Any],
            if proposal.get("entry_price") or parent["strategy"].get("entry_price") else {}),
     }
     candidate, problems = validate_strategy(raw)
+    if candidate is not None and parent["strategy"].get("observed_pattern"):
+        for key in ("schema_id", "observed_pattern"):
+            candidate[key] = copy.deepcopy(parent["strategy"][key])
     if candidate is not None and grid_cap is not None and _grid_size(candidate) > int(grid_cap):
         return None, [f"파라미터 격자가 {_grid_size(candidate)}칸이라 정제 상한 {grid_cap}칸을 넘는다"]
     return candidate, problems
@@ -2346,6 +2352,7 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         if schema:
             for variant in variants:
                 variant["schema_id"] = schema["schema_id"]
+                variant["observed_pattern"] = schema["observed_pattern"]
         expanded.extend(variants)
     for raw_strategy in expanded:
         strategy, problems = validate_strategy(raw_strategy)
@@ -2362,6 +2369,7 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
             continue
         if schemas:
             strategy["schema_id"] = raw_strategy["schema_id"]
+            strategy["observed_pattern"] = raw_strategy["observed_pattern"]
         seen.add(strategy_id)
         strategies.append(strategy)
     combining = [s for s in strategies
