@@ -721,7 +721,8 @@ alone do not identify a cause. Keep outcomes and waiting times out of entry feat
         supplied = previous[-1].get("evidence_ids", ()) if previous else ()
         prefetched = []
         if (role == "entry_refinement_loss_feedback" and index is not None
-                and index.access.get("ledger_access") and loss_profile.get("pattern_alignment")):
+                and index.access.get("ledger_access")
+                and (loss_profile.get("pattern_alignment") or {}).get("decisions", {}).get("total")):
             # 모델의 선택적 MCP 호출과 구분해, 발굴 장부 집계를 첫 피드백에 직접 제공한다.
             name = "group_ledger_rows"
             args = {"group_by": "pattern_match"}

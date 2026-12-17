@@ -138,6 +138,17 @@ def test_discovery_ledger_tools_respect_branch_and_matching_keys(tmp_path):
     assert grouped["rows"] == 5 and grouped["known_fills"] == 2 and grouped["filled_net"] == -10
     matches = R.dispatch(index, "group_ledger_rows", {"group_by": "pattern_match"})["results"]
     assert {r["key"]: r["rows"] for r in matches} == {"True": 2, "False": 2, None: 1}
+    def feedback(prompt):
+        assert matches[0]["id"] in prompt
+        return dict(state="NO_CHANGE", observation="원형 대조", loss_mechanism="미확인",
+                    prediction="보류", rival_explanation="표본 부족", evidence_ids=[matches[0]["id"]])
+
+    result = RA.run({"pattern_alignment": {"pattern_id": "R2P6", "decisions": {"total": 5}}},
+                    current_contract={}, catalog_context=CATALOG, runner=feedback,
+                    tool_context={"research": access})
+    invocation = result["agent_invocations"][0]
+    assert invocation["tool_calls"][0]["automatic"] is True
+    assert invocation["evidence_ids"] == [matches[0]["id"]]
     loss = R.dispatch(index, "list_ledger_rows", {"outcome": "loss"})["results"][0]
     match = R.dispatch(index, "find_similar_decisions", {"reference_id": loss["id"], "limit": 1})
     miss = match["results"][0]

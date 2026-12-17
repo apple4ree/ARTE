@@ -1614,7 +1614,7 @@ def _refined_strategy(parent: Mapping[str, Any], proposal: Mapping[str, Any],
     # 재생 때 세기 위해서다. 이름을 parent__ 로 바꿔 자식의 탐색 격자와 섞이지 않게 한다.
     parent_values = parent.get("parameters")
     # 동결값이 없는 부모(동결 전 전략) 는 선언을 물려줄 수 없다. 재생이 임계를 못 푼다.
-    parent_nodes = _tagged_nodes(parent["strategy"].get("entry_expression")) if parent_values else []
+    parent_nodes = _tagged_nodes(parent["strategy"].get("entry_expression")) if parent_values is not None else []
     inherited: list[dict[str, Any]] = []
     for name in sorted(_placeholder_names(parent_nodes)):
         if name not in parameters or name not in parent_values:

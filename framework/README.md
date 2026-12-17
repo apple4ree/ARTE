@@ -29,16 +29,16 @@ Knowledge Strategy Agent
   → Discovery 파라미터 격자 전수 탐색
   → Discovery 청산 조건 탐색
   → Discovery 거래 진단 → Feedback → 새 진입식 → Discovery 파라미터 탐색
-  → Validation 순손익으로 다음 정제 라운드의 자식 선택
+  → 판정 구간 점수로 다음 정제 라운드의 부모 선택
   → 부모와 실행 가능한 자식 전체 동결
   → Validation 고정 평가
   → Final 고정 평가
 ```
 
 1. Knowledge Agent는 관측값 카탈로그와 허용된 과거 연구 메모리로 진입식을 만든다.
-2. 파라미터와 부모의 청산 조건은 Discovery에서 고른다. 자식은 부모의 청산을 물려받는다.
+2. 파라미터와 부모의 청산 조건은 Discovery에서 고른다. 자식은 청산 조건을 따로 제안하지 않으면 부모의 청산을 물려받는다.
 3. Feedback은 Discovery 거래 기록만 읽는다. 다음 라운드 부모는 Discovery 체결 30건
-   이상인 자식 중 Validation 순손익으로 고른다. 판정 실행이 예외로 중단되면 Discovery로 돌아간다.
+   이상인 자식 중 판정 점수로 고른다. 별도 판정일이 없으면 Validation을 쓴다. 판정에 실패한 후보는 제외한다.
 4. 부모와 실행 가능한 자식 전체를 보존한다. Final 직전의 Validation 평가로 대상을 줄이지 않는다.
 5. Agent 메모리에는 Discovery·Validation을 사용하며, Final·OOS2 결과는 넣지 않는다.
 
@@ -111,11 +111,34 @@ python -m framework.research_graph --run "$run" --schema ''
 python -m framework.research_graph --run framework/Experiments/arte-v02-demo --strategy KS001__D1
 ```
 
+### 정제 Agent와 원형 패턴 대조
+
+위 시연 명령에서 새 출력 폴더를 지정하고 `--refinement-rounds 0`을 아래 옵션으로 바꾼다.
+
+```bash
+--refinement-rounds 1 --refinement-population ALL_DECISIONS \
+  --refinement-max-proposals 1 --refinement-trials-per-strategy 4 --effort low
+```
+
+전략별 `summary.json`과 Research Graph의 평가에는 다음 세 결과가 남는다.
+
+| 필드 | 비교 대상 |
+|---|---|
+| `declared_consistency` | 준비 구간 이후 각 틱에서 선언한 조건의 교집합과 실제 신호 |
+| `pattern_alignment` | 관측식과 맥락식의 연속 변화가 원형과 일치하는 진입 판단 수와 그중 체결된 수 |
+| `path_alignment` | 전략이 예측한 경로와 거래 후 관측한 경로 |
+
+관측 라운드에서 생성된 전략은 자식에게도 원형을 전달한다. 패턴 번호는 한 실행 안에서만 유효하다.
+원장의 `pattern_match`는 체결 여부와 관계없이 진입 판단 틱에서 계산한다. 과거 값이 부족하면 비워 두고
+요약의 `unknown`에 센다. 정제 Agent는 발굴 장부에서 `group_ledger_rows`의 `pattern_match`로
+그룹을 비교할 수 있다. 세 결과는 정제 근거로 쓰며 선택 점수에 더하지 않는다.
+
 ## 계좌와 실행 프로필
 
 연구 CLI 기본은 공용 계좌와 `trailing900` 청산이다. 후보마다 독립 계좌를 두고,
 같은 후보의 종목들은 현금을 공유한다. Discovery 탐색과 정제의 다음 부모 선택은
-계좌 순손익 `net_pnl_krw`를 사용한다. US에서도 이 필드명은 유지하지만 값의 통화는 USD다.
+수익 상위 체결 3건을 제외한 `net_pnl_krw_without_top3`를 쓴다. 보고용 순손익은
+`net_pnl_krw`에 기록한다. US에서도 이 필드명은 유지하지만 값의 통화는 USD다.
 bps는 거래 수익률과 손실 진단용으로 함께 기록한다.
 주 탐색에서 계좌 지표가 빠진 결과는 bps 점수로 대체하지 않고 후보 선택에서 제외한다.
 반복 실행 요약의 수익 후보 수도 원화 순손익으로 집계한다. Agent 메모리는 새 계좌 결과의

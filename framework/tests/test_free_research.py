@@ -1125,6 +1125,22 @@ def test_refined_child_inherits_parent_declaration_at_frozen_values():
     assert "parent__imbalance_q" in F._placeholder_names(program["declared"]["claim_nodes"][0])
 
 
+def test_child_keeps_declaration_of_frozen_parameterless_parent():
+    variants, _ = F.expand_hypothesis(hypothesis())
+    expr = {"op": "compare", "input": {"op": "primitive", "primitive_id": "book_imbalance"},
+            "comparator": ">", "value": 0, "claim_ids": ["C1"]}
+    parent = {"strategy": {**variants[0], "entry_expression": expr, "parameters": [],
+                           "schema_id": "AS-test", "observed_pattern": {"pattern_id": "R2P6"}},
+              "parameters": {}}
+    proposal = {"hypothesis": "child", "mechanism": "m", "path_prediction": dict(PREDICTION),
+                "entry_expression": {**expr, "comparator": "<"}}
+    child, problems = F._refined_strategy(parent, proposal, "KS001__D1__R01__AD01")
+    assert child, problems
+    assert child["schema_id"] == "AS-test"
+    assert child["observed_pattern"] == parent["strategy"]["observed_pattern"]
+    assert child["parent_claim_nodes"] == [expr]
+
+
 def test_refined_child_declares_new_parameters_within_the_refinement_grid_cap():
     variants, problems = F.expand_hypothesis(hypothesis())
     assert not problems

@@ -134,7 +134,10 @@ def _finalize_contract(replay, contract_id, dates, output, parts, missing, error
     from . import ledger
     frame = pd.DataFrame(replay.rows) if replay.rows else pd.DataFrame(columns=ledger._ledger_columns())
     by_partition = _partition_status_counts(frame)
+    declared = aggregate_declared(parts)
     for part in parts:
+        # 종목·날짜별 중간 통계는 계약 집계 후 중복 저장하지 않는다.
+        part.pop("declared", None)
         counts = by_partition.get((part["symbol"], part["date"]), Counter())
         part.update(decisions=sum(counts.values()), filled=counts["FILLED"],
                     unfilled=counts["UNFILLED"], censored=counts["CENSORED"])
@@ -150,6 +153,7 @@ def _finalize_contract(replay, contract_id, dates, output, parts, missing, error
         summary["artifacts"]["equity"] = str(equity_path)
     write_json(folder / "summary.json", summary)
     return {"contract_id": contract_id, "summary": summary, "parts": parts,
+            "declared": declared,
             "missing": missing, "errors": errors, "seconds": seconds,
             **({"frame": frame} if return_frame else {})}
 
@@ -728,8 +732,7 @@ def build(jobs, dates, output, settings, *, workers=1, frame_sink=None):
     manifest = {"schema": "canonical_portfolio_ledger.v1", "created_at": now_utc(),
         "output": str(output) if save_combined else None,
         "contracts": sorted(summaries), "dates": dates, "rows": len(frame),
-        "declared": {r["contract_id"]: agg for r in completed
-                     if (agg := aggregate_declared(r["parts"])) is not None},
+        "declared": {r["contract_id"]: r["declared"] for r in completed if r.get("declared")},
         "by_partition": parts, "totals": {k: sum(p[k] for p in parts) for k in keys},
         "partitions": len(parts), "missing": missing, "errors": errors,
         "entry_execution": "portfolio_cash_and_partial_fills", "portfolio": summaries,
