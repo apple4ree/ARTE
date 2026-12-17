@@ -34,7 +34,7 @@ from optuna.storages import JournalStorage
 from optuna.storages.journal import JournalFileBackend
 from optuna.trial import TrialState
 
-from .. import catalog, contract, market
+from .. import alpha_schema, catalog, contract, market
 from ..evaluation import diagnose, path_alignment as PA, profit_target as PT
 from ..evaluation.results import account_counts
 from ..execution import canonical as K, exits, ledger
@@ -81,6 +81,7 @@ RUNTIME_SOURCE_FILES = (
     "framework/evaluation/results.py",
     "framework/market.py",
     "framework/market_discovery.py",
+    "framework/alpha_schema.py",
     "framework/memory.py",
     "framework/experience.py",
     "framework/agents/retrieval.py",
@@ -1187,6 +1188,8 @@ def _load_or_generate(request: FreeResearchRequest, output: Path,
                    "1 up). Counts describe sampled windows, including times without orders. Use these as "
                    "hypothesis leads only. No return or execution outcome is inferred. Respect each feature's "
                    "catalog policy.\n" + json.dumps(observations, sort_keys=True))
+    if observations and observations.get("schemas"):
+        prompt += alpha_schema.instructions(observations["schemas"])
     request_identity = {
         "schema": "knowledge_strategy_agent_request.v1",
         "model": str(request.model),
@@ -2246,6 +2249,11 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
                         if request.observation_rounds else discover(members, Path(root)))
         write_json(output / "market_discovery.json", observations)
         journal.artifact_saved(output / "market_discovery.json")
+    schemas = []
+    if request.observation_rounds:
+        progress("ALPHA_SCHEMA")
+        schemas = alpha_schema.generate(observations, request, runner, output)
+        observations = {**observations, "schemas": schemas}
     progress("HYPOTHESIS_GENERATION", hypotheses=request.strategy_count, variants=request.variants_per_hypothesis)
 
     raw, invocations = _load_or_generate(request, output, runner, observations=observations)
@@ -2264,14 +2272,26 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
     rejected: list[dict[str, Any]] = []
     seen: set[str] = set()
     expanded: list[Mapping[str, Any]] = []
+    if schemas and len(raw_strategies) != len(schemas):
+        raise ValueError("구조화 가설 수와 전략 가설 수가 다르다")
+
+    def expand(item, schema):
+        if schema:
+            try:
+                item = alpha_schema.bind(item, schema, observations)
+            except ValueError as error:
+                return [], [str(error)]
+        return expand_hypothesis(item, expected_count=request.variants_per_hypothesis,
+                                 require_state=request.strategy_source is None)
+
     for hypothesis_index, raw_hypothesis in enumerate(raw_strategies):
         if not isinstance(raw_hypothesis, Mapping):
             rejected.append({"strategy_id": None, "problems": ["strategy가 객체가 아니다"]})
             continue
         # 저장된 가설(--strategy-source)은 state 선언이 생기기 전 것일 수 있다. state 는 재생 진단이라
         # 없으면 그 진단만 빠진다. Agent 가 새로 만든 가설에는 그대로 요구한다.
-        variants, problems = expand_hypothesis(raw_hypothesis, expected_count=request.variants_per_hypothesis,
-                                               require_state=request.strategy_source is None)
+        schema = schemas[hypothesis_index] if schemas else None
+        variants, problems = expand(raw_hypothesis, schema)
         for attempt in range(2 if request.strategy_source is None else 0):
             if not problems:
                 break
@@ -2288,6 +2308,8 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
                       + "\nRepair only this rejected hypothesis. Preserve its strategy_id and intended claims. "
                       "Return one hypothesis in strategies. Fix these execution errors:\n"
                       + json.dumps({"hypothesis": raw_hypothesis, "errors": problems}, ensure_ascii=False))
+            if schema:
+                prompt += alpha_schema.instructions([schema]) + json.dumps(observations["rounds"], ensure_ascii=False)
             record = {"original": raw_hypothesis, "errors": problems}
             try:
                 response, invocation = invoke(runner, role="knowledge_strategy_repair", prompt=prompt,
@@ -2302,8 +2324,7 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
                     problems = ["수정 응답은 같은 strategy_id의 가설 하나여야 한다"]
                 else:
                     raw_hypothesis = repairs[0]
-                    variants, problems = expand_hypothesis(
-                        raw_hypothesis, expected_count=request.variants_per_hypothesis)
+                    variants, problems = expand(raw_hypothesis, schema)
             except AgentCallError as error:
                 record["call_error"] = error.as_dict()
                 problems = [*problems, f"가설 수정 Agent 호출 실패: {error.code}"]
@@ -2321,6 +2342,9 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
             variants = [with_spread_quantile(v, request.spread_floor_quantiles) for v in variants]
         if request.activity_floor_per_minute:
             variants = [with_activity_floor(v, request.activity_floor_per_minute) for v in variants]
+        if schema:
+            for variant in variants:
+                variant["schema_id"] = schema["schema_id"]
         expanded.extend(variants)
     for raw_strategy in expanded:
         strategy, problems = validate_strategy(raw_strategy)
@@ -2335,6 +2359,8 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         if strategy is None:
             rejected.append({"strategy_id": strategy_id or None, "problems": problems})
             continue
+        if schemas:
+            strategy["schema_id"] = raw_strategy["schema_id"]
         seen.add(strategy_id)
         strategies.append(strategy)
     combining = [s for s in strategies

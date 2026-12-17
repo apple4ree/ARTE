@@ -129,6 +129,8 @@ def _proposal(path, role, prompt, request, runner, parse):
         try:
             result = parse(reply)
         except (TypeError, ValueError, KeyError) as exc:
+            journal.record("observation_rejected", role=role, call_id=call.call_id, error=str(exc),
+                           response=reply)
             if attempt:
                 raise
             prompt += "\nCorrect this response " + json.dumps(reply, ensure_ascii=False) + "\nError: " + str(exc)
