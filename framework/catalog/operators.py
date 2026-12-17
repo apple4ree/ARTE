@@ -36,10 +36,51 @@ class Operator:
 
 def _ratio_type(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
     numerator, denominator = kids["numerator"], kids["denominator"]
+    if denominator.dimension == "dimensionless" and numerator.dimension != "dimensionless":
+        return numerator
+    if numerator.dimension == "price_times_quantity" and denominator.dimension in ("price", "quantity"):
+        return RAW_FIELD_TYPES["bid_price" if denominator.dimension == "quantity" else "bid_qty"]
     if numerator.dimension == denominator.dimension:
         return TypeInfo("numeric", "dimensionless", "ratio")
     return TypeInfo("numeric", f"{numerator.dimension}_per_{denominator.dimension}",
                     f"{numerator.unit}/{denominator.unit}")
+
+
+def _product_type(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
+    left, right = kids["left"], kids["right"]
+    if left.dimension == "dimensionless":
+        return right
+    if right.dimension == "dimensionless":
+        return left
+    if {left.dimension, right.dimension} == {"price", "return"}:
+        return left if left.dimension == "price" else right
+    if {left.dimension, right.dimension} == {"price", "quantity"}:
+        return TypeInfo("numeric", "price_times_quantity", f"{RAW_FIELD_TYPES['bid_price'].unit}×quantity")
+    if left == right:
+        return TypeInfo("numeric", left.dimension + "_squared", left.unit + "²")
+    return DERIVED_NUMERIC
+
+
+def _compatible(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
+    left, right = kids["left"], kids["right"]
+    if node["left"]["op"] == "literal":
+        return right
+    if node["right"]["op"] == "literal":
+        return left
+    if left.dimension != right.dimension:
+        raise ValueError(f"차원이 다른 값이다: {left.dimension}, {right.dimension}")
+    if left.dimension in {"price", "return", "count"} and left.unit != right.unit:
+        raise ValueError(f"단위가 다른 값이다: {left.unit}, {right.unit}")
+    return left
+
+
+def _sqrt_type(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
+    arg = kids["input"]
+    if arg.dimension.endswith("_squared"):
+        return TypeInfo("numeric", arg.dimension.removesuffix("_squared"), arg.unit.removesuffix("²"))
+    if arg.dimension == "dimensionless":
+        return DERIVED_NUMERIC
+    return TypeInfo("numeric", f"sqrt_{arg.dimension}", f"√({arg.unit})")
 
 
 def _raw_type(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
@@ -60,11 +101,6 @@ def _literal_type(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> Type
     if isinstance(value, bool) or not isinstance(value, numbers.Real) or not np.isfinite(float(value)):
         raise ValueError("literal.value는 유한한 숫자여야 한다")
     return DERIVED_NUMERIC
-
-
-def _same_or_derived(kids: Mapping[str, TypeInfo], node: Mapping[str, Any]) -> TypeInfo:
-    left, right = kids["left"], kids["right"]
-    return left if left.dimension == right.dimension else DERIVED_NUMERIC
 
 
 # volume (2026-10-26): window 는 거래대금(백만원)이다. 구간은 지금까지 체결된 대금의 마지막 window 백만원 —
@@ -104,22 +140,42 @@ OPERATORS: dict[str, Operator] = {op.op: op for op in (
              domains={"zero_policy": ("nan", "reject", "zero")},
              output_doc="차원이 같으면 dimensionless, 다르면 a_per_b", doc="나눗셈"),
     Operator("add", ("left", "right"), inputs={"left": "numeric", "right": "numeric"},
-             output=_same_or_derived, output_doc="numeric", doc="덧셈"),
+             output=_compatible, output_doc="numeric", doc="덧셈"),
     Operator("subtract", ("left", "right"),
              inputs={"left": "numeric", "right": "numeric"},
-             output=_same_or_derived, output_doc="numeric", doc="뺄셈"),
+             output=_compatible, output_doc="numeric", doc="뺄셈"),
     Operator("multiply", ("left", "right"),
              inputs={"left": "numeric", "right": "numeric"},
-             output=lambda kids, node: DERIVED_NUMERIC, output_doc="numeric", doc="곱셈"),
+             output=_product_type, output_doc="스칼라 배율은 차원 유지, 가격×수량은 거래대금", doc="곱셈"),
     Operator("divide", ("left", "right"),
              inputs={"left": "numeric", "right": "numeric"},
-             output=lambda kids, node: DERIVED_NUMERIC, output_doc="numeric", doc="안전 나눗셈"),
+             output=lambda kids, node: _ratio_type({"numerator": kids["left"], "denominator": kids["right"]}, node),
+             output_doc="같은 차원은 비율, 스칼라로 나누면 차원 유지", doc="안전 나눗셈"),
     Operator("absolute", ("input",), inputs={"input": "numeric"},
              output=lambda kids, node: kids["input"], output_doc="numeric", doc="절댓값"),
     Operator("negate", ("input",), inputs={"input": "numeric"},
              output=lambda kids, node: kids["input"], output_doc="numeric", doc="부호 반전"),
     Operator("log1p", ("input",), inputs={"input": "numeric"},
              output=lambda kids, node: DERIVED_NUMERIC, output_doc="numeric", doc="log(1+x)"),
+    Operator("sqrt", ("input",), inputs={"input": "numeric"}, output=_sqrt_type,
+             output_doc="제곱한 입력은 원래 차원", doc="제곱근. 음수와 비유한 값은 결측"),
+    Operator("where", ("condition", "left", "right"),
+             inputs={"condition": "boolean", "left": "numeric", "right": "numeric"},
+             output=_compatible, output_doc="같은 차원의 두 값 중 하나",
+             doc="조건이 참이면 left, 거짓이면 right. 두 식 모두 평가한다"),
+    Operator("lag", ("input", "lag", "time_basis"), inputs={"input": "numeric"},
+             output=lambda kids, node: kids["input"], domains={"time_basis": ("tick", "clock")},
+             temporal=True, output_doc="입력과 같은 차원",
+             doc="양수 N틱 전 값 또는 N초 전까지의 마지막 값. 과거가 부족하면 결측"),
+    Operator("value_when", ("condition", "input"),
+             inputs={"condition": "boolean", "input": "numeric"},
+             output=lambda kids, node: kids["input"], temporal=True, output_doc="입력과 같은 차원",
+             doc="현재까지 조건이 참이었던 마지막 틱의 입력값. 첫 사건 전은 결측"),
+    Operator("rolling_median", ("field", "window", "time_basis"),
+             domains={"field": ("trade_prices", "trade_volumes"), "time_basis": ("trade",)},
+             output=lambda kids, node: RAW_FIELD_TYPES["bid_price" if node["field"] == "trade_prices" else "bid_qty"],
+             temporal=True, output_doc="체결가 또는 체결 수량",
+             doc="현재 틱까지 최근 window건의 개별 체결 중앙값. min_observations 기본값은 window, 개별 체결 배열 필요"),
     Operator("difference", ("input", "lag", "time_basis"),
              inputs={"input": "numeric"},
              output=lambda kids, node: kids["input"],
@@ -339,6 +395,9 @@ def _infer(node: Any, path: str, problems: list[str], allow_unresolved: bool) ->
                     or not all(_is_integer(v) for v in value)):
                 problems.append(f"{path}.levels: 정수 두 개의 목록이어야 한다 ({value!r})")
                 ok = False
+            elif not 1 <= value[0] <= value[1] <= 10:
+                problems.append(f"{path}.levels: 1 <= 시작 <= 끝 <= 10 이어야 한다")
+                ok = False
         elif (name in {"lag", "min_lag", "max_lag"}
               and str(node.get("time_basis")) == "clock"):
             if (isinstance(value, bool) or not isinstance(value, numbers.Real)
@@ -349,6 +408,12 @@ def _infer(node: Any, path: str, problems: list[str], allow_unresolved: bool) ->
             # 실행기가 `int(...)` 로 조용히 잘라내면 계약이 뜻과 다르게 돈다.
             problems.append(f"{path}.{name}: 구조 인자는 정수여야 한다 ({value!r})")
             ok = False
+    if ok and op in ("lag", "difference") and node["lag"] <= 0:
+        problems.append(f"{path}.lag: 과거 간격은 0보다 커야 한다")
+        ok = False
+    if ok and op == "rolling_median" and not 1 <= node.get("min_observations", node["window"]) <= node["window"]:
+        problems.append(f"{path}: 1 <= min_observations <= window 여야 한다")
+        ok = False
     for name in operator.thresholds:
         if name in node:
             problem = _threshold_problem(node[name], f"{path}.{name}", allow_unresolved)
@@ -399,6 +464,8 @@ def _infer(node: Any, path: str, problems: list[str], allow_unresolved: bool) ->
     if not ok or operator.output is None:
         return None
     try:
+        if op == "compare_values":
+            _compatible(kids, node)
         return operator.output(kids, node)
     except Exception as error:                          # pragma: no cover - 방어
         problems.append(f"{path}: 출력 타입을 정할 수 없다 ({error})")

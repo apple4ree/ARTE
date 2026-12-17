@@ -10,9 +10,9 @@ import numpy as np
 from numba import njit
 from ..config import FEE_BPS, sha256_json
 from .profile import DEFAULT_PROFILE, ObservationProfile
-from .data import DataCapabilities
+from .data import DataCapabilities, RAW_FIELD_TYPES, _is_integer
 from .features import FEATURES, THRESHOLD_DERIVED_DUPLICATE, THRESHOLD_DERIVED_INPUT_ONLY, THRESHOLD_EXECUTION_ONLY, THRESHOLD_ROLLING_PRIOR_100_TICKS_QUANTILE, feature_availability, feature_use_policy, resolve
-from .operators import OPERATORS, STRUCTURAL_PARAMS, UNRESOLVED_PREFIX
+from .operators import OPERATORS, STRUCTURAL_PARAMS, UNRESOLVED_PREFIX, normalize_expression
 
 
 # 우선순위 기본값. 가설이 `priority` 를 안 내면 이 feature 로 신호 강도를 잰다.
@@ -95,14 +95,14 @@ NON_CONDITION_THRESHOLD_KINDS = frozenset({
 REPRESENTATIONS = ("LEVEL", "PRE_ANCHOR_CHANGE", "PERSISTENCE", "SEQUENCE", "COMPOSITE")
 
 # claim 이 관측을 만들 때 쓸 수 있는 연산. **같은 순간에 feature 를 합치는 것만** 둔다.
-# 시간 연산(difference·persistence·sequence·rolling_*)은 variant 쪽 형태이므로 여기 없다.
+# 개별 체결은 틱에 맞춘 중앙값으로 노출한다. 틱 간 변화와 순서 비교는 variant에 둔다.
 # 그것까지 claim 으로 내리면 representation 이 뜻을 잃는다.
 # 비교 연산도 없다 — claim 은 수량이지 조건이 아니다. 어디서 자를지는 variant 가 정한다.
-CLAIM_OPS = frozenset({"primitive", "raw", "level_aggregate",
+CLAIM_OPS = frozenset({"rolling_median", "sqrt", "literal", "primitive", "raw", "level_aggregate",
                        "ratio", "add", "subtract", "multiply", "divide",
                        "absolute", "negate", "log1p", "positive_part"})
 
-_TEMPORAL_OPS = frozenset({"difference", "persistence", "sequence", "sequence_once"})
+_TEMPORAL_OPS = frozenset({"lag", "value_when", "difference", "persistence", "sequence", "sequence_once"})
 
 
 def expression_ops(expression: Any) -> set[str]:
@@ -140,6 +140,43 @@ def _cut_count(expression: Any) -> int:
                if isinstance(node, Mapping) and node.get("op") in {"compare", "crossover"})
 
 
+def observation_sources(expression: Any) -> set[str]:
+    """실행기가 실제로 읽는 Feature와 원시 필드(호가 단계 포함)."""
+    result = set()
+    stack = [expression]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack.extend(node)
+            continue
+        if not isinstance(node, Mapping):
+            continue
+        op = str(node.get("op"))
+        if op == "primitive":
+            result.add(resolve(str(node.get("primitive_id", ""))))
+        elif op == "rolling_median":
+            result.add(f"trade:{node.get('field')}")
+        elif op == "raw":
+            level = f"[{node['level']}]" if "level" in node else ""
+            result.add(f"raw:{node.get('field')}{level}")
+        elif op == "level_aggregate":
+            levels = node.get("levels")
+            if not (isinstance(levels, (list, tuple)) and len(levels) == 2
+                    and all(_is_integer(i) for i in levels) and 1 <= levels[0] <= levels[1] <= 10):
+                continue  # 잘못된 범위는 validate_expression에서 보고한다.
+            start, end = levels
+            if node.get("reducer") == "first":
+                end = start
+            elif node.get("reducer") == "last":
+                start = end
+            sides = ("bid", "ask") if node.get("side") == "both" else (node.get("side"),)
+            field = "qty" if node.get("field") == "quantity" else "price"
+            result.update(f"raw:{side}_{field}[{i}]" for side in sides for i in range(start, end + 1))
+        elif op in OPERATORS:
+            stack.extend(node.get(key) for key in OPERATORS[op].inputs)
+    return result
+
+
 def _merges_features(expression: Any) -> bool:
     """비교 하나의 입력이 feature 둘 이상을 하나의 수량으로 합쳤는가."""
     for node in _walk_expression(expression):
@@ -148,8 +185,8 @@ def _merges_features(expression: Any) -> bool:
         target = node.get("input")
         if not isinstance(target, Mapping):
             continue
-        names = {str(x["primitive_id"]) for x in _walk_expression(target)
-                 if isinstance(x, Mapping) and x.get("op") == "primitive"}
+        names = {frozenset(observation_sources(x)) for x in _walk_expression(target)
+                 if isinstance(x, Mapping) and x.get("op") in ("primitive", "raw", "level_aggregate", "rolling_median")}
         if len(names) > 1:
             return True
     return False
@@ -158,7 +195,7 @@ def _merges_features(expression: Any) -> bool:
 def representation_matches(representation: str, expression: Any) -> bool:
     """선언한 표현 형태가 식과 실제로 맞는가.
 
-    `PRE_ANCHOR_CHANGE` 라고 써놓고 `difference` 를 안 쓰면 거짓이다. 선언만 바꾼
+    `PRE_ANCHOR_CHANGE` 라고 써놓고 이전 값이나 사건을 전혀 참조하지 않으면 거짓이다. 선언만 바꾼
     variant 를 걸러내려고 기계적으로 확인한다.
 
     `COMPOSITE` 은 **여러 관측을 하나의 수량으로 합쳐 한 번만 자른 것** 이다. 조건을
@@ -173,7 +210,7 @@ def representation_matches(representation: str, expression: Any) -> bool:
     if representation == "LEVEL":
         return not ops & _TEMPORAL_OPS and not composite
     if representation == "PRE_ANCHOR_CHANGE":
-        return "difference" in ops
+        return bool(ops & {"difference", "lag", "value_when"})
     if representation == "PERSISTENCE":
         return "persistence" in ops
     if representation == "SEQUENCE":
@@ -267,6 +304,7 @@ def agent_vocabulary(
             "name": spec.name,
             "family": spec.family,
             "definition_id": spec.definition_id,
+            **({"definition": normalize_expression(spec.definition)} if spec.definition else {}),
             "value_type": spec.value_type,
             "dimension": spec.dimension,
             "unit": spec.unit,
@@ -304,6 +342,9 @@ def agent_vocabulary(
                       "features": [f["name"] for f in features if f["family"] == family]}
                      for family, text in FAMILY_CARDS],
         "features": features,
+        "raw_fields": {name: {"dimension": t.dimension, "unit": t.unit,
+                              "level": [1, 10] if name in ("bid_price", "ask_price", "bid_qty", "ask_qty") else None}
+                       for name, t in RAW_FIELD_TYPES.items()},
         "operators": [
             {"op": o.op, "required": list(o.required),
              "inputs": dict(o.inputs),

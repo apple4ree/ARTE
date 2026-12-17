@@ -20,6 +20,9 @@ FAMILY = "price_spread"
 # 가격 수준과 raw VAMP는 실행 가격이다. 종목의 가격 크기를 진입 신호로 만들지 않는다.
 register(Feature(
     "mid_price", 1, "numeric", "price", "KRW", lambda b: b.mid,
+    definition={"op": "divide", "left": {"op": "add", "left": {"op": "raw", "field": "bid_price", "level": 1},
+                                         "right": {"op": "raw", "field": "ask_price", "level": 1}},
+                "right": {"op": "literal", "value": 2}},
     dependencies=("bid_price", "ask_price"), min_book_depth=1,
     invalid_policy="BID1·ASK1 이 유한하고 양수인 틱만 원본에 들어온다 (`data.load` 가 거른다) — NaN 없음",
     observable_description="(BID1+ASK1)/2",
@@ -30,6 +33,7 @@ register(Feature(
     use_policy=_use_policy(THRESHOLD_EXECUTION_ONLY, note="가격 수준은 execution 전용"))
 register(Feature(
     "bid_1", 1, "numeric", "price", "KRW", lambda b: b.bid1,
+    definition={"op": "raw", "field": "bid_price", "level": 1},
     dependencies=("bid_price",), min_book_depth=1,
     invalid_policy="BID1 이 유한하고 양수인 틱만 원본에 들어온다 — NaN 없음",
     observable_description="최우선 매수호가",
@@ -40,6 +44,7 @@ register(Feature(
     use_policy=_use_policy(THRESHOLD_EXECUTION_ONLY, note="진입 게시가/표시가"))
 register(Feature(
     "ask_1", 1, "numeric", "price", "KRW", lambda b: b.ask1,
+    definition={"op": "raw", "field": "ask_price", "level": 1},
     dependencies=("ask_price",), min_book_depth=1,
     invalid_policy="ASK1 이 유한하고 ASK1>BID1 인 틱만 원본에 들어온다 — NaN 없음",
     observable_description="최우선 매도호가",
