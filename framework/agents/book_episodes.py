@@ -12,15 +12,17 @@ def access(frame, *, strategy_id, ledger_path, tick_root, allowed_dates, limit=8
     required = {'symbol', 'date', 'entry_tick', 'status', 'net_bps'}
     if not required <= set(frame.columns):
         return {'episodes': [], 'tick_root': str(Path(tick_root).resolve())}
-    eligible = frame.loc[frame['status'].eq('FILLED') & frame['entry_tick'].notna()
-                         & frame['net_bps'].notna() & frame['date'].astype(str).isin(set(map(str, allowed_dates)))]
-    keys = ['date', 'symbol', 'entry_tick'] + (['contract_id'] if 'contract_id' in eligible else [])
-    eligible = eligible.drop_duplicates(subset=keys)
-    selected = []
+    keys = ['date', 'symbol', 'entry_tick'] + (['contract_id'] if 'contract_id' in frame else [])
+    allowed = frame['entry_tick'].notna() & frame['date'].astype(str).isin(set(map(str, allowed_dates)))
+    eligible = frame.loc[allowed, keys + ['status', 'net_bps']]
+    eligible = eligible.drop_duplicates(subset=keys).sort_values(['date','symbol','entry_tick'], kind='stable')
+    misses = eligible.loc[eligible['status'].eq('UNFILLED')].head(limit // 4)
+    fills = eligible.loc[eligible['status'].eq('FILLED') & eligible['net_bps'].notna()]
+    selected = misses.to_dict('records')
     # 금액 크기와 무관하게 각 결과군에서 시간순으로 고른다. 대표 표본은 아니다.
     for positive in (False, True):
-        group = eligible.loc[eligible['net_bps'].gt(0).eq(positive)]
-        selected.extend(group.sort_values(['date','symbol','entry_tick'], kind='stable').head((limit+1)//2).to_dict('records'))
+        group = fills.loc[fills['net_bps'].gt(0).eq(positive)]
+        selected.extend(group.head((limit - len(misses) + 1) // 2).to_dict('records'))
     episodes = []
     for row in selected[:limit]:
         identity = {'strategy_id': strategy_id, 'symbol': str(row['symbol']), 'date': str(row['date']),
@@ -28,10 +30,11 @@ def access(frame, *, strategy_id, ledger_path, tick_root, allowed_dates, limit=8
                     'contract_id': str(row.get('contract_id') or '')}
         episode_id = sha256_json(identity)[:24]
         episodes.append({**identity, 'episode_id': episode_id,
-                         'diagnostic_outcome': {'stage': 'discovery', 'net_bps': float(row['net_bps'])},
+                         'diagnostic_outcome': {'stage': 'discovery', 'status': row['status'],
+                                                'net_bps': float(row['net_bps']) if row['status'] == 'FILLED' else None},
                          'lookback_seconds': 30.0})
     return {'episodes': episodes, 'tick_root': str(Path(tick_root).resolve()),
-            'selection': 'First filled cases per positive/nonpositive Discovery cohort, at most eight; not a representative sample.'}
+            'selection': 'Up to two unfilled cases and early positive/nonpositive fills, at most eight Discovery cases.'}
 
 
 def observe(access, episode_id):
@@ -107,8 +110,8 @@ def observe(access, episode_id):
 def find(access, *, imbalance_direction=None, outcome=None, limit=5, reference_episode_id=None):
     if imbalance_direction not in (None, 'increasing', 'decreasing'):
         raise ValueError(f'imbalance_direction은 increasing/decreasing 또는 생략이어야 한다: {imbalance_direction!r}')
-    if outcome not in (None, 'positive', 'nonpositive'):
-        raise ValueError(f'outcome은 positive/nonpositive 또는 생략이어야 한다: {outcome!r}')
+    if outcome not in (None, 'positive', 'nonpositive', 'unfilled'):
+        raise ValueError(f'outcome은 positive/nonpositive/unfilled 또는 생략이어야 한다: {outcome!r}')
     if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 8:
         raise ValueError(f'limit 허용 범위는 1~8 정수이다; 받은 값: {limit!r}')
     results, errors = [], []
@@ -116,7 +119,9 @@ def find(access, *, imbalance_direction=None, outcome=None, limit=5, reference_e
     for episode in access.get('episodes', []):
         if reference and episode['episode_id'] == reference['episode_id']:
             continue
-        if outcome and (episode['diagnostic_outcome']['net_bps'] > 0) != (outcome == 'positive'):
+        net = episode['diagnostic_outcome']['net_bps']
+        cohort = 'unfilled' if net is None else ('positive' if net > 0 else 'nonpositive')
+        if outcome and outcome != cohort:
             continue
         try:
             observed = observe(access, episode['episode_id'])

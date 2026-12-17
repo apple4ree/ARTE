@@ -7,6 +7,7 @@ import sys
 from types import SimpleNamespace
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from framework.agents import retrieval as R, refinement as RA, runtime
@@ -98,6 +99,61 @@ def test_mcp_process_round_trip_and_unknown_document(tmp_path):
     assert replies[3]["result"]["isError"]
     records = [json.loads(line) for line in log.read_text().splitlines()]
     assert records[0]["document_ids"] == ["feature:book_imbalance"] and "error" in records[1]
+
+
+def test_discovery_ledger_tools_respect_branch_and_matching_keys(tmp_path):
+    from framework.config import sha256_file
+    from framework.agents import book_episodes
+
+    frame = pd.DataFrame({
+        "contract_id": ["A"] * 6 + ["B"], "date": ["20260316"] * 5 + ["20260317", "20260316"],
+        "symbol": ["001"] * 7, "entry_tick": range(7),
+        "status": ["FILLED", "UNFILLED", "FILLED", "FILLED", "CENSORED", "FILLED", "FILLED"],
+        "book_imbalance": [0.1, 0.11, 0.8, 0.9, 0.7, 0.1, 0.1],
+        "net_pnl_krw": [-20, 0, 10, None, 999, 999, 999],
+        "net_bps": [-1, None, 1, 2, None, 10, 10],
+    })
+
+    def source(name, rows):
+        path = tmp_path / (name + ".parquet")
+        rows.to_parquet(path)
+        return dict(ledger=str(path), ledger_sha256=sha256_file(path), ledger_contract_id="A", strategy_id=name)
+
+    access = R.access_manifest(CATALOG)
+    with pytest.raises(ValueError):
+        R.dispatch(R.ResearchIndex(access), "list_ledger_rows", {})
+    current = source("current", frame)
+    access["ledger_access"] = dict(current=current, population="ALL_DECISIONS",
+                                   dates=["20260316"], currency="KRW")
+    access["book_access"] = book_episodes.access(frame.iloc[:5], strategy_id="current",
+        ledger_path=current["ledger"], tick_root=tmp_path, allowed_dates=["20260316"])
+    assert "compare_strategy_fills" not in {t["name"] for t in R.available_tools(access)}
+    previous = frame.iloc[[0, 1, 3]].copy()
+    previous["status"] = "FILLED"
+    previous["net_pnl_krw"] = [-40, 8, 30]
+    access["ledger_access"]["previous"] = source("previous", previous)
+    index = R.ResearchIndex(access)
+    grouped = R.dispatch(index, "group_ledger_rows", {"group_by": "symbol"})["results"][0]
+    assert grouped["rows"] == 5 and grouped["known_fills"] == 2 and grouped["filled_net"] == -10
+    loss = R.dispatch(index, "list_ledger_rows", {"outcome": "loss"})["results"][0]
+    match = R.dispatch(index, "find_similar_decisions", {"reference_id": loss["id"], "limit": 1})
+    miss = match["results"][0]
+    assert miss["status"] == "UNFILLED" and miss["net_pnl_krw"] is None and miss["episode_id"]
+    pairs = R.dispatch(index, "compare_strategy_fills", {})["results"]
+    by_tick = {r["entry_tick"]: r for r in pairs}
+    assert by_tick[0]["delta"] == 20 and by_tick[3]["delta"] is None
+    assert by_tick[1]["change"] == "dropped" and by_tick[2]["change"] == "new"
+    assert len(pairs) == 4
+    with pytest.raises(ValueError):
+        R.dispatch(index, "list_ledger_rows", {"limit": 21})
+    access["ledger_access"]["population"] = "FILLED_ONLY"
+    restricted = R.ResearchIndex(access)
+    assert R.dispatch(restricted, "list_ledger_rows", {})["total"] == 3
+    with pytest.raises(ValueError):
+        R.dispatch(restricted, "find_similar_decisions", {"reference_id": loss["id"]})
+    current["ledger_sha256"] = "changed"
+    with pytest.raises(ValueError, match="장부"):
+        R.dispatch(R.ResearchIndex(access), "list_ledger_rows", {})
 
 
 def test_http_function_call_executes_definition_lookup_and_records_usage(monkeypatch):

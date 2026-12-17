@@ -259,7 +259,11 @@ def test_refinement_scope_reaches_feedback_and_preserves_prefilter_counts(tmp_pa
         "discovery_summary": {"ledger": str(path), "ledger_contract_id": "A", "metrics": {"portfolio": {
             "state": "INCOMPLETE", "accounting_identity_ok": False,
             "skipped_slots_full": 7, "skipped_insufficient_cash": 9}}}}
-    profile, source = F._refinement_loss_profile(frozen, population, root=tmp_path)
+    cache = {}
+    if population == "FILLED_ONLY":
+        F._refinement_loss_profile(frozen, "ALL_DECISIONS", root=tmp_path, cache=cache)
+        monkeypatch.setattr(F, "sha256_file", lambda path: pytest.fail("duplicate digest"))
+    profile, source = F._refinement_loss_profile(frozen, population, root=tmp_path, cache=cache)
     assert source["rows"] == rows and profile["decision_summary"]["rows"] == rows
     assert profile["ledger_summary"]["rows"] == 3
     assert profile["ledger_summary"]["unfilled"] == 1 and profile["ledger_summary"]["censored"] == 1
@@ -356,12 +360,14 @@ def test_parent_overlap_matches_fills_by_symbol_date_entry_tick(tmp_path):
         ("X", "001", "20260317", 9, ledger.FILLED, 1.0),
     ])
     child = ledger_file("child.parquet", [
-        ("C", "001", "20260317", 2, ledger.FILLED, 300.0),
+        ("C", "001", "20260317", 2, ledger.FILLED, 340.0),
         ("C", "001", "20260317", 7, ledger.FILLED, 40.0),
     ])
     overlap = F._parent_overlap(parent, child)
     assert overlap["parent_fills"] == 3 and overlap["child_fills"] == 2
     assert overlap["kept"] == {"fills": 1, "net_pnl_krw": 300.0}
+    assert overlap["kept_child"]["net_pnl_krw"] == 340.0 and overlap["kept_delta"] == 40
+    assert "change +40 KRW" in refinement_agent.ledger_digest({"parent_overlap": overlap})
     assert overlap["dropped"] == {"fills": 2, "net_pnl_krw": -1400.0}
     assert overlap["new"] == {"fills": 1, "net_pnl_krw": 40.0}
 

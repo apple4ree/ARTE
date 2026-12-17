@@ -10,7 +10,7 @@ from pathlib import Path
 from .config import TICK_ROOT, REPO, now_utc, write_json
 from .workflows.free_research import (REFINEMENT_POPULATIONS, FreeResearchRequest,
                                       run as run_free_research)
-from . import memory as agent_memory
+from . import experience, memory as agent_memory
 
 
 def parser() -> argparse.ArgumentParser:
@@ -43,6 +43,8 @@ def parser() -> argparse.ArgumentParser:
                           help="--all-stocks 에서 시가가 이 원 이상인 종목만 (0 = 거르지 않음)")
     research.add_argument("--tick-root", type=Path, default=TICK_ROOT)
     research.add_argument("--discovery-date", action="append", required=True)
+    research.add_argument("--market-discovery", action="store_true",
+                          help="가설 생성 전에 발굴 구간의 반복되는 시장 패턴을 찾아 Agent에 제공한다")
     research.add_argument("--save-discovery-equity", action="store_true",
                           help="발굴 진입식 후보의 호가별 equity.parquet도 저장한다")
     research.add_argument("--validation-date", action="append", required=True)
@@ -147,6 +149,18 @@ def parser() -> argparse.ArgumentParser:
                         help="run 출력 디렉터리 (여러 번)")
     memory.add_argument("--out", required=True, type=Path)
 
+    history = commands.add_parser("experience", help="과거 전략의 변경 내용과 Validation 결과를 검색한다")
+    history.add_argument("--memory", type=Path, default=REPO / "framework/Experiments" / agent_memory.FILE_NAME)
+    history.add_argument("--before", help="이 날짜보다 앞선 기록만 검색 (YYYYMMDD)")
+    for key in ("run", "strategy", "role", "model", "tool", "profile-sha256"):
+        history.add_argument("--" + key)
+    history.add_argument("--feature", action="append", dest="feature_names")
+    history.add_argument("--changed-field", choices=experience.CHANGE_FIELDS)
+    history.add_argument("--outcome", choices=("positive", "negative", "flat"))
+    history.add_argument("--comparison", choices=("improved", "worsened", "unchanged"))
+    history.add_argument("--limit", type=int, default=5)
+    history.add_argument("--offset", type=int, default=0)
+
     compose = commands.add_parser(
         "compose", help="1층 run 들의 동결 규칙을 엮은 composite 를 Discovery·Validation 에서 평가한다 (2층)")
     compose.add_argument("--run", action="append", required=True, type=Path, help="1층 run 출력 디렉터리 (여러 번)")
@@ -213,6 +227,7 @@ def main() -> int:
                 symbols=symbols,
                 symbols_by_date=by_date,
                 discovery_dates=tuple(args.discovery_date),
+                market_discovery=args.market_discovery,
                 save_discovery_equity=args.save_discovery_equity,
                 validation_dates=tuple(args.validation_date),
                 final_dates=tuple(args.final_date),
@@ -269,11 +284,23 @@ def main() -> int:
         return 0
 
     if args.command == "memory":
-        entries = agent_memory.load(args.out)
-        for experiment in args.experiment:
-            entries = agent_memory.merge(entries, agent_memory.build_entries(experiment))
-        agent_memory.save(args.out, entries)
+        entries = agent_memory.update(args.out, [row for root in args.experiment
+                                                  for row in agent_memory.build_entries(root)])
         print(json.dumps({"out": str(args.out), "entries": len(entries)}, ensure_ascii=False))
+        return 0
+    if args.command == "experience":
+        from .agents.retrieval import access_manifest
+        if not args.memory.is_file():
+            cli.error(f"메모리 파일이 없다. 먼저 framework memory로 모아줘. {args.memory}")
+        if args.before and (len(args.before) != 8 or not args.before.isdigit()):
+            cli.error("--before는 YYYYMMDD 형식이어야 한다")
+        access = access_manifest({}, agent_memory.load(args.memory), before=args.before)
+        filters = {k: v for k, v in vars(args).items() if k not in ("command", "memory", "before")}
+        try:
+            report = experience.search(access["entries"], **filters)
+        except ValueError as error:
+            cli.error(str(error))
+        print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     if args.command == "compose":
         from . import composition

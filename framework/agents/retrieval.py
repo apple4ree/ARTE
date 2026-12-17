@@ -18,7 +18,8 @@ from typing import Any, Mapping
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from framework import memory
+from framework import experience, memory
+from framework.agents import ledger_tools
 from framework.config import sha256_json
 
 ACCESS_SCHEMA = "research_retrieval_access.v3"
@@ -31,13 +32,23 @@ MODEL_REVISIONS = {
 ONNX_FILE = "onnx/model_quint8_avx2.onnx"
 
 
-def access_manifest(catalog: Mapping[str, Any], entries=(), *, exclude_dates=(), before=None):
+def access_manifest(catalog: Mapping[str, Any], entries=(), *, exclude_dates=(), before=None, current_run=None):
     # 적용 시점/날짜 필터는 검색 전에 적용한다. 검색 순위에도 Test가 관여하지 않는다.
-    rows = memory.eligible_entries(list(entries), exclude_dates=set(exclude_dates), before=before)
+    entries = list(entries)
+    rows = memory.eligible_entries(entries, exclude_dates=set(exclude_dates), before=before)
     safe = [{key: row[key] for key in ("run", "unit", "hypothesis", "entry_expression",
-                                      "parameters", "validation", "dates", "execution_context", "parent_unit") if key in row}
+                                      "parameters", "validation", "dates", "execution_context", "parent_unit",
+                                      "experience", "currency", "validation_dates") if key in row}
             for row in rows]
+    experience.project(safe, blocked_runs(entries, exclude_dates, before) | {current_run})
     return {"schema": ACCESS_SCHEMA, "catalog": dict(catalog), "entries": safe}
+
+
+def blocked_runs(entries, exclude_dates, before):
+    # 호출 하나가 여러 전략을 만들 수 있어 공통 작업 이력은 실행 단위로 제한한다.
+    excluded = set(exclude_dates)
+    return {row["run"] for row in entries if not (dates := memory._dates(row))
+            or dates & excluded or (before is not None and max(dates) >= str(before))}
 
 
 def write_access_manifest(path, access):
@@ -50,9 +61,12 @@ def attach_trajectories(access, roots, *, allowed_book_dates=()):
     from framework.research_graph import trajectory_documents
     known = {doc['id'] for doc in documents(access)}
     traces = []
+    allowed = set(map(str, allowed_book_dates))
+    by_run = {}
+    for row in access.get('entries', []):
+        by_run.setdefault(row.get('run'), set()).update(memory._dates(row))
     for root in sorted({Path(root).resolve() for root in roots}):
-        dates = set(map(str, allowed_book_dates)) | {d for row in access.get('entries', [])
-                                                    if row.get('run') == root.name for d in memory._dates(row)}
+        dates = allowed | by_run.get(root.name, set())
         traces.extend(trajectory_documents(root, allowed_document_ids=known, allowed_book_dates=dates))
     return {**access, 'trajectories': traces}
 
@@ -77,6 +91,8 @@ def documents(access):
     for row in access.get("entries", []):
         # 성과 크기가 아니라 가설의 관련성으로 검색한다. 결과 수치는 상세에만 포함한다.
         text = json.dumps(row.get("hypothesis") or {}, ensure_ascii=False) + " " + memory.expression_text(row.get("entry_expression"))
+        if row.get("experience"):
+            text += " " + experience.search_text(row)
         docs.append({"id": f"memory:{row['run']}/{row['unit']}", "kind": "memory",
                      "text": text, "definition": row})
     docs.extend(access.get('trajectories', []))
@@ -240,6 +256,8 @@ class ResearchIndex:
                     sections = ([f"{key}: {json.dumps(value, ensure_ascii=False)}" for key, value in hypothesis.items()]
                                 if isinstance(hypothesis, dict) else [str(hypothesis)])
                     sections.append("entry_expression: " + memory.expression_text(row.get("entry_expression")))
+                    if extra := experience.search_text(row):
+                        sections.append(extra)
                 if doc["kind"] == "trajectory":
                     sections = _trajectory_passages(doc, self.by_id)
                 for section_number, section in enumerate(sections):
@@ -422,7 +440,8 @@ class ResearchIndex:
             if candidate['kind'] == 'trajectory':
                 from framework.research_graph import trajectory_graph
                 graph = trajectory_graph(candidate['id'], row)
-                self.graph_nodes.update({node['id']: node for node in graph['nodes']})
+                for node in graph['nodes']:
+                    self.graph_nodes.setdefault(node['id'], node)
                 edges.extend(graph['edges'])
             if candidate["kind"] == "feature":
                 edges.extend({"source": candidate["id"], "relation": "depends_on", "target": f"data:{dependency}"}
@@ -437,6 +456,21 @@ class ResearchIndex:
             parent = f"memory:{row['run']}/{row.get('parent_unit')}"
             if row.get("parent_unit") and parent in self.by_id:
                 edges.append({"source": candidate["id"], "relation": "refined_from", "target": parent})
+            exp = row.get("experience", {})
+            edges.extend({"source": candidate["id"], "relation": "retrieved_for_refinement", "target": key}
+                         for key in exp.get("retrieved_memory_ids", []) if key in self.by_id)
+            for call in exp.get("calls", []):
+                cid = "call:" + call["id"]
+                self.graph_nodes[cid] = {"kind": "agent_call", "data": {**call, "run": row["run"]}}
+                edges.append({"source": candidate["id"], "relation": "involved_call", "target": cid})
+                for kind, names in (("model", [call["model"]]), ("tool", call["tools"])):
+                    for name in names:
+                        if name:
+                            target = kind + ":" + name
+                            self.graph_nodes[target] = {"kind": kind, "data": {"name": name}}
+                            edges.append({"source": cid, "relation": "used_" + kind, "target": target})
+                edges.extend({"source": cid, "relation": "consulted", "target": key}
+                             for key in call["consulted"] if key in self.by_id)
         # 같은 구간을 여러 작업이 읽어도 관계는 하나다. 근거 이벤트는 모두 보존한다.
         unique = {}
         for edge in edges:
@@ -661,15 +695,29 @@ def project_response(name, value, include_analysis):
 def tool_identity():
     from framework.config import sha256_file
     directory = Path(__file__).resolve().parent
-    files = [directory / name for name in ('retrieval.py', 'book_episodes.py', 'models.py')]
+    files = [directory / name for name in ('retrieval.py', 'book_episodes.py', 'ledger_tools.py', 'models.py')]
     files.append(directory.parent / 'research_graph.py')
-    return {'tool_schema_sha256': sha256_json(TOOLS),
+    files.append(directory.parent / 'experience.py')
+    return {'tool_schema_sha256': sha256_json(TOOLS + ledger_tools.TOOLS),
             'tool_code_sha256': sha256_json({str(path.relative_to(directory.parent)): sha256_file(path) for path in files})}
 
 
 def complete_tool(index, lookup, name, arguments, value, record, *, started, remaining_seconds=None):
     """두 transport의 선택적 힌트·projection·측정을 같은 결과에 적용한다."""
     record['result_count'] = len(value['results']) if isinstance(value.get('results'), list) else None
+    if name in ledger_tools.NAMES and 'error' not in record:
+        scope = index.access['ledger_access']
+        record['ledger_scope'] = {
+            'strategy_id': value['strategy_id'], 'population': value['population'],
+            'currency': value['currency'], 'dates': scope['dates'],
+            'ledger_sha256': scope['current']['ledger_sha256'],
+            'contract_id': scope['current'].get('ledger_contract_id'),
+        }
+        if name == 'compare_strategy_fills':
+            record['ledger_scope']['previous_sha256'] = scope['previous']['ledger_sha256']
+            record['ledger_scope']['previous_strategy_id'] = value['previous_strategy_id']
+        # 호출 종료 시 실제 인용된 행만 작업 일지에 남긴다.
+        record['ledger_rows'] = value['results']
     rows = value.get('results', []) if name == 'search_research' else [value] if name == 'get_research_document' else []
     record['full_trajectory_ids'] = [row['id'] for row in rows if row.get('kind') == 'trajectory' and 'definition' in row]
     book = index.access.get('book_access')
@@ -716,18 +764,47 @@ TOOLS.extend([
     {"name": "find_book_episodes", "description": "Find allowed sampled Discovery book episodes by observed pre-decision imbalance change and separate diagnostic outcome. Optional reference_episode_id ranks other cases by numerical imbalance/spread change shapes, never by outcome. limit is 1 through 8 (maximum 8), not 10. Empty results do not imply no matching market episodes exist.",
      "inputSchema": {"type": "object", "properties": {
          "imbalance_direction": {"type": "string", "enum": ["increasing", "decreasing"]},
-         "outcome": {"type": "string", "enum": ["positive", "nonpositive"]},
+         "outcome": {"type": "string", "enum": ["positive", "nonpositive", "unfilled"]},
          "reference_episode_id": {"type": "string"},
          "limit": {"type": "integer", "minimum": 1, "maximum": 8}}, "additionalProperties": False}},
     {"name": "get_book_episode", "description": "Inspect one allowed episode's chronological pre-decision quote windows, sampled five-level book, raw source reference and separate Discovery outcome. Pass the episode_id field or the full book_episode:<ID> reference returned by search. Depth reductions do not prove cancellations or executions.",
      "inputSchema": {"type": "object", "properties": {"episode_id": {"type": "string"}}, "required": ["episode_id"], "additionalProperties": False}},
 ])
 
-for _tool in TOOLS:
+TOOLS.append({
+    "name": "find_experiences",
+    "description": "Filter prior frozen strategies by exact IDs, all features, changes, Validation outcome and parent delta. Model and tool must match the same call. Summary covers all matches, not just this page.",
+    "inputSchema": {"type": "object", "properties": {
+        **{key: {"type": "string"} for key in ("run", "strategy", "role", "model", "tool", "profile_sha256")},
+        "feature_names": {"type": "array", "items": {"type": "string"}},
+        "changed_field": {"type": "string", "enum": list(experience.CHANGE_FIELDS)},
+        "outcome": {"type": "string", "enum": ["positive", "negative", "flat"]},
+        "comparison": {"type": "string", "enum": ["improved", "worsened", "unchanged"]},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 10},
+        "offset": {"type": "integer", "minimum": 0}}, "additionalProperties": False}})
+
+for _tool in TOOLS + ledger_tools.TOOLS:
     _tool["annotations"] = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
 
 
+def available_tools(access):
+    scope = access.get("ledger_access")
+    if not scope:
+        return TOOLS
+    return TOOLS + [t for t in ledger_tools.TOOLS
+                    if t["name"] != "compare_strategy_fills" or scope.get("previous")]
+
+
 def dispatch(index, name, arguments):
+    if name == "find_experiences":
+        return experience.search(index.access.get("entries", []), **arguments)
+    if name in ledger_tools.NAMES:
+        scope = index.access.get("ledger_access")
+        if not scope:
+            raise ValueError("이 호출에는 허용된 Discovery 장부가 없다")
+        if not hasattr(index, "ledger"):
+            index.ledger = ledger_tools.Ledger(scope, index.access.get("book_access", {}).get("episodes", []))
+        return index.ledger.query(name, arguments)
     if name in ("find_book_episodes", "get_book_episode"):
         from framework.agents import book_episodes
         access = index.access.get("book_access")
@@ -758,7 +835,7 @@ def serve(access, call_log=None):
             if method == "initialize":
                 result = {"protocolVersion": request.get("params", {}).get("protocolVersion", "2025-03-26"), "capabilities": {"tools": {}}, "serverInfo": {"name": "research-retrieval", "version": "1.0"}}
             elif method == "tools/list":
-                result = {"tools": TOOLS}
+                result = {"tools": available_tools(access)}
             elif method == "tools/call":
                 params = request.get("params") or {}
                 started = time.monotonic()
@@ -838,6 +915,9 @@ chronological pre-decision book flows. They expose sampled Discovery cases only.
 quote changes separate from diagnostic outcomes and interpretations. Never infer cancellations
 or executed order flow from book depth changes alone.
 Use find_related_experiments to compare cases sharing features and known execution settings.
+Use find_experiences for exact filters across runs. Distinguish positive Validation results
+from improvements over the parent. Inspect memory IDs with get_research_document and trace
+calls with get_research_relations. A returned reference does not establish influence or causality.
 Search kind=trajectory for prior tool errors and recovery steps when relevant; inspect the full
 returned trajectory before reusing its procedure. A completed task is not proof its answer was correct.
 Its analysis reports repeated identical errors and later same-tool successes. Inspect the actual

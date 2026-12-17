@@ -8,6 +8,36 @@ from framework import canonical as K, fill, ledger
 from framework.portfolio import CashAccount, Replay
 
 
+def test_summary_curve_reuses_one_block_and_preserves_drawdown():
+    from framework.execution.portfolio import EquityCurve
+    curve = EquityCurve(retain=False, initial=120.)
+    block = curve.buffer("day1")
+    block[:, 4] = 100.
+    block[-1, 4] = 200.
+    curve.advance(len(block))
+    curve.write("day1", 1, 0, 0, 0, 80.)
+    curve.write("day2", 2, 0, 0, 0, 150.)
+    assert len(curve.blocks) == 1 and len(curve) == len(block) + 2
+    assert curve.max_drawdown() == pytest.approx(0.6)
+    curve.write("day2", 3, 0, 0, 0, 50.)
+    assert curve.max_drawdown() == pytest.approx(0.75)
+
+
+def test_ledger_link_is_safe_on_rerun_and_supports_copy(tmp_path, monkeypatch):
+    from framework.execution import portfolio
+    source, output = tmp_path / "unit.parquet", tmp_path / "ledger.parquet"
+    portfolio._write_ledger(pd.DataFrame({"x": [1]}), source)
+    portfolio.publish_ledger(source, output)
+    assert output.samefile(source)
+    portfolio._write_ledger(pd.DataFrame({"x": [2]}), source)
+    assert pd.read_parquet(output).x.tolist() == [1]
+    def unsupported(*args):
+        raise OSError()
+    monkeypatch.setattr(portfolio.os, "link", unsupported)
+    portfolio.publish_ledger(source, output)
+    assert pd.read_parquet(output).x.tolist() == [2]
+
+
 def book(times=(0, 1, 2, 3), bid=100, ask=101, depth=1000, sell=0, buy=0):
     n = len(times)
     return {"time_s": np.asarray(times, float), "local_time": np.arange(n, dtype=np.int64),
@@ -527,8 +557,9 @@ def test_research_optimizes_money_and_freezes_same_profile_for_later_stages(tmp_
     assert context["payload"]["optimizer"]["objective"] == "DISCOVERY_NET_PNL_KRW"
 
 
-@pytest.mark.parametrize("batch, save_equity", [(True, True), (True, False), (False, False)])
-def test_variant_replay_keeps_portfolio_and_refinement_columns(monkeypatch, tmp_path, batch, save_equity):
+@pytest.mark.parametrize("batch, save_equity, combined", [
+    (True, True, True), (True, False, True), (False, False, True), (True, False, False)])
+def test_variant_replay_keeps_portfolio_and_refinement_columns(monkeypatch, tmp_path, batch, save_equity, combined):
     from framework import contract
     from framework import diagnose
     from framework.tests.test_canonical import book as full_book
@@ -552,7 +583,8 @@ def test_variant_replay_keeps_portfolio_and_refinement_columns(monkeypatch, tmp_
     monkeypatch.setattr(pd, 'read_parquet', read)
     if batch:
         summaries = F.replay_variant_batch(frozen, ["A"], ["20260318"], tmp_path, 1, tmp_path,
-                                           save_equity=save_equity)
+                                           save_equity=save_equity, save_combined_ledger=combined)
+        assert (tmp_path / "ledger.parquet").exists() == combined
     else:
         summaries = {key: F.replay_variant(value, ["A"], ["20260318"], tmp_path / key, 1, tmp_path,
                                            save_equity=save_equity) for key, value in frozen.items()}
@@ -569,6 +601,13 @@ def test_variant_replay_keeps_portfolio_and_refinement_columns(monkeypatch, tmp_
         assert F._objective(summary) == pytest.approx(-2.3)
         frame = pd.read_parquet(summary["ledger"])
         assert "book_imbalance" in diagnose._loss_ledger_frame(frame)
+    if not combined:
+        first, second = summaries.values()
+        first["metrics"]["portfolio"]["net_pnl_krw_without_top3"] = 20.
+        second["metrics"]["portfolio"]["net_pnl_krw_without_top3"] = 10.
+        F._prune_batch_ledgers([first, second])
+        assert Path(first["ledger"]).is_file()
+        assert not Path(second["ledger"]).exists()
 
 
 @pytest.mark.parametrize("workers", [1, 2])

@@ -144,7 +144,7 @@ class HttpAgentRunner:
         if research is not None:
             body["tools"] = [{"type": "function", "function": {
                 "name": t["name"], "description": t["description"], "parameters": t["inputSchema"]}}
-                for t in retrieval.TOOLS]
+                for t in retrieval.available_tools(research.access)]
         deadline = time.monotonic() + self.timeout_seconds
         usages, calls = [], []
         for turn in range(9):

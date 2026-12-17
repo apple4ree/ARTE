@@ -186,6 +186,7 @@ python -m framework common-stock-cache \
 
 ```bash
 python -m framework.research_graph --run framework/Experiments/my_run
+python -m framework.research_graph --run framework/Experiments/my_run --strategy KS001__D1__R01__FO01
 python -m framework.research_graph --run framework/Experiments/my_run --node 'feature:book_imbalance'
 python -m framework.research_graph --run framework/Experiments/my_run --rebuild
 ```
@@ -194,8 +195,82 @@ python -m framework.research_graph --run framework/Experiments/my_run --rebuild
 종료 이벤트가 없는 호출을 집계한다. 종료 기록 부재가 프로세스 생존을 뜻하지는 않는다.
 반복 조회도 자동으로 오류로 판정하지 않는다. 조회 관계는 실제 참고·판단 개선의 증거와 구분한다.
 
-정제 Agent에는 해당 부모 전략의 Discovery 체결에서 양수·비양수 손익군별 시간순 최대 4개씩,
-총 8개의 호가 구간을 연다. `find_book_episodes`는 이 표본에서 잔량 불균형 변화 방향과 진단
+### 여러 실행의 전략 변경과 검증 결과 찾기
+
+완료·재개한 실행은 출력 폴더 옆 `agent_memory.json`에 실행 이름과 동결 전략 ID를 한 쌍으로 저장한다.
+같은 쌍을 다시 모으면 최신 항목으로 교체하므로 별개의 실행에는 서로 다른 폴더 이름을 쓴다.
+검색할 때는 Validation에서 체결이 있는 전략만 사용한다. Final·OOS2 평가는 읽지 않는다.
+
+```text
+실행 A의 동결 전략 + Validation + Research Graph ─┐
+실행 B의 동결 전략 + Validation + Research Graph ─┴→ agent_memory.json
+                                                     ↓ 날짜 필터
+                                        검색 가능한 과거 전략과 호출 관계
+```
+
+기존 실행을 모으려면 아래 예시의 A와 B를 실제 실행 폴더 이름으로 바꾼다.
+`04_frozen_strategies.json`과 `05_validation/units/*/summary.json`이 필요하다.
+관찰과 변경 근거는 같은 실행의 `research_graph.sqlite`에서 읽으며 DB가 없으면 `trajectory.jsonl`을 쓴다.
+둘 다 없어도 기존 전략과 검증 기록은 검색할 수 있다. 메모리에 거래 장부나 자산 곡선을 복사하지 않는다.
+
+```bash
+python -m framework memory --experiment framework/Experiments/A --experiment framework/Experiments/B --out framework/Experiments/agent_memory.json
+python -m framework experience --feature book_imbalance --changed-field entry_price
+python -m framework experience --outcome negative --comparison improved --before 20260401
+```
+
+1. `find_experiences`는 CLI와 같은 조건 검색이다. `--feature`를 반복하면 모두 포함하는 진입식을 찾는다.
+   `--role`, `--model`, `--tool`은 같은 호출에서 일치해야 한다. `--profile-sha256`은 실행 설정을 제한한다.
+   `--limit`은 1~10개, `--offset`은 건너뛸 개수다. 실행 이름과 전략 ID 순으로 반환한다.
+2. `summary`는 전체 일치 전략의 Validation 손익 부호, 부모 대비 변화, 경로 예측 적중 수와 측정 수를 집계한다.
+   부모가 같은 실행의 조회 가능 목록에 있고 검증일과 손익 단위가 같을 때만 차이를 계산한다.
+   금액은 통화도 확인한다. 차이를 구할 수 없으면 `incomparable`이다. 손익을 실행끼리 더하지 않는다.
+   여러 전략을 만든 한 호출은 한 번만 센다. 도구 오류·시간·토큰은 연결된 완료 호출 기준이며
+   `tokens_known_calls`와 `seconds_known_calls`는 값이 확인된 호출 수다.
+3. `search_research(kind="memory")`로 관찰과 가설의 내용을 검색한다. `get_research_document`에
+   `memory:A/KS001` 같은 ID를 넣으면 변경 항목, 근거 ID, 반대 설명, 호출 정보를 읽을 수 있다.
+   `get_research_relations`에서 `retrieved_for_refinement`는 정제에 자동 제공된 자료,
+   `involved_call → consulted`는 도구가 해당 호출에 반환한 자료다. 각각 `retrieved_memories`,
+   `consulted_memories`에 중복을 제외한 문서 수를 담는다. 둘 다 실제 채택 여부는 알 수 없다.
+4. 새 실행과 날짜가 겹치면 그 항목을 빼고, 한 실행에서 차단일이나 날짜 누락이 발견되면 공유하는 호출 이력도 뺀다.
+   `research --memory-past-only`는 이번 실행 첫날보다 앞선 기록으로 제한한다.
+   사람이 쓰는 `experience --before YYYYMMDD`도 지정일 당일은 제외한다.
+
+### 전략 하나를 역추적하는 방법
+
+`--strategy`에 실행 내 전략 ID를 넣으면 `refinements`에서 변경 근거와 변경 전후 조건을,
+`evaluations`에서 실행 시도별 평가와 예측 결과를 읽는다.
+
+```text
+부모 전략 → 관찰 → 가설 → 실제 변경 → 자식 전략 → 평가 시도
+              ↓      ↓
+            인용한 거래·집계·체결 비교
+```
+
+1. 여러 자식을 다음 라운드에 올릴 때 분기 라운드와 순번을 ID와 폴더에 붙인다.
+   예를 들어 `__B01_02`는 1라운드에서 두 번째로 선택된 분기다. 분기가 이어지면 경로를 누적한다.
+   같은 단계와 전략의 재평가는 이벤트 ID로 구분한다. 이전 SQLite를 처음 열 때 남아 있는
+   평가 이벤트로 시도별 노드를 복원한다. 이미 덮어쓴 파일은 원본 이벤트에 남은 범위만 확인할 수 있다.
+2. 관찰과 각 가설의 `evidence_ids`는 해당 호출의 도구 반환값과 직전 응답에서 전달된 근거에 대조한다.
+   일치한 ID만 `cites`로 연결한다. 인용된 행의 수치와 장부 해시를 저장하고, 확인하지 못한 ID는
+   `unverified_evidence_ids`에 남긴다. 인용 확인은 ID의 출처까지다. 장부 요약만 사용한 경우에는
+   거래 ID가 비어 있을 수 있다. `changes`에는 실제 동결된 진입식·파라미터·주문 가격·청산 조건의 차이가 담긴다.
+3. `prediction_summary`는 기존 경로 예측 6개를 집계한다. `change_prediction_summary`는 가설에 명시한
+   계좌 순손익·청산 완료 건수·주문 체결률의 방향(UP/DOWN/SAME)을 같은 구간의 부모와 비교한다.
+   단계별·항목별 적중률은 측정 가능한 예측 중 맞은 비율이다. 실측 누락은 `unmeasurable`,
+   비교 기록이 없는 평가는 `without_alignment`로 표시한다. 자유 서술은 관찰과 함께 보관한다.
+   이 두 요약은 전략 선택에 쓰지 않는다.
+
+정제 Agent는 현재 전략의 발굴 장부에서 `list_ledger_rows`로 주문을 조회하고,
+`group_ledger_rows`로 종목·날짜·주문 상태·종료 사유·체결 대기 시간별로 집계한다.
+`find_similar_decisions`는 조회한 주문의 ID를 받아 진입 당시 스프레드(틱), 호가 잔량 불균형,
+최우선 호가 잔량 불균형, 최근 20틱 중간가 수익률 중 관측된 값의 백분위 차이 평균이 작은 순으로 찾는다.
+두 번째 정제 라운드부터 `compare_strategy_fills`는 직전 전략과 현재 전략의 체결을
+종목·날짜·진입 틱으로 맞춰 양쪽 손익과 차액을 보여준다. 같은 시점에도 수량과 가격은 다를 수 있다.
+조회 결과는 한 번에 최대 20건이며 FILLED_ONLY에서는 체결만 조회한다.
+
+호가 구간은 미체결 최대 2건과 양수·비양수 체결 사례를 합쳐 최대 8건을 연다.
+`find_book_episodes`는 이 표본에서 잔량 불균형 변화 방향과 진단
 손익으로 찾고, `get_book_episode`는 의사결정 직전 30초를 읽는다. 원본 경로·파일 크기·수정
 시각·tick 범위·관측 해시, 4개 시간 창, 최대 16개 시점의 5단계 호가와 잔량을 돌려준다.
 관측 수·관측 간격·빈 시간 창도 보존한다. 매 tick을 그래프 노드로 만들지 않는다.

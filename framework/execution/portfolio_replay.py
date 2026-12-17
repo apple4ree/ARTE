@@ -21,13 +21,34 @@ SHARPE_MIN_OBSERVATIONS = 20
 
 class EquityCurve:
     """The original every-quote curve, held in numeric blocks instead of dicts."""
-    def __init__(self):
+    def __init__(self, *, retain=True, initial=0.0):
         self.blocks = []
         self.size = 0
+        self.retain = retain
+        self.peak, self.drawdown = initial, 0.0
+
+    @staticmethod
+    def _measure(block, peak, drawdown):
+        _, values, used = block
+        if not used:
+            return peak, drawdown
+        equity = values[:used, 4]
+        peaks = np.maximum.accumulate(np.r_[peak, equity])[1:]
+        return peaks[-1], max(drawdown, float(np.max(1 - equity / peaks)))
+
+    def max_drawdown(self):
+        peak, drawdown = self.peak, self.drawdown
+        for block in self.blocks:
+            peak, drawdown = self._measure(block, peak, drawdown)
+        return drawdown
 
     def buffer(self, date):
         if not self.blocks or self.blocks[-1][0] != date or self.blocks[-1][2] == len(self.blocks[-1][1]):
-            self.blocks.append([date, np.empty((65536, 5), dtype=np.float64), 0])
+            if self.blocks and not self.retain:
+                self.peak, self.drawdown = self._measure(self.blocks[0], self.peak, self.drawdown)
+                self.blocks[0] = [date, self.blocks[0][1], 0]
+            else:
+                self.blocks.append([date, np.empty((65536, 5), dtype=np.float64), 0])
         _, values, used = self.blocks[-1]
         return values[used:]
 
@@ -361,7 +382,8 @@ class Replay:
         self.skipped_slots_full = {}
         self.skipped_insufficient_cash = {}
         self.position_revision = 0
-        self.rows, self.orders, self.curve, self.daily = [], [], EquityCurve(), []
+        self.rows, self.orders, self.daily = [], [], []
+        self.curve = EquityCurve(retain=settings.get("save_equity", True), initial=self.initial)
         self.timers = []
         self.serial = 0
         self.now = 0.0
@@ -1304,8 +1326,6 @@ class Replay:
             state["row"]["status"] = "CENSORED"
             state["row"]["net_pnl_krw"] = None
         equity = self.equity()
-        curve = self.curve.equities() if self.curve else np.asarray([self.initial])
-        peaks = np.maximum.accumulate(np.r_[self.initial, curve])[1:]
         returns = np.asarray([d["return"] for d in self.daily])
         std = float(returns.std(ddof=1)) if len(returns) >= 2 else 0.0
         closed = [r for r in self.rows if r["status"] == "FILLED"]
@@ -1320,7 +1340,7 @@ class Replay:
             "notional_krw": self.notional if self.fraction is None else None, "equity_fraction": self.fraction,
             "ending_equity_krw": equity, "ending_cash_krw": self.account.cash,
             "net_pnl_krw": equity - self.initial, "total_return": equity / self.initial - 1,
-            "max_drawdown": float(np.max(1 - curve / peaks)),
+            "max_drawdown": self.curve.max_drawdown(),
             **_sharpe(returns),
             "fills": len(closed), "entry_filled_orders": sum(r["executed_quantity"] > 0 for r in self.rows),
             "partial_entries": sum(r["executed_quantity"] > 0 and r["executed_quantity"] < r["order_qty"] - 1e-8 for r in self.rows),

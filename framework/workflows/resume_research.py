@@ -55,6 +55,7 @@ def request_from(context, workers, unit_concurrency: int = 1, agent_timeout: int
         unit_concurrency=int(unit_concurrency),
         trials_per_strategy=p["optimizer"]["trials_per_strategy"],
         save_discovery_equity=p["optimizer"].get("save_discovery_equity", True),
+        market_discovery=p.get("market_discovery", False),
         optuna_processes=p["optimizer"]["processes"],
         optuna_seed=p["optimizer"]["seed"],
         spread_floor_bps=tuple(p["optimizer"]["spread_floor_bps"]),
@@ -64,6 +65,9 @@ def request_from(context, workers, unit_concurrency: int = 1, agent_timeout: int
         # 실행 프로필도 되짚지 않고 그대로 쓴다. 되짚으면 통화·세션·마감 시각을 잃는다
         execution_profile=profile,
         refinement_rounds=p["refinement"]["rounds"],
+        refinement_judgment_dates=tuple(p["refinement"].get("judgment_dates", ())),
+        refinement_beam=int(p["refinement"].get("beam", 1)),
+        refinement_beam_rounds=int(p["refinement"].get("beam_rounds", 1)),
         refinement_max_proposals=p["refinement"]["max_proposals_per_branch"],
         refinement_trials_per_strategy=p["refinement"].get(
             "trials_per_strategy", p["optimizer"]["trials_per_strategy"]),
@@ -305,6 +309,7 @@ def resume(output, workers, inspect_only=False, *, allow_framework_update=False,
         write_json(output / "status.json", status)
         print(status["updated_at"], state, details, flush=True)
 
+    validation_cache = {}
     try:
         if frozen_path.exists():
             frozen = read_artifact(frozen_path)
@@ -325,7 +330,7 @@ def resume(output, workers, inspect_only=False, *, allow_framework_update=False,
                 discovery_id=discovery["artifact_id"],
                 runner=RetryRunner(timeout_seconds=request.agent_timeout_seconds),
                 replay=F.replay_variant, root=root, runtime=runtime,
-                judgment_symbols=F._stage_symbols(request)["validation"])
+                judgment_symbols=F._stage_symbols(request)["validation"], validation_cache=validation_cache)
             write_artifact(output / "03_refinement/refinement_artifact.json", refinement)
             frozen = create_artifact("frozen_strategy_set", {
                 "state": "STRATEGIES_FROZEN",
@@ -348,7 +353,7 @@ def resume(output, workers, inspect_only=False, *, allow_framework_update=False,
             progress("VALIDATION_RUNNING", frozen_count=len(units))
             summaries = F.replay_stage(
                 units, F._stage_symbols(request)["validation"], request.validation_dates,
-                output / "05_validation", workers, root)
+                output / "05_validation", workers, root, validation_cache=validation_cache)
             validation = create_artifact("validation_replay_set", {
                 "state": "VALIDATION_COMPLETE", "units": summaries, "strategy_changed": False,
             }, parents={"research_context": context["artifact_id"],
@@ -369,9 +374,9 @@ def resume(output, workers, inspect_only=False, *, allow_framework_update=False,
                     "frozen_strategy_set": frozen["artifact_id"],
                     "validation_replay_set": validation["artifact_id"]})
         write_artifact(output / "06_final/final_artifact.json", final)
-        memory.save(request.memory_path, memory.merge(
-            memory.load(request.memory_path), memory.entries_from(
-                output.name, units, validation["payload"]["units"])))
+        from ..agents.refinement import currency
+        memory.update(request.memory_path, memory.entries_from(
+            output.name, units, validation["payload"]["units"], root=output, currency=currency()))
         artifacts = {a["kind"]: a["artifact_id"] for a in
                      (context, knowledge, discovery, refinement, frozen, validation, final)}
         final_accounts = account_counts(summaries)

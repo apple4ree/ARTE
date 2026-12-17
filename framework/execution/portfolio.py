@@ -21,6 +21,25 @@ from .portfolio_replay import (Replay, CashAccount, EquityCurve, SHARPE_MIN_OBSE
                                _sharpe, tick_size_won, grid_up, _quote_timeline, _TIMELINES)
 
 
+def publish_ledger(source: Path, output: Path) -> None:
+    """Keep both ledger paths, sharing immutable parquet bytes where possible."""
+    with TemporaryDirectory(dir=output.parent) as folder:
+        tmp = Path(folder) / output.name
+        try:
+            os.link(source, tmp)
+        except OSError:
+            shutil.copyfile(source, tmp)
+        tmp.replace(output)
+
+
+def _write_ledger(frame, output):
+    # A previous run may have linked this path to another ledger.
+    with TemporaryDirectory(dir=output.parent) as folder:
+        tmp = Path(folder) / output.name
+        frame.to_parquet(tmp, index=False)
+        tmp.replace(output)
+
+
 # fork workers read shared arrays without serializing a whole market for every candidate.
 _PREPARED = {}
 _INPUT_CACHE = OrderedDict()
@@ -120,7 +139,7 @@ def _finalize_contract(replay, contract_id, dates, output, parts, missing, error
     folder = Path(output).parent / "portfolio" / sha256_json(contract_id)[:16]
     folder.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(replay.orders).to_parquet(folder / "orders.parquet", index=False)
-    frame.to_parquet(folder / "ledger.parquet", index=False)
+    _write_ledger(frame, folder / "ledger.parquet")
     summary["artifacts"] = {"orders": str(folder / "orders.parquet"),
                             "ledger": str(folder / "ledger.parquet")}
     if replay.settings.get("save_equity", True):
@@ -685,7 +704,16 @@ def build(jobs, dates, output, settings, *, workers=1, frame_sink=None):
     completed.sort(key=lambda result: result["contract_id"])
     frames = [result.pop("frame") if "frame" in result else
               pd.read_parquet(result["summary"]["artifacts"]["ledger"]) for result in completed]
-    frame = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=ledger._ledger_columns())
+    save_combined = settings.get("save_combined_ledger", True)
+    if len(frames) == 1:
+        frame = frames[0]
+        if save_combined:
+            publish_ledger(Path(completed[0]["summary"]["artifacts"]["ledger"]), output)
+    else:
+        frame = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=ledger._ledger_columns())
+        if save_combined:
+            _write_ledger(frame, output)
+    del frames
     parts = [p for result in completed for p in result["parts"]]
     missing = [e for result in completed for e in result["missing"]]
     errors = [e for result in completed for e in result["errors"]]
@@ -695,13 +723,13 @@ def build(jobs, dates, output, settings, *, workers=1, frame_sink=None):
     stats.update(input_cache_entries=len(_INPUT_CACHE), input_cache_bytes=cache_bytes,
                  input_cache_limit_bytes=_INPUT_CACHE_MAX_BYTES)
     stats["portfolio_execution_seconds"] = sum(result["seconds"] for result in completed)
-    manifest = {"schema": "canonical_portfolio_ledger.v1", "created_at": now_utc(), "output": str(output),
+    manifest = {"schema": "canonical_portfolio_ledger.v1", "created_at": now_utc(),
+        "output": str(output) if save_combined else None,
         "contracts": sorted(summaries), "dates": dates, "rows": len(frame),
         "by_partition": parts, "totals": {k: sum(p[k] for p in parts) for k in keys},
         "partitions": len(parts), "missing": missing, "errors": errors,
         "entry_execution": "portfolio_cash_and_partial_fills", "portfolio": summaries,
         "portfolio_settings": settings, "runtime": stats}
-    frame.to_parquet(output, index=False)
     if frame_sink is not None:
         frame_sink(frame)
     write_json(output.with_name(output.stem + "_manifest.json"), manifest)

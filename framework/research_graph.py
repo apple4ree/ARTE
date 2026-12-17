@@ -5,9 +5,40 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import re
 import sqlite3
 
 SCHEMA = 'research_graph.v1'
+
+
+def _evaluation_data(event):
+    return {key: event.get(key) for key in (
+        'id', 'at', 'attempt_id', 'strategy_id', 'stage', 'state', 'metrics', 'summary_path',
+        'summary_sha256', 'variant_id', 'dates', 'path_alignment', 'parent_overlap',
+        'parent_id', 'change_alignment')}
+
+
+def _upgrade_evaluations(db):
+    """종전 단계별 노드의 모든 평가를 원본 이벤트에서 복구한다. 중단 시 전체 롤백."""
+    if db.execute('PRAGMA user_version').fetchone()[0] >= 2:
+        return
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        if db.execute('PRAGMA user_version').fetchone()[0] >= 2:
+            return
+        rows = db.execute("""SELECT e.target, e.evidence, n.data FROM edges e
+            JOIN nodes n ON n.id='event:' || e.evidence
+            WHERE e.relation='evaluated_by'""").fetchall()
+        for old, identity, data in rows:
+            event = json.loads(data)
+            vid = old + ':' + identity
+            db.execute("INSERT INTO nodes VALUES(?, 'evaluation', ?)",
+                       (vid, json.dumps(_evaluation_data(event), ensure_ascii=False)))
+            db.execute('UPDATE edges SET target=? WHERE target=? AND evidence=?', (vid, old, identity))
+            db.execute('UPDATE edges SET source=? WHERE source=? AND evidence=?', (vid, old, identity))
+        for old in {row[0] for row in rows}:
+            db.execute("DELETE FROM nodes WHERE id=? AND kind='evaluation'", (old,))
+        db.execute('PRAGMA user_version=2')
 
 
 def run_id(root):
@@ -23,6 +54,7 @@ def connect(root):
     PRIMARY KEY(source,relation,target,evidence));
     CREATE INDEX IF NOT EXISTS edges_target ON edges(target);
     CREATE TABLE IF NOT EXISTS ingested(id TEXT PRIMARY KEY);''')
+    _upgrade_evaluations(db)
     return db
 
 
@@ -57,13 +89,40 @@ def ingest(root, event):
             db.execute('INSERT OR IGNORE INTO nodes VALUES(?,?,?)', (cid, 'agent_call', '{}'))
             edge(rid, 'has_call', cid)
             edge(cid, 'has_event', eid)
+            cited = {row['id']: row for row in event.get('ledger_evidence', [])}
             for document in event.get('document_ids', []):
                 did = rid + ':document:' + document
                 node(did, 'document', {'document_id': document})
                 edge(cid, 'retrieved', did)
+                if document in cited:
+                    # 유사도 거리는 조회 기준에 따라 바뀌므로 호출 이벤트에만 남긴다.
+                    row = {key: value for key, value in cited[document].items() if key != 'distance'}
+                    node(did, 'document', {'row': row, 'scope': event['ledger_scope']})
+                    edge(eid, 'returned', did)
                 if document.startswith('feature:'):
                     node(document, 'feature', {'name': document.split(':',1)[1]})
                     edge(did, 'describes', document)
+        if event['event'] == 'refinement_observed':
+            observation = 'observation:' + event['id']
+            parent = rid + ':strategy:' + event['parent_strategy_id']
+            node(parent, 'strategy', {'strategy_id': event['parent_strategy_id']})
+            node(observation, 'observation', {k: v for k, v in event.items() if k != 'hypotheses'})
+            edge(parent, 'examined_in', observation)
+            edge(eid, 'produced', observation)
+            for rank, claim in enumerate([event['feedback'], *event['hypotheses']]):
+                target = observation
+                if rank:
+                    target = f"hypothesis:{event['id']}:{rank}"
+                    node(target, 'hypothesis', claim)
+                    edge(observation, 'motivated', target)
+                if claim.get('call_id'):
+                    source = 'call:' + claim['call_id']
+                    node(source, 'agent_call')
+                    edge(source, 'produced', target)
+                for document in claim['evidence_ids']:
+                    did = rid + ':document:' + document
+                    node(did, 'document', {'document_id': document})
+                    edge(target, 'cites', did)
         if event['event'] == 'artifact_saved':
             artifact = rid + ':artifact:' + event['path']
             node(artifact, 'artifact', {k: event.get(k) for k in ('path', 'sha256', 'artifact_id', 'kind', 'stage')})
@@ -82,6 +141,13 @@ def ingest(root, event):
             node(strategy, 'strategy', event.get('strategy') or {'strategy_id': event['strategy_id']})
             edge(rid, 'has_strategy', strategy)
             edge(eid, 'describes', strategy)
+            if event.get('observation_id'):
+                hypothesis = f"hypothesis:{event['observation_id']}:{event['proposal_rank']}"
+                change = 'change:' + event['id']
+                node(hypothesis, 'hypothesis')
+                node(change, 'strategy_change', {'changes': event['changes'], 'attempt_id': event.get('attempt_id')})
+                edge(hypothesis, 'implemented_by', change)
+                edge(change, 'produced', strategy)
             if event.get('parent_strategy_id'):
                 parent = rid + ':strategy:' + event['parent_strategy_id']
                 db.execute('INSERT OR IGNORE INTO nodes VALUES(?,?,?)', (parent, 'strategy', '{}'))
@@ -96,10 +162,12 @@ def ingest(root, event):
                     db.execute('INSERT OR IGNORE INTO nodes VALUES(?,?,?)', (cid, 'agent_call', '{}'))
                     edge(cid, 'produced', strategy)
             if event['event'] == 'evaluation_recorded':
-                vid = rid + ':evaluation:' + event['stage'] + ':' + event['strategy_id']
-                node(vid, 'evaluation', {k: event.get(k) for k in ('stage', 'metrics', 'state', 'summary_path')})
+                vid = rid + ':evaluation:' + event['stage'] + ':' + event['strategy_id'] + ':' + event['id']
+                node(vid, 'evaluation', _evaluation_data(event))
                 edge(strategy, 'evaluated_by', vid)
                 edge(eid, 'produced', vid)
+                if event.get('attempt_id'):
+                    edge(aid, 'evaluated', vid)
                 if event.get('summary_path'):
                     path = Path(event['summary_path'])
                     if not path.is_absolute():
@@ -168,26 +236,30 @@ def trajectory_documents(root, *, allowed_document_ids=(), allowed_book_dates=()
     path = Path(root) / 'trajectory.jsonl'
     if not path.is_file():
         return []
-    raw = path.read_bytes()
+    digest = hashlib.sha256()
     calls = {}
-    for line in raw.splitlines():
-        try:
-            event = json.loads(line)
-        except (ValueError, UnicodeDecodeError):
-            continue
-        if not isinstance(event, dict):
-            continue
-        if event.get('event') == 'agent_started':
-            role = str(event.get('role', ''))
-            if any(word in role.casefold() for word in ('final', 'oos', 'test_evaluation')):
+    with path.open('rb') as stream:
+        for line in stream:
+            digest.update(line)
+            try:
+                event = json.loads(line)
+            except (ValueError, UnicodeDecodeError):
                 continue
-            calls[event['id']] = {'start': event, 'tools': [], 'terminal': None}
-        elif event.get('call_id') in calls:
-            call = calls[event['call_id']]
-            if event.get('event') in ('tool_completed', 'tool_failed'):
-                call['tools'].append(event)
-            elif event.get('event') in ('agent_completed', 'agent_failed'):
-                call['terminal'] = event
+            if not isinstance(event, dict):
+                continue
+            if event.get('event') == 'agent_started':
+                role = str(event.get('role', ''))
+                if any(word in role.casefold() for word in ('final', 'oos', 'test_evaluation')):
+                    continue
+                calls[event['id']] = {'start': event, 'tools': [], 'terminal': None}
+            elif event.get('call_id') in calls:
+                call = calls[event['call_id']]
+                if event.get('event') in ('tool_completed', 'tool_failed'):
+                    call['tools'].append(event)
+                elif event.get('event') in ('agent_completed', 'agent_failed'):
+                    call['terminal'] = event
+    source_hash = digest.hexdigest()
+    book_dates = set(map(str, allowed_book_dates))
     docs = []
     allowed = set(allowed_document_ids)
     for call_id, call in calls.items():
@@ -204,9 +276,18 @@ def trajectory_documents(root, *, allowed_document_ids=(), allowed_book_dates=()
                     'trigger', 'status', 'document_ids', 'matched_event_ids', 'elapsed_seconds') if key in tool['auto_lookup']}
             step['position'] = i
             step['event_id'] = tool.get('id', terminal['id'])
-            step['document_ids'] = [identity for identity in tool.get('document_ids', []) if identity in allowed]
+            scope = tool.get('ledger_scope') or {}
+            dates = set(map(str, scope.get('dates', [])))
+            ledger_allowed = dates and dates <= set(map(str, allowed_book_dates))
+            step['document_ids'] = [
+                identity for identity in tool.get('document_ids', [])
+                if identity in allowed or (ledger_allowed and identity.startswith(('decision:', 'group:', 'fill:')))]
+            if ledger_allowed:
+                step['ledger_scope'] = scope
+                step['ledger_evidence'] = [row for row in tool.get('ledger_evidence', [])
+                                           if row['id'] in step['document_ids']]
             episode = tool.get('book_episode')
-            if episode and str(episode.get('date')) in set(map(str, allowed_book_dates)):
+            if episode and str(episode.get('date')) in book_dates:
                 step['book_episode'] = {key: episode[key] for key in (
                     'episode_id', 'symbol', 'date', 'anchor_tick', 'source', 'boundary',
                     'windows', 'points', 'descriptors', 'volume_semantics') if key in episode}
@@ -214,9 +295,11 @@ def trajectory_documents(root, *, allowed_document_ids=(), allowed_book_dates=()
         summary = decision_summary(terminal.get('decision_summary') or {})
         definition = {'run': Path(root).name, 'call_id': call_id, 'role': call['start'].get('role'),
                       'status': terminal['event'], 'steps': steps, 'decision_summary': summary,
+                      'supplied_evidence_ids': terminal.get('supplied_evidence_ids', []),
+                      'unverified_evidence_ids': terminal.get('unverified_evidence_ids', []),
                       'event_ids': [call_id, *[step['event_id'] for step in steps], terminal['id']],
                       'error': terminal.get('error'),
-                      'source': {'path': str(path.resolve()), 'sha256': hashlib.sha256(raw).hexdigest()}}
+                      'source': {'path': str(path.resolve()), 'sha256': source_hash}}
         metadata = {key: call['start'][key] for key in ('research_access_sha256', 'tool_schema_sha256', 'tool_code_sha256') if key in call['start']}
         if metadata:
             definition['scope_metadata'] = metadata
@@ -278,9 +361,10 @@ def trajectory_analysis(documents):
         repeated_error_count = sum(len(group['positions'])-1 for group in repeated_errors)
         retrieved = sorted({identity for step in steps for identity in step.get('document_ids', [])})
         attached = sorted({identity for step in steps for identity in (step.get('auto_lookup') or {}).get('document_ids', [])})
-        import re
-        declared = set(re.findall(r'(?:feature|operator|memory|trajectory):[A-Za-z0-9_:/.-]+',
-                                  json.dumps(row.get('decision_summary') or {}, ensure_ascii=False)))
+        declared = {identity.rstrip('.') for identity in re.findall(
+            r'(?:feature|operator|memory|trajectory|decision|group|fill):[A-Za-z0-9_:/.-]+',
+            json.dumps(row.get('decision_summary') or {}, ensure_ascii=False))}
+        missing = declared - set(retrieved) - set(attached) - set(row.get('supplied_evidence_ids', []))
         pattern_id = hashlib.sha256(json.dumps(sequence).encode()).hexdigest()[:16]
         case = {'trajectory_id': doc['id'], 'pattern_id': pattern_id, 'tool_sequence': sequence,
                 'error_steps': [i for i, step in enumerate(steps) if step.get('error')],
@@ -289,7 +373,7 @@ def trajectory_analysis(documents):
                 'repeated_tool_errors': repeated_error_count, 'repeated_error_groups': repeated_errors,
                 'errors_without_later_same_tool_success': remaining,
                 'retrieved_document_ids': retrieved, 'auto_attached_document_ids': attached,
-                'declared_ids_not_in_tool_results': sorted(declared-set(retrieved)-set(attached)),
+                'declared_ids_not_in_tool_results': sorted(missing | set(row.get('unverified_evidence_ids', []))),
                 'summary': f'동일 도구 오류 반복 {repeated_error_count}회, 동일 인자 반복 실패 {repeats}회; 오류 뒤 같은 도구 성공 {len(recovered)}건; 후속 동일 도구 성공이 없는 오류 {len(remaining)}건.'}
         cases.append(case)
         group = patterns.setdefault(pattern_id, {'pattern_id': pattern_id, 'tool_sequence': sequence, 'trajectory_ids': []})
@@ -350,8 +434,87 @@ def trajectory_graph(identity, definition):
     return {'schema': SCHEMA, 'nodes': list(nodes.values()), 'edges': edges}
 
 
-def monitor(root):
-    graph = query(root)
+def _prediction_summary(evaluations, alignment='path_alignment'):
+    """평가 단계별로 실측 가능한 항목만 적중률의 분모에 넣는다."""
+    stages = {}
+    for row in evaluations:
+        stage = stages.setdefault(row['stage'], {
+            'evaluations': 0, 'without_alignment': 0, 'hits': 0, 'measurable': 0,
+            'unmeasurable': 0, 'fields': {}})
+        stage['evaluations'] += 1
+        items = (row.get(alignment) or {}).get('items') or []
+        if not items:
+            stage['without_alignment'] += 1
+        for item in items:
+            field = stage['fields'].setdefault(item['field'], {'hits': 0, 'measurable': 0, 'unmeasurable': 0})
+            for counts in (field, stage):
+                if item.get('hit') is None:
+                    counts['unmeasurable'] += 1
+                else:
+                    counts['measurable'] += 1
+                    counts['hits'] += int(item['hit'])
+    for stage in stages.values():
+        for counts in [stage, *stage['fields'].values()]:
+            counts['hit_rate'] = counts['hits'] / counts['measurable'] if counts['measurable'] else None
+    return stages
+
+
+def strategy_trace(root, strategy_id):
+    """한 전략의 근거와 변경, 평가 시도만 읽는다. 전체 장부를 다시 열지 않는다."""
+    with connect(root) as db:
+        db.execute('BEGIN')
+        def data(identity):
+            row = db.execute('SELECT data FROM nodes WHERE id=?', (identity,)).fetchone()
+            return json.loads(row[0]) if row else {}
+
+        # 서버 이전 후에도 기록 당시 실행 ID로 자료와 평가를 따라간다.
+        suffix = ':strategy:' + strategy_id
+        records = db.execute("""SELECT s.id, n.data FROM nodes s
+            JOIN edges e ON e.target=s.id AND e.relation='describes'
+            JOIN nodes n ON n.id=e.source
+            WHERE s.kind='strategy' AND substr(s.id, -length(?))=?
+            ORDER BY json_extract(n.data,'$.at'), n.id""", (suffix, suffix)).fetchall()
+        if not records:
+            raise ValueError(f'전략을 찾을 수 없다: {strategy_id}')
+        changes, evaluations = [], []
+        for strategy, raw in records:
+            event = json.loads(raw)
+            if event.get('event') == 'evaluation_recorded':
+                evaluations.append(_evaluation_data(event))
+                continue
+            if not event.get('observation_id'):
+                continue
+            oid = event['observation_id']
+            observation = data('observation:' + oid)
+            hypothesis = data(f"hypothesis:{oid}:{event['proposal_rank']}")
+            citations = set(observation.get('feedback', {}).get('evidence_ids', []))
+            citations.update(hypothesis.get('evidence_ids', []))
+            prefix = strategy.removesuffix(suffix) + ':document:'
+            evidence = []
+            for key in sorted(citations):
+                document = prefix + key
+                sources = db.execute("""SELECT n.data FROM edges e JOIN nodes n ON n.id=e.source
+                    WHERE e.target=? AND e.relation='returned' ORDER BY json_extract(n.data,'$.at')""",
+                    (document,))
+                queries = []
+                for (source,) in sources:
+                    tool = json.loads(source)
+                    if tool.get('call_id') in observation.get('call_ids', []):
+                        queries.append({k: tool.get(k) for k in ('id', 'call_id', 'tool', 'arguments')})
+                evidence.append({**data(document), 'queries': queries})
+            changes.append({'event_id': event['id'], 'attempt_id': event.get('attempt_id'),
+                            'parent_strategy_id': event['parent_strategy_id'],
+                            'observation': observation, 'hypothesis': hypothesis,
+                            'evidence': evidence,
+                            'changes': event['changes']})
+        return {'strategy_id': strategy_id, 'refinements': changes, 'evaluations': evaluations,
+                'change_prediction_summary': _prediction_summary(evaluations, 'change_alignment'),
+                'prediction_summary': _prediction_summary(evaluations)}
+
+
+def monitor(root, *, graph=None):
+    if graph is None:
+        graph = query(root)
     events = [n['data'] for n in graph['nodes'] if n['kind'] == 'event']
     starts = {e['id'] for e in events if e['event'] == 'agent_started'}
     ends = {e.get('call_id') for e in events if e['event'] in ('agent_completed','agent_failed')}
@@ -361,7 +524,10 @@ def monitor(root):
     repetitions = Counter(json.dumps({k: e.get(k) for k in ('call_id','tool','arguments')}, sort_keys=True) for e in tools)
     known = {n['data']['document_id'] for n in graph['nodes'] if n['kind'] == 'document' and n['data'].get('document_id')}
     analysis = trajectory_analysis(trajectory_documents(root, allowed_document_ids=known))
+    evaluations = [e for e in events if e['event'] == 'evaluation_recorded']
     return {'schema': SCHEMA, 'node_counts': dict(Counter(n['kind'] for n in graph['nodes'])),
+            'prediction_summary': _prediction_summary(evaluations),
+            'change_prediction_summary': _prediction_summary(evaluations, 'change_alignment'),
             'event_counts': dict(Counter(e['event'] for e in events)), 'unfinished_call_ids': sorted(starts-ends),
             'errors': [{'event_id': e['id'], 'role': e.get('role'), 'error': e.get('error')} for e in errors],
             'repeated_tool_requests': sum(max(0, n-1) for n in repetitions.values()),
@@ -375,8 +541,9 @@ def monitor(root):
 def export(root):
     from .config import write_json
     root = Path(root)
-    write_json(root / 'research_graph.json', query(root))
-    write_json(root / 'monitoring_summary.json', monitor(root))
+    graph = query(root)
+    write_json(root / 'research_graph.json', graph)
+    write_json(root / 'monitoring_summary.json', monitor(root, graph=graph))
 
 
 def rebuild(root):
@@ -402,13 +569,21 @@ def rebuild(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', type=Path, required=True)
-    parser.add_argument('--node')
+    lookup = parser.add_mutually_exclusive_group()
+    lookup.add_argument('--node')
+    lookup.add_argument('--strategy', help='전략 ID로 거래 근거, 관찰, 가설, 변경 및 평가 시도 조회')
     parser.add_argument('--rebuild', action='store_true')
     args = parser.parse_args()
     if not args.run.is_dir():
         parser.error('실행 폴더가 없다')
     recovery = rebuild(args.run) if args.rebuild else None
-    result = query(args.run, args.node) if args.node else monitor(args.run)
+    if args.strategy:
+        try:
+            result = strategy_trace(args.run, args.strategy)
+        except ValueError as error:
+            parser.error(str(error))
+    else:
+        result = query(args.run, args.node) if args.node else monitor(args.run)
     if recovery is not None:
         result['rebuild'] = recovery
     print(json.dumps(result, ensure_ascii=False, indent=2))

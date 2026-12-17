@@ -6,6 +6,7 @@ from functools import wraps
 import inspect
 import json
 import os
+import re
 from pathlib import Path
 import uuid
 import fcntl
@@ -71,15 +72,22 @@ def record(event, **data):
     return value['id']
 
 
+def ledger_ids(output):
+    """거래 ID는 개별 응답 또는 개별 제안 안에서만 추출한다."""
+    text = json.dumps(output, ensure_ascii=False)
+    return set(re.findall(r'\b(?:decision|group|fill):[A-Za-z0-9_:-]+', text))
+
+
 def decision_summary(output):
     # 프롬프트·내부 사고 원문은 기록하지 않는다. 최종 응답에 공개된 짧은 설명만 사용한다.
     keys = ('decision_summary', 'state', 'title', 'observation', 'loss_mechanism', 'rival_explanation', 'prediction',
             'hypothesis', 'mechanism', 'rationale', 'reason', 'evidence_features')
     result = {key: str(output[key])[:600] for key in keys if output.get(key) is not None}
+    if output.get('evidence_ids'):
+        result['evidence_ids'] = sorted(ledger_ids(output['evidence_ids']))
     for key in ('strategies', 'proposals'):
         if isinstance(output.get(key), list):
-            result[key] = [{k: str(row[k])[:600] for k in keys if row.get(k) is not None}
-                           for row in output[key] if isinstance(row, dict)]
+            result[key] = [decision_summary(row) for row in output[key] if isinstance(row, dict)]
     return result
 
 
