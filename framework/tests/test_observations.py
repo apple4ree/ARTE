@@ -115,3 +115,33 @@ def test_median_uses_individual_trades_including_multiple_and_empty_ticks():
         rt.evaluate({**median, "field": "future_fill"})
     with pytest.raises(ValueError, match="trade_offsets"):
         contract.ExpressionRuntime({**data, "trade_offsets": np.array([0, 3, 2, 2, 3, 5])}).evaluate(median)
+
+
+@pytest.mark.parametrize("columns", ["both", "ratio", "mixed"])
+def test_similar_decisions_count_the_same_depth_information_once(tmp_path, columns):
+    import pandas as pd
+
+    from framework.agents.ledger_tools import Ledger
+    from framework.config import sha256_file
+
+    frame = pd.DataFrame({"symbol": ["001"] * 3, "date": ["20260316"] * 3, "entry_tick": range(3),
+                          "status": ["FILLED"] * 3, "net_pnl_krw": [10., 0., -10.],
+                          "spread_ticks": [1, 1, 2], "mid_return_20t_bps": [1, 1, 2],
+                          "book_imbalance": [-.5, .5, 0.], "queue_imbalance_best": [.25, .75, .5]})
+    if columns == "ratio":
+        del frame["book_imbalance"]
+    elif columns == "mixed":
+        frame.loc[0, "book_imbalance"] = np.nan
+        frame.loc[1, "queue_imbalance_best"] = np.nan
+    path = tmp_path / "decisions.parquet"
+    frame.to_parquet(path)
+    ledger = Ledger({"current": {"ledger": str(path), "ledger_sha256": sha256_file(path)},
+                     "population": "ALL_DECISIONS", "dates": ["20260316"]}, [])
+    response = ledger.find_similar_decisions(ledger.prefix + "0")
+    assert set(response["features"]) == {"spread_ticks", "book_imbalance", "mid_return_20t_bps"}
+    assert len(response["results"]) == 2
+    assert response["results"][0]["entry_tick"] == 1
+    assert response["results"][0]["distance"] == pytest.approx(2 / 9)
+    assert response["reference"]["queue_imbalance_best"] == .25
+    if columns == "ratio":
+        assert "book_imbalance" not in response["reference"]
