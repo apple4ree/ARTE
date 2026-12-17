@@ -261,6 +261,7 @@ class FreeResearchRequest:
     exit_search: bool = True
     save_discovery_equity: bool = False
     market_discovery: bool = False
+    observation_rounds: int = 0
 
 
 Replay = Callable[[Mapping[str, Any], Sequence[str], Sequence[str], Path, int, Path], dict[str, Any]]
@@ -2130,7 +2131,9 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         write_json(output / "status.json", {"state": state, "pid": os.getpid(), "updated_at": now_utc(), **details})
         journal.record("stage", state=state, details=details)
         print(now_utc(), state, details, flush=True)
-    if request.market_discovery and request.strategy_source is not None:
+    if type(request.observation_rounds) is not int or request.observation_rounds < 0:
+        raise ValueError("observation_rounds는 0 이상의 정수다")
+    if (request.market_discovery or request.observation_rounds) and request.strategy_source is not None:
         raise ValueError("--market-discovery는 Agent가 가설을 생성할 때만 사용한다")
     if request.strategy_source is None and int(request.strategy_count) < 1:
         raise ValueError("strategy_count는 1 이상이어야 한다")
@@ -2176,7 +2179,8 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
             for name, values in stage_symbols.items()
         },
         "discovery_dates": list(map(str, request.discovery_dates)),
-        **({"market_discovery": True} if request.market_discovery else {}),
+        **({"market_discovery": True} if request.market_discovery or request.observation_rounds else {}),
+        **({"observation_rounds": request.observation_rounds} if request.observation_rounds else {}),
         "validation_dates": list(map(str, request.validation_dates)),
         "final_dates": list(map(str, request.final_dates)),
         "memory": _memory_identity(request, output),
@@ -2232,13 +2236,14 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
     })
     write_artifact(output / "00_research_context.json", context)
     observations = None
-    if request.market_discovery:
-        from ..market_discovery import discover
+    if request.market_discovery or request.observation_rounds:
+        from ..market_discovery import discover, explore
         progress("MARKET_DISCOVERY")
         allowed = set(stage_symbols["discovery"])
         members = {str(date): allowed if request.symbols_by_date is None else
                    allowed.intersection(request.symbols_by_date[str(date)]) for date in request.discovery_dates}
-        observations = discover(members, Path(root))
+        observations = (explore(members, Path(root), request, runner, output)
+                        if request.observation_rounds else discover(members, Path(root)))
         write_json(output / "market_discovery.json", observations)
         journal.artifact_saved(output / "market_discovery.json")
     progress("HYPOTHESIS_GENERATION", hypotheses=request.strategy_count, variants=request.variants_per_hypothesis)

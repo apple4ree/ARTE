@@ -145,3 +145,50 @@ def test_similar_decisions_count_the_same_depth_information_once(tmp_path, colum
     assert response["reference"]["queue_imbalance_best"] == .25
     if columns == "ratio":
         assert "book_imbalance" not in response["reference"]
+
+
+def test_agent_observation_rounds_use_feedback_and_replay_without_agent(tmp_path, monkeypatch):
+    from framework import market_discovery as md
+    from framework.workflows.free_research import FreeResearchRequest
+
+    data = arrays(500)
+    data["buy_volume"] = np.arange(500)
+    data["sell_volume"] = np.arange(500)[::-1]
+    loads, prompts = [], []
+
+    def load(symbol, date, root):
+        loads.append((symbol, date))
+        return data, root
+
+    def propose(prompt):
+        prompts.append(prompt)
+        return {"signal": raw("buy_volume"), "context": raw("sell_volume"),
+                "step_ticks": 10 * len(prompts), "reason": "비교 간격을 늘린다"}
+
+    monkeypatch.setattr(md.data, "load", load)
+    request = FreeResearchRequest(("000001",), ("20260316",), ("20260317",), ("20260318",),
+                                  observation_rounds=2)
+    members = {"20260316": {"000001"}}
+    report = md.explore(members, tmp_path, request, propose, tmp_path)
+    assert loads == [("000001", "20260316")] * 2
+    first, second = report["rounds"]
+    assert first["patterns"][0]["occurrences"] == 22
+    assert second["patterns"][0]["occurrences"] == 11
+    assert "R1P1" in prompts[1] and "20260317" not in prompts[1] and "20260318" not in prompts[1]
+    assert md.explore(members, tmp_path, request, propose, tmp_path) == report
+    assert len(prompts) == 2
+    with pytest.raises(ValueError, match="요청이 변경"):
+        md.explore({"20260316": {"000002"}}, tmp_path, request, propose, tmp_path)
+
+
+def test_plan_rejects_unknown_inputs_duplicate_and_future_lookups():
+    from framework import market_discovery as md
+
+    plan = dict(signal=raw("buy_volume"), context=raw("sell_volume"), step_ticks=20, reason="변화")
+    with pytest.raises(ValueError, match="이전 관측"):
+        md._plan(plan, [{"plan": plan}])
+    for expr in (raw("net_pnl_krw"), {"op": "literal", "value": 0},
+                 {"op": "lag", "input": plan["signal"], "lag": -1, "time_basis": "tick"},
+                 {"op": "rolling_mean", "input": plan["signal"], "window": -1, "time_basis": "clock"}):
+        with pytest.raises(ValueError):
+            md._plan({**plan, "context": expr}, [])
