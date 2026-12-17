@@ -56,6 +56,61 @@ Knowledge Strategy Agent
 `Final`은 이 Workflow의 마지막 날짜 블록이다. 독립적인 terminal OOS나 실거래 수익을
 자동으로 뜻하지 않는다.
 
+## v0.2 시연 · 관측에서 전략까지
+
+`--observation-rounds 2`를 주면 Agent가 발굴 구간에서 관측식 두 개와 틱 간격을 고른다.
+다음 회차에는 앞서 관측한 구간 수와 패턴 빈도를 보고 관측식이나 간격을 바꾼다.
+`--market-discovery`만 주면 v0.1의 고정 지표 방식이 유지된다. 두 옵션을 모두 빼면 기존 진입식 생성으로 시작한다.
+
+아래 예시는 동화약품과 삼성전자를 사용한다. KRX 시세와 Agent 실행 환경이 필요하다.
+발굴은 2026/03/16~17, 검증은 03/18, 최종 재생은 03/19다. 시연에서는 청산 탐색과 추가 정제를 껐다.
+같은 명령을 다시 실행할 때는 새 출력 폴더를 지정한다. Agent가 만드는 식과 가설은 실행마다 달라질 수 있다.
+
+```bash
+run=framework/Experiments/arte-v02-demo
+python -m framework research --output "$run" --memory "$run/memory.json" \
+  --symbol 000020 --symbol 005930 --discovery-date 20260316 --discovery-date 20260317 \
+  --validation-date 20260318 --final-date 20260319 --observation-rounds 2 \
+  --strategy-count 1 --variants-per-hypothesis 2 --trials-per-strategy 4 \
+  --workers 2 --optuna-processes 1 --no-exit-search --refinement-rounds 0
+python -m framework.research_graph --run "$run" --schema ''
+```
+
+| 궁금한 점 | 확인할 곳 |
+|---|---|
+| 무엇을 어떻게 관측했나 | `market_discovery.json`의 `rounds[].plan`과 `patterns` |
+| 어떤 해석을 붙였나 | `alpha_schema.json`의 사건, 환경, 성질, 예상 방향, 신호 출력 |
+| 어떤 전략으로 구현했나 | `01_knowledge_strategies.json`의 `schema_id`와 `entry_expression` |
+| 어떤 평가를 받았나 | `python -m framework.research_graph --run "$run" --strategy 전략ID` |
+
+`--schema` 뒤에 검색어, 가설 ID 또는 패턴 번호를 넣으면 해당 가설과 전략 목록이 나온다.
+예를 들어 `R2P6`은 이 실행의 2회차에서 여섯 번째로 나온 패턴이다.
+`changes`의 두 숫자는 관측 간격을 k로 둘 때 t−2k에서 t−k까지, t−k에서 t까지의 변화 방향이다.
+`[-1, 1]`이면 감소 후 증가했다. 값이 0을 넘었는지는 별도로 봐야 한다.
+발생 횟수는 유효한 비중첩 표본 구간에서 센다. 실제 진입식은 각 틱에서 평가하므로 주문 건수와 다를 수 있다.
+
+### 첫 시연에서 실제로 나온 결과
+
+[작업 일지 #20](https://github.com/apple4ree/ARTE/issues/20) · 실행 ID `arte-v02-demo` · 가설 `AS-d448d8f3adfd9eba`
+
+1차는 최우선 호가 잔량과 체결량의 매수·매도 불균형을 3틱 간격으로 관측했다.
+2차는 잔량을 1~3호가 합으로 확장하고 체결량 불균형에 5틱 이동평균을 적용했다.
+5틱 간격으로 잔량 불균형이 두 번 증가하고 체결 흐름이 감소 후 증가한 패턴 `R2P6`이
+유효 표본 33,607개 중 2,198개에서 관측됐다. 이후 가격이 상승할 수 있다는 가설에서 두 진입식을 만들었다.
+
+| 진입식 | 실제 조건 | 2026/03/19 모의 체결 | 계좌 순손익 |
+|---|---|---:|---:|
+| `KS001__D1` | 잔량 불균형이 두 구간 연속 증가하고 최근 구간 체결 흐름이 증가 | 9건 | −20,450원 |
+| `KS001__D2` | 최근 5틱 중 3틱 이상에서 두 지표가 각각 5틱 전보다 증가 | 9건 | −23,188원 |
+
+두 식 모두 체결 흐름의 선행 감소를 필수 조건에서 뺐다. 따라서 이 결과는 각각의 진입식에 해당한다.
+이 표만으로 원래 패턴의 수익성을 판단할 수 없다. 두 전략은 각각 초기 현금 1,000만 원으로 재생했고 순손익은 원 단위로 반올림했다.
+실행 폴더가 있는 서버에서는 다음 명령으로 관측식, 가설 및 세 단계의 평가를 함께 확인할 수 있다.
+
+```bash
+python -m framework.research_graph --run framework/Experiments/arte-v02-demo --strategy KS001__D1
+```
+
 ## 계좌와 실행 프로필
 
 연구 CLI 기본은 공용 계좌와 `trailing900` 청산이다. 후보마다 독립 계좌를 두고,
