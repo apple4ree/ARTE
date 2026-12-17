@@ -284,7 +284,7 @@ function draw() {
       (!journal || lastJournal(t)) &&
       (!state || state === (t.issue.closedAt ? "closed" : "open")) &&
       (!milestone || milestone === String(t.issue.milestone?.number || "none")) &&
-      (!run || t.run === run) &&
+      (!run || t.run === run || t.messages.some(m => m.content.includes(run))) &&
       (!issueNumber || String(t.issue.number) === issueNumber) &&
       [
         t.issue.title,

@@ -11,6 +11,7 @@
     <title>성과 분석 · ARTE</title>
     <link href="atlas.css" rel="stylesheet" />
     <link rel="stylesheet" href="site-nav.css" />
+    <link rel="stylesheet" href="evidence.css" />
   </head>
   <body>
     <div class="app">
@@ -42,6 +43,13 @@
         </div>
         <section aria-label="실험 요약" class="overview">
           <div>실험 장부 연결 중…</div>
+        </section>
+        <section id="evidence" hidden>
+          <details>
+            <summary><strong id="evidence-title"></strong> <span id="alignment"></span></summary>
+            <div id="evidence-body"></div>
+          </details>
+          <a id="graph-link">Research Graph ↗</a>
         </section>
         <div class="explorer">
           <section class="graph-panel">

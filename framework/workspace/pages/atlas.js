@@ -1,16 +1,4 @@
 "use strict";
-const $ = (s) => document.querySelector(s);
-const esc = (v) =>
-  String(v ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
-const number = (n) => (n == null ? "—" : Math.round(n).toLocaleString("ko-KR"));
-const money = (n) =>
-  n == null ? "—" : (n >= 0 ? "+" : "−") + number(Math.abs(n));
 const pct = (n) => (n == null ? "—" : (n * 100).toFixed(2) + "%");
 const dateLabel = (d) => String(d).replace(/^(\d{4})-?(\d{2})-?(\d{2})$/, "$1/$2/$3");
 const clock = (t) =>
@@ -765,6 +753,16 @@ async function renderDetail({ stageOnly = false } = {}) {
   });
   const ticket = ++requestNumber,
     n = selectedNode();
+  const query = new URLSearchParams({run: experiment.runId, strategy: selected, stage});
+  history.replaceState(null, "", "?" + query);
+  const research = experiment.research;
+  $("#evidence").hidden = !research;
+  if (research) {
+    $("#graph-link").href = "research.html?" + query;
+    $("#evidence-title").textContent = "연구 근거 · " + n.id + " · " + stage;
+    $("#evidence-body").innerHTML = evidence(research, selected, stage);
+    $("#alignment").textContent = matchLabel(evaluationFor(research, selected, stage)?.match?.fills);
+  }
   motionObserver.disconnect();
   if (!stageOnly)
     $("#detail-heading").innerHTML =
@@ -937,41 +935,6 @@ function filters() {
 let runCatalog = null,
   activeRun = null,
   runRequest = 0;
-const runStates = {
-  OOS2_COMPLETE: "OOS2 완료",
-  OOS2_RUNNING: "OOS2 실행 중",
-  STOPPED_MEMORY_GUARD: "메모리 보호로 중단",
-  FINAL_COMPLETE: "Final 완료",
-};
-const seoulTime = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
-  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
-});
-const timeLabel = (t) => t ? seoulTime.format(new Date(t)).replaceAll("-", "/") + " KST" : "—";
-// 저장된 실행의 launch.json에서 확인한 실험 조건. 같은 조건의 재실행은 시작 시각으로 구분한다.
-const savedRunNames = new Map([
-  ["augsep_d5_j3_v3_f6_rebound_handwritten_r2_min05", "급락 뒤 반등 · 8~9월"],
-  ["augsep_d5_j3_v3_f6_4x3_r2_trail1pct_min05_active40", "1% 추적 청산 · 8~9월 가설 4개"],
-  ["augsep_d5_j3_v3_f6_6x3_r2_trail1pct_min05_active40", "1% 추적 청산 · 8~9월 가설 6개"],
-  ["augsep_d5_j3_v3_f6_4x3_r2_noexs_lat100_longexit", "장 마감까지 보유 허용 · 8~9월 가설 4개"],
-  ["augsep_d5_j3_v3_f6_6x3_r2_noexs_lat100_longexit", "장 마감까지 보유 허용 · 8~9월 가설 6개"],
-  ["augsep_d5_j3_v3_f6_4x3_r2_noexs_lat100", "정제 전략의 청산 규칙 선택 · 8~9월"],
-  ["allstocks_4x3_fo3_r3b2_d2_v2_o2_nas18_trailing900_noexs_lat100_free", "청산 탐색 끔 · 정제 3회"],
-  ["allstocks_4x3_fo3_r3b2_d2_v2_o2_nas18_trailing900_exitsearch_lat100_free", "청산 탐색 · 스프레드 제한 없이 정제 3회"],
-  ["allstocks_4x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat100_free", "청산 탐색 · 스프레드 제한 없이 정제 2회"],
-  ["allstocks_4x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat100_top3", "수익 상위 3건을 빼고 전략 선정"],
-  ["allstocks_2x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat100_ind", "청산 탐색 · 기술 지표 추가"],
-  ["allstocks_2x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat100", "청산 탐색 · 주문 지연 100ms"],
-  ["allstocks_2x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch_lat25", "청산 탐색 · 주문 지연 25ms"],
-  ["allstocks_2x3_fo3_r2_d2_v2_o2_nas18_trailing900_exitsearch", "청산 탐색 · 기본 설정"],
-]);
-
-function runLabel(r) {
-  const stamp = /_(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})\d{2}Z$/.exec(r.id);
-  const stem = stamp ? r.id.slice(0, stamp.index) : r.id;
-  const name = r.displayName?.trim() || savedRunNames.get(stem.replace(/_s\d+$/, "")) || stem.replaceAll("_", " ");
-  return stamp ? `${name} · 실행 ${stamp[1]}/${stamp[2]}/${stamp[3]} ${stamp[4]}:${stamp[5]} UTC` : name;
-}
 function renderRunPicker() {
   $(".run-select").innerHTML =
     `<label for="run-picker">저장 실험 선택</label><select id="run-picker" aria-label="저장 실험 선택">${runCatalog.runs.map((r) => `<option value="${esc(r.id)}" ${r.id === activeRun?.id ? "selected" : ""} ${r.available ? "" : "disabled"}>${esc(runLabel(r))} · ${number(r.strategies)}전략${r.available ? "" : " · 수집 대기"}</option>`).join("")}</select><button class="quiet" id="refresh-runs">결과 새로고침</button>`;
@@ -1037,10 +1000,12 @@ async function openRun(id) {
     $("#run-journal").href = journal.href;
     $("#run-journal").hidden = false;
     nodes = data.nodes;
-    selected = nodes[0].id;
+    const params = new URLSearchParams(location.search);
+    const sameRun = params.get("run") === id;
+    selected = (sameRun && nodes.find(n => n.id === params.get("strategy"))?.id) || nodes[0].id;
     family = "all";
     rootFilter = "all";
-    stage = "Validation";
+    stage = sameRun && Object.keys(data.stages).includes(params.get("stage")) ? params.get("stage") : "Validation";
     tab = "performance";
     symbolQuery = "";
     symbolPage = 0;

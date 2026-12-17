@@ -151,4 +151,3 @@ function threadTasks(issue, comments) {
   }
   return Array.from(requests.values());
 }
-

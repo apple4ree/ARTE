@@ -81,6 +81,54 @@ def expression(node, params):
     return json.dumps(node, ensure_ascii=False)
 
 
+def research_summary(run, strategies):
+    """Publish only observations, hypotheses, evaluated paths and aggregate counts."""
+    graph = read(run / 'research_graph.json')
+    rows = {n['id']: n for n in graph['nodes']}
+    known = {n['id'] for n in strategies}
+    patterns, schemas, evaluations, events = [], [], [], []
+    links = {}
+    for edge in graph['edges']:
+        if edge['relation'] in ('found', 'motivated', 'implemented_by', 'evaluated_by', 'refined_from'):
+            links.setdefault((edge['source'], edge['relation']), []).append(rows[edge['target']])
+    def related(uid, relation, kind):
+        return [n['data'] for n in links.get((uid, relation), []) if n['kind'] == kind]
+
+    rounds = []
+    parents = {}
+    for uid, node in rows.items():
+        d = node['data']
+        if node['kind'] == 'market_observation':
+            plan = d['plan']
+            rounds.append({'round': d['round'], 'reason': plan.get('reason'), 'ticks': plan.get('step_ticks')})
+            for pat in related(uid, 'found', 'market_pattern'):
+                patterns.append({'round': d['round'], **{k: pat.get(k) for k in
+                    ('pattern_id', 'changes', 'step_ticks', 'symbol_days', 'occurrences', 'observed_windows')}})
+        elif node['kind'] == 'alpha_schema':
+            ids = [s['strategy_id'] for s in related(uid, 'implemented_by', 'strategy') if s['strategy_id'] in known]
+            schemas.append({'strategies': ids, **{k: d.get(k) for k in
+                ('schema_id', 'pattern_id', 'event', 'context', 'qualities', 'direction', 'output')}})
+        elif node['kind'] == 'strategy' and d.get('strategy_id') in known:
+            sid = d['strategy_id']
+            for parent in related(uid, 'refined_from', 'strategy'):
+                parents[sid] = parent['strategy_id']
+            stages = {'02_discovery':'Discovery', '03_refinement':'Discovery',
+                      '05_validation':'Validation', '06_final':'Final'}
+            for e in related(uid, 'evaluated_by', 'evaluation'):
+                if e.get('stage') not in stages:
+                    continue
+                overlap = e.get('parent_overlap') or {}
+                evaluations.append({'strategy': sid, 'stage': stages[e['stage']], 'at': e.get('at'),
+                    'state': e.get('state'), 'match': e.get('pattern_alignment'),
+                    'overlap': {k: overlap[k]['fills'] for k in ('kept','dropped','new') if k in overlap},
+                    'matrix': (e.get('declared_consistency') or {}).get('matrix')})
+        elif node['kind'] == 'event' and d['event'] in ('agent_completed','agent_failed','checkpoint_reused','tool_completed'):
+            events.append({k:d.get(k) for k in ('at','event','role','tool')})
+    return {'patterns':patterns, 'rounds':rounds, 'schemas':schemas, 'parents':parents,
+            'evaluations':sorted(evaluations, key=lambda e:e['at'] or ''),
+            'events':sorted(events, key=lambda e:e['at'] or '')}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('run', type=Path)
@@ -197,6 +245,8 @@ def main():
             'frozenBeforeValidation':frozen.get('frozen_before_validation'),
             'fillRateDefinition':'일부라도 체결된 진입 주문 / 제출된 진입 주문. REJECTED 또는 주문수량 0 이하는 제외.',
             'nodes':nodes}
+    if (run/'research_graph.json').is_file():
+        result['research'] = research_summary(run, nodes)
     write(out/'index.json',result)
     print('EXPORTED',len(nodes),'strategies;',len(nodes)*3,'stage ledgers;',sum(p.stat().st_size for p in out.iterdir() if p.suffix in {'.json', '.gz'}),'bytes')
 

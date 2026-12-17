@@ -221,9 +221,11 @@ def collect():
                              exportedAt=index['exportedAt'], roundsCompleted=index['roundsCompleted'],
                              incompletePortfolios=sum(s.get('portfolioState','COMPLETE')!='COMPLETE'
                                  for n in index['nodes'] for s in n['stages'].values()))
+                if index.get('research'):
+                    entry['research'] = {k: len(index['research'][k]) for k in ('patterns','schemas','evaluations')}
                 print('COLLECTED', run.name, entry['strategies'], entry['incompletePortfolios'], flush=True)
             elif old.get('available'):
-                entry.update({k:old[k] for k in ['snapshot','exportedAt','fingerprint','incompletePortfolios','roundsCompleted'] if k in old})
+                entry.update({k:old[k] for k in ['snapshot','exportedAt','fingerprint','research','incompletePortfolios','roundsCompleted'] if k in old})
                 entry['available'] = True
                 entry['stale'] = True
                 entry['strategies'] = old['strategies'] if 'strategies' in old else entry['strategies']
@@ -231,7 +233,7 @@ def collect():
         except Exception as error:
             entry.update(collectionState='EXPORT_FAILED', error=type(error).__name__)
             if old.get('available'):
-                entry.update({k:old[k] for k in ['snapshot','exportedAt','fingerprint','strategies','incompletePortfolios','roundsCompleted'] if k in old})
+                entry.update({k:old[k] for k in ['snapshot','exportedAt','fingerprint','research','strategies','incompletePortfolios','roundsCompleted'] if k in old})
                 entry.update(available=True, stale=True)
             print('COLLECT_FAILED', run.name, str(error), flush=True)
         entries.append(entry)
