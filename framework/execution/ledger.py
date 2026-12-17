@@ -620,12 +620,17 @@ def _one_partition(job: dict[str, Any]) -> dict[str, Any]:
         n = len(time_s)
 
         if job.get("_prepare_only"):
+            pattern = (template.get("entry_program") or {}).get("observed_pattern")
+            observation = {}
+            if pattern and legacy_program is None and runtimes:
+                from ..market_discovery import pattern_matches
+                observation["pattern_match"] = pattern_matches(runtimes[0], pattern, signal)
             if job.get("input_format") == "nas_snapshot":
                 # 신호는 잔량 변화 proxy, 체결은 실제 체결량을 지어내지 않고 큐 감소만 사용.
                 arrays = dict(arrays)
                 arrays.update(buy_volume=np.zeros(n), sell_volume=np.zeros(n),
                               buy_max_price=np.full(n, -np.inf), sell_min_price=np.full(n, np.inf))
-            return {"arrays": arrays, "signal": np.asarray(signal, dtype=bool),
+            return {**observation, "arrays": arrays, "signal": np.asarray(signal, dtype=bool),
                     "entry_condition": entry_condition, "features": features, "declared": declared,
                     "day_profile": day, "tick_size_bps": ticks_bps, "thresholds": thresholds,
                     "legacy_program": legacy_program, "reference_date": reference_date,

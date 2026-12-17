@@ -145,3 +145,137 @@ def test_similar_decisions_count_the_same_depth_information_once(tmp_path, colum
     assert response["reference"]["queue_imbalance_best"] == .25
     if columns == "ratio":
         assert "book_imbalance" not in response["reference"]
+
+
+def test_agent_observation_rounds_use_feedback_and_replay_without_agent(tmp_path, monkeypatch):
+    from framework import market_discovery as md
+    from framework.workflows.free_research import FreeResearchRequest
+
+    data = arrays(500)
+    data["buy_volume"] = np.arange(500)
+    data["sell_volume"] = np.arange(500)[::-1]
+    loads, prompts = [], []
+
+    def load(symbol, date, root):
+        loads.append((symbol, date))
+        return data, root
+
+    def propose(prompt):
+        prompts.append(prompt)
+        return {"signal": raw("buy_volume"), "context": raw("sell_volume"),
+                "step_ticks": 10 * len(prompts), "reason": "비교 간격을 늘린다"}
+
+    monkeypatch.setattr(md.data, "load", load)
+    request = FreeResearchRequest(("000001",), ("20260316",), ("20260317",), ("20260318",),
+                                  observation_rounds=2)
+    members = {"20260316": {"000001"}}
+    report = md.explore(members, tmp_path, request, propose, tmp_path)
+    assert loads == [("000001", "20260316")] * 2
+    first, second = report["rounds"]
+    assert first["patterns"][0]["occurrences"] == 22
+    assert second["patterns"][0]["occurrences"] == 11
+    assert "R1P1" in prompts[1] and "20260317" not in prompts[1] and "20260318" not in prompts[1]
+    assert md.explore(members, tmp_path, request, propose, tmp_path) == report
+    assert len(prompts) == 2
+    with pytest.raises(ValueError, match="요청이 변경"):
+        md.explore({"20260316": {"000002"}}, tmp_path, request, propose, tmp_path)
+
+
+def test_plan_rejects_unknown_inputs_duplicate_and_future_lookups():
+    from framework import market_discovery as md
+
+    plan = dict(signal=raw("buy_volume"), context=raw("sell_volume"), step_ticks=20, reason="변화")
+    with pytest.raises(ValueError, match="이전 관측"):
+        md._plan(plan, [{"plan": plan}])
+    for expr in (raw("net_pnl_krw"), {"op": "literal", "value": 0},
+                 {"op": "lag", "input": plan["signal"], "lag": -1, "time_basis": "tick"},
+                 {"op": "rolling_mean", "input": plan["signal"], "window": -1, "time_basis": "clock"}):
+        with pytest.raises(ValueError):
+            md._plan({**plan, "context": expr}, [])
+
+
+def test_pattern_match_uses_both_steps_at_decision_even_below_zero():
+    from framework import alpha_schema, market_discovery as md
+    import pandas as pd
+
+    pattern = dict(pattern_id="R2P6", signal=raw("buy_volume"), context=raw("sell_volume"),
+                   step_ticks=2, changes={"signal": [1, 1], "context": [-1, 1]})
+    data = arrays(n=30)
+    data["buy_volume"] = np.arange(30, dtype=float)
+    data["sell_volume"] = np.arange(30, dtype=float) - 40
+    data["sell_volume"][22] = -25
+    data["sell_volume"][26] = np.nan
+    signal = np.ones(30, dtype=bool)
+    matches = md.pattern_matches(contract.ExpressionRuntime(data), pattern, signal)
+    assert matches[[3, 24, 25, 26]].tolist() == [-1, 1, 0, -1]
+    frame = pd.DataFrame({"pattern_match": [True, False, None],
+                          "status": ["FILLED", "UNFILLED", "FILLED"]})
+    result = alpha_schema.pattern_alignment(frame, {"observed_pattern": pattern})
+    assert result["fills"] == dict(total=2, matched=1, different=0, unknown=1)
+    assert result["decisions"]["different"] == 1
+    assert alpha_schema.pattern_alignment(frame, {}) is None
+
+
+def test_schema_requires_existing_pattern_and_actual_signal():
+    from framework import alpha_schema
+
+    fields = dict(event="잔량 증가", context="스프레드 축소", qualities=["두 구간 지속"],
+                  direction="상승 가능성", output="진입 후보", pattern_id="R1P1")
+    rows = alpha_schema._schemas({"schemas": [fields]}, {"R1P1"}, 1)
+    with pytest.raises(ValueError, match="pattern_id"):
+        alpha_schema._schemas({"schemas": [fields]}, {"R2P1"}, 1)
+    with pytest.raises(ValueError, match="qualities"):
+        alpha_schema._schemas({"schemas": [{**fields, "qualities": []}]}, {"R1P1"}, 1)
+    report = {"rounds": [{"plan": {"signal": raw("buy_volume")}, "patterns": [{"pattern_id": "R1P1"}]}]}
+    idea = hypothesis()
+    with pytest.raises(ValueError, match="schema_id"):
+        alpha_schema.bind(idea, rows[0], report)
+    idea["schema_id"] = rows[0]["schema_id"]
+    idea["variants"][0]["entry_expression"]["note"] = raw("buy_volume")
+    with pytest.raises(ValueError, match="observed_signal"):
+        alpha_schema.bind(idea, rows[0], report)
+
+
+def test_schema_connects_pattern_variants_and_graph_rebuild(tmp_path, monkeypatch):
+    from dataclasses import replace
+    from framework import market_discovery as md, research_graph as graph
+    from framework.config import read_json
+    from framework.tests.test_free_research import request, money_portfolio
+    from framework.workflows import free_research as workflow
+
+    data = arrays(n=500)
+    monkeypatch.setattr(md.data, "load", lambda *args: (data, tmp_path))
+    signal = {"op": "primitive", "primitive_id": "book_imbalance"}
+
+    class Runner:
+        def run(self, role, prompt, **kwargs):
+            if role == "market_observation_design":
+                return dict(signal=signal, context=raw("buy_volume"), step_ticks=3, reason="호가 비교")
+            if role == "alpha_schema_generation":
+                assert "R1P1" in prompt and "20260317" not in prompt
+                return {"schemas": [dict(event="잔량 증가", context="매수 흐름", qualities=["두 구간"],
+                                         direction="상승 예상", output="매수 후보", pattern_id="R1P1")]}
+            assert role == "knowledge_strategy_generation"
+            idea = hypothesis()
+            idea["schema_id"] = read_json(tmp_path / "alpha_schema.json")["schemas"][0]["schema_id"]
+            assert idea["schema_id"] in prompt
+            idea["variants"][0]["entry_expression"]["input"] = {"op": "observed_signal"}
+            return {"strategies": [idea]}
+
+    def replay(*args):
+        return {"state": "BACKTEST_COMPLETE", "metrics": {"portfolio": money_portfolio(10)}}
+
+    configured = replace(request(None), strategy_count=1, observation_rounds=1)
+    workflow.run(configured, tmp_path, runner=Runner(), replay=replay, root=tmp_path)
+    matches = graph.search_schemas(tmp_path, "매수 흐름")
+    assert len(matches) == 1 and matches[0]["strategies"] == ["KS001__D1", "KS001__D2"]
+    trace = graph.strategy_trace(tmp_path, "KS001__D1")
+    assert trace["alpha_schema"]["schema_id"] == matches[0]["schema_id"]
+    assert trace["market_pattern"]["pattern_id"] == "R1P1"
+    assert trace["market_observation"]["plan"]["signal"] == signal
+    assert trace["evaluations"]
+    restored = tmp_path / "restored"
+    restored.mkdir()
+    (restored / "trajectory.jsonl").write_bytes((tmp_path / "trajectory.jsonl").read_bytes())
+    graph.rebuild(restored)
+    assert graph.search_schemas(restored, "R1P1") == matches

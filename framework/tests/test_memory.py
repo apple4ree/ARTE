@@ -175,7 +175,8 @@ def test_request_past_only_uses_the_runs_first_date(tmp_path):
     M.save(memory_path, M.build_entries(experiment(tmp_path)))
     base = dict(spread_floor_bps=(), spread_floor_ticks=(), symbols=("001",), discovery_dates=("20260416",),
                 validation_dates=("20260417",), final_dates=("20260420",), memory_path=str(memory_path))
-    assert "run_x/KS001__D1" in F._memory_text(F.FreeResearchRequest(**base), tmp_path / "run")
+    access = F._research_access(F.FreeResearchRequest(**base), tmp_path / "run", {})
+    assert ("run_x", "KS001__D1") in {(row["run"], row["unit"]) for row in access["entries"]}
     request = F.FreeResearchRequest(**{**base, "discovery_dates": ("20260412",)}, memory_past_only=True)
-    assert F._memory_text(request, tmp_path / "run") == ""      # 첫날 0412 보다 앞선 항목이 없다
+    assert F._research_access(request, tmp_path / "run", {})["entries"] == []      # 첫날 0412 보다 앞선 항목이 없다
     assert F._memory_identity(request, tmp_path / "run")["past_only"] is True

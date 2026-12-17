@@ -312,6 +312,7 @@ class CodexAgentRunner:
 def invoke(runner: Runner | Callable[[str], Mapping[str, Any]] | None, *, role: str,
            prompt: str, model: str, effort: str,
            supplied_evidence: Sequence[str] = (),
+           prefetched_tools: Sequence[Mapping[str, Any]] = (),
            tool_context: Mapping[str, Any] | None = None) -> tuple[dict[str, Any], AgentInvocation]:
     # Agent 로 나가는 모든 값이 이 문을 지난다. Test 산출물 경로는 여기서 막는다.
     assert_no_test_artifact(prompt, where=f"{role} 프롬프트")
@@ -351,7 +352,7 @@ def invoke(runner: Runner | Callable[[str], Mapping[str, Any]] | None, *, role: 
     declared = journal.ledger_ids(value)
     tools = []
     available = set(supplied_evidence)
-    for item in getattr(active, "last_tool_calls", ()):
+    for item in (*prefetched_tools, *getattr(active, "last_tool_calls", ())):
         if not isinstance(item, Mapping):
             continue
         tool = dict(item)

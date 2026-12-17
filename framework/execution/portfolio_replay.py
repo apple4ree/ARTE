@@ -5,6 +5,7 @@ from collections import OrderedDict
 from datetime import datetime
 import heapq
 import os
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -853,6 +854,9 @@ class Replay:
             "equity_at_post_krw": equity, "prior_reference_date": prepared.get("reference_date"),
             "entry_order_terminal_status": "OPEN"}
         row.update(prepared.get("day_profile") or {})
+        if "pattern_match" in prepared:
+            match = prepared["pattern_match"][tick]
+            row["pattern_match"] = bool(match) if match >= 0 else None
         if "member_id" in job:
             row["member_id"] = job["member_id"]
         if "_entry_features" not in prepared:

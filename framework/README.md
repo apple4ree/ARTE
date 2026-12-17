@@ -29,16 +29,16 @@ Knowledge Strategy Agent
   → Discovery 파라미터 격자 전수 탐색
   → Discovery 청산 조건 탐색
   → Discovery 거래 진단 → Feedback → 새 진입식 → Discovery 파라미터 탐색
-  → Validation 순손익으로 다음 정제 라운드의 자식 선택
+  → 판정 구간 점수로 다음 정제 라운드의 부모 선택
   → 부모와 실행 가능한 자식 전체 동결
   → Validation 고정 평가
   → Final 고정 평가
 ```
 
 1. Knowledge Agent는 관측값 카탈로그와 허용된 과거 연구 메모리로 진입식을 만든다.
-2. 파라미터와 부모의 청산 조건은 Discovery에서 고른다. 자식은 부모의 청산을 물려받는다.
+2. 파라미터와 부모의 청산 조건은 Discovery에서 고른다. 자식은 청산 조건을 따로 제안하지 않으면 부모의 청산을 물려받는다.
 3. Feedback은 Discovery 거래 기록만 읽는다. 다음 라운드 부모는 Discovery 체결 30건
-   이상인 자식 중 Validation 순손익으로 고른다. 판정 실행이 예외로 중단되면 Discovery로 돌아간다.
+   이상인 자식 중 판정 점수로 고른다. 별도 판정일이 없으면 Validation을 쓴다. 판정에 실패한 후보는 제외한다.
 4. 부모와 실행 가능한 자식 전체를 보존한다. Final 직전의 Validation 평가로 대상을 줄이지 않는다.
 5. Agent 메모리에는 Discovery·Validation을 사용하며, Final·OOS2 결과는 넣지 않는다.
 
@@ -56,11 +56,89 @@ Knowledge Strategy Agent
 `Final`은 이 Workflow의 마지막 날짜 블록이다. 독립적인 terminal OOS나 실거래 수익을
 자동으로 뜻하지 않는다.
 
+## v0.2 시연 · 관측에서 전략까지
+
+`--observation-rounds 2`를 주면 Agent가 발굴 구간에서 관측식 두 개와 틱 간격을 고른다.
+다음 회차에는 앞서 관측한 구간 수와 패턴 빈도를 보고 관측식이나 간격을 바꾼다.
+`--market-discovery`만 주면 v0.1의 고정 지표 방식이 유지된다. 두 옵션을 모두 빼면 기존 진입식 생성으로 시작한다.
+
+아래 예시는 동화약품과 삼성전자를 사용한다. KRX 시세와 Agent 실행 환경이 필요하다.
+발굴은 2026/03/16~17, 검증은 03/18, 최종 재생은 03/19다. 시연에서는 청산 탐색과 추가 정제를 껐다.
+같은 명령을 다시 실행할 때는 새 출력 폴더를 지정한다. Agent가 만드는 식과 가설은 실행마다 달라질 수 있다.
+
+```bash
+run=framework/Experiments/arte-v02-demo
+python -m framework research --output "$run" --memory "$run/memory.json" \
+  --symbol 000020 --symbol 005930 --discovery-date 20260316 --discovery-date 20260317 \
+  --validation-date 20260318 --final-date 20260319 --observation-rounds 2 \
+  --strategy-count 1 --variants-per-hypothesis 2 --trials-per-strategy 4 \
+  --workers 2 --optuna-processes 1 --no-exit-search --refinement-rounds 0
+python -m framework.research_graph --run "$run" --schema ''
+```
+
+| 궁금한 점 | 확인할 곳 |
+|---|---|
+| 무엇을 어떻게 관측했나 | `market_discovery.json`의 `rounds[].plan`과 `patterns` |
+| 어떤 해석을 붙였나 | `alpha_schema.json`의 사건, 환경, 성질, 예상 방향, 신호 출력 |
+| 어떤 전략으로 구현했나 | `01_knowledge_strategies.json`의 `schema_id`와 `entry_expression` |
+| 어떤 평가를 받았나 | `python -m framework.research_graph --run "$run" --strategy 전략ID` |
+
+`--schema` 뒤에 검색어, 가설 ID 또는 패턴 번호를 넣으면 해당 가설과 전략 목록이 나온다.
+예를 들어 `R2P6`은 이 실행의 2회차에서 여섯 번째로 나온 패턴이다.
+`changes`의 두 숫자는 관측 간격을 k로 둘 때 t−2k에서 t−k까지, t−k에서 t까지의 변화 방향이다.
+`[-1, 1]`이면 감소 후 증가했다. 값이 0을 넘었는지는 별도로 봐야 한다.
+발생 횟수는 유효한 비중첩 표본 구간에서 센다. 실제 진입식은 각 틱에서 평가하므로 주문 건수와 다를 수 있다.
+
+### 첫 시연에서 실제로 나온 결과
+
+[작업 일지 #20](https://github.com/apple4ree/ARTE/issues/20) · 실행 ID `arte-v02-demo` · 가설 `AS-d448d8f3adfd9eba`
+
+1차는 최우선 호가 잔량과 체결량의 매수·매도 불균형을 3틱 간격으로 관측했다.
+2차는 잔량을 1~3호가 합으로 확장하고 체결량 불균형에 5틱 이동평균을 적용했다.
+5틱 간격으로 잔량 불균형이 두 번 증가하고 체결 흐름이 감소 후 증가한 패턴 `R2P6`이
+유효 표본 33,607개 중 2,198개에서 관측됐다. 이후 가격이 상승할 수 있다는 가설에서 두 진입식을 만들었다.
+
+| 진입식 | 실제 조건 | 2026/03/19 모의 체결 | 계좌 순손익 |
+|---|---|---:|---:|
+| `KS001__D1` | 잔량 불균형이 두 구간 연속 증가하고 최근 구간 체결 흐름이 증가 | 9건 | −20,450원 |
+| `KS001__D2` | 최근 5틱 중 3틱 이상에서 두 지표가 각각 5틱 전보다 증가 | 9건 | −23,188원 |
+
+두 식 모두 체결 흐름의 선행 감소를 필수 조건에서 뺐다. 따라서 이 결과는 각각의 진입식에 해당한다.
+이 표만으로 원래 패턴의 수익성을 판단할 수 없다. 두 전략은 각각 초기 현금 1,000만 원으로 재생했고 순손익은 원 단위로 반올림했다.
+실행 폴더가 있는 서버에서는 다음 명령으로 관측식, 가설 및 세 단계의 평가를 함께 확인할 수 있다.
+
+```bash
+python -m framework.research_graph --run framework/Experiments/arte-v02-demo --strategy KS001__D1
+```
+
+### 정제 Agent와 원형 패턴 대조
+
+위 시연 명령에서 새 출력 폴더를 지정하고 `--refinement-rounds 0`을 아래 옵션으로 바꾼다.
+
+```bash
+--refinement-rounds 1 --refinement-population ALL_DECISIONS \
+  --refinement-max-proposals 1 --refinement-trials-per-strategy 4 --effort low
+```
+
+전략별 `summary.json`과 Research Graph의 평가에는 다음 세 결과가 남는다.
+
+| 필드 | 비교 대상 |
+|---|---|
+| `declared_consistency` | 준비 구간 이후 각 틱에서 선언한 조건의 교집합과 실제 신호 |
+| `pattern_alignment` | 관측식과 맥락식의 연속 변화가 원형과 일치하는 진입 판단 수와 그중 체결된 수 |
+| `path_alignment` | 전략이 예측한 경로와 거래 후 관측한 경로 |
+
+관측 라운드에서 생성된 전략은 자식에게도 원형을 전달한다. 패턴 번호는 한 실행 안에서만 유효하다.
+원장의 `pattern_match`는 체결 여부와 관계없이 진입 판단 틱에서 계산한다. 과거 값이 부족하면 비워 두고
+요약의 `unknown`에 센다. 정제 Agent는 발굴 장부에서 `group_ledger_rows`의 `pattern_match`로
+그룹을 비교할 수 있다. 세 결과는 정제 근거로 쓰며 선택 점수에 더하지 않는다.
+
 ## 계좌와 실행 프로필
 
 연구 CLI 기본은 공용 계좌와 `trailing900` 청산이다. 후보마다 독립 계좌를 두고,
 같은 후보의 종목들은 현금을 공유한다. Discovery 탐색과 정제의 다음 부모 선택은
-계좌 순손익 `net_pnl_krw`를 사용한다. US에서도 이 필드명은 유지하지만 값의 통화는 USD다.
+수익 상위 체결 3건을 제외한 `net_pnl_krw_without_top3`를 쓴다. 보고용 순손익은
+`net_pnl_krw`에 기록한다. US에서도 이 필드명은 유지하지만 값의 통화는 USD다.
 bps는 거래 수익률과 손실 진단용으로 함께 기록한다.
 주 탐색에서 계좌 지표가 빠진 결과는 bps 점수로 대체하지 않고 후보 선택에서 제외한다.
 반복 실행 요약의 수익 후보 수도 원화 순손익으로 집계한다. Agent 메모리는 새 계좌 결과의

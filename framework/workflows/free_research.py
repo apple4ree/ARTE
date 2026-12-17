@@ -34,7 +34,7 @@ from optuna.storages import JournalStorage
 from optuna.storages.journal import JournalFileBackend
 from optuna.trial import TrialState
 
-from .. import catalog, contract, market
+from .. import alpha_schema, catalog, contract, market
 from ..evaluation import diagnose, path_alignment as PA, profit_target as PT
 from ..evaluation.results import account_counts
 from ..execution import canonical as K, exits, ledger
@@ -81,6 +81,7 @@ RUNTIME_SOURCE_FILES = (
     "framework/evaluation/results.py",
     "framework/market.py",
     "framework/market_discovery.py",
+    "framework/alpha_schema.py",
     "framework/memory.py",
     "framework/experience.py",
     "framework/agents/retrieval.py",
@@ -261,6 +262,7 @@ class FreeResearchRequest:
     exit_search: bool = True
     save_discovery_equity: bool = False
     market_discovery: bool = False
+    observation_rounds: int = 0
 
 
 Replay = Callable[[Mapping[str, Any], Sequence[str], Sequence[str], Path, int, Path], dict[str, Any]]
@@ -925,6 +927,7 @@ def replay_variant(frozen: Mapping[str, Any], symbols: Sequence[str], dates: Seq
         "path_alignment": PA.evaluate(frame, strategy.get("path_prediction")),
         # 선언(claim 노드·raw 상태) 과 실제 신호의 대조. 역시 기록이며 선택에 쓰지 않는다.
         "declared_consistency": (manifest.get("declared") or {}).get(contract_id),
+        "pattern_alignment": alpha_schema.pattern_alignment(frame, strategy),
         "variant_id": str(frozen["variant_id"]),
         "strategy_sha256": sha256_json(strategy),
         "contract_sha256": str(template["contract_sha256"]),
@@ -1026,6 +1029,7 @@ def replay_variant_batch(frozen_by_variant: Mapping[str, Mapping[str, Any]],
             "path_alignment": PA.evaluate(
                 unit_frame, (frozen.get("strategy") or {}).get("path_prediction")),
             "declared_consistency": (unit_manifest.get("declared") or {}).get(contract_id),
+            "pattern_alignment": alpha_schema.pattern_alignment(unit_frame, frozen["strategy"]),
             "variant_id": str(frozen["variant_id"]),
             "strategy_sha256": sha256_json(frozen["strategy"]),
             "contract_sha256": str(frozen["contract"]["contract_sha256"]),
@@ -1067,6 +1071,8 @@ def _record_evaluation(key, frozen, stage, dates, summary, summary_path=None, *,
                    variant_id=frozen.get("variant_id"), dates=list(map(str, dates)),
                    state=summary.get("state"), metrics=summary.get("metrics"),
                    path_alignment=summary.get("path_alignment"),
+                   declared_consistency=summary.get("declared_consistency"),
+                   pattern_alignment=summary.get("pattern_alignment"),
                    parent_overlap=lineage.get("parent_overlap") if stage == "03_refinement" else None,
                    summary_path=str(Path(saved).resolve()) if saved else summary.get("ledger"),
                    summary_sha256=sha256_file(saved) if saved else None)
@@ -1144,14 +1150,6 @@ def _research_access(request: FreeResearchRequest, output: Path, catalog_context
     return access
 
 
-def _memory_text(request: FreeResearchRequest, output: Path) -> str:
-    own_dates = {str(d) for dates in (request.discovery_dates, request.validation_dates,
-                                       request.final_dates, request.refinement_judgment_dates) for d in dates}
-    return agent_memory.prompt_section(
-        agent_memory.load(_memory_path(request, output)), exclude_dates=own_dates,
-        before=min(own_dates) if request.memory_past_only and own_dates else None)
-
-
 def _memory_identity(request: FreeResearchRequest, output: Path) -> dict[str, Any]:
     path = _memory_path(request, output)
     entries = agent_memory.load(path)
@@ -1186,6 +1184,8 @@ def _load_or_generate(request: FreeResearchRequest, output: Path,
                    "1 up). Counts describe sampled windows, including times without orders. Use these as "
                    "hypothesis leads only. No return or execution outcome is inferred. Respect each feature's "
                    "catalog policy.\n" + json.dumps(observations, sort_keys=True))
+    if observations and observations.get("schemas"):
+        prompt += alpha_schema.instructions(observations["schemas"])
     request_identity = {
         "schema": "knowledge_strategy_agent_request.v1",
         "model": str(request.model),
@@ -1263,7 +1263,9 @@ def _refinement_contract(frozen: Mapping[str, Any]) -> dict[str, Any]:
         # 부모 파라미터의 격자. 자식이 이름을 복사하면 이 격자를, 새로 선언하면 자기 격자를 쓴다.
         "parameter_grids": {str(item["name"]): list(item["values"])
                             for item in strategy.get("parameters") or []},
+        "parameter_kinds": {item["name"]: item["kind"] for item in strategy.get("parameters") or []},
         "entry_replacement_scope": "COMPLETE_EXPRESSION",
+        "observed_pattern": strategy.get("observed_pattern"),
         "path_prediction": copy.deepcopy(strategy.get("path_prediction")),
     }
 
@@ -1326,6 +1328,8 @@ def _refinement_loss_profile(frozen: Mapping[str, Any], population: str, *,
     # FILLED_ONLY 는 체결만 남긴 프레임이라 미체결과 견주는 세 항목을 잴 수 없다.
     # 재면 필터가 만든 값이 나오는데 그것을 관측인 척하면 안 된다.
     profile = {**profile, "observation_scope": observation_scope, "ledger_summary": ledger_summary,
+        "declared_consistency": summary.get("declared_consistency"),
+        "pattern_alignment": alpha_schema.pattern_alignment(frame, frozen["strategy"]),
         "path_observation": PA.observe(
         frame, unfilled_available=(population != "FILLED_ONLY")),
         # 이 부모가 정제 자식이면, 자기 부모 체결 대비 남긴/버린/새 체결. 라운드 1 부모는 없다.
@@ -1602,7 +1606,7 @@ def _refined_strategy(parent: Mapping[str, Any], proposal: Mapping[str, Any],
     # 재생 때 세기 위해서다. 이름을 parent__ 로 바꿔 자식의 탐색 격자와 섞이지 않게 한다.
     parent_values = parent.get("parameters")
     # 동결값이 없는 부모(동결 전 전략) 는 선언을 물려줄 수 없다. 재생이 임계를 못 푼다.
-    parent_nodes = _tagged_nodes(parent["strategy"].get("entry_expression")) if parent_values else []
+    parent_nodes = _tagged_nodes(parent["strategy"].get("entry_expression")) if parent_values is not None else []
     inherited: list[dict[str, Any]] = []
     for name in sorted(_placeholder_names(parent_nodes)):
         if name not in parameters or name not in parent_values:
@@ -1628,6 +1632,9 @@ def _refined_strategy(parent: Mapping[str, Any], proposal: Mapping[str, Any],
            if proposal.get("entry_price") or parent["strategy"].get("entry_price") else {}),
     }
     candidate, problems = validate_strategy(raw)
+    if candidate is not None and parent["strategy"].get("observed_pattern"):
+        for key in ("schema_id", "observed_pattern"):
+            candidate[key] = copy.deepcopy(parent["strategy"][key])
     if candidate is not None and grid_cap is not None and _grid_size(candidate) > int(grid_cap):
         return None, [f"파라미터 격자가 {_grid_size(candidate)}칸이라 정제 상한 {grid_cap}칸을 넘는다"]
     return candidate, problems
@@ -1686,16 +1693,8 @@ def _fills(frozen: Mapping[str, Any]) -> int:
     return int(((frozen.get("discovery_summary") or {}).get("metrics") or {}).get("fills") or 0)
 
 
-def _next_round_parent(candidate_frozen: Sequence[Mapping[str, Any]]) -> Mapping[str, Any] | None:
-    """최소 발굴 체결 수와 유효한 판정 점수를 갖춘 자식 중 판정 점수 최대."""
-    eligible = [f for f in candidate_frozen if _fills(f) >= REFINEMENT_MIN_FILLS
-                and _refinement_net(f) is not None]
-    return max(eligible, key=lambda value: (_refinement_net(value), _fills(value),
-                                            str(value["strategy"]["strategy_id"])), default=None)
-
-
 def _next_round_parents(candidate_frozen: Sequence[Mapping[str, Any]], beam: int) -> list[Mapping[str, Any]]:
-    """다음 라운드 부모 `beam` 개. 고르는 기준은 `_next_round_parent` 와 같다 (판정 점수 높은 순)."""
+    """최소 발굴 체결 수를 채운 후보 중 판정 점수가 높은 순으로 부모를 고른다."""
     eligible = [f for f in candidate_frozen if _fills(f) >= REFINEMENT_MIN_FILLS
                 and _refinement_net(f) is not None]
     ranked = sorted(eligible, key=lambda value: (_refinement_net(value), _fills(value),
@@ -2130,7 +2129,9 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         write_json(output / "status.json", {"state": state, "pid": os.getpid(), "updated_at": now_utc(), **details})
         journal.record("stage", state=state, details=details)
         print(now_utc(), state, details, flush=True)
-    if request.market_discovery and request.strategy_source is not None:
+    if type(request.observation_rounds) is not int or request.observation_rounds < 0:
+        raise ValueError("observation_rounds는 0 이상의 정수다")
+    if (request.market_discovery or request.observation_rounds) and request.strategy_source is not None:
         raise ValueError("--market-discovery는 Agent가 가설을 생성할 때만 사용한다")
     if request.strategy_source is None and int(request.strategy_count) < 1:
         raise ValueError("strategy_count는 1 이상이어야 한다")
@@ -2176,7 +2177,8 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
             for name, values in stage_symbols.items()
         },
         "discovery_dates": list(map(str, request.discovery_dates)),
-        **({"market_discovery": True} if request.market_discovery else {}),
+        **({"market_discovery": True} if request.market_discovery or request.observation_rounds else {}),
+        **({"observation_rounds": request.observation_rounds} if request.observation_rounds else {}),
         "validation_dates": list(map(str, request.validation_dates)),
         "final_dates": list(map(str, request.final_dates)),
         "memory": _memory_identity(request, output),
@@ -2232,15 +2234,21 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
     })
     write_artifact(output / "00_research_context.json", context)
     observations = None
-    if request.market_discovery:
-        from ..market_discovery import discover
+    if request.market_discovery or request.observation_rounds:
+        from ..market_discovery import discover, explore
         progress("MARKET_DISCOVERY")
         allowed = set(stage_symbols["discovery"])
         members = {str(date): allowed if request.symbols_by_date is None else
                    allowed.intersection(request.symbols_by_date[str(date)]) for date in request.discovery_dates}
-        observations = discover(members, Path(root))
+        observations = (explore(members, Path(root), request, runner, output)
+                        if request.observation_rounds else discover(members, Path(root)))
         write_json(output / "market_discovery.json", observations)
         journal.artifact_saved(output / "market_discovery.json")
+    schemas = []
+    if request.observation_rounds:
+        progress("ALPHA_SCHEMA")
+        schemas = alpha_schema.generate(observations, request, runner, output)
+        observations = {**observations, "schemas": schemas}
     progress("HYPOTHESIS_GENERATION", hypotheses=request.strategy_count, variants=request.variants_per_hypothesis)
 
     raw, invocations = _load_or_generate(request, output, runner, observations=observations)
@@ -2259,14 +2267,26 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
     rejected: list[dict[str, Any]] = []
     seen: set[str] = set()
     expanded: list[Mapping[str, Any]] = []
+    if schemas and len(raw_strategies) != len(schemas):
+        raise ValueError("구조화 가설 수와 전략 가설 수가 다르다")
+
+    def expand(item, schema):
+        if schema:
+            try:
+                item = alpha_schema.bind(item, schema, observations)
+            except ValueError as error:
+                return [], [str(error)]
+        return expand_hypothesis(item, expected_count=request.variants_per_hypothesis,
+                                 require_state=request.strategy_source is None)
+
     for hypothesis_index, raw_hypothesis in enumerate(raw_strategies):
         if not isinstance(raw_hypothesis, Mapping):
             rejected.append({"strategy_id": None, "problems": ["strategy가 객체가 아니다"]})
             continue
         # 저장된 가설(--strategy-source)은 state 선언이 생기기 전 것일 수 있다. state 는 재생 진단이라
         # 없으면 그 진단만 빠진다. Agent 가 새로 만든 가설에는 그대로 요구한다.
-        variants, problems = expand_hypothesis(raw_hypothesis, expected_count=request.variants_per_hypothesis,
-                                               require_state=request.strategy_source is None)
+        schema = schemas[hypothesis_index] if schemas else None
+        variants, problems = expand(raw_hypothesis, schema)
         for attempt in range(2 if request.strategy_source is None else 0):
             if not problems:
                 break
@@ -2283,6 +2303,8 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
                       + "\nRepair only this rejected hypothesis. Preserve its strategy_id and intended claims. "
                       "Return one hypothesis in strategies. Fix these execution errors:\n"
                       + json.dumps({"hypothesis": raw_hypothesis, "errors": problems}, ensure_ascii=False))
+            if schema:
+                prompt += alpha_schema.instructions([schema]) + json.dumps(observations["rounds"], ensure_ascii=False)
             record = {"original": raw_hypothesis, "errors": problems}
             try:
                 response, invocation = invoke(runner, role="knowledge_strategy_repair", prompt=prompt,
@@ -2297,8 +2319,7 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
                     problems = ["수정 응답은 같은 strategy_id의 가설 하나여야 한다"]
                 else:
                     raw_hypothesis = repairs[0]
-                    variants, problems = expand_hypothesis(
-                        raw_hypothesis, expected_count=request.variants_per_hypothesis)
+                    variants, problems = expand(raw_hypothesis, schema)
             except AgentCallError as error:
                 record["call_error"] = error.as_dict()
                 problems = [*problems, f"가설 수정 Agent 호출 실패: {error.code}"]
@@ -2316,6 +2337,10 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
             variants = [with_spread_quantile(v, request.spread_floor_quantiles) for v in variants]
         if request.activity_floor_per_minute:
             variants = [with_activity_floor(v, request.activity_floor_per_minute) for v in variants]
+        if schema:
+            for variant in variants:
+                variant["schema_id"] = schema["schema_id"]
+                variant["observed_pattern"] = schema["observed_pattern"]
         expanded.extend(variants)
     for raw_strategy in expanded:
         strategy, problems = validate_strategy(raw_strategy)
@@ -2330,6 +2355,9 @@ def run(request: FreeResearchRequest, output: Path, *, runner: Runner | None = N
         if strategy is None:
             rejected.append({"strategy_id": strategy_id or None, "problems": problems})
             continue
+        if schemas:
+            strategy["schema_id"] = raw_strategy["schema_id"]
+            strategy["observed_pattern"] = raw_strategy["observed_pattern"]
         seen.add(strategy_id)
         strategies.append(strategy)
     combining = [s for s in strategies

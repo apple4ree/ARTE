@@ -1125,6 +1125,22 @@ def test_refined_child_inherits_parent_declaration_at_frozen_values():
     assert "parent__imbalance_q" in F._placeholder_names(program["declared"]["claim_nodes"][0])
 
 
+def test_child_keeps_declaration_of_frozen_parameterless_parent():
+    variants, _ = F.expand_hypothesis(hypothesis())
+    expr = {"op": "compare", "input": {"op": "primitive", "primitive_id": "book_imbalance"},
+            "comparator": ">", "value": 0, "claim_ids": ["C1"]}
+    parent = {"strategy": {**variants[0], "entry_expression": expr, "parameters": [],
+                           "schema_id": "AS-test", "observed_pattern": {"pattern_id": "R2P6"}},
+              "parameters": {}}
+    proposal = {"hypothesis": "child", "mechanism": "m", "path_prediction": dict(PREDICTION),
+                "entry_expression": {**expr, "comparator": "<"}}
+    child, problems = F._refined_strategy(parent, proposal, "KS001__D1__R01__AD01")
+    assert child, problems
+    assert child["schema_id"] == "AS-test"
+    assert child["observed_pattern"] == parent["strategy"]["observed_pattern"]
+    assert child["parent_claim_nodes"] == [expr]
+
+
 def test_refined_child_declares_new_parameters_within_the_refinement_grid_cap():
     variants, problems = F.expand_hypothesis(hypothesis())
     assert not problems
@@ -1154,9 +1170,9 @@ def test_next_round_parent_needs_minimum_discovery_fills():
                 "refinement_judgment_summary": summary}
     empty = frozen("A", 0, 0.0)
     losing = frozen("B", 100, -500.0)
-    assert F._next_round_parent([empty, losing]) is losing
-    assert F._next_round_parent([empty, frozen("C", F.REFINEMENT_MIN_FILLS - 1, 10.0)]) is None
-    assert F._next_round_parent([losing, frozen("D", 200, -100.0)])["strategy"]["strategy_id"] == "D"
+    assert F._next_round_parents([empty, losing], 1)[0] is losing
+    assert F._next_round_parents([empty, frozen("C", F.REFINEMENT_MIN_FILLS - 1, 10.0)], 1) == []
+    assert F._next_round_parents([losing, frozen("D", 200, -100.0)], 1)[0]["strategy"]["strategy_id"] == "D"
 
 
 def test_hypothesis_priority_is_validated_and_reaches_the_contract():

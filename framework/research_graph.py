@@ -15,7 +15,7 @@ def _evaluation_data(event):
     return {key: event.get(key) for key in (
         'id', 'at', 'attempt_id', 'strategy_id', 'stage', 'state', 'metrics', 'summary_path',
         'summary_sha256', 'variant_id', 'dates', 'path_alignment', 'parent_overlap',
-        'parent_id', 'change_alignment')}
+        'parent_id', 'change_alignment', 'declared_consistency', 'pattern_alignment')}
 
 
 def _upgrade_evaluations(db):
@@ -136,11 +136,33 @@ def ingest(root, event):
                     parent = 'artifact_id:' + parent_id
                     node(parent, 'artifact_identity', {'artifact_id': parent_id})
                     edge(alias, 'derived_from', parent)
+        if event['event'] == 'market_observed':
+            row = event['observation']
+            observation = rid + ':market:' + str(row['round'])
+            node(observation, 'market_observation', {k: v for k, v in row.items() if k != 'patterns'})
+            edge(rid, 'observed', observation)
+            if call:
+                edge(cid, 'designed', observation)
+            if row['round'] > 1:
+                edge(observation, 'revised_from', rid + ':market:' + str(row['round'] - 1))
+            for pattern in row['patterns']:
+                pid = rid + ':pattern:' + pattern['pattern_id']
+                node(pid, 'market_pattern', pattern)
+                edge(observation, 'found', pid)
+        if event['event'] == 'schema_recorded':
+            schema = event['schema']
+            sid = rid + ':schema:' + schema['schema_id']
+            node(sid, 'alpha_schema', schema)
+            edge(rid + ':pattern:' + schema['pattern_id'], 'motivated', sid)
+            if call:
+                edge(cid, 'proposed', sid)
         if event['event'] in ('strategy_recorded', 'evaluation_recorded'):
             strategy = rid + ':strategy:' + event['strategy_id']
             node(strategy, 'strategy', event.get('strategy') or {'strategy_id': event['strategy_id']})
             edge(rid, 'has_strategy', strategy)
             edge(eid, 'describes', strategy)
+            if (event.get('strategy') or {}).get('schema_id'):
+                edge(rid + ':schema:' + event['strategy']['schema_id'], 'implemented_by', strategy)
             if event.get('observation_id'):
                 hypothesis = f"hypothesis:{event['observation_id']}:{event['proposal_rank']}"
                 change = 'change:' + event['id']
@@ -459,6 +481,25 @@ def _prediction_summary(evaluations, alignment='path_alignment'):
     return stages
 
 
+def search_schemas(root, text=''):
+    """가설의 이름·내용·관측 번호와 구현한 전략을 검색한다."""
+    with connect(root) as db:
+        rows = db.execute("""SELECT s.id, s.data, t.data FROM nodes s
+            LEFT JOIN edges e ON e.source=s.id AND e.relation='implemented_by'
+            LEFT JOIN nodes t ON t.id=e.target WHERE s.kind='alpha_schema' ORDER BY s.id, t.id""")
+        matches = {}
+        for identity, raw, strategy in rows:
+            item = json.loads(raw)
+            if text.casefold() not in json.dumps(item, ensure_ascii=False).casefold():
+                continue
+            entry = matches.setdefault(identity, {**item, 'strategies': []})
+            if strategy:
+                name = json.loads(strategy)['strategy_id']
+                if name not in entry['strategies']:
+                    entry['strategies'].append(name)
+        return list(matches.values())
+
+
 def strategy_trace(root, strategy_id):
     """한 전략의 근거와 변경, 평가 시도만 읽는다. 전체 장부를 다시 열지 않는다."""
     with connect(root) as db:
@@ -477,11 +518,20 @@ def strategy_trace(root, strategy_id):
         if not records:
             raise ValueError(f'전략을 찾을 수 없다: {strategy_id}')
         changes, evaluations = [], []
+        origin = {}
         for strategy, raw in records:
             event = json.loads(raw)
             if event.get('event') == 'evaluation_recorded':
                 evaluations.append(_evaluation_data(event))
                 continue
+            schema_id = (event.get('strategy') or {}).get('schema_id')
+            if schema_id:
+                sid = strategy.removesuffix(suffix) + ':schema:' + schema_id
+                source = db.execute("""SELECT p.source, o.source FROM edges p JOIN edges o ON o.target=p.source
+                    WHERE p.target=? AND p.relation='motivated' AND o.relation='found' LIMIT 1""", (sid,)).fetchone()
+                if source:
+                    origin = {'alpha_schema': data(sid), 'market_pattern': data(source[0]),
+                              'market_observation': data(source[1])}
             if not event.get('observation_id'):
                 continue
             oid = event['observation_id']
@@ -507,7 +557,7 @@ def strategy_trace(root, strategy_id):
                             'observation': observation, 'hypothesis': hypothesis,
                             'evidence': evidence,
                             'changes': event['changes']})
-        return {'strategy_id': strategy_id, 'refinements': changes, 'evaluations': evaluations,
+        return {'strategy_id': strategy_id, **origin, 'refinements': changes, 'evaluations': evaluations,
                 'change_prediction_summary': _prediction_summary(evaluations, 'change_alignment'),
                 'prediction_summary': _prediction_summary(evaluations)}
 
@@ -571,13 +621,16 @@ def main():
     parser.add_argument('--run', type=Path, required=True)
     lookup = parser.add_mutually_exclusive_group()
     lookup.add_argument('--node')
+    lookup.add_argument('--schema', help='가설 내용, schema_id 또는 관측 패턴 번호 검색')
     lookup.add_argument('--strategy', help='전략 ID로 거래 근거, 관찰, 가설, 변경 및 평가 시도 조회')
     parser.add_argument('--rebuild', action='store_true')
     args = parser.parse_args()
     if not args.run.is_dir():
         parser.error('실행 폴더가 없다')
     recovery = rebuild(args.run) if args.rebuild else None
-    if args.strategy:
+    if args.schema is not None:
+        result = {'schemas': search_schemas(args.run, args.schema)}
+    elif args.strategy:
         try:
             result = strategy_trace(args.run, args.strategy)
         except ValueError as error:

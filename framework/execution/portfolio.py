@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from ..config import now_utc, sha256_json, write_json
+from ..contract import aggregate_declared
 # 공개된 호출 경로는 유지하며 같은 클래스·함수를 그대로 노출한다.
 from .portfolio_replay import (Replay, CashAccount, EquityCurve, SHARPE_MIN_OBSERVATIONS,
                                _sharpe, tick_size_won, grid_up, _quote_timeline, _TIMELINES)
@@ -62,6 +63,7 @@ def _signal_parts(contract_id, date, prepared, skipped=None, cash=None):
     for symbol, item in sorted(prepared.items()):
         signal = item["signal"]
         parts.append({"contract_id": contract_id, "symbol": symbol, "date": date,
+            **({"declared": item["declared"]} if item.get("declared") else {}),
             "raw_signal_ticks": int(signal.sum()),
             "signal_episodes": int(np.sum(signal & ~np.r_[False, signal[:-1]])),
             "blocked_signal_ticks": item["blocked"],
@@ -132,7 +134,10 @@ def _finalize_contract(replay, contract_id, dates, output, parts, missing, error
     from . import ledger
     frame = pd.DataFrame(replay.rows) if replay.rows else pd.DataFrame(columns=ledger._ledger_columns())
     by_partition = _partition_status_counts(frame)
+    declared = aggregate_declared(parts)
     for part in parts:
+        # 종목·날짜별 중간 통계는 계약 집계 후 중복 저장하지 않는다.
+        part.pop("declared", None)
         counts = by_partition.get((part["symbol"], part["date"]), Counter())
         part.update(decisions=sum(counts.values()), filled=counts["FILLED"],
                     unfilled=counts["UNFILLED"], censored=counts["CENSORED"])
@@ -148,6 +153,7 @@ def _finalize_contract(replay, contract_id, dates, output, parts, missing, error
         summary["artifacts"]["equity"] = str(equity_path)
     write_json(folder / "summary.json", summary)
     return {"contract_id": contract_id, "summary": summary, "parts": parts,
+            "declared": declared,
             "missing": missing, "errors": errors, "seconds": seconds,
             **({"frame": frame} if return_frame else {})}
 
@@ -726,6 +732,7 @@ def build(jobs, dates, output, settings, *, workers=1, frame_sink=None):
     manifest = {"schema": "canonical_portfolio_ledger.v1", "created_at": now_utc(),
         "output": str(output) if save_combined else None,
         "contracts": sorted(summaries), "dates": dates, "rows": len(frame),
+        "declared": {r["contract_id"]: r["declared"] for r in completed if r.get("declared")},
         "by_partition": parts, "totals": {k: sum(p[k] for p in parts) for k in keys},
         "partitions": len(parts), "missing": missing, "errors": errors,
         "entry_execution": "portfolio_cash_and_partial_fills", "portfolio": summaries,

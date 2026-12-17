@@ -110,6 +110,7 @@ def test_discovery_ledger_tools_respect_branch_and_matching_keys(tmp_path):
         "symbol": ["001"] * 7, "entry_tick": range(7),
         "status": ["FILLED", "UNFILLED", "FILLED", "FILLED", "CENSORED", "FILLED", "FILLED"],
         "book_imbalance": [0.1, 0.11, 0.8, 0.9, 0.7, 0.1, 0.1],
+        "pattern_match": [True, False, True, None, False, True, True],
         "net_pnl_krw": [-20, 0, 10, None, 999, 999, 999],
         "net_bps": [-1, None, 1, 2, None, 10, 10],
     })
@@ -135,6 +136,19 @@ def test_discovery_ledger_tools_respect_branch_and_matching_keys(tmp_path):
     index = R.ResearchIndex(access)
     grouped = R.dispatch(index, "group_ledger_rows", {"group_by": "symbol"})["results"][0]
     assert grouped["rows"] == 5 and grouped["known_fills"] == 2 and grouped["filled_net"] == -10
+    matches = R.dispatch(index, "group_ledger_rows", {"group_by": "pattern_match"})["results"]
+    assert {r["key"]: r["rows"] for r in matches} == {"True": 2, "False": 2, None: 1}
+    def feedback(prompt):
+        assert matches[0]["id"] in prompt
+        return dict(state="NO_CHANGE", observation="원형 대조", loss_mechanism="미확인",
+                    prediction="보류", rival_explanation="표본 부족", evidence_ids=[matches[0]["id"]])
+
+    result = RA.run({"pattern_alignment": {"pattern_id": "R2P6", "decisions": {"total": 5}}},
+                    current_contract={}, catalog_context=CATALOG, runner=feedback,
+                    tool_context={"research": access})
+    invocation = result["agent_invocations"][0]
+    assert invocation["tool_calls"][0]["automatic"] is True
+    assert invocation["evidence_ids"] == [matches[0]["id"]]
     loss = R.dispatch(index, "list_ledger_rows", {"outcome": "loss"})["results"][0]
     match = R.dispatch(index, "find_similar_decisions", {"reference_id": loss["id"], "limit": 1})
     miss = match["results"][0]

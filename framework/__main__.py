@@ -45,6 +45,8 @@ def parser() -> argparse.ArgumentParser:
     research.add_argument("--discovery-date", action="append", required=True)
     research.add_argument("--market-discovery", action="store_true",
                           help="가설 생성 전에 발굴 구간의 반복되는 시장 패턴을 찾아 Agent에 제공한다")
+    research.add_argument("--observation-rounds", type=int, default=0,
+                          help="발굴 구간에서 Agent가 관측식과 간격을 설계하고 보완할 횟수 (0이면 끔)")
     research.add_argument("--save-discovery-equity", action="store_true",
                           help="발굴 진입식 후보의 호가별 equity.parquet도 저장한다")
     research.add_argument("--validation-date", action="append", required=True)
@@ -228,6 +230,7 @@ def main() -> int:
                 symbols_by_date=by_date,
                 discovery_dates=tuple(args.discovery_date),
                 market_discovery=args.market_discovery,
+                observation_rounds=args.observation_rounds,
                 save_discovery_equity=args.save_discovery_equity,
                 validation_dates=tuple(args.validation_date),
                 final_dates=tuple(args.final_date),
