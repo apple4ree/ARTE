@@ -63,7 +63,17 @@ bash framework/workspace/migrate.sh restore
 
 `session`은 SSH 연결을 백그라운드에 유지한다. 비밀번호를 파일에 저장하지 않으므로 재부팅이나 연결 종료 후에는 같은 명령으로 다시 로그인한다. 단순히 SSH 셸로 접속할 때는 `ssh -p PORT USER@NAS_HOST`를 쓴다.
 
-이미 복사해 둔 암호화 저장소에서 복원할 때는 `session` 대신 `RESTIC_REPOSITORY`를 해당 경로로 설정할 수 있다. 정기 백업을 켜기 전에는 이 변수를 해제하고 NAS 연결을 확인한다. 관리자가 별도로 백업 전용 키와 강제 명령을 구성한 서버에서는 SSH 별칭 `arte-research-nas`를 지정하고 `session` 대신 최초에 `bash framework/workspace/migrate.sh connect`를 실행한다. 이 선택지는 해당 저장소의 `rclone serve restic --stdio --append-only` 명령으로 제한된 키를 전제로 한다.
+NAS에서 rclone 시작이 오래 걸리면 암호화된 저장소를 먼저 내려받아 복원할 수 있다. 아래 명령은 새 임시 폴더를 사용한다. 백업이 진행 중이면 완료 후에 실행한다. 이 방법에서도 같은 복구 키가 필요하다.
+
+```bash
+set -o pipefail
+repo_copy=$(mktemp -d)
+ssh -T -p PORT USER@NAS_HOST 'cd /path/to/ARTE-research/snapshots-v1 && tar cf - config keys snapshots index data locks' |
+  tar --no-same-owner -xf - -C "$repo_copy" &&
+  RESTIC_REPOSITORY="$repo_copy" bash framework/workspace/migrate.sh restore
+```
+
+정기 백업을 켜기 전에는 NAS 연결을 확인한다. 관리자가 별도로 백업 전용 키와 강제 명령을 구성한 서버에서는 SSH 별칭 `arte-research-nas`를 지정하고 `session` 대신 최초에 `bash framework/workspace/migrate.sh connect`를 실행한다. 이 선택지는 해당 저장소의 `rclone serve restic --stdio --append-only` 명령으로 제한된 키를 전제로 한다.
 
 기본 복원 대상은 최신 스냅샷이다. 특정 시점은 `restore` 뒤에 스냅샷 ID를 붙인다. 기존 실험이나 운영 DB가 있으면 적용을 중단한다. 내용만 확인할 때는 `python -m framework.workspace.recovery restore ~/arte-inspect`처럼 아직 없는 폴더를 지정한다. 복원 후에는 `manifest.json`의 코드 커밋을 참고한다.
 
