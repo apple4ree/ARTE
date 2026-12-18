@@ -13,6 +13,8 @@ import os
 from pathlib import Path
 import re
 import shutil
+import sqlite3
+from contextlib import closing
 import subprocess
 import sys
 import tempfile
@@ -167,7 +169,42 @@ def add_note(entry):
     entry['sdkNote'] = read(output)['summary']
 
 
+def server_status():
+    """Publish times and verified running experiment names only."""
+    home = Path.home()/'.local/state/arte-workspace'
+    status = {'checkedAt':utc(), 'active':[]}
+    try:
+        with closing(sqlite3.connect((home/'worker.sqlite').as_uri()+'?mode=ro', uri=True, timeout=1)) as db:
+            row = db.execute('select stamp from cursor where id=1').fetchone()
+            if row:
+                status['workerCursor'] = utc(datetime.fromisoformat(row[0]).timestamp())
+    except (sqlite3.Error, TypeError, ValueError):
+        pass
+    try:
+        stamp = read(home/'recovery/last-success.json')['utc']
+        status['backupAt'] = utc(datetime.fromisoformat(stamp).timestamp())
+    except (OSError, KeyError, ValueError, TypeError):
+        pass
+    for run in (REPO/'framework/Experiments').iterdir():
+        if run.is_symlink() or not (run/'status.json').is_file():
+            continue
+        try:
+            record = read(run/'status.json')
+            pid, state = int(record['pid']), record['state']
+            if pid <= 0 or state.endswith('_COMPLETE') or state.startswith(('ERROR', 'STOPPED')):
+                continue
+            args = (Path('/proc')/str(pid)/'cmdline').read_bytes().split(b'\0')
+            if not any(Path(os.fsdecode(a)).name == run.name for a in args):
+                continue
+            if (run/'00_research_context.json').is_file() and (run_time(run) or '') >= SINCE:
+                status['active'].append({'id':run.name, 'state':state})
+        except (OSError, KeyError, ValueError, TypeError, AttributeError):
+            continue
+    return status
+
+
 def publish_catalog(catalog):
+    catalog['health'] = server_status()
     save(DIST/'data/catalog.json', catalog)
     save(PUBLIC/'data/catalog.json', catalog)
 
@@ -282,7 +319,12 @@ def main():
                         raise
                 if not args.watch:
                     return
-            time.sleep(min(60, max(1, read(schedule).get('nextAt', 0)-time.time())))
+            else:
+                try:
+                    publish_catalog(read(PUBLIC/'data/catalog.json'))
+                except (OSError, ValueError) as error:
+                    print('STATUS_UPDATE_FAILED', type(error).__name__, flush=True)
+            time.sleep(min(300, max(1, read(schedule).get('nextAt', 0)-time.time())))
 
 
 if __name__ == '__main__':

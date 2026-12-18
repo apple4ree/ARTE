@@ -937,7 +937,7 @@ let runCatalog = null,
   runRequest = 0;
 function renderRunPicker() {
   $(".run-select").innerHTML =
-    `<label for="run-picker">저장 실험 선택</label><select id="run-picker" aria-label="저장 실험 선택">${runCatalog.runs.map((r) => `<option value="${esc(r.id)}" ${r.id === activeRun?.id ? "selected" : ""} ${r.available ? "" : "disabled"}>${esc(runLabel(r))} · ${number(r.strategies)}전략${r.available ? "" : " · 수집 대기"}</option>`).join("")}</select><button class="quiet" id="refresh-runs">결과 새로고침</button>`;
+    `<label for="run-picker">저장 실험 선택</label><select id="run-picker" aria-label="저장 실험 선택">${runCatalog.runs.map((r) => `<option value="${esc(r.id)}" ${r.id === activeRun?.id ? "selected" : ""} ${r.available ? "" : "disabled"}>${esc(runLabel(r))} · ${number(r.strategies)}전략${r.available ? "" : r.collectionState === "SOURCE_UNAVAILABLE" ? " · 원본 없음" : " · 수집 대기"}</option>`).join("")}</select><button class="quiet" id="refresh-runs">결과 새로고침</button>`;
   $("#run-picker").onchange = (e) => openRun(e.target.value);
   $("#refresh-runs").onclick = async () => {
     try {
@@ -963,7 +963,7 @@ function renderCollectionStatus() {
   $("#collection-runs").innerHTML = runCatalog.runs
     .map(
       (r) =>
-        `<li><b>${esc(runLabel(r))}</b><span>${esc(runStates[r.state] || r.state)} · ${r.available ? "쇼룸 연결됨" : "완료 장부 수집 대기"}${r.stale ? " · 이전 추출본 유지" : ""}${r.collectionState === "EXPORT_FAILED" ? " · 추출 오류, 다음 수집에서 재시도" : ""}</span></li>`,
+        `<li><b>${esc(runLabel(r))}</b><span>${esc(savedState(r))} · ${r.available ? "성과 분석 가능" : r.collectionState === "SOURCE_UNAVAILABLE" ? "서버에 원본 없음" : "완료 장부 수집 대기"}${r.stale && r.available ? " · 이전 추출본 유지" : ""}${r.collectionState === "EXPORT_FAILED" ? " · 추출 오류, 다음 수집에서 재시도" : ""}</span></li>`,
     )
     .join("");
 }
@@ -1024,7 +1024,7 @@ async function openRun(id) {
     const roots = nodes.filter((n) => !n.parent),
       allDates = Object.values(experiment.stages).flat().sort();
     $(".overview").innerHTML =
-      `<div><span>초기 가설</span><b>${new Set(nodes.map((n) => n.family)).size}<small>hypotheses</small></b><em>원본 ${roots.length}개 진입식</em></div><div><span>평가 전략</span><b>${nodes.length}<small>strategies</small></b><em>원본 ${roots.length} · 정제 ${nodes.length - roots.length}</em></div><div><span>완료 정제</span><b>${experiment.roundsCompleted}<small>/ ${experiment.roundsRequested} rounds</small></b><em>${esc(runStates[item.state] || item.state)}</em></div><div><span>평가 종목군</span><b>${number(experiment.universeCount)}<small>symbols</small></b><em>${dateLabel(allDates[0])} — ${dateLabel(allDates.at(-1))}</em></div>`;
+      `<div><span>초기 가설</span><b>${new Set(nodes.map((n) => n.family)).size}<small>hypotheses</small></b><em>원본 ${roots.length}개 진입식</em></div><div><span>평가 전략</span><b>${nodes.length}<small>strategies</small></b><em>원본 ${roots.length} · 정제 ${nodes.length - roots.length}</em></div><div><span>완료 정제</span><b>${experiment.roundsCompleted}<small>/ ${experiment.roundsRequested} rounds</small></b><em>${esc(savedState(item))}</em></div><div><span>평가 종목군</span><b>${number(experiment.universeCount)}<small>symbols</small></b><em>${dateLabel(allDates[0])} — ${dateLabel(allDates.at(-1))}</em></div>`;
     $(".method-note p").innerHTML =
       `<b>이 실험의 기록</b>정제 ${experiment.roundsCompleted}/${experiment.roundsRequested}차 완료. ${esc(experiment.stopReason || "")}${experiment.frozenBeforeValidation ? " Validation 전에 전략 고정." : ""} 화면은 Discovery·Validation·Final의 저장 장부입니다. OOS2 상태는 실험 전체 상태이며 이 화면의 성과 구간에 포함되지 않습니다.${item.incompletePortfolios ? ` 계좌 집계 미완료 ${item.incompletePortfolios}개 전략·구간은 청산 거래의 실현손익만 표시합니다.` : ""}${item.sdkNote ? `<details class="sdk-note"><summary>Codex SDK 상태 요약 · 자동 생성</summary><p>${esc(item.sdkNote)}</p></details>` : ""}`;
     $("#run-provenance").textContent =

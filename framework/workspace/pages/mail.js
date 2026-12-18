@@ -240,6 +240,13 @@ function groupTimeline(task) {
   return events.sort((a, b) => a.time.localeCompare(b.time) || a.issueNumber - b.issueNumber);
 }
 
+function matchesRun(task) {
+  if (!run || task.run === run) return true;
+  if (!/^[a-zA-Z0-9_-]+$/.test(run)) return false;
+  const name = new RegExp("(^|[^a-zA-Z0-9_-])" + run + "($|[^a-zA-Z0-9_-])");
+  return task.messages.some(m => name.test(m.content));
+}
+
 function openRoute() {
   const match = /^#(?:inbox|journal)\/(\d+)(?:\/(\d+))?$/.exec(location.hash);
   if (match && connected) {
@@ -251,7 +258,7 @@ function openRoute() {
         $("milestone").value = "";
       if ($("issue-state").value !== (target.issue.closedAt ? "closed" : "open"))
         $("issue-state").value = "";
-      if (run && run !== target.run) clearRun();
+      if (!matchesRun(target)) clearRun();
     }
   }
   draw();
@@ -284,7 +291,7 @@ function draw() {
       (!journal || lastJournal(t)) &&
       (!state || state === (t.issue.closedAt ? "closed" : "open")) &&
       (!milestone || milestone === String(t.issue.milestone?.number || "none")) &&
-      (!run || t.run === run || t.messages.some(m => m.content.includes(run))) &&
+      matchesRun(t) &&
       (!issueNumber || String(t.issue.number) === issueNumber) &&
       [
         t.issue.title,

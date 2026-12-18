@@ -40,6 +40,16 @@ class CollectorTests(unittest.TestCase):
         c.save(self.run/'universe.json', {})
         return ledger
 
+    def test_status_ignores_stale_pid_and_exposes_no_process_arguments(self):
+        c.save(self.run/'status.json', {'state':'REFINEMENT_RUNNING','pid':1234})
+        with patch.object(c.Path, 'home', return_value=self.root), patch.object(c.Path, 'read_bytes') as proc:
+            proc.return_value = b'python\0unrelated\0'
+            self.assertEqual(c.server_status()['active'], [])
+            proc.return_value = b'python\0' + bytes(self.run) + b'\0sensitive\0'
+            status = c.server_status()
+            self.assertEqual(status['active'], [{'id':self.run.name,'state':'REFINEMENT_RUNNING'}])
+            self.assertNotIn('sensitive', str(status))
+
     def test_waits_for_real_stage_files(self):
         entry, fingerprint = c.inspect_run(self.run)
         self.assertIsNone(fingerprint)

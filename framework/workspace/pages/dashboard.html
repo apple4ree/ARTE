@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>대시보드 · ARTE</title>
+    <link rel="stylesheet" href="site-nav.css" />
+    <link rel="stylesheet" href="evidence.css" />
+    <link rel="stylesheet" href="research.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-brand" href="./">ARTE <span>/ 전략 작업공간</span></a>
+      <nav aria-label="주 메뉴">
+        <a href="dashboard.html" aria-current="page">대시보드</a>
+        <a href="./">성과 분석</a>
+        <a href="research.html">Research Graph</a>
+        <a href="mail.html#inbox">협업 게시판</a>
+      </nav>
+    </header>
+    <main>
+      <div class="heading">
+        <div><h1>대시보드</h1><p>서버 수집 상태와 최근 연구, GitHub 작업을 한눈에 확인하세요.</p></div>
+        <button id="refresh">새로고침 ↻</button>
+      </div>
+      <div id="health" role="status">서버 기록 불러오는 중…</div>
+      <div class="pair">
+        <div id="experiments"></div>
+        <section><div class="row"><h2>GitHub 작업</h2><a href="mail.html#inbox">협업 게시판 ↗</a></div>
+          <div id="issues" role="status">작업 일지 불러오는 중…</div>
+        </section>
+      </div>
+    </main>
+    <script src="workspace.js"></script>
+    <script src="issues.js"></script>
+    <script src="dashboard.js"></script>
+  </body>
+</html>

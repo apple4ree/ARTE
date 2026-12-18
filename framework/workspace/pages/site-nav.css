@@ -53,3 +53,15 @@
 @media (max-width: 440px) {
   .site-brand span { display: none; }
 }
+@media (max-width: 760px) {
+  .site-header {
+    display: grid;
+    grid-template-rows: 34px 42px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    height: 82px;
+    padding: 6px 12px 0;
+  }
+  .site-header nav { justify-content: space-between; gap: 2px; }
+  .site-header nav a { font-size: clamp(11px, 3.4vw, 14px); padding-inline: 0; }
+}

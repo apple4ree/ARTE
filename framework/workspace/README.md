@@ -2,6 +2,8 @@
 
 [서버 이전 · 연구 기록 백업과 서비스 복원](../../docs/workspace/migration.md)
 
+[대시보드](https://apple4ree.github.io/ARTE-workspace/dashboard.html)에서 수집 시각, 실행이 확인된 실험, 백업 성공 시각과 최근 작업을 본다. [Research Graph](https://apple4ree.github.io/ARTE-workspace/research.html)에서는 관측 패턴과 가설을 따라 원본과 정제 전략의 진입 판단 및 체결 일치도를 비교한다. 전략을 선택하고 성과 분석을 열면 같은 전략과 구간이 유지된다.
+
 [성과 분석](https://apple4ree.github.io/ARTE-workspace/)에서 실험과 전략을 선택해 저장된 성과를 바로 확인한다. **이 실험의 작업 일지**를 누르면 해당 실행에 연결된 기록을 볼 수 있다. 개선 요청은 [작업 요청함](https://apple4ree.github.io/ARTE-workspace/mail.html#inbox)에서 제출하고, 진행 과정과 결과는 [작업 일지](https://apple4ree.github.io/ARTE-workspace/mail.html#journal)에서 읽는다.
 
 기존 Issue에 후속 요청을 넣으려면 새 댓글 한 개에 다음 형식으로 쓴다. GitHub 쓰기 도구를 갖춘 채팅에서도 같은 본문으로 Issue나 댓글을 작성할 수 있다.

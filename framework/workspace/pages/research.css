@@ -1,0 +1,314 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #100e11;
+  color: #faf7f8;
+  font:
+    15px/1.55 system-ui,
+    sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+main {
+  width: min(1320px, 92%);
+  margin: 36px auto 70px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+h2 {
+  font-size: 19px;
+}
+h3 {
+  font-size: 15px;
+  margin: 22px 0 8px;
+}
+p,
+small,
+#counts,
+label {
+  color: #bfb3ba;
+  font-size: 14px;
+}
+small {
+  display: block;
+  font-size: 13px;
+}
+main a {
+  text-decoration: none;
+  color: #a6ebdb;
+}
+main a:hover,
+summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+button,
+select {
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid #493b45;
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: #271f26;
+  color: #faf7f8;
+  max-width: 100%;
+}
+button:hover,
+select:hover {
+  border-color: #a6ebdb;
+}
+button[aria-pressed="true"] {
+  color: #a6ebdb;
+  background: #163330;
+  border-color: #73cbb8;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.heading,
+.row,
+.pills {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.heading {
+  margin-bottom: 24px;
+}
+.heading label {
+  max-width: 100%;
+}
+.heading select {
+  display: block;
+  margin-top: 6px;
+  width: 310px;
+}
+section,
+.stat {
+  border: 1px solid #393039;
+  border-radius: 16px;
+  padding: 24px;
+  background: #1b161b;
+  min-width: 0;
+}
+.pair,
+.stats {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
+}
+.pair > * {
+  min-width: 0;
+}
+.pills {
+  gap: 4px;
+  justify-content: flex-start;
+}
+.pills button {
+  font-size: 13px;
+  padding: 7px 12px;
+}
+#flow {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 3%;
+  margin: 24px 0;
+  overflow: auto;
+  padding: 4px;
+}
+#flow svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.column {
+  position: relative;
+  flex: 1 0 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.column h3 {
+  color: #c2b4bd;
+  font-size: 13px;
+  margin: 0 0 4px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  flex: 1;
+  gap: 12px;
+}
+.stack button {
+  text-align: left;
+  width: 100%;
+  padding: 14px;
+  min-height: 97px;
+}
+.stack b {
+  display: block;
+  margin: 4px 0;
+  font-size: 16px;
+}
+.stack button[aria-pressed="true"] small {
+  color: #b3ded5;
+}
+.stack button.path {
+  border-color: #5d958a;
+}
+.stack .origin {
+  background: #272131;
+  border-color: #605076;
+}
+.stack .idea {
+  background: #301f2a;
+  border-color: #795264;
+}
+#observation p,
+#record p,
+details {
+  margin-top: 18px;
+}
+#record p,
+#observation p {
+  line-height: 1.75;
+}
+#observation strong,
+.stat b {
+  color: #a6ebdb;
+}
+summary {
+  cursor: pointer;
+  color: #a6ebdb;
+}
+ol {
+  padding-left: 24px;
+  font-size: 14px;
+}
+li {
+  margin-top: 10px;
+}
+.stats {
+  grid-template-columns: repeat(4, 1fr);
+  align-items: stretch;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.stat {
+  padding: 20px;
+}
+.stat b {
+  display: block;
+  font-size: 24px;
+  margin: 6px 0;
+}
+.stat.warn b {
+  color: #f8c993;
+}
+.entry {
+  display: block;
+  border-top: 1px solid #383036;
+  padding: 15px 0;
+  color: #faf7f8;
+}
+.entry b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.entry span {
+  color: #a6ebdb;
+  font-size: 13px;
+  font-weight: 600;
+  margin-right: 8px;
+}
+.entry:last-child {
+  padding-bottom: 0;
+}
+section > .row:first-child {
+  margin-bottom: 16px;
+}
+.entry:hover b {
+  color: #a6ebdb;
+}
+@media (max-width: 950px) {
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  main {
+    margin-top: 20px;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  section {
+    padding: 16px;
+  }
+  .stat {
+    padding: 14px;
+  }
+  .stat b {
+    font-size: 19px;
+  }
+  .stat small {
+    font-size: 12px;
+    word-break: normal;
+  }
+  .pills button {
+    padding: 7px;
+  }
+  #flow {
+    flex-direction: column;
+    gap: 22px;
+  }
+  .column {
+    flex: auto;
+  }
+  .column h3 {
+    background: #1b161b;
+    width: max-content;
+    padding-right: 6px;
+  }
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stack button {
+    min-height: 0;
+    padding: 10px;
+  }
+  .stack button:only-child {
+    grid-column: 1/-1;
+  }
+  .stack b {
+    font-size: 14px;
+  }
+  .stack small {
+    font-size: 12px;
+  }
+}
