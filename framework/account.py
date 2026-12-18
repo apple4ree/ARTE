@@ -12,7 +12,7 @@ from typing import Any, Callable, Sequence
 import numpy as np
 import pandas as pd
 
-from . import data
+from . import data, market
 from .config import TICK_ROOT, write_json
 
 
@@ -29,7 +29,7 @@ def replay(frame: pd.DataFrame, dates: Sequence[str], *, root: Path = TICK_ROOT,
 
     왕복 비용은 진입 때 전액 차감하며 BID1으로 평가한다. 같은 시각이면 기존
     보유분 청산 후 종목 코드 순서로 매수한다. 일별 Sharpe는 무위험수익률 0,
-    표본 표준편차(ddof=1), 연 252일을 사용한다.
+    표본 표준편차(ddof=1), 연 252일(업비트 365일)을 사용한다.
     """
     if not np.isfinite(initial_cash_krw) or initial_cash_krw <= 0:
         raise ValueError("초기 자금은 양수여야 한다")
@@ -42,6 +42,9 @@ def replay(frame: pd.DataFrame, dates: Sequence[str], *, root: Path = TICK_ROOT,
     if len(frame) and frame["contract_id"].nunique() != 1:
         raise ValueError("계좌 하나에는 계약 하나만 넣어야 한다")
     dates = sorted(set(map(str, dates)))
+    upbit = market.active()["market_id"] == "UPBIT_KRW"
+    annual_days = 365 if upbit else 252
+    start_clock, end_clock = (0, 235959999999) if upbit else (data.SESSION_START, data.SESSION_END)
     if len(frame) and not set(frame["date"].astype(str)).issubset(dates):
         raise ValueError("장부 날짜가 계좌 평가 날짜 밖에 있다")
     source = frame.reset_index(drop=True)
@@ -169,11 +172,11 @@ def replay(frame: pd.DataFrame, dates: Sequence[str], *, root: Path = TICK_ROOT,
                 raise ValueError("계좌 현금과 평가손익이 일치하지 않는다")
             curve = change[["local_time", "phase"]].copy()
             curve["equity_krw"] = equity
-        pieces = [pd.DataFrame({"local_time": [data.SESSION_START], "phase": [-1],
+        pieces = [pd.DataFrame({"local_time": [start_clock], "phase": [-1],
                                 "equity_krw": [opening]})]
         if changes:
             pieces.append(curve)
-        pieces.append(pd.DataFrame({"local_time": [data.SESSION_END], "phase": [4],
+        pieces.append(pd.DataFrame({"local_time": [end_clock], "phase": [4],
                                     "equity_krw": [cash]}))
         curve = pd.concat(pieces, ignore_index=True)
         curve.insert(0, "date", date)
@@ -185,7 +188,7 @@ def replay(frame: pd.DataFrame, dates: Sequence[str], *, root: Path = TICK_ROOT,
 
     returns = np.asarray([item["return"] for item in daily])
     std = float(returns.std(ddof=1)) if len(returns) >= 2 else 0.0
-    sharpe = float(returns.mean() / std * np.sqrt(252)) if std > 0 else None
+    sharpe = float(returns.mean() / std * np.sqrt(annual_days)) if std > 0 else None
     curve = pd.concat(curves, ignore_index=True) if curves else pd.DataFrame(
         columns=["date", "local_time", "phase", "equity_krw", "drawdown"])
     trades = pd.DataFrame(records) if records else pd.DataFrame(columns=[
@@ -209,7 +212,7 @@ def replay(frame: pd.DataFrame, dates: Sequence[str], *, root: Path = TICK_ROOT,
         "max_concurrent_positions": max_positions, "max_invested_krw": max_invested,
         "daily_returns": daily,
         "assumptions": {"valuation": "BID1", "risk_free_rate_annual": 0,
-                        "annual_trading_days": 252, "return_interval": "daily",
+                        "annual_trading_days": annual_days, "return_interval": "daily",
                         "cost_timing": "round_trip_cost_charged_at_entry",
                         "cash_check": "at_fill", "same_time_order": "exits_then_symbol_code"},
         "note": "기존 FILLED 장부의 계좌 재생. 미체결 주문의 현금 예약과 거절 후 추가 신호는 "

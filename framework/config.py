@@ -80,6 +80,8 @@ PROFIT_CACHE = _env_path("PROFIT_CACHE", str(REPO / "framework/ProfitRegion"))
 
 # ---- 거래 비용과 평가 창 --------------------------------------------------------
 from . import market as _market   # 시장 spec. 없으면 아래 한국장 값 그대로다
+if _market.active()["market_id"] == "UPBIT_KRW":
+    TICK_ROOT = _market.data_root(TICK_ROOT)
 FEE_BPS = _market.fee_bps(23.0)     # 왕복. 진입·청산 합계. 한국장 정본은 23
 PRIMARY_HORIZON_SECONDS = 30        # 성과를 재는 기준 평가 창
 PATH_SECONDS = (5, 10, 15, 20, 30)  # 경로를 기록할 시점

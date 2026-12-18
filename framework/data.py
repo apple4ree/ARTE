@@ -243,6 +243,9 @@ def _load_parquet(path: Path, symbol: str, date: str) -> tuple[dict[str, np.ndar
     """원본 parquet을 정규장 Backtest 배열로 바꾼다."""
     # US imports carry an explicit schema/session marker; ordinary KRX behavior stays unchanged.
     metadata = pq.read_schema(path).metadata or {}
+    if b"upbit.schema" in metadata:
+        from .upbit import load_arrays
+        return load_arrays(path)
     if b"databento_us.schema" in metadata:
         from .databento_import import load_arrays
         return load_arrays(path)

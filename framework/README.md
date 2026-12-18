@@ -15,6 +15,37 @@ OOS2 신호의 체결량은 잔량 변화 proxy이고 체결 판정에는 관측
 `implementation.py`, `executable.py`, `validation.py`, `grounding.py`)는 2026-10-21 지웠다.
 논문 그림·초안 생성 스크립트는 `workflows/`에서 제거했다. 비교군 실행과 표 계산은 유지한다.
 
+## 업비트 원화 시장에서 실험하기
+
+`python -m framework.upbit`은 NAS의 10단계 호가를 기존 Market Discovery, 백테스트, 계좌에 연결한다.
+한 번에 CSV 또는 Parquet 한 형식만 읽는다. 원본 경로는 서버에서 읽을 수 있는 파일로 지정한다.
+기존 한국 주식 연구의 기본 설정은 유지된다.
+
+```bash
+run=framework/Experiments/upbit-btc-eth-20261115-00
+python -m framework.upbit --input orderbooks_20261115_0000.csv \
+  --symbols KRW-BTC KRW-ETH --market-discovery --output "$run"
+```
+
+기본 진입 조건은 최우선 매수 잔량이 매도 잔량의 3배를 넘는 순간이다.
+다음 호가에서 매수하고 30초 후 처음 받은 호가에서 매도한다. 양쪽 모두 10단계 잔량 안에서 소수 수량으로 계산한다.
+초기 자금은 1천만 원(`--cash`), 한 번에 10만 원(`--notional`), 가정한 왕복 비용은 0.1%(`--fee-bps 10`)다.
+한국 시각 자정에 날짜를 나눈다. 수신 지연이 5초를 넘는 호가는 제외한다.
+청산 전에 날짜가 끝나거나 호가가 5초 넘게 끊기면 해당 거래는 손익에서 제외한다.
+
+같은 호가로 진입식을 바꿀 때는 원본을 다시 복사할 필요가 없다.
+`--signal`에는 `contract.json`의 `entry_program.signal`에 해당하는 식을 넣는다. 결과 폴더는 매번 새 경로를 쓴다.
+
+```bash
+run=framework/Experiments/upbit-btc-eth-20261115-00
+echo '{"op":"compare","input":{"op":"primitive","primitive_id":"book_imbalance"},"comparator":">","value":0.7}' > signal.json
+python -m framework.upbit --prepared "$run" --signal signal.json --output "${run}-signal07"
+```
+
+`summary.json`은 계좌 요약, `trades.parquet`은 거래 내역, `ledger.parquet`은 진입 판단 기록이다.
+`--market-discovery`를 켜면 반복된 호가 변화가 `market_discovery.json`에 남는다.
+현재 지원 범위는 호가 기반 모의거래다. 실제 체결 흐름, 지정가 대기열, Agent 자동 정제는 포함하지 않는다.
+
 ## 기존 실행 결과 조회
 
 `python -m framework result perf2_ask1_top250_20260421`은 저장된 실행 상태와 Final 전략 계좌의 완료·미완료·오류 건수를 보여준다. 순위는 계좌 손익이 확인된 완료 전략의 순손익 순서다. 새 백테스트는 실행하지 않는다.

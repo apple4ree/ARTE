@@ -513,6 +513,9 @@ def _one_partition(job: dict[str, Any]) -> dict[str, Any]:
                     "error": {**part.__dict__, "error": f"{type(error).__name__}: {error}"}}
     lap("load")
     try:
+        upbit = job.get("input_format") == "upbit_l10"
+        if upbit != bool(arrays.get("upbit_snapshot")):
+            raise ValueError("업비트 호가와 실행 프로필이 맞지 않습니다")
         template = job["contract"]
         parameters = job.get("parameters") or {}
         required_parameters = set((template.get("parameter_interface") or {}).keys())
@@ -603,6 +606,9 @@ def _one_partition(job: dict[str, Any]) -> dict[str, Any]:
         lap("threshold")
 
         time_s = np.asarray(arrays["time_s"], dtype=float)
+        if upbit:
+            # 직전 수신 호가에서 판단한 주문은 다음 호가에서만 실행한다.
+            signal = np.r_[False, signal[:-1] & (np.diff(arrays["quote_segment"]) == 0)]
         # 주문을 낼 수 있는 시점과 주문을 유지할 조건은 다르다. 격자는 전자만 줄인다.
         entry_condition = np.asarray(signal, dtype=bool).copy()
         # 결정 기회를 시계 격자로 자른다. 신호가 켜져도 격자 밖이면 결정이 아니다.
@@ -708,8 +714,12 @@ def _one_partition(job: dict[str, Any]) -> dict[str, Any]:
 
         lap("exit_resolve")
 
+        observable = None
+        if upbit:
+            segment = arrays["quote_segment"]
+            observable = (exit_ticks < n) & (segment[np.minimum(exit_ticks, n - 1)] == segment)
         decisions = decisions_from_signal(
-            signal, blocking, fill_ticks=fill_ticks, order_terminal=order_terminal)
+            signal, blocking, fill_ticks=fill_ticks, order_terminal=order_terminal, observable=observable)
 
         rows: list[dict[str, Any]] = []
         for record in decisions.itertuples(index=False):
@@ -733,6 +743,8 @@ def _one_partition(job: dict[str, Any]) -> dict[str, Any]:
                 "entry_order_terminal_status": (
                     str(fill_status[post]) if fill_status is not None else "immediate_fill"),
             }
+            if upbit:
+                row.update(signal_tick=post - 1, order_type="upbit_l10")
             if record.status == FILLED:
                 row["entry_signal_active_at_fill"] = bool(entry_condition[executed])
                 before_post = int(inactive_prefix[post - 1]) if post else 0
@@ -745,6 +757,12 @@ def _one_partition(job: dict[str, Any]) -> dict[str, Any]:
                 entry_price = float(bid1[post]) if limit_entry else float(ask1[executed])
                 sell_price, sell_tick, reason = resolved.get(
                     post, (None, None, "horizon_cap"))
+                if upbit:
+                    from ..upbit import sweep
+                    entry_price, sell_price, row["order_qty"] = sweep(
+                        arrays, executed, sell_tick, job["order_notional_krw"])
+                    row["exit_price"] = sell_price
+                    reason = "horizon_upbit_l10"
                 row["exit_reason_hint"] = reason
 
                 result = outcome.path_outcome(arrays, executed, entry_price=entry_price,
@@ -852,8 +870,9 @@ def _one_partition(job: dict[str, Any]) -> dict[str, Any]:
                 row["queue_consumed_share"] = (
                     float(min(max((total - left) / total, 0.0), 1.0))
                     if np.isfinite(left) and total > 0.0 else None)
-            row.update({name: float(values[post]) for name, values in features.items()})
-            row.update({name: float(values[post]) for name, values in thresholds.items()})
+            decision_tick = row.get("signal_tick", post)
+            row.update({name: float(values[decision_tick]) for name, values in features.items()})
+            row.update({name: float(values[decision_tick]) for name, values in thresholds.items()})
             rows.append(row)
 
         counts = {
@@ -1086,8 +1105,15 @@ def build_ledger(
     """
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    if input_format not in {"raw_tick", "nas_snapshot"}:
+    if input_format not in {"raw_tick", "nas_snapshot", "upbit_l10"}:
         raise ValueError(f"알 수 없는 입력 형식: {input_format}")
+    if input_format == "upbit_l10":
+        from .. import market
+        if (market.active()["market_id"] != "UPBIT_KRW" or limit_entry or limit_exit
+                or portfolio is not None or not order_notional_krw or order_notional_krw < 5000
+                or horizon_seconds != PRIMARY_HORIZON_SECONDS or stop_gross_bps is not None
+                or trailing_drawdown_gross_bps is not None or exit_rule or exit_overrides):
+            raise ValueError("업비트는 원화 10단계 호가 재생 프로필을 사용하세요")
     if input_format == "nas_snapshot" and portfolio is None:
         raise ValueError("호가 스냅샷 입력은 계좌 체결 모듈로만 실행한다")
     if exit_posted_at_entry and portfolio is None:
@@ -1308,6 +1334,9 @@ def build_ledger(
         # 나중에 "그때 그 book_imbalance" 가 무엇이었는지 말할 수 없다.
         "feature_definitions": catalog.definition_ids(catalog.list_features()),
     }
+    if input_format == "upbit_l10":
+        manifest.update(market_id="UPBIT_KRW", entry_execution="upbit_l10",
+                        exit_execution="horizon_upbit_l10", order_sizing_note="고정 원화 금액, 10단계 호가, 소수 수량")
     write_json(output.with_name(output.stem + "_manifest.json"), manifest)
     verify_invariants(frame, manifest)
     if frame_sink is not None:

@@ -93,6 +93,9 @@ def discover(members_by_date, root, *, plan=None):
                     anchors, a = paths[left]
                     _, b = paths[right]
                     valid = (a >= 0) & (b >= 0)
+                    if "quote_segment" in arrays:
+                        segment = arrays["quote_segment"]
+                        valid &= segment[anchors] == segment[anchors - 2 * step - 20]
                     pair = (left, right, step)
                     totals[pair] = totals.get(pair, 0) + int(valid.sum())
                     codes, first, frequencies = np.unique(

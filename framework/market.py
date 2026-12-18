@@ -119,6 +119,10 @@ def apply_to_catalog() -> dict[str, Any]:
     if profile is not None:
         C._set_shared("DEFAULT_PROFILE", profile)
         C._set_shared("DEFAULT_PROFILE_SYMBOLS", tuple(profile.symbols))
+    elif spec["market_id"] == "UPBIT_KRW":
+        # 원화 코인에는 한국 주식 250종목의 관측 범위를 적용하지 않는다.
+        C._set_shared("DEFAULT_PROFILE", None)
+        C._set_shared("DEFAULT_PROFILE_SYMBOLS", ())
     return identity()
 
 
