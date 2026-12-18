@@ -3,8 +3,8 @@
 // Roles describe calls in the workflow, not persistent workers.
 const teams = {
   desk: {
-    name: "업무지원팀", start: "improve",
-    note: "개선 요청은 Codex가 맡아요. 저장 전략 재생은 GitHub의 백테스트 요청을 읽는 별도 작업자가 처리해요.",
+    name: "업무지원팀", start: "analysis",
+    note: "요청 분석 Agent가 왜 바꿔야 하는지 정리해요. 개선 Codex는 그 목적을 기준으로 파일을 고르고 수정안을 만들어요.",
   },
   lab: {
     name: "전략연구팀", start: "knowledge",
@@ -30,23 +30,33 @@ const roles = {
     instruction: "30분마다 확인합니다. 같은 요청의 중복 처리를 막고, 인수할 수 있는 개선 업무를 오래된 순서로 한 건 선택합니다.",
     env: "연구 서버 · 예약 작업, GitHub CLI, SQLite", source: "workspace/worker.py#L242",
   },
+  analysis: {
+    team: "desk", name: "요청 분석 Agent", kind: "Agent",
+    purpose: "누가 어떤 불편을 겪었고, 무엇이 달라져야 해결되는지 정리합니다.",
+    context: "GitHub 요청 제목과 본문, 선행 Issue와 관련 작업 일지의 요약 및 근거 링크.",
+    lookup: "Python이 모은 자료만 읽습니다. 파일 선택과 코드 수정은 개선 Codex에 맡깁니다.",
+    instruction: "요청 요지와 배경을 정리하고 원문에서 근거를 인용하세요. 사용자가 확인할 수 있는 완료 조건과 아직 확인할 점을 구분하세요.",
+    quote: "사용자가 직접 밝힌 이유와 추정을 구분한다. 이유가 없으면 '원문에 이유 미기재'로 표시하고 지어내지 않는다.",
+    env: "연구 서버 · 독립된 Codex CLI 읽기 전용 세션. 셸과 웹 검색을 끄고 개선 요청마다 먼저 호출합니다.",
+    source: "workspace/improvements.py#L51", wiring: "workspace/improvements.py#L335",
+  },
   improve: {
     team: "desk", name: "개선 Codex", kind: "Agent",
     purpose: "요청을 읽고 수정할 파일과 코드 변경안을 제안합니다.",
-    context: "사용자의 요청, 저장소 작업 규칙, 수정 가능한 파일 목록, 연결된 작업 일지.",
-    lookup: "첫 호출이 파일을 고르면 Python이 Git에서 원문을 읽어 두 번째 호출에 넣습니다.",
-    instruction: "수정과 검증에 필요한 파일을 고른 뒤 변경 이유, 변경 전후 코드와 관련 테스트를 JSON으로 제출합니다.",
-    quote: "셸과 네트워크를 사용하지 말고 주어진 자료로 작업한다.",
+    context: "요청 원문과 분석 결과, 저장소 작업 규칙, 수정 가능한 파일 목록, 관련 작업 일지.",
+    lookup: "첫 호출에서 파일을 고르면 Python이 Git에서 코드를 읽어 두 번째 호출에 넣습니다. 두 호출 모두 같은 요청 분석을 받습니다.",
+    instruction: "요청 배경과 완료 조건에 맞는 파일과 테스트를 고르세요. 해석에 따라 수정 범위가 달라지면 확인할 질문을 남기세요.",
+    quote: "요청 분석 Agent의 해석은 참고 자료다. 원문을 우선하고 추정을 요구사항으로 추가하지 않는다.",
     env: "Codex CLI · 읽기 전용 임시 폴더. 셸, 웹 검색, 개인 도구 연결을 끕니다.",
-    source: "workspace/improvements.py#L41",
+    source: "workspace/improvements.py#L88",
   },
   publish: {
     team: "desk", name: "검사와 제출", kind: "Python",
     purpose: "변경안을 검사하고 원래 요청에 결과를 남깁니다.",
-    context: "Codex가 고른 원본, 변경 전후 코드, 판단 근거와 테스트 경로.",
+    context: "요청 분석 결과, Codex가 고른 원본, 변경 전후 코드, 판단 근거와 테스트 경로.",
     lookup: "별도 Git 인덱스에서 편집을 적용하고 임시 사본에서 관련 테스트를 실행합니다.",
     instruction: "변경안과 검사 결과를 PR과 작업 일지에 연결합니다. 검사에 실패하면 초안 PR에 실패 내용을 남깁니다.",
-    env: "연구 서버 · Git, pytest, Node.js, GitHub Issues", source: "workspace/improvements.py#L128",
+    env: "연구 서버 · Git, pytest, Node.js, GitHub Issues", source: "workspace/improvements.py#L157",
   },
   observe: {
     team: "lab", name: "관측 설계", kind: "선택 Agent",
@@ -170,7 +180,9 @@ const roles = {
 
 // One edge supplies both roles' views of the same transfer.
 const links = [
-  ["intake", "improve", "개선 요청과 선행 일지"],
+  ["intake", "analysis", "요청 원문과 관련 작업 일지"],
+  ["analysis", "improve", "요청 요지·배경·원문 근거·완료 조건·확인할 점"],
+  ["analysis", "publish", "작업 일지에 남길 분석 결과"],
   ["improve", "publish", "코드 변경안과 테스트 목록"],
   ["publish", "intake", "다음 요청이 참조할 작업 일지"],
   ["observe", "schema", "Python이 집계한 패턴과 관측 횟수"],
@@ -196,7 +208,7 @@ const links = [
 ];
 
 // Pin source links to the version described here so line numbers stay meaningful.
-const sourceRoot = "https://github.com/apple4ree/ARTE/blob/e039cca26dfabbabd84fd9e7b0aa59feed293d0c/framework/";
+const sourceRoot = "https://github.com/apple4ree/ARTE/blob/de1118561439c176e56b8ef2d8fd84ab7284c3c7/framework/";
 const work = document.querySelector("#work");
 const roleNav = document.querySelector("#roles");
 
