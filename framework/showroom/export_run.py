@@ -89,10 +89,11 @@ def research_summary(run, strategies):
     patterns, schemas, evaluations, events = [], [], [], []
     links = {}
     for edge in graph['edges']:
-        if edge['relation'] in ('found', 'motivated', 'implemented_by', 'evaluated_by', 'refined_from'):
-            links.setdefault((edge['source'], edge['relation']), []).append(rows[edge['target']])
+        if edge['relation'] in ('found', 'implemented_by', 'evaluated_by', 'refined_from'):
+            # Replays can cite the same edge in more than one evidence event.
+            links.setdefault((edge['source'], edge['relation']), {})[edge['target']] = rows[edge['target']]
     def related(uid, relation, kind):
-        return [n['data'] for n in links.get((uid, relation), []) if n['kind'] == kind]
+        return [n['data'] for n in links.get((uid, relation), {}).values() if n['kind'] == kind]
 
     rounds = []
     parents = {}

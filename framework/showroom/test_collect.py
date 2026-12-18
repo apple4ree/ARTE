@@ -50,6 +50,17 @@ class CollectorTests(unittest.TestCase):
             self.assertEqual(status['active'], [{'id':self.run.name,'state':'REFINEMENT_RUNNING'}])
             self.assertNotIn('sensitive', str(status))
 
+    def test_repeated_evidence_does_not_duplicate_graph_patterns(self):
+        from framework.showroom.export_run import research_summary
+        link = {'source':'round', 'relation':'found', 'target':'pattern'}
+        c.save(self.run/'research_graph.json', {
+            'nodes':[
+                {'id':'round','kind':'market_observation','data':{'round':1, 'plan':{}}},
+                {'id':'pattern','kind':'market_pattern','data':{'pattern_id':'R1P1'}}],
+            'edges':[{**link,'evidence_event':i} for i in range(2)]})
+        result = research_summary(self.run, [])
+        self.assertEqual([p['pattern_id'] for p in result['patterns']], ['R1P1'])
+
     def test_waits_for_real_stage_files(self):
         entry, fingerprint = c.inspect_run(self.run)
         self.assertIsNone(fingerprint)
