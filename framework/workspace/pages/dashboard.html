@@ -5,35 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>대시보드 · ARTE</title>
-    <link rel="stylesheet" href="site-nav.css" />
-    <link rel="stylesheet" href="evidence.css" />
-    <link rel="stylesheet" href="research.css" />
+    <link rel="stylesheet" href="site-nav.css?v=20261218" />
+    <link rel="stylesheet" href="evidence.css?v=20261218" />
+    <link rel="stylesheet" href="research.css?v=20261218" />
   </head>
   <body>
     <header class="site-header">
-      <a class="site-brand" href="./">ARTE <span>/ 전략 작업공간</span></a>
+      <a class="site-brand" href="./">ARTE</a>
       <nav aria-label="주 메뉴">
         <a href="dashboard.html" aria-current="page">대시보드</a>
         <a href="./">성과 분석</a>
         <a href="research.html">Research Graph</a>
         <a href="mail.html#inbox">협업 게시판</a>
       </nav>
+      <a class="repo" href="https://github.com/apple4ree/ARTE">GitHub ↗</a>
     </header>
     <main>
       <div class="heading">
-        <div><h1>대시보드</h1><p>서버 수집 상태와 최근 연구, GitHub 작업을 한눈에 확인하세요.</p></div>
+        <div>
+          <h1>대시보드</h1>
+          <p>저장된 백테스트의 구간별 실현손익과 최근 작업을 확인하세요.</p>
+        </div>
         <button id="refresh">새로고침 ↻</button>
       </div>
+      <section class="comparison" hidden>
+        <div class="row">
+          <h2>전략별 실현손익</h2>
+          <select id="compare-run" aria-label="비교할 저장 실험"></select>
+        </div>
+        <div id="profits" aria-live="polite"></div>
+      </section>
       <div id="health" role="status">서버 기록 불러오는 중…</div>
       <div class="pair">
         <div id="experiments"></div>
-        <section><div class="row"><h2>GitHub 작업</h2><a href="mail.html#inbox">협업 게시판 ↗</a></div>
+        <section>
+          <div class="row">
+            <h2>GitHub 작업</h2>
+            <a href="mail.html#inbox">협업 게시판 ↗</a>
+          </div>
           <div id="issues" role="status">작업 일지 불러오는 중…</div>
         </section>
       </div>
     </main>
-    <script src="workspace.js"></script>
-    <script src="issues.js"></script>
-    <script src="dashboard.js"></script>
+    <script src="workspace.js?v=20261218"></script>
+    <script src="issues.js?v=20261218"></script>
+    <script src="dashboard.js?v=20261218"></script>
   </body>
 </html>

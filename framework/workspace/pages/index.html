@@ -9,118 +9,92 @@
       name="description"
     />
     <title>성과 분석 · ARTE</title>
-    <link href="atlas.css" rel="stylesheet" />
-    <link rel="stylesheet" href="site-nav.css" />
-    <link rel="stylesheet" href="evidence.css" />
+    <link rel="stylesheet" href="site-nav.css?v=20261218" />
+    <link href="atlas.css?v=20261218" rel="stylesheet" />
+    <link rel="stylesheet" href="evidence.css?v=20261218" />
   </head>
   <body>
     <div class="app">
       <header class="site-header">
-        <a class="site-brand" href="./">ARTE <span>/ 전략 작업공간</span></a>
+        <a class="site-brand" href="./">ARTE</a>
         <nav aria-label="주 메뉴">
           <a href="dashboard.html">대시보드</a>
           <a href="./" aria-current="page">성과 분석</a>
           <a href="research.html">Research Graph</a>
           <a href="mail.html#inbox">협업 게시판</a>
         </nav>
+        <a class="repo" href="https://github.com/apple4ree/ARTE">GitHub ↗</a>
       </header>
       <main>
         <div class="page-heading">
-          <div>
-            <h1>성과 분석</h1>
-            <p>
-              실험과 전략을 선택하면 전략 계보와 종목별 손익, 거래 내역을 볼 수 있어요.
-            </p>
-          </div>
-          <div class="run-select">실제 실험 정보 불러오는 중…</div>
+          <h1>성과 분석</h1>
+          <div class="run-select">저장 실험 불러오는 중…</div>
         </div>
-
-        <a hidden id="run-journal">이 실험의 작업 일지</a>
-        <div class="collection-info">
-          <p id="collection-status" role="status">수집 목록 불러오는 중…</p>
-          <details>
-            <summary>수집된 실험과 진행 상태</summary>
-            <ul id="collection-runs"></ul>
-          </details>
-        </div>
-        <section aria-label="실험 요약" class="overview">
-          <div>실험 장부 연결 중…</div>
-        </section>
-        <section id="evidence" hidden>
-          <details>
-            <summary><strong id="evidence-title"></strong> <span id="alignment"></span></summary>
-            <div id="evidence-body"></div>
-          </details>
-          <a id="graph-link">Research Graph ↗</a>
-        </section>
+        <p id="collection-status" role="status">수집 목록 불러오는 중…</p>
         <div class="explorer">
           <section class="graph-panel">
             <div class="panel-toolbar">
-              <div>
-                <h2>전략 계보 <span>LINEAGE</span></h2>
-                <p>전략을 선택해 오른쪽에서 자세히 살펴보세요.</p>
-              </div>
-              <button class="quiet" id="reset">↺ 초기화</button>
+              <h2>전략 계보 <span id="strategy-count"></span></h2>
+              <button id="reset">초기화</button>
             </div>
-            <div class="graph-filters">
-              <div class="pills" id="families"></div>
-            </div>
-            <div class="stage-head">
-              <span>01 <b>초기 전략 · Discovery</b></span
-              ><span>02 <b>Refinement · 1차</b></span>
-            </div>
-            <div class="graph-scroll">
-              <div class="graph-canvas" id="canvas">
-                <svg aria-hidden="true" id="connections"></svg>
-                <div id="nodes"></div>
-              </div>
-            </div>
-            <div class="graph-legend">
-              <span><i class="legend-line"></i>정제 관계</span
-              ><span><i class="legend-line teal"></i>선택한 전략의 계보</span
-              ><span><i class="legend-dot"></i>정제 자식이 있는 원본</span
-              ><span class="legend-note">모든 실행 가능 후보를 Final 평가</span>
-            </div>
-            <div class="method-note">
-              <span>↳</span>
-              <p>실험 진행 기록 불러오는 중…</p>
-            </div>
+            <div id="families"></div>
+            <p class="scale-note">구간별 실현손익 · 원</p>
+            <div class="graph-scroll"><div id="nodes"></div></div>
+            <a hidden id="run-journal">이 실험의 작업 일지 ↗</a>
           </section>
-          <aside aria-label="전략 상세" class="details" id="details">
+          <section aria-label="전략 상세" class="details" id="details">
             <div class="detail-toolbar">
-              <button class="quiet" id="back-to-lineage">
-                ← 계보로 돌아가기</button
-              ><button
+              <div id="detail-heading"></div>
+              <button
+                id="expand-detail"
                 aria-controls="details"
                 aria-expanded="false"
-                class="quiet"
-                id="expand-detail"
               >
                 ↗ 넓게 보기
               </button>
+              <button id="back-to-lineage">계보 보기 ↓</button>
             </div>
-            <div id="detail-heading"></div>
-            <div class="detail-tabs" role="tablist">
-              <button
-                aria-selected="true"
-                class="selected"
-                data-tab="performance"
-                role="tab"
-              >
-                성과</button
-              ><button aria-selected="false" data-tab="anatomy" role="tab">
-                체결 해부</button
-              ><button aria-selected="false" data-tab="condition" role="tab">
-                진입 조건</button
-              ><button aria-selected="false" data-tab="compare" role="tab">
-                부모와 비교
-              </button>
+            <div class="evaluation">
+              <div class="detail-tabs" role="tablist">
+                <button
+                  aria-selected="true"
+                  class="selected"
+                  data-tab="performance"
+                  role="tab"
+                >
+                  성과</button
+                ><button aria-selected="false" data-tab="anatomy" role="tab">
+                  체결 해부</button
+                ><button aria-selected="false" data-tab="condition" role="tab">
+                  진입 조건</button
+                ><button aria-selected="false" data-tab="compare" role="tab">
+                  부모 비교
+                </button>
+              </div>
+              <div id="stage-controls"></div>
             </div>
-            <div id="stage-controls"></div>
             <div aria-live="polite" id="detail-status" role="status"></div>
             <div aria-live="polite" id="detail-body"></div>
-          </aside>
+            <section id="evidence" hidden>
+              <details>
+                <summary>
+                  <strong id="evidence-title"></strong>
+                  <span id="alignment"></span>
+                </summary>
+                <div id="evidence-body"></div>
+              </details>
+              <a id="graph-link">Research Graph ↗</a>
+            </section>
+          </section>
         </div>
+        <details class="collection-info">
+          <summary>실험 정보 및 수집 이력</summary>
+          <p id="schedule"></p>
+          <div class="overview"></div>
+          <div class="method-note"><p></p></div>
+
+          <ul id="collection-runs"></ul>
+        </details>
         <footer>
           <span>ARTE / 전략 작업공간</span
           ><span>실제 백테스트 결과 · 실거래 체결 아님</span>
@@ -163,8 +137,8 @@
         기록된 KRX 장중 시각이며 가격은 평균 체결가입니다.
       </p>
     </dialog>
-    <script src="workspace.js"></script>
-    <script src="krx-names.js"></script>
-    <script src="atlas.js"></script>
+    <script src="workspace.js?v=20261218"></script>
+    <script src="krx-names.js?v=20261218"></script>
+    <script src="atlas.js?v=20261218"></script>
   </body>
 </html>

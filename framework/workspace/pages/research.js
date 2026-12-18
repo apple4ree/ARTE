@@ -8,7 +8,9 @@ const column = (title, cards) =>
 function connect() {
   const svg = flow.querySelector("svg");
   if (!svg) return;
-  const vertical = matchMedia("(max-width:760px)").matches;
+  const vertical = matchMedia("(max-width:950px)").matches;
+  svg.setAttribute("width", 0);
+  svg.setAttribute("height", 0);
   svg.setAttribute("width", flow.scrollWidth);
   svg.setAttribute("height", flow.scrollHeight);
   const origin = svg.getBoundingClientRect();
@@ -30,7 +32,7 @@ function connect() {
       ? `${x},${mid} ${u},${mid}`
       : `${mid},${y} ${mid},${v}`;
     paths.push(
-      `<path d="M${x},${y} C${line} ${u},${v}" fill="none" stroke="${b.classList.contains("path") ? "#8de1ce" : "#6f606e"}" stroke-width="2"/>`,
+      `<path d="M${x},${y} C${line} ${u},${v}" fill="none" stroke="${b.classList.contains("path") ? "#275acb" : "#97a8c4"}" stroke-width="2"/>`,
     );
   }
   svg.innerHTML = paths.join("");
@@ -98,16 +100,18 @@ function render() {
       graph.parents[n.id] ||
       (schema?.strategies.includes(n.id) ? "schema" : "");
     const result = evaluationFor(graph, n.id, stage);
-    const fills = n.stages[stage]?.filled;
+    const {filled: fills, net} = n.stages[stage] || {};
     groups.get(round)
       .push(`<button class="${chain.has(n.id) ? "path" : ""}" data-id="${esc(n.id)}" data-from="${esc(from)}" data-strategy aria-pressed="${n.id === strategy}">
-      <small>${esc(n.id)}</small><b>${result?.match ? matchLabel(result.match.fills) : "체결 " + number(fills) + "건"}</b>
+      <small>${esc(n.id)}</small>
+      <strong class="${netClass(net)}">실현손익 ${money(net)}원</strong>
+      <b>${result?.match ? matchLabel(result.match.fills) : "체결 " + number(fills) + "건"}</b>
       <small>${result?.match ? "진입 판단 일치 " + number(result.match.decisions.matched) + " / " + number(result.match.decisions.total) : "패턴 일치도 기록 없음"}</small></button>`);
   }
   for (const round of [...groups.keys()].sort((a, b) => a - b))
     columns.push(
       column(
-        round ? `정제 ${number(round)}차` : "03　초기 전략",
+        round ? `0${round + 3}　정제 ${number(round)}차` : "03　초기 전략",
         groups.get(round),
       ),
     );

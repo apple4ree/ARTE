@@ -5,10 +5,10 @@
   padding: 15px 20px;
   margin: 0 0 18px;
   border-radius: 12px;
-  border: 1px solid #39504d;
-  background: #162423;
-  color: #e7f5f2;
-  font-size: 14px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 16px;
   flex-wrap: wrap;
 }
 #evidence details {
@@ -22,23 +22,23 @@
 }
 #graph-link,
 #alignment {
-  color: #a6ebdb;
+  color: var(--blue);
   display: inline-block;
 }
 #alignment {
-  padding-left: 12px;
+  margin-left: 6px;
 }
 .facts {
   display: grid;
-  grid-template-columns: 6rem 1fr;
+  grid-template-columns: 6rem minmax(0, 1fr);
   gap: 10px 16px;
   margin: 18px 0 4px;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
 .facts dt {
-  color: #a6ebdb;
+  color: var(--blue);
 }
 .facts dd {
   margin: 0;
@@ -46,7 +46,7 @@
 }
 @media (max-width: 540px) {
   .facts {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
   .facts dd {

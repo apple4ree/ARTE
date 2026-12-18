@@ -3,11 +3,59 @@
 function stat(label, value, detail, warn = false) {
   return `<div class="stat ${warn ? "warn" : ""}"><p>${esc(label)}</p><b>${esc(value)}</b><small>${esc(detail)}</small></div>`;
 }
+let comparisonRequest = 0;
+
+async function compareRun(run) {
+  const ticket = ++comparisonRequest;
+  const panel = $("#profits");
+  panel.textContent = "전략별 손익 불러오는 중…";
+  try {
+    const data = await (await atlasFetch(run.snapshot)).json();
+    if (ticket !== comparisonRequest) return;
+    if (data.runId !== run.id) throw Error("저장 실험을 확인할 수 없습니다.");
+    const stages = Object.keys(data.stages);
+    const large = data.nodes.some((n) =>
+      Object.values(n.stages).some((s) => Math.abs(s.net) >= 100000),
+    );
+    const rows = data.nodes.map((n) => {
+      const cells = stages.map((stage) => {
+        const s = n.stages[stage];
+        const query = new URLSearchParams({
+          run: run.id,
+          strategy: n.id,
+          stage,
+        });
+        const label = s?.net == null ? "—" : money(s.net) + "원";
+        return `<td><a data-name="${esc(stage)}" class="${netClass(s?.net)}" href="./?${query}" aria-label="${esc(n.id)} ${esc(stage)} ${label}">${label}</a></td>`;
+      });
+      return `<tr><th scope="row">${esc(n.id)}<small>${n.parent ? "정제 " + n.round + "차" : "원본"}</small></th>${cells.join("")}</tr>`;
+    });
+    panel.innerHTML = `<div class="profit-table"><table class="${large ? "large" : ""}">
+      <thead><tr><th scope="col">전략</th>${stages.map((stage) => `<th scope="col">${esc(stage)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.join("")}</tbody></table></div>
+      <small>${run.stale ? "이전 추출본 · " : ""}청산 거래 기준 · 비용 차감 후 · 손익을 선택하면 해당 구간의 성과 분석으로 이동합니다.</small>`;
+  } catch (e) {
+    if (ticket === comparisonRequest) panel.textContent = e.message;
+  }
+}
+function comparisonPicker(ready) {
+  const picker = $("#compare-run");
+  $(".comparison").hidden = !ready.length;
+  if (!ready.length) return;
+  const current = ready.find((r) => r.id === picker.value) || ready[0];
+  picker.innerHTML = ready
+    .map((r) => `<option value="${esc(r.id)}">${esc(runLabel(r))}</option>`)
+    .join("");
+  picker.value = current.id;
+  picker.onchange = () => compareRun(ready.find((r) => r.id === picker.value));
+  compareRun(current);
+}
 async function showServer() {
   const c = await (await atlasFetch("data/catalog.json")).json();
   const h = c.health;
   const fresh = h && Date.now() - Date.parse(h.checkedAt) < 15 * 60000;
   const ready = c.runs.filter((r) => r.available);
+  comparisonPicker(ready);
   const active = fresh ? h.active : [];
   const stale = ready.filter((r) => r.stale).length;
   const due = Date.parse(c.nextCollectionAt) < Date.now();

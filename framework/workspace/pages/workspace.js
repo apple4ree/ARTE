@@ -54,8 +54,9 @@ const esc = (v) =>
       ],
   );
 const number = (n) => (n == null ? "—" : Math.round(n).toLocaleString("ko-KR"));
+const netClass = n => n < 0 ? "negative" : n > 0 ? "positive" : "";
 const money = (n) =>
-  n == null ? "—" : (n >= 0 ? "+" : "−") + number(Math.abs(n));
+  n == null ? "—" : Math.round(Math.abs(n)) === 0 ? "0" : (n > 0 ? "+" : "−") + number(Math.abs(n));
 
 const runStates = {
   OOS2_COMPLETE: "OOS2 완료",

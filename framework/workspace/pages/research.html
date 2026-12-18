@@ -5,42 +5,64 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>Research Graph · ARTE</title>
-    <link rel="stylesheet" href="site-nav.css" />
-    <link rel="stylesheet" href="evidence.css" />
-    <link rel="stylesheet" href="research.css" />
+    <link rel="stylesheet" href="site-nav.css?v=20261218" />
+    <link rel="stylesheet" href="evidence.css?v=20261218" />
+    <link rel="stylesheet" href="research.css?v=20261218" />
   </head>
   <body>
     <header class="site-header">
-      <a class="site-brand" href="./">ARTE <span>/ 전략 작업공간</span></a>
+      <a class="site-brand" href="./">ARTE</a>
       <nav aria-label="주 메뉴">
         <a href="dashboard.html">대시보드</a>
         <a href="./">성과 분석</a>
         <a href="research.html" aria-current="page">Research Graph</a>
         <a href="mail.html#inbox">협업 게시판</a>
       </nav>
+      <a class="repo" href="https://github.com/apple4ree/ARTE">GitHub ↗</a>
     </header>
     <main>
       <div class="heading">
-        <div><h1>Research Graph</h1><p>시장 관측에서 가설과 전략이 만들어진 과정을 따라가세요.</p></div>
+        <div>
+          <h1>Research Graph</h1>
+          <p>시장 관측에서 가설과 전략이 만들어진 과정을 따라가세요.</p>
+        </div>
         <label>저장 실험 선택<select id="runs" disabled></select></label>
       </div>
       <p id="notice" role="status">연구 기록 불러오는 중…</p>
       <div id="research" hidden>
         <section>
-          <div class="row"><h2>연구 계보</h2><div class="pills" id="stages"></div></div>
+          <div class="row">
+            <h2>연구 계보</h2>
+            <div class="pills" id="stages"></div>
+          </div>
           <div id="flow"></div>
-          <div class="row"><span id="counts"></span><a id="journal">작업 일지 ↗</a></div>
+          <div class="row">
+            <span id="counts"></span><a id="journal">작업 일지 ↗</a>
+          </div>
         </section>
         <div class="pair">
-          <section><div class="row"><h2 id="selected"></h2><a id="atlas">성과 분석 ↗</a></div><div id="record"></div></section>
-          <section><div class="row"><h2>시장 관측</h2><select aria-label="관측 패턴" id="patterns"></select></div>
+          <section>
+            <div class="row">
+              <h2 id="selected"></h2>
+              <a id="atlas">성과 분석 ↗</a>
+            </div>
+            <div id="record"></div>
+          </section>
+          <section>
+            <div class="row">
+              <h2>시장 관측</h2>
+              <select aria-label="관측 패턴" id="patterns"></select>
+            </div>
             <div id="observation"></div>
-            <details><summary>Agent 작업 순서</summary><ol id="events"></ol></details>
+            <details>
+              <summary>Agent 작업 순서</summary>
+              <ol id="events"></ol>
+            </details>
           </section>
         </div>
       </div>
     </main>
-    <script src="workspace.js"></script>
-    <script src="research.js"></script>
+    <script src="workspace.js?v=20261218"></script>
+    <script src="research.js?v=20261218"></script>
   </body>
 </html>

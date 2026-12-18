@@ -50,106 +50,38 @@ async function loadStage(n, which) {
   }
   return cache.get(file);
 }
-function ancestors(id) {
-  const ids = new Set([id]);
-  let n = nodes.find((n) => n.id === id);
-  while (n?.parent) {
-    ids.add(n.parent);
-    n = nodes.find((v) => v.id === n.parent);
-  }
-  return ids;
-}
+const stageNames = {Discovery: "발굴", Validation: "검증", Final: "최종"};
 function drawGraph() {
-  if (!nodes.length || !$("#canvas").clientWidth) return;
-  const compact =
-    $("#canvas").clientWidth < 600 || nodes.some((n) => n.round > 1);
-  $(".graph-panel").classList.toggle("compact-lineage", compact);
-  const roots = nodes.filter(
-    (n) =>
-      !n.parent &&
-      (family === "all" || n.family === family) &&
-      (rootFilter === "all" || n.id === rootFilter),
-  );
-  let y = 24;
-  const visible = [];
-  const childrenOf = (id) => nodes.filter((n) => n.parent === id);
-  function visit(n, depth = 0) {
-    visible.push({ ...n, col: depth, y });
-    y += 208;
-    childrenOf(n.id).forEach((child) => visit(child, depth + 1));
+  const roots = nodes.filter(n => !n.parent && (family === "all" || n.family === family)
+    && (rootFilter === "all" || n.id === rootFilter));
+  const scale = Math.max(1, ...nodes.flatMap(n => Object.values(n.stages).map(s => Math.abs(s.net))));
+  function branch(n) {
+    const values = Object.entries(n.stages).map(([name, v]) => {
+      const width = Math.abs(v.net) / scale * 50;
+      const dates = experiment.stages[name].map(dateLabel).join(", ");
+      return `<span class="node-stage-profit" data-profit-stage="${name}" title="${esc(dates)} · 청산 ${number(v.count)}건">
+        <span>${esc(name)}</span>
+        <span class="node-stage-track"><i class="${v.net < 0 ? "loss" : ""}" style="left:${v.net < 0 ? 50-width : 50}%;width:${width}%"></i></span>
+        <b class="${netClass(v.net)}">${money(v.net)}${v.portfolioState === "INCOMPLETE" ? " *" : ""}</b></span>`;
+    }).join("");
+    const children = nodes.filter(c => c.parent === n.id);
+    return `<button class="node ${selected === n.id ? "selected" : ""}" data-node="${esc(n.id)}" aria-pressed="${selected === n.id}" title="${esc(n.title)}">
+      <span class="node-top"><strong>${esc(n.id)}</strong><span>${n.parent ? "정제 "+n.round+"차" : "원본"}</span></span>
+      <span class="node-name">${esc(n.title)}</span>${values}</button>
+      ${children.length ? '<div class="children">'+children.map(branch).join("")+'</div>' : ""}`;
   }
-  for (const root of roots) {
-    if (compact) {
-      visit(root);
-      y += 30;
-    } else {
-      const children = childrenOf(root.id);
-      visible.push({
-        ...root,
-        col: 0,
-        y: y + Math.max(0, children.length - 1) * 104,
-      });
-      children.forEach((n, i) =>
-        visible.push({ ...n, col: 1, y: y + i * 208 }),
-      );
-      y += Math.max(1, children.length) * 208 + 30;
-    }
-  }
-  const indent = (n) => 3 + Math.min(n.col, 3) * 5;
-
-  const height = Math.max(440, y),
-    path = ancestors(selected),
-    profitScale = Math.max(
-      1,
-      ...nodes.flatMap((n) =>
-        Object.values(n.stages).map((s) => Math.abs(s.net)),
-      ),
-    );
-  $("#canvas").style.height = height + "px";
-  $("#nodes").innerHTML = visible
-    .map(
-      (n) =>
-        `<button class="node ${selected === n.id ? "selected" : ""}" data-node="${esc(n.id)}" style="left:${compact ? indent(n) : n.col === 0 ? 5 : 57}%;top:${n.y}px;width:${compact ? 94 - indent(n) : 36}%" aria-pressed="${selected === n.id}" title="${esc(n.title)}"><span class="node-top"><span>${compact ? (n.parent ? "정제 " + n.round + "차 · " : "원본 · ") : ""}${esc(n.id.replace(n.family + "__", ""))}</span><span class="family-tag">${esc(n.family)}${n.hasChildren ? '<i class="parent-dot"></i>' : ""}</span></span><strong>${esc(n.title)}</strong><span class="node-stage-profits">${[
-          "Discovery",
-          "Validation",
-          "Final",
-        ]
-          .map((which) => {
-            const v = n.stages[which],
-              label =
-                Math.abs(v.net) >= 10000
-                  ? (v.net >= 0 ? "+" : "−") +
-                    (Math.abs(v.net) / 10000).toFixed(1) +
-                    "만"
-                  : money(v.net);
-            return `<span class="node-stage-profit" data-profit-stage="${which}" title="${which} · ${experiment.stages[which].map(dateLabel).join(", ")} · 실현손익 ${money(v.net)}원${v.portfolioState === "INCOMPLETE" ? " · 계좌 집계 미완료" : ""} · 청산 ${number(v.count)}건" aria-label="${which} 순손익 ${money(v.net)}원"><span>${which}</span><span class="node-stage-track" aria-hidden="true"><i class="${v.net < 0 ? "loss" : ""}" style="left:${v.net < 0 ? 50 - (Math.abs(v.net) / profitScale) * 50 : 50}%;width:${(Math.abs(v.net) / profitScale) * 50}%"></i></span><b class="${v.net < 0 ? "negative" : ""}">${label}${v.portfolioState === "INCOMPLETE" ? " *" : ""}</b></span>`;
-          })
-          .join(
-            "",
-          )}</span><span class="node-profit-unit" title="모든 전략·구간에 동일한 눈금 적용. 왼쪽 −${number(profitScale)}원 / 중앙 0원 / 오른쪽 +${number(profitScale)}원">실현손익(원) · 비용 차감 · 공통 눈금 · 중앙 0</span></button>`,
-    )
-    .join("");
-  const w = $("#canvas").clientWidth;
-  $("#connections").setAttribute("viewBox", `0 0 ${w} ${height}`);
-  $("#connections").innerHTML = visible
-    .filter((n) => n.parent)
-    .map((n) => {
-      const p = visible.find((p) => p.id === n.parent);
-      const x1 = w * 0.41,
-        x2 = w * 0.57,
-        y1 = p.y + 92,
-        y2 = n.y + 92;
-      return `<path class="edge ${path.has(n.id) ? "highlight" : ""}" d="${compact ? `M${(w * (indent(p) + 2)) / 100} ${p.y + 184} V${y2} H${(w * indent(n)) / 100}` : `M${x1} ${y1} C${(x1 + x2) / 2} ${y1},${(x1 + x2) / 2} ${y2},${x2} ${y2}`}"/>`;
-    })
-    .join("");
-  $("#nodes")
-    .querySelectorAll("button")
-    .forEach((b) => (b.onclick = () => selectNode(b.dataset.node)));
+  $("#nodes").innerHTML = roots.map(branch).join("");
+  $("#strategy-count").textContent = nodes.length;
+  $("#nodes").querySelectorAll("button").forEach(b => {
+    b.onclick = () => {
+      selectNode(b.dataset.node);
+      $("#nodes .selected")?.focus({preventScroll:true});
+    };
+  });
 }
-let lineageWindowY = null,
-  detailLayoutSnapshot = null;
+let detailLayoutSnapshot = null;
 function selectNode(id) {
-  if (innerWidth <= 960) lineageWindowY = scrollY;
+
   selected = id;
   orderPage = 0;
   orderQuery = "";
@@ -159,7 +91,7 @@ function selectNode(id) {
   symbolQuery = "";
   drawGraph();
   renderDetail();
-  if (innerWidth <= 960)
+  if (innerWidth <= 960 || $("#details").getBoundingClientRect().top < 0)
     $("#details").scrollIntoView({
       behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
         ? "instant"
@@ -174,7 +106,7 @@ function stageButtons() {
   return `<div class="stage-picker">${Object.keys(experiment.stages)
     .map(
       (s) =>
-        `<button data-stage="${s}" class="${s === stage ? "selected" : ""}" aria-pressed="${s === stage}">${s}</button>`,
+        `<button data-stage="${s}" class="${s === stage ? "selected" : ""}" aria-pressed="${s === stage}">${stageNames[s]}<span> ${s}</span></button>`,
     )
     .join("")}</div>`;
 }
@@ -210,23 +142,37 @@ function chart(t, parent = null) {
     pad = Math.max((hi - lo) * 0.12, 1000),
     min = lo - pad,
     max = hi + pad;
-  const y = (v) => 154 - ((v - min) / (max - min)) * 128,
-    x = (i) => 48 + (i * 285) / (keys.length - 1 || 1),
-    pts = (vs) => vs.map((v, i) => `${x(i)},${y(v)}`).join(" ");
-  const ticks = [hi, 0, lo].filter((v, i, a) => a.indexOf(v) === i);
-  const guides = ticks
-    .map(
-      (v) =>
-        `<line x1="48" x2="333" y1="${y(v)}" y2="${y(v)}" class="${v === 0 ? "zero-line" : "chart-grid"}"/><text x="42" y="${y(v) + 3}" text-anchor="end" class="axis-label">${Math.abs(v) >= 10000 ? (v / 10000).toFixed(1) + "만" : number(v)}</text>`,
-    )
-    .join("");
-  const labelIndices = new Set([
-    0,
-    Math.floor(keys.length / 3),
-    Math.floor((keys.length * 2) / 3),
-    keys.length - 1,
-  ]);
-  return `<div class="plot-card"><div class="plot-heading"><b>누적 실현손익</b><span>원 · 시간대별 청산 합계 <button class="replay-motion" aria-label="차트 애니메이션 다시 보기">↻</button></span></div>${parent ? '<div class="plot-legend"><span><i></i>자식</span><span><i class="parent-line"></i>부모</span></div>' : ""}<svg class="equity-plot" viewBox="0 0 350 185" role="img" aria-label="실제 백테스트 장부의 시간대별 누적 실현손익${parent ? " 부모 자식 비교" : ""}"><title>청산된 거래의 순손익 합계. ${keys.map((k, i) => `${stamp(k)}: ${money(child[i])}원${prior ? ", 부모 " + money(prior[i]) + "원" : ""}`).join("; ")}</title>${guides}<g class="chart-series">${prior ? `<polyline class="parent-curve" points="${pts(prior)}"/>` : ""}<polyline class="child-curve" points="${pts(child)}"/>${child.map((v, i) => `<circle class="chart-point" tabindex="0" role="button" aria-label="${stamp(keys[i])} ${money(v)}원" data-readout="${stamp(keys[i])}까지 · ${parent ? "자식 " : ""}${money(v)}원${prior ? " / 부모 " + money(prior[i]) + "원" : ""}" cx="${x(i)}" cy="${y(v)}" r="3"><title>${money(v)}원</title></circle>`).join("")}</g>${keys.map((k, i) => (labelIndices.has(i) ? `<text x="${x(i)}" y="170" text-anchor="${i === 0 ? "start" : i === keys.length - 1 ? "end" : "middle"}" class="axis-label">${stamp(k).slice(0, 10)}<tspan x="${x(i)}" dy="9">${clock(k).slice(0, 5)}</tspan></text>` : "")).join("")}</svg><div class="chart-readout">${t.length ? "청산 시점 기준 · 미실현 손익 제외" : "청산 거래 없음 · 실현손익 0"}<span>점을 선택해 정확한 값 확인 · 장부 시각(KRX)</span></div></div>`;
+  const y = (v) => 210 - ((v - min) / (max - min)) * 200;
+  const x = (i) => 1000 * i / Math.max(1, keys.length - 1);
+  const pts = (vs) => vs.map((v,i) => `${x(i)},${y(v)}`).join(" ");
+  const tickStep = Math.max(1, Math.ceil((max - min) / 4 / 100)*100);
+  const ticks = [0];
+  for (let v = tickStep; v <= max; v += tickStep) ticks.push(v);
+  for (let v = -tickStep; v >= min; v -= tickStep) ticks.push(v);
+  const guides = ticks.map(v =>
+    `<span class="axis-label ${v===0?"baseline":""}" style="top:${100*y(v)/220}%">${Math.abs(v)>=100000 ? +(v/10000).toFixed(2)+"만" : number(v)}</span>`
+  ).join("");
+  const days = new Set(keys.map(k=>stamp(k).slice(0,10)));
+  const labels = [...new Set([0,.25,.5,.75,1].map(f=>Math.round(f*(keys.length-1))))].map(i =>
+    `<span style="left:${x(i)/10}%">${days.size>1?stamp(keys[i]).slice(5,10)+"<br>":""}${clock(keys[i]).slice(0,5)}</span>`
+  ).join("");
+  const gradient = t === currentData?.trades ? "main-fill" : "trade-fill";
+  const hint = t.length ? "청산 시각 기준 · 미실현 손익 제외" : "청산 거래 없음 · 실현손익 0원";
+  return `<div class="plot-card curve"><div class="plot-heading"><b>누적 실현손익 <small>원</small></b><span>시간별 · KRX <button class="replay-motion" aria-label="차트 애니메이션 다시 보기">↻</button></span></div>
+    ${parent ? '<div class="plot-legend"><span>자식</span><span>부모</span></div>' : ""}
+    <div class="plot-frame">${guides}
+      <svg class="equity-plot" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-label="시간별 누적 실현손익" role="group">
+        <defs><linearGradient id="${gradient}" x2="0" y2="1"><stop stop-color="#2563eb" stop-opacity=".22"/><stop offset="100%" stop-color="#2563eb" stop-opacity=".015"/></linearGradient></defs>
+        <g class="chart-series">
+          <polygon points="0,220 ${pts(child)} 1000,220" fill="url(#${gradient})"/>
+          ${prior ? `<polyline class="parent-curve" points="${pts(prior)}"/>` : ""}
+          <polyline class="child-curve" points="${pts(child)}"/>
+          ${child.map((v,i)=>`<circle class="chart-point" tabindex="0" role="button" aria-label="${stamp(keys[i])} ${money(v)}원" data-readout="${stamp(keys[i]).slice(0,16)}까지 · ${parent?"자식 ":""}${money(v)}원${prior?" / 부모 "+money(prior[i])+"원":""}" cx="${x(i)}" cy="${y(v)}" r="4"/>`).join("")}
+        </g>
+      </svg>
+      <div class="x-labels">${labels}</div>
+    </div>
+    <div class="chart-readout">${hint}</div></div>`;
 }
 function bars(
   rows,
@@ -246,7 +192,7 @@ function bars(
     .map((r) => {
       const width = (Math.abs(r.value ?? 0) / max) * (signed ? 50 : 100),
         left = signed ? (r.value < 0 ? 50 - width : 50) : 0;
-      return `<${clickable ? "button" : "div"} class="bar-row ${clickable ? "symbol-button" : ""}" ${clickable ? `data-symbol="${esc(r.symbol)}" title="${esc(r.label)} · ${esc(r.symbol)} 거래 상세"` : ""} aria-label="${esc(r.label)} ${r.value == null ? "기록 없음" : (signed ? money(r.value) : percent ? r.value.toFixed(2) : number(r.value)) + unit}${clickable ? ", 거래 상세" : ""}"><span class="bar-label">${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span><span class="bar-track ${signed ? "diverging" : ""}"><i class="bar-fill ${r.value < 0 ? "loss" : ""}" style="left:${left}%;width:${width}%"></i></span><span class="bar-value ${r.value < 0 ? "negative" : ""}">${r.value == null ? "—" : signed ? money(r.value) : percent ? r.value.toFixed(2) : number(r.value)}<small>${r.value == null ? "" : unit}</small></span></${clickable ? "button" : "div"}>`;
+      return `<${clickable ? "button" : "div"} class="bar-row ${clickable ? "symbol-button" : ""}" ${clickable ? `data-symbol="${esc(r.symbol)}" title="${esc(r.label)} · ${esc(r.symbol)} 거래 상세"` : ""} aria-label="${esc(r.label)} ${r.value == null ? "기록 없음" : (signed ? money(r.value) : percent ? r.value.toFixed(2) : number(r.value)) + unit}${clickable ? ", 거래 상세" : ""}"><span class="bar-label">${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span><span class="bar-track ${signed ? "diverging" : ""}"><i class="bar-fill ${r.value < 0 ? "loss" : ""}" style="left:${left}%;width:${width}%"></i></span><span class="bar-value ${signed ? netClass(r.value) : ""}">${r.value == null ? "—" : signed ? money(r.value) : percent ? r.value.toFixed(2) : number(r.value)}<small>${r.value == null ? "" : unit}</small></span></${clickable ? "button" : "div"}>`;
     })
     .join("")}</div>`;
 }
@@ -365,9 +311,7 @@ function renderSymbols() {
   $("#symbol-chart")
     .querySelectorAll("[data-symbol]")
     .forEach((b) => (b.onclick = () => openTrades(b.dataset.symbol)));
-  $("#symbol-chart")
-    .querySelectorAll(".bar-chart")
-    .forEach((el) => motionObserver.observe(el));
+
 }
 function symbolSection(compare = false) {
   return `<div class="section-title"><b>${compare ? "종목별 손익 변화" : "종목별 성과"}</b><span>${compare ? "자식 − 부모 · 원" : "막대 선택 → 거래 상세"}</span></div>${
@@ -389,19 +333,29 @@ function symbolSection(compare = false) {
 }
 function renderPerformance(n, data) {
   const s = data.stats;
-  return `<div class="metric-label">${stage} · 청산 거래 실현손익 <span class="stage-dates">${dateRange()}</span></div><div class="big-number ${s.net < 0 ? "negative" : ""}">${money(s.net)}<small>원 <span class="return-value">${pct(s.net / s.initial)}</span></small></div>${chart(data.trades)}${fillCard(s)}${outcome(s)}<div class="plot-card"><div class="plot-heading"><b>일별 청산 거래</b><span>${number(s.count)}건</span></div>${bars(
+  const win = s.count ? pct(s.wins / s.count) : "—";
+  const ratio = s.initial > 0 ? pct(s.net / s.initial) : "—";
+  const dates = experiment.stages[stage].map(dateLabel);
+  const period = dates.length > 1 ? dates[0] + " – " + dates.at(-1) + " · " + dates.length + "일" : dates[0];
+  return `<div class="period" title="${dateRange()}">${stageNames[stage]} 구간 · ${period} <span>백테스트 · 비용 차감 후</span></div>
+  <div class="kpis">
+    <div><span>실현손익</span><b class="${netClass(s.net)}">${money(s.net)}<small>원</small></b><small>초기자금 대비 ${ratio}</small></div>
+    <div><span>승률</span><b>${win}</b><small>수익 ${number(s.wins)} · 손실 ${number(s.losses)}</small></div>
+    <div><span>청산 거래</span><b>${number(s.count)}<small>건</small></b><small>${number(data.symbols.filter(v=>v.count>0).length)}개 종목</small></div>
+    <div><span>주문 체결률</span><b>${pct(s.fillRate)}</b><small>체결 ${number(s.filled)} / ${number(s.orders)}건</small></div>
+  </div>${chart(data.trades)}<div id="research-slot"></div>${symbolSection()}${outcome(s)}${fillCard(s)}<div class="plot-card"><div class="plot-heading"><b>일별 청산 거래</b><span>${number(s.count)}건</span></div>${bars(
     daily(data.trades).map((d) => ({ label: d.date, value: d.count })),
     { unit: "건", signed: false, metric: "daily-count" },
-  )}</div>${symbolSection()}${sourceInfo(data)}`;
+  )}</div>${sourceInfo(data)}`;
 }
 function sourceInfo(data) {
-  return `<details class="source-info"><summary>데이터 출처 · 계산 기준</summary><p>저장된 백테스트 결과의 스냅샷. 실거래·실시간 모니터링 아님.</p><p>초기자금 ${number(data.stats.initial)}원. 손익은 청산 장부의 비용 차감 후 순손익 합계.</p><p>주문 체결률은 주문 건수 기준, 수량 체결률은 총 주문 수량 기준으로 재계산합니다. 거절 주문은 제외합니다.</p><code>${esc(data.source.ledger)}</code><small>원장 SHA-256: ${esc(data.source.sha256)}</small><a href="${esc(selectedNode().stages[stage].file)}" download>현재 전략 데이터 JSON ↓</a></details>`;
+  return `<details class="source-info"><summary>데이터 출처 · 계산 기준</summary><p>저장된 백테스트 결과의 스냅샷. 실거래·실시간 모니터링 아님.</p><p>초기자금 ${number(data.stats.initial)}원. 손익은 청산 장부의 비용 차감 후 순손익 합계.</p><p>주문 체결률은 주문 건수 기준, 수량 체결률은 총 주문 수량 기준으로 재계산합니다. 거절 주문은 제외합니다.</p><code>${esc(data.source.ledger)}</code><small>원장 SHA-256: ${esc(data.source.sha256)}</small><a href="${portalOrigin}/strategy-atlas/${esc(selectedNode().stages[stage].file)}" download>현재 전략 데이터 JSON ↓</a></details>`;
 }
 function comparison(n, p, data, parent) {
   if (!p)
     return '<div class="empty-state">초기 전략이라 부모가 없습니다. 정제 자식을 선택하면 비교할 수 있습니다.</div>';
   const delta = data.stats.net - parent.stats.net;
-  return `<div class="comparison-names"><span>부모 <b>${esc(p.id)}</b></span><span>자식 <b>${esc(n.id)}</b></span></div><div class="metric-label">${stage} · 부모 대비 순손익 차이</div><div class="big-number ${delta < 0 ? "negative" : ""}">${money(delta)}<small>원</small></div>${chart(data.trades, parent.trades)}<div class="plot-card"><div class="plot-heading"><b>진입 주문 체결률 비교</b><span>동일한 분모 정의</span></div>${bars(
+  return `<div class="comparison-names"><span>부모 <b>${esc(p.id)}</b></span><span>자식 <b>${esc(n.id)}</b></span></div><div class="metric-label">${stage} · 부모 대비 순손익 차이</div><div class="big-number ${netClass(delta)}">${money(delta)}<small>원</small></div>${chart(data.trades, parent.trades)}<div class="plot-card"><div class="plot-heading"><b>진입 주문 체결률 비교</b><span>동일한 분모 정의</span></div>${bars(
     [
       {
         label: "부모",
@@ -453,21 +407,7 @@ function condition(n) {
       "",
     )}<h3>실험에 기록된 전략 설명</h3><p>${esc(n.desc)}</p><p class="detail-hint">전략 생성 시 작성된 설명이며 성과가 입증됐다는 뜻은 아닙니다.</p><h3>고정 실행 설정</h3><div class="info-row"><span>초기자금 / 주문금액</span><b>${number(n.execution.initial)} / ${number(n.execution.notional)}원</b></div><div class="info-row"><span>동시 주문 상한</span><b>${number(n.execution.maxOrders)}</b></div><div class="info-row"><span>왕복 비용</span><b>${number(n.execution.feeBps)}bps</b></div><div class="info-row"><span>주문 지연</span><b>${n.execution.latencyMs == null ? "해당 프로필에 기록 없음" : n.execution.latencyMs + "ms"}</b></div><div class="info-row"><span>선택된 청산</span><b>${esc(n.exit)}</b></div></div>`;
 }
-const motionObserver = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        motionObserver.unobserve(entry.target);
-      }
-    }
-  },
-  { threshold: 0.15 },
-);
 function bindChartInteractions(root) {
-  root
-    .querySelectorAll(".plot-card,.bar-chart")
-    .forEach((el) => motionObserver.observe(el));
   root.querySelectorAll(".equity-plot").forEach((svg) => {
     const points = [...svg.querySelectorAll(".chart-point")],
       card = svg.closest(".plot-card");
@@ -476,10 +416,22 @@ function bindChartInteractions(root) {
       "line",
     );
     guide.setAttribute("class", "hover-guide");
-    guide.setAttribute("y1", "26");
-    guide.setAttribute("y2", "154");
+    guide.setAttribute("y1", "0");
+    guide.setAttribute("y2", "220");
     guide.style.display = "none";
-    svg.append(guide);
+    svg.prepend(guide);
+    // Keep data markers round even when the chart stretches to a wide panel.
+    const resize = new ResizeObserver(() => {
+      const {width, height} = svg.getBoundingClientRect();
+      if (!width || !height) return;
+      for (const point of points) {
+        const x = point.getAttribute("cx");
+        point.setAttribute("transform", `translate(${x} 0) scale(${1000 * height / (width * 220)} 1) translate(-${x} 0)`);
+      }
+    });
+    resize.observe(svg);
+    svg.stopResize = () => resize.disconnect();
+    const hint = card.querySelector(".chart-readout").textContent;
     const show = (point) => {
       card.querySelector(".chart-readout").textContent = point.dataset.readout;
       points.forEach((p) => p.classList.toggle("active-point", p === point));
@@ -499,6 +451,7 @@ function bindChartInteractions(root) {
       });
     });
     svg.addEventListener("pointermove", (e) => {
+      if (!points.length) return;
       const pos = svg.createSVGPoint();
       pos.x = e.clientX;
       pos.y = e.clientY;
@@ -513,6 +466,7 @@ function bindChartInteractions(root) {
       );
     });
     svg.addEventListener("pointerleave", () => {
+      card.querySelector(".chart-readout").textContent = hint;
       guide.style.display = "none";
       points.forEach((p) => p.classList.remove("active-point"));
     });
@@ -739,10 +693,10 @@ function bindAnatomy() {
 async function renderDetail({ stageOnly = false } = {}) {
   const body = $("#detail-body"),
     status = $("#detail-status");
+  body.querySelector(".equity-plot")?.stopResize?.();
   body.getAnimations().forEach((animation) => animation.cancel());
   if (stageOnly)
     body.style.minHeight = body.getBoundingClientRect().height + "px";
-  body.classList.toggle("stage-refresh", stageOnly);
   status.textContent = "";
   if (!$("#stage-controls").children.length)
     $("#stage-controls").innerHTML = stageButtons();
@@ -759,14 +713,24 @@ async function renderDetail({ stageOnly = false } = {}) {
   $("#evidence").hidden = !research;
   if (research) {
     $("#graph-link").href = "research.html?" + query;
-    $("#evidence-title").textContent = "연구 근거 · " + n.id + " · " + stage;
+    $("#evidence-title").textContent = "연구 근거 · " + stageNames[stage];
     $("#evidence-body").innerHTML = evidence(research, selected, stage);
     $("#alignment").textContent = matchLabel(evaluationFor(research, selected, stage)?.match?.fills);
   }
-  motionObserver.disconnect();
-  if (!stageOnly)
+  if (!stageOnly) {
     $("#detail-heading").innerHTML =
-      `<div class="detail-kicker"><span>${esc(n.family)} / ${n.parent ? "REFINEMENT " + n.round : "ORIGINAL"}</span><span>실제 백테스트</span></div><h2 class="detail-title">${esc(n.title)}</h2><div class="detail-id">${esc(n.id)}</div><p class="detail-desc">${n.parent ? "부모 " + esc(n.parent) + " · " + esc(n.population) : esc(n.representation || "초기 전략")} / ${stage}</p>`;
+      `<div class="identity"><span>${n.parent ? "정제 "+n.round+"차" : "원본"}</span>
+      <select id="strategy" aria-label="전략 선택">${nodes.map(v => `<option value="${esc(v.id)}" ${v.id===selected ? "selected":""}>${esc(v.id)}</option>`).join("")}</select></div>
+      <h2 class="detail-title">${esc(n.title)}</h2>`;
+    $("#strategy").onchange = e => {
+      family = rootFilter = "all";
+      filters();
+      selectNode(e.target.value);
+      const active = $("#nodes .selected");
+      if (active) $(".graph-scroll").scrollTop = active.offsetTop;
+      $("#strategy").focus({preventScroll:true});
+    };
+  }
   document.querySelectorAll("[data-tab]").forEach((b) => {
     b.classList.toggle("selected", b.dataset.tab === tab);
     b.setAttribute("aria-selected", b.dataset.tab === tab);
@@ -775,9 +739,12 @@ async function renderDetail({ stageOnly = false } = {}) {
     body.style.minHeight = "";
     body.inert = false;
     body.removeAttribute("aria-busy");
+    $("#details").append($("#evidence"));
     body.innerHTML = condition(n);
     return;
   }
+  $("#details").append($("#evidence"));
+  body.replaceChildren();
   body.inert = true;
   body.setAttribute("aria-busy", "true");
   status.textContent = stage + " 장부 불러오는 중…";
@@ -798,16 +765,10 @@ async function renderDetail({ stageOnly = false } = {}) {
         : tab === "anatomy"
           ? renderAnatomy(data, orders)
           : comparison(n, p, data, parent);
-    if (!stageOnly) body.style.minHeight = "";
+    body.style.minHeight = "";
     body.inert = false;
     body.removeAttribute("aria-busy");
     status.textContent = "";
-    $(".detail-desc").textContent =
-      (n.parent
-        ? "부모 " + n.parent + " · " + n.population
-        : n.representation || "초기 전략") +
-      " / " +
-      stage;
     if (
       data.stats.portfolioState === "INCOMPLETE" ||
       parent?.stats.portfolioState === "INCOMPLETE"
@@ -816,6 +777,7 @@ async function renderDetail({ stageOnly = false } = {}) {
         "afterbegin",
         '<p class="portfolio-warning">계좌 집계 미완료 · 미청산 보유분 등은 제외한 청산 거래 실현손익입니다. 전체 계좌 수익률로 해석하지 마세요.</p>',
       );
+    $("#research-slot")?.replaceWith($("#evidence"));
     bindChartInteractions(body);
     if (tab === "anatomy") bindAnatomy();
     if ($("#symbol-chart")) {
@@ -852,6 +814,7 @@ async function renderDetail({ stageOnly = false } = {}) {
       });
   } catch (e) {
     if (ticket === requestNumber) {
+      body.style.minHeight = "";
       body.inert = false;
       body.removeAttribute("aria-busy");
       status.innerHTML = `${esc(e.message)} <button class="quiet" id="retry-data">다시 불러오기</button>`;
@@ -882,7 +845,7 @@ function openTrades(symbol) {
       rows
         .map(
           (t) =>
-            `<tr><td>${esc(stamp(t.fillTime))}</td><td>${esc(stamp(t.exitTime))}</td><td>${number(t.entry)}</td><td>${number(t.exit)}</td><td>${number(t.qty)} / ${number(t.orderQty)}${t.partial ? " (부분)" : ""}</td><td class="money ${t.net < 0 ? "negative" : ""}">${money(t.net)}</td><td>${esc(reasonLabels[t.reason] || t.reason)}</td></tr>`,
+            `<tr><td>${esc(stamp(t.fillTime))}</td><td>${esc(stamp(t.exitTime))}</td><td>${number(t.entry)}</td><td>${number(t.exit)}</td><td>${number(t.qty)} / ${number(t.orderQty)}${t.partial ? " (부분)" : ""}</td><td class="money ${netClass(t.net)}">${money(t.net)}</td><td>${esc(reasonLabels[t.reason] || t.reason)}</td></tr>`,
         )
         .join("") || '<tr><td colspan="7">청산 거래가 없습니다.</td></tr>';
     const pages = Math.max(1, Math.ceil(t.length / 50));
@@ -937,7 +900,7 @@ let runCatalog = null,
   runRequest = 0;
 function renderRunPicker() {
   $(".run-select").innerHTML =
-    `<label for="run-picker">저장 실험 선택</label><select id="run-picker" aria-label="저장 실험 선택">${runCatalog.runs.map((r) => `<option value="${esc(r.id)}" ${r.id === activeRun?.id ? "selected" : ""} ${r.available ? "" : "disabled"}>${esc(runLabel(r))} · ${number(r.strategies)}전략${r.available ? "" : r.collectionState === "SOURCE_UNAVAILABLE" ? " · 원본 없음" : " · 수집 대기"}</option>`).join("")}</select><button class="quiet" id="refresh-runs">결과 새로고침</button>`;
+    `<label for="run-picker">저장 실험</label><select id="run-picker" aria-label="저장 실험 선택">${runCatalog.runs.map((r) => `<option value="${esc(r.id)}" ${r.id === activeRun?.id ? "selected" : ""} ${r.available ? "" : "disabled"}>${esc(runLabel(r))} · ${number(r.strategies)}전략${r.available ? "" : r.collectionState === "SOURCE_UNAVAILABLE" ? " · 원본 없음" : " · 수집 대기"}</option>`).join("")}</select><button class="quiet" id="refresh-runs" aria-label="결과 새로고침" title="결과 새로고침">↻</button>`;
   $("#run-picker").onchange = (e) => openRun(e.target.value);
   $("#refresh-runs").onclick = async () => {
     try {
@@ -958,7 +921,8 @@ function renderRunPicker() {
 function renderCollectionStatus() {
   const current =
     runCatalog.runs.find((r) => r.id === activeRun?.id) || activeRun;
-  $("#collection-status").textContent =
+  $("#collection-status").textContent = "";
+  $("#schedule").textContent =
     `12시간마다 수집 · 마지막 확인 ${timeLabel(runCatalog.collectedAt)} · 다음 예정 ${timeLabel(runCatalog.nextCollectionAt)}${current?.snapshot !== activeRun?.snapshot ? " · 선택 실험의 새 결과가 있습니다. 실험을 다시 선택하면 반영됩니다." : ""}`;
   $("#collection-runs").innerHTML = runCatalog.runs
     .map(
@@ -1019,6 +983,8 @@ async function openRun(id) {
     currentParent = null;
     currentOrders = null;
     $("#detail-body").style.minHeight = "";
+    $("#details").append($("#evidence"));
+    $("#detail-body .equity-plot")?.stopResize?.();
     $("#detail-body").innerHTML = "";
     $("#stage-controls").innerHTML = "";
     const roots = nodes.filter((n) => !n.parent),
@@ -1029,11 +995,9 @@ async function openRun(id) {
       `<b>이 실험의 기록</b>정제 ${experiment.roundsCompleted}/${experiment.roundsRequested}차 완료. ${esc(experiment.stopReason || "")}${experiment.frozenBeforeValidation ? " Validation 전에 전략 고정." : ""} 화면은 Discovery·Validation·Final의 저장 장부입니다. OOS2 상태는 실험 전체 상태이며 이 화면의 성과 구간에 포함되지 않습니다.${item.incompletePortfolios ? ` 계좌 집계 미완료 ${item.incompletePortfolios}개 전략·구간은 청산 거래의 실현손익만 표시합니다.` : ""}${item.sdkNote ? `<details class="sdk-note"><summary>Codex SDK 상태 요약 · 자동 생성</summary><p>${esc(item.sdkNote)}</p></details>` : ""}`;
     $("#run-provenance").textContent =
       `실험 ${experiment.runId} · 추출 ${timeLabel(experiment.exportedAt)}${item.stale ? " · 원본 변경/수집 오류로 이전 추출본 표시" : ""}`;
-    $(".stage-head").innerHTML = "<span>원본 → 정제 · 모든 차수 표시</span>";
-    $(".legend-note").textContent = "원본·정제 후보의 저장 결과";
     filters();
     drawGraph();
-    $(".graph-scroll").scrollTop = 0;
+    $(".graph-scroll").scrollTop = $("#nodes .selected")?.offsetTop || 0;
     renderRunPicker();
     renderCollectionStatus();
     const url = new URL(location.href);
@@ -1055,7 +1019,7 @@ async function openRun(id) {
   }
 }
 async function boot() {
-  new ResizeObserver(drawGraph).observe($("#canvas"));
+
   try {
     await fetchCatalog();
     const requested = new URL(location.href).searchParams.get("run");
@@ -1075,6 +1039,7 @@ async function boot() {
   }
 }
 
+$("#trade-dialog").onclose = () => $("#trade-charts .equity-plot")?.stopResize?.();
 $("#close-dialog").onclick = () => $("#trade-dialog").close();
 $("#trade-dialog").onclick = (e) => {
   if (e.target === $("#trade-dialog")) {
@@ -1146,14 +1111,9 @@ $("#back-to-lineage").onclick = () => {
   if ($(".explorer").classList.contains("detail-expanded"))
     $("#expand-detail").click();
   else {
-    window.scrollTo({
-      top:
-        lineageWindowY ??
-        $(".graph-panel").getBoundingClientRect().top + scrollY,
-      behavior: "instant",
-    });
+    $(".graph-panel").scrollIntoView({block:"start"});
     const node = $("#nodes .node.selected");
-    if (node) node.focus({ preventScroll: true });
+    if (node) node.focus();
   }
 };
 $("#stage-controls").onclick = (e) => {
