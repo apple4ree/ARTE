@@ -9,23 +9,27 @@
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'"
     />
     <title>협업 게시판 · ARTE</title>
-    <link rel="stylesheet" href="mail.css" />
-    <link rel="stylesheet" href="site-nav.css" />
-    <script src="mail.js" defer></script>
+    <link rel="stylesheet" href="site-nav.css?v=20261218b" />
+    <link rel="stylesheet" href="mail.css?v=20261218b" />
+    <script src="issues.js?v=20261218b" defer></script>
+    <script src="mail.js?v=20261218b" defer></script>
   </head>
   <body>
     <header class="site-header">
-      <a class="site-brand" href="./">ARTE <span>/ 전략 작업공간</span></a>
+      <a class="site-brand" href="./">ARTE</a>
       <nav aria-label="주 메뉴">
+        <a href="dashboard.html">대시보드</a>
         <a href="./">성과 분석</a>
+        <a href="research.html">Research Graph</a>
         <a href="#inbox" aria-current="page">협업 게시판</a>
       </nav>
+      <a class="repo" href="https://github.com/apple4ree/ARTE">GitHub ↗</a>
     </header>
     <main>
       <div class="heading">
         <div>
           <h1>협업 게시판</h1>
-          <p>마일스톤으로 요청을 찾고, 상위 이슈에서 하위 작업의 일지까지 확인하세요.</p>
+          <p>작업 요청과 답변을 확인하고, 작업 일지에서 진행 과정을 살펴보세요.</p>
         </div>
         <div class="controls">
           <a href="https://github.com/apple4ree/ARTE/blob/main/docs/workspace/chat-intake.md">채팅 연결</a>
@@ -40,11 +44,11 @@
         </nav>
         <div class="controls">
           <span id="status" role="status"></span
-          ><button id="refresh" hidden>다시 조회</button
-          ><button id="disconnect" hidden>연결 해제</button>
+          ><button id="refresh">다시 조회</button>
+          <a href="https://github.com/apple4ree/ARTE/issues">GitHub 원문 ↗</a>
         </div>
       </div>
-      <div class="panes" data-view="connect">
+      <div class="panes" data-view="list">
         <section class="list-pane" aria-labelledby="list-heading">
           <div class="list-tools">
             <h2 id="list-heading">요청 목록</h2>
@@ -52,69 +56,23 @@
               type="search"
               id="search"
               aria-label="요청 검색"
-              placeholder="제목, #번호, 라벨, 요청자 검색"
+              placeholder="제목, #번호, 태그, 요청자 검색"
               disabled
             />
             <div class="filters">
-              <label>이슈 상태
-                <select id="issue-state" disabled><option value="">전체 상태</option><option value="open">열림</option><option value="closed">닫힘</option></select>
+              <label>요청 상태
+                <select id="issue-state" disabled><option value="">전체 상태</option><option value="open">진행 가능</option><option value="closed">종료된 요청</option></select>
               </label>
               <label>마일스톤
                 <select id="milestone" disabled><option value="">전체 마일스톤</option></select>
               </label>
             </div>
+            <p class="state-help">‘진행 가능’은 아직 종료하지 않은 요청이에요. 작업을 시작했는지는 최근 기록에서 확인하세요.</p>
             <button id="clear-run" hidden></button>
           </div>
           <div id="list"></div>
         </section>
         <section class="reader" aria-label="선택한 작업">
-          <div id="login">
-            <div class="login-intro">
-              <p class="repo-name">apple4ree / ARTE</p>
-              <h2>GitHub 게시판 연결</h2>
-              <p id="login-context">저장소의 비공개 작업 요청을 이 탭에서 읽을 수 있어요.</p>
-            </div>
-            <div class="login-form">
-              <form id="connect" autocomplete="off">
-                <label for="token">저장소 한정 읽기 토큰</label
-                ><input
-                  type="password"
-                  id="token"
-                  required
-                  autocomplete="off"
-                  spellcheck="false"
-                  placeholder="github_pat_…"
-                />
-                <p class="token-note">토큰은 GitHub로 직접 전송하고, 새로고침하거나 연결을 해제하면 지워요.</p>
-                <button class="primary" id="submit">게시판 열기</button>
-              </form>
-              <details>
-                <summary>읽기 토큰 만드는 법</summary>
-                <p>
-                  GitHub에서 <b>Only select repositories → ARTE</b>를 선택하고
-                  <b>Issues → Read-only</b>로 발급하세요. 발급한 토큰을 위 칸에
-                  붙여 넣으세요.
-                </p>
-                <a
-                  href="https://github.com/settings/personal-access-tokens/new?name=ARTE%20workspace&amp;target_name=apple4ree&amp;issues=read"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >GitHub에서 토큰 만들기 ↗</a
-                >
-                <p>
-                  협업자 계정에서 ARTE를 선택할 수 없다면 아래 GitHub 요청함을
-                  이용하세요.
-                </p>
-              </details>
-              <a
-                class="source"
-                href="https://github.com/apple4ree/ARTE/issues"
-                target="_blank"
-                rel="noopener noreferrer"
-                >GitHub에서 요청함 열기 ↗</a
-              >
-            </div>
-          </div>
           <button type="button" id="back-list">← 목록으로</button>
           <article id="detail" tabindex="-1" hidden></article>
         </section>

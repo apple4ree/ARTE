@@ -2,6 +2,8 @@
 
 [서버 이전 · 연구 기록 백업과 서비스 복원](../../docs/workspace/migration.md)
 
+[대시보드](https://apple4ree.github.io/ARTE-workspace/dashboard.html)에서 수집 시각, 실행이 확인된 실험, 백업 성공 시각과 최근 작업을 본다. [Research Graph](https://apple4ree.github.io/ARTE-workspace/research.html)에서는 관측 패턴과 가설을 따라 원본과 정제 전략의 진입 판단 및 체결 일치도를 비교한다. 전략을 선택하고 성과 분석을 열면 같은 전략과 구간이 유지된다.
+
 [성과 분석](https://apple4ree.github.io/ARTE-workspace/)에서 실험과 전략을 선택해 저장된 성과를 바로 확인한다. **이 실험의 작업 일지**를 누르면 해당 실행에 연결된 기록을 볼 수 있다. 개선 요청은 [작업 요청함](https://apple4ree.github.io/ARTE-workspace/mail.html#inbox)에서 제출하고, 진행 과정과 결과는 [작업 일지](https://apple4ree.github.io/ARTE-workspace/mail.html#journal)에서 읽는다.
 
 기존 Issue에 후속 요청을 넣으려면 새 댓글 한 개에 다음 형식으로 쓴다. GitHub 쓰기 도구를 갖춘 채팅에서도 같은 본문으로 Issue나 댓글을 작성할 수 있다.
@@ -34,7 +36,7 @@
 
 ## 운영
 
-- Pages는 공개 저장소 `apple4ree/ARTE-workspace`의 `main:/`에서 배포한다. 공개 트리에는 `pages/`의 HTML·CSS·JavaScript와 `.nojekyll`을 둔다. 제출은 GitHub에서 한다. 요청함에서는 ARTE 한 곳과 Issues 읽기 권한을 선택해 만든 fine-grained 토큰으로 GitHub GraphQL API를 직접 읽는다. 토큰과 비공개 응답은 탭 메모리에만 두며 페이지를 떠나면 지운다.
+- Pages는 공개 저장소 `apple4ree/ARTE-workspace`의 `main:/`에서 배포한다. 공개 트리에는 `pages/`의 HTML·CSS·JavaScript와 `.nojekyll`을 둔다. 제출은 GitHub에서 한다. 공개 이슈와 댓글은 GitHub REST API로 읽는다. 조회에 로그인은 필요 없다. 새 요청과 일지 작성은 GitHub에서 로그인 후 진행한다.
 - 화면은 기존 Strategy Atlas의 계보, 성과, 체결 해부, 진입 조건, 부모 비교, 거래 표를 사용한다. '이 실험의 작업 일지'는 실행 ID가 일치하는 요청을 연다. 요청함은 후속 요청마다 별도 행을 두고, 선택하면 원문과 인수·회신을 보여준다. 작업 일지는 같은 Issue의 요청과 댓글을 GitHub 작성 시각순으로 표시한다. 서버 댓글은 운영 계정 apple4ree와 요청 원문 ID로 연결한다.
 - 공개 데이터는 `project.damilab.cc/strategy-atlas/data/`에서 읽는다. Pages의 `workspace.js`와 포털의 `/arte-workspace-reader.html`은 브라우저 메시지로 공개 파일을 전달한다. 포털에 정적으로 설치하는 원본은 `portal/arte-workspace-reader.html`이다. 허용된 Pages 출처에서 요청한 카탈로그·스냅샷·단계별 JSON만 쿠키 없이 읽는다. 실험 데이터 연결이 끊겨도 협업 게시판은 열 수 있다.
 - 연구 서버는 `dgu`의 crontab에서 30분마다 저장소 루트로 이동해 `python -m framework.workspace.worker`를 실행한다. GitHub 인증은 이 계정에 설정된 `gh`를 사용한다. 회신 작성자는 해당 GitHub 계정이다. 서버에 외부에서 접속할 주소는 필요 없다.
