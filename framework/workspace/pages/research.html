@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>Research Graph · ARTE</title>
-    <link rel="stylesheet" href="site-nav.css?v=20261218d" />
-    <link rel="stylesheet" href="evidence.css?v=20261218d" />
-    <link rel="stylesheet" href="research.css?v=20261218d" />
-    <script src="motion.js?v=20261218d" defer></script>
+    <link rel="stylesheet" href="site-nav.css?v=20261218e" />
+    <link rel="stylesheet" href="evidence.css?v=20261218e" />
+    <link rel="stylesheet" href="research.css?v=20261218e" />
+    <script src="motion.js?v=20261218e" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -18,6 +18,7 @@
         <a href="./">성과 분석</a>
         <a href="research.html" aria-current="page">Research Graph</a>
         <a href="mail.html#inbox">협업 게시판</a>
+        <a href="system.html">현재 시스템 구조</a>
       </nav>
       <a class="repo" href="https://github.com/apple4ree/ARTE">GitHub ↗</a>
     </header>
@@ -28,7 +29,7 @@
       </div>
       <p id="notice" role="status">연구 기록 불러오는 중…</p>
       <div id="research" hidden>
-        <section>
+        <section class="card">
           <div class="row">
             <h2>연구 계보</h2>
             <div class="pills" id="stages"></div>
@@ -39,14 +40,15 @@
           </div>
         </section>
         <div class="pair">
-          <section>
+          <section class="card">
+            <span class="kicker">선택한 전략</span>
             <div class="row">
               <h2 id="selected"></h2>
               <a id="atlas">성과 분석 ↗</a>
             </div>
             <div id="record"></div>
           </section>
-          <section>
+          <section class="card pale">
             <div class="row">
               <h2>시장 관측</h2>
               <select aria-label="관측 패턴" id="patterns"></select>
@@ -60,7 +62,7 @@
         </div>
       </div>
     </main>
-    <script src="workspace.js?v=20261218d"></script>
-    <script src="research.js?v=20261218d"></script>
+    <script src="workspace.js?v=20261218e"></script>
+    <script src="research.js?v=20261218e"></script>
   </body>
 </html>

@@ -32,29 +32,50 @@ button[aria-pressed="true"]:enabled:hover {
   flex-wrap: wrap;
 }
 .heading {
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 .heading select {
   width: min(480px, 100%);
   font-weight: 600;
 }
-#health summary {
-  color: var(--muted);
+.card .row a {
   font-size: 14px;
   font-weight: 600;
 }
-#health.warn summary { color: #924300; }
-#health[open] summary { margin-bottom: 14px; }
-section,
-.stat {
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 20px;
-  background: white;
-  min-width: 0;
+#highlights { margin-bottom: 18px; }
+#highlights .card { position: relative; padding-bottom: 24px; }
+#highlights a:hover { text-decoration: none; }
+#highlights a::after {
+  content: "↗";
+  position: absolute;
+  right: 20px;
+  top: 14px;
+  font-size: 20px;
 }
-.pair,
-.stats {
+#highlights strong {
+  display: block;
+  letter-spacing: -.04em;
+  font-size: clamp(20px, 2vw, 28px);
+  margin: 8px 0 4px;
+}
+#highlights strong + span { font-size: 14px; }
+.distribution {
+  display: flex;
+  height: 5px;
+  overflow: hidden;
+  margin-top: 10px;
+  border-radius: 5px;
+}
+.distribution i { background: var(--line); }
+.distribution i:first-child { background: var(--gain); }
+.distribution i:last-child { background: var(--loss); }
+@media (max-width: 760px) {
+  #highlights .card { padding: 12px 16px; }
+  #highlights .kicker { margin: 0; }
+  #highlights strong { margin: 0; }
+  #highlights { gap: 8px; margin-bottom: 12px; }
+}
+.pair {
   display: grid;
   grid-template-columns: 1.25fr 1fr;
   gap: 18px;
@@ -123,12 +144,15 @@ section,
   border-color: #5787e7;
 }
 .stack .origin {
-  background: #edf9f6;
-  border-color: #80bdae;
+  background-color: #2454bc;
+  border-color: transparent;
+  color: white;
 }
+.stack .origin small { color: #e0eaff; }
 .stack .idea {
-  background: #f5f1ff;
-  border-color: #ad92de;
+  background: #ecf3ff;
+  border-color: #a3bff8;
+  color: #153f94;
 }
 #observation p,
 #record p,
@@ -139,8 +163,7 @@ details {
 #observation p {
   line-height: 1.75;
 }
-#observation strong,
-.stat b {
+#observation strong {
   color: var(--blue);
 }
 summary {
@@ -154,23 +177,6 @@ ol {
 li {
   margin-top: 10px;
 }
-.stats {
-  grid-template-columns: repeat(4, 1fr);
-  align-items: stretch;
-  gap: 12px;
-  margin: 0 0 14px;
-}
-.stat {
-  padding: 20px;
-}
-.stat b {
-  display: block;
-  font-size: 28px;
-  margin: 6px 0;
-}
-.stat.warn b {
-  color: #924300;
-}
 .entry {
   display: block;
   border-top: 1px solid var(--line);
@@ -178,8 +184,11 @@ li {
   color: var(--ink);
 }
 .entry b {
-  display: block;
   margin-bottom: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-size: 15px;
   font-weight: 600;
 }
@@ -199,9 +208,6 @@ section > .row:first-child {
   color: var(--blue);
 }
 @media (max-width: 950px) {
-  .stats {
-    grid-template-columns: 1fr 1fr;
-  }
   .pair {
     grid-template-columns: 1fr;
   }
@@ -209,19 +215,6 @@ section > .row:first-child {
 @media (max-width: 950px) {
   main {
     margin-top: 20px;
-  }
-  section {
-    padding: 16px;
-  }
-  .stat {
-    padding: 14px;
-  }
-  .stat b {
-    font-size: 20px;
-  }
-  .stat small {
-    font-size: 13px;
-    word-break: normal;
   }
   .pills button {
     padding: 7px;
@@ -257,9 +250,6 @@ section > .row:first-child {
   .stack small {
     font-size: 13px;
   }
-}
-.stat:first-child:not(.warn) b {
-  color: var(--gain);
 }
 .stack button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 1px var(--blue);
@@ -356,9 +346,6 @@ section > .row:first-child {
   font-size: 17px;
   font-weight: 700;
   padding: 10px 14px;
-}
-#profits > small {
-  margin-top: 14px;
 }
 @media (max-width: 760px) {
   .profit-table :is(table, thead, tbody) {

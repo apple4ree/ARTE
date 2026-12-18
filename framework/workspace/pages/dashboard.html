@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>대시보드 · ARTE</title>
-    <link rel="stylesheet" href="site-nav.css?v=20261218d" />
-    <link rel="stylesheet" href="evidence.css?v=20261218d" />
-    <link rel="stylesheet" href="research.css?v=20261218d" />
-    <script src="motion.js?v=20261218d" defer></script>
+    <link rel="stylesheet" href="site-nav.css?v=20261218e" />
+    <link rel="stylesheet" href="evidence.css?v=20261218e" />
+    <link rel="stylesheet" href="research.css?v=20261218e" />
+    <script src="motion.js?v=20261218e" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -18,35 +18,40 @@
         <a href="./">성과 분석</a>
         <a href="research.html">Research Graph</a>
         <a href="mail.html#inbox">협업 게시판</a>
+        <a href="system.html">현재 시스템 구조</a>
       </nav>
       <a class="repo" href="https://github.com/apple4ree/ARTE">GitHub ↗</a>
     </header>
     <main>
-      <h1 class="sr-only">대시보드</h1>
-      <section class="comparison" hidden>
+      <div class="heading">
+        <h1>대시보드</h1>
+        <select id="compare-run" aria-label="비교할 저장 실험" hidden></select>
+      </div>
+      <div id="highlights" class="card-grid" hidden></div>
+      <section class="comparison card">
         <div class="row">
           <h2>전략별 실현손익</h2>
-          <select id="compare-run" aria-label="비교할 저장 실험"></select>
+          <small>청산 거래 기준 · 비용 차감 후</small>
         </div>
-        <div id="profits" aria-live="polite"></div>
+        <div id="profits" aria-live="polite">저장 실험 불러오는 중…</div>
       </section>
-      <details id="health">
-        <summary>서버 기록 불러오는 중…</summary>
-        <div></div>
-      </details>
-      <div class="pair">
-        <div id="experiments"></div>
-        <section>
-          <div class="row">
-            <h2>GitHub 작업</h2>
-            <a href="mail.html#inbox">협업 게시판 ↗</a>
-          </div>
-          <div id="issues" role="status">작업 일지 불러오는 중…</div>
+      <div class="card-grid">
+        <section class="card">
+          <div class="row"><h2>최근 연구</h2><a href="research.html">연구 계보 →</a></div>
+          <div id="experiments"></div>
+        </section>
+        <section class="card">
+          <div class="row"><h2>작업 요청함</h2><a href="mail.html#inbox">전체 보기 →</a></div>
+          <div id="requests" role="status">요청 불러오는 중…</div>
+        </section>
+        <section class="card">
+          <div class="row"><h2>작업 일지</h2><a href="mail.html#journal">전체 보기 →</a></div>
+          <div id="issues" role="status">일지 불러오는 중…</div>
         </section>
       </div>
     </main>
-    <script src="workspace.js?v=20261218d"></script>
-    <script src="issues.js?v=20261218d"></script>
-    <script src="dashboard.js?v=20261218d"></script>
+    <script src="workspace.js?v=20261218e"></script>
+    <script src="issues.js?v=20261218e"></script>
+    <script src="dashboard.js?v=20261218e"></script>
   </body>
 </html>

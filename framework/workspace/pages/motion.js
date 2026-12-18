@@ -12,7 +12,7 @@
       header.style.setProperty("--glow", 90 - offset * 14 + "%");
       header.style.setProperty("--shift", offset * 8 + "px");
 
-      const card = event.target.closest(".node, .stack button, .entry, #list .row, .kpis > div");
+      const card = event.target.closest(".cover, .node, .stack button, .entry, #list .row, .kpis > div");
       if (!card) return;
       const rect = card.getBoundingClientRect();
       card.style.setProperty("--x", event.clientX - rect.left + "px");

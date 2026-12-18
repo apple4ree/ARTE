@@ -9,11 +9,11 @@
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'"
     />
     <title>협업 게시판 · ARTE</title>
-    <link rel="stylesheet" href="site-nav.css?v=20261218d" />
-    <link rel="stylesheet" href="mail.css?v=20261218d" />
-    <script src="issues.js?v=20261218d" defer></script>
-    <script src="mail.js?v=20261218d" defer></script>
-    <script src="motion.js?v=20261218d" defer></script>
+    <link rel="stylesheet" href="site-nav.css?v=20261218e" />
+    <link rel="stylesheet" href="mail.css?v=20261218e" />
+    <script src="issues.js?v=20261218e" defer></script>
+    <script src="mail.js?v=20261218e" defer></script>
+    <script src="motion.js?v=20261218e" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -23,6 +23,7 @@
         <a href="./">성과 분석</a>
         <a href="research.html">Research Graph</a>
         <a href="#inbox" aria-current="page">협업 게시판</a>
+        <a href="system.html">현재 시스템 구조</a>
       </nav>
       <a class="repo" href="https://github.com/apple4ree/ARTE">GitHub ↗</a>
     </header>
@@ -37,9 +38,9 @@
         <a class="primary" href="https://github.com/apple4ree/ARTE/issues/new?template=framework-improvement.yml">+ 개선 요청</a>
       </div>
       <div class="panes" data-view="list">
-        <section class="list-pane" aria-labelledby="list-heading">
+        <section class="list-pane card" aria-labelledby="list-heading">
           <div class="list-tools">
-            <h2 class="sr-only" id="list-heading">요청 목록</h2>
+            <h2 id="list-heading">요청 목록</h2>
             <input
               type="search"
               id="search"
@@ -56,7 +57,7 @@
           </div>
           <div id="list" aria-busy="true"></div>
         </section>
-        <section class="reader" aria-label="선택한 작업">
+        <section class="reader card" aria-label="선택한 작업">
           <button type="button" id="back-list">← 목록으로</button>
           <article id="detail" tabindex="-1" hidden></article>
         </section>

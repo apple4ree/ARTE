@@ -39,14 +39,14 @@ footer,
 .explorer {
   display: grid;
   grid-template-columns: clamp(338px, 27%, 390px) minmax(0, 1fr);
-  gap: 22px;
+  gap: 18px;
   align-items: start;
 }
 .graph-panel,
 .details,
 .collection-info,
 dialog {
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   background: white;
   box-shadow: var(--shadow);
@@ -60,11 +60,14 @@ dialog {
   max-height: calc(100dvh - 24px);
 }
 .panel-toolbar {
-  padding: 18px 18px 12px;
+  padding: 14px 18px;
+  border-radius: 11px 11px 0 0;
+  background: #2454bc;
+  color: white;
 }
 #strategy-count {
   font-size: 15px;
-  color: var(--blue);
+  color: white;
   vertical-align: middle;
 }
 #reset,
@@ -88,7 +91,7 @@ dialog {
   gap: 8px;
 }
 #families {
-  padding: 0 18px;
+  padding: 12px 18px 0;
   flex: none;
   max-height: 125px;
   overflow: auto;
@@ -307,18 +310,22 @@ dialog {
 }
 .kpis {
   display: grid;
-  grid-template-columns: 1.2fr repeat(3, 1fr);
+  grid-template-columns: 1.3fr repeat(3, 1fr);
+  gap: 10px;
   margin: 16px 0 22px;
 }
 .kpis > div {
-  padding: 0 8px 0 clamp(12px, 1.6vw, 26px);
-  border-left: 1px solid var(--line);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  padding: clamp(8px, 1vw, 16px);
   min-width: 0;
 }
 .kpis > div:first-child {
-  padding-left: 0;
-  border: 0;
+  background-color: var(--tint);
+  border-color: #c5d8fa;
 }
+.kpis > div:first-child span { color: #16449d; }
 .kpis span,
 .metric-label {
   color: var(--muted);
@@ -328,7 +335,7 @@ dialog {
 .kpis b,
 .big-number {
   display: block;
-  font-size: clamp(24px, 2.1vw, 33px);
+  font-size: clamp(22px, 2vw, 30px);
   letter-spacing: -0.035em;
   font-weight: 750;
   line-height: 1.35;
@@ -344,6 +351,7 @@ dialog {
   font-size: 14px;
 }
 .plot-card,
+.symbol-card,
 .condition,
 .source-info,
 .order-record {
@@ -497,8 +505,8 @@ footer,
     }
   }
 }
-.section-title {
-  margin-top: 28px;
+.symbol-card .section-title {
+  margin-top: 0;
 }
 .metric-switch button {
   font-size: 14px;
@@ -870,12 +878,8 @@ footer {
   }
   .kpis {
     grid-template-columns: 1.16fr 1fr;
-    gap: 14px 0;
+    gap: 8px;
     margin: 12px 0;
-  }
-  .kpis > div:nth-child(odd) {
-    padding-left: 0;
-    border: 0;
   }
   .kpis span {
     font-size: 14px;
@@ -887,6 +891,7 @@ footer {
     font-size: 15px;
   }
   .plot-card,
+  .symbol-card,
   .source-info,
   .condition,
   .order-record {
@@ -972,7 +977,7 @@ footer {
     grid-template-columns: 1.28fr repeat(3, 1fr);
   }
   .kpis > div {
-    padding-inline: 8px 3px;
+    padding: 8px;
   }
   .kpis b {
     font-size: 20px;
@@ -982,18 +987,8 @@ footer {
   .kpis > div:first-child {
     grid-column: 1/-1;
   }
-  .kpis > div:nth-child(2) {
-    border: 0;
-    padding-left: 0;
-  }
-  .kpis > div:nth-child(3) {
-    border-left: 1px solid var(--line);
-    padding-left: 10px;
-  }
   .kpis > div:last-child {
     grid-column: 1/-1;
-    padding: 0;
-    border: 0;
   }
   .kpis > div:last-child b {
     display: inline;

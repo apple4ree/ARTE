@@ -314,7 +314,7 @@ function renderSymbols() {
 
 }
 function symbolSection(compare = false) {
-  return `<div class="section-title"><b>${compare ? "종목별 손익 변화" : "종목별 성과"}</b><span>${compare ? "자식 − 부모 · 원" : "막대 선택 → 거래 상세"}</span></div>${
+  return `<section class="symbol-card"><div class="section-title"><b>${compare ? "종목별 손익 변화" : "종목별 성과"}</b><span>${compare ? "자식 − 부모 · 원" : "막대 선택 → 거래 상세"}</span></div>${
     compare
       ? ""
       : `<div class="metric-switch">${[
@@ -329,7 +329,7 @@ function symbolSection(compare = false) {
               `<button data-metric-choice="${m}" class="${m === symbolMetric ? "selected" : ""}" aria-pressed="${m === symbolMetric}">${l}</button>`,
           )
           .join("")}</div>`
-  }<div class="symbol-controls"><input class="symbol-search" id="symbol-search" type="search" placeholder="종목명 또는 코드 검색" aria-label="종목 검색" value="${esc(symbolQuery)}"><label class="symbol-sort-label">정렬<select id="symbol-sort" aria-label="종목별 성과 정렬"><option value="desc" ${symbolSort === "desc" ? "selected" : ""}>내림차순 · 큰 값부터</option><option value="asc" ${symbolSort === "asc" ? "selected" : ""}>오름차순 · 작은 값부터</option></select></label></div><div id="symbol-chart"></div><div class="pagination" id="symbol-pagination"></div><p class="detail-hint">${compare ? "← 악화 · 개선 → / 클릭하면 자식의 거래 표시" : "종목별 손익 합계 = 청산 거래 실현손익 · 모든 장부 종목 검색 가능"}</p>`;
+  }<div class="symbol-controls"><input class="symbol-search" id="symbol-search" type="search" placeholder="종목명 또는 코드 검색" aria-label="종목 검색" value="${esc(symbolQuery)}"><label class="symbol-sort-label">정렬<select id="symbol-sort" aria-label="종목별 성과 정렬"><option value="desc" ${symbolSort === "desc" ? "selected" : ""}>내림차순 · 큰 값부터</option><option value="asc" ${symbolSort === "asc" ? "selected" : ""}>오름차순 · 작은 값부터</option></select></label></div><div id="symbol-chart"></div><div class="pagination" id="symbol-pagination"></div><p class="detail-hint">${compare ? "← 악화 · 개선 → / 클릭하면 자식의 거래 표시" : "종목별 손익 합계 = 청산 거래 실현손익 · 모든 장부 종목 검색 가능"}</p></section>`;
 }
 function renderPerformance(n, data) {
   const s = data.stats;

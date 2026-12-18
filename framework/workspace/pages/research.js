@@ -83,7 +83,7 @@ function render() {
   if (pattern)
     columns.push(
       column("01　시장 패턴", [
-        `<button class="origin" data-id="pattern"><small>관측 ${number(pattern.round)}라운드</small><b>${esc(pattern.pattern_id)} · ${number(pattern.step_ticks)}틱</b>${number(pattern.occurrences)}회 관측</button>`,
+        `<button class="origin cover" data-id="pattern"><small>관측 ${number(pattern.round)}라운드</small><b>${esc(pattern.pattern_id)} · ${number(pattern.step_ticks)}틱</b>${number(pattern.occurrences)}회 관측</button>`,
       ]),
     );
   if (schema)
