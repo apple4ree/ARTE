@@ -1,22 +1,22 @@
 .org {
-  margin: 22px auto 32px;
+  margin: 16px auto 24px;
 }
 .office {
-  width: min(440px, 100%);
+  width: min(490px, 100%);
   margin: auto;
   text-align: center;
-  padding: 18px;
+  padding: 12px;
 }
 .office h2 { font-size: 23px; }
-.office p { margin: 4px auto 0; }
-.office small { color: #e0eeff; }
+.office p { font-size: 14px; color: #eaf2ff; }
+
 .teams {
   --gap: 18px;
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--gap);
-  padding-top: 44px;
+  padding-top: 32px;
 }
 .teams::before, .teams::after, .teams button::before {
   content: "";
@@ -28,16 +28,17 @@
   top: 0;
   left: 50%;
   width: 2px;
-  height: 22px;
+  height: 16px;
 }
 .teams::after {
-  top: 22px;
+  top: 16px;
   height: 2px;
   inset-inline: calc((100% - 3 * var(--gap)) / 8);
 }
 .teams button {
   position: relative;
   text-align: left;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -46,7 +47,7 @@
 .teams button::before {
   bottom: calc(100% + 1px);
   left: 50%;
-  height: 22px;
+  height: 16px;
   width: 2px;
 }
 .teams button[aria-pressed="true"] {
@@ -59,29 +60,98 @@
   letter-spacing: -.04em;
   margin-bottom: 2px;
 }
-.teams button strong + span { color: var(--muted); margin-bottom: 16px; }
+.teams button strong + span { color: var(--muted); margin-bottom: 10px; }
 .teams button small {
   color: #174698;
   font-weight: 600;
   border-top: 1px solid #cfddf6;
-  padding-top: 10px;
+  padding-top: 7px;
   margin-top: auto;
 }
-.team-title { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
-.team-title a { font-weight: 600; }
-#work > p { color: var(--muted); font-size: 14px; margin: 6px 0 16px; }
-.modules article { display: flex; flex-direction: column; }
-.modules h3 { font-size: 18px; }
-.modules h3 span { margin-right: 6px; color: var(--blue); font-size: 14px; }
-.modules p { margin: 12px 0 18px; color: #334669; }
-.modules strong { color: #1649ad; margin-top: auto; font-size: 14px; }
-.modules code { font-size: 13px; color: var(--muted); margin-top: 5px; }
-.handoff { margin-top: 18px; }
-.handoff h2 { margin-bottom: 12px; }
-.handoff div { color: var(--blue); padding: 8px 0; }
-.handoff div + div { border-top: 1px solid var(--line); }
-.handoff b { display: inline-block; min-width: 100px; }
-.handoff span { color: var(--ink); margin: 0 6px; }
+.teams .kicker { margin-bottom: 3px; }
+#work, .org { scroll-margin: 18px; }
+.team-title { display: flex; justify-content: space-between; gap: 5px; align-items: center; }
+#back-teams { font-size: 13px; color: var(--blue); padding: 6px 8px; }
+@media (min-width: 761px) and (min-height: 800px) {
+  #back-teams { display: none; }
+}
+.exchange p { margin-top: 10px; font-size: 14px; }
+#team-note, .caption { margin: 6px 0 14px; color: var(--muted); font-size: 14px; }
+#roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+#roles a {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--muted);
+  padding: 7px 15px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#roles a:hover { text-decoration: none; border-color: var(--blue); }
+#roles [aria-current] { color: white; background: var(--blue); border-color: var(--blue); }
+.role-title { display: flex; gap: 10px; align-items: center; }
+.role-title h3 { font-size: 22px; }
+.role-title span {
+  font-size: 13px;
+  font-weight: 650;
+  color: #174698;
+  background: var(--tint);
+  padding: 2px 9px;
+  border-radius: 6px;
+}
+.brief > p { margin: 4px 0 16px; }
+.modules section {
+  min-width: 0;
+  padding: 16px;
+  background: var(--raised);
+  border-radius: 9px;
+  font-size: 14px;
+}
+.modules section.pale { background: var(--tint); }
+.modules h4 { color: var(--blue); margin: 0 0 5px; }
+.modules p + h4, .modules details { margin-top: 12px; }
+.modules summary { font-weight: 600; }
+.modules blockquote {
+  margin: 8px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid #93b6fe;
+  color: var(--ink);
+  word-break: normal;
+}
+.modules a { display: block; text-decoration: underline; margin-bottom: 4px; }
+.handoffs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+.hub {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--blue);
+  font-weight: 700;
+}
+.hub::before, .hub::after { content: "→"; font-size: 24px; }
+.exchange { padding-block: 16px; }
+.exchange a {
+  display: grid;
+  font-size: 14px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.exchange a span { color: var(--blue); font-size: 13px; }
+.exchange a strong { color: var(--ink); }
+.exchange a:hover { text-decoration: none; }
+.exchange a:hover strong { color: var(--blue); text-decoration: underline; }
+.caption { text-align: center; margin-top: 12px; }
 @media (max-width: 850px) {
   .teams { --gap: 10px; }
   .teams button { padding: 13px; }
@@ -96,9 +166,11 @@
   .teams button:nth-child(n+3)::before { height: var(--gap); }
   .teams button strong { font-size: 17px; }
   .teams button strong + span { font-size: 13px; margin-bottom: 10px; }
-  .teams .kicker { margin-bottom: 3px; }
-  .handoff b { display: block; margin-bottom: 4px; }
-  .handoff span { margin: 0; }
-  .modules p { margin: 6px 0; }
-  .team-title h2 { font-size: 17px; }
+  #roles { gap: 6px; }
+  #roles a { padding: 7px 10px; font-size: 13px; }
+  .role-title h3, #team-title { font-size: 18px; }
+  .modules section { padding: 12px; }
+  .handoffs { grid-template-columns: 1fr; gap: 8px; }
+  .hub { justify-content: center; }
+  .hub::before, .hub::after { content: "↓"; }
 }

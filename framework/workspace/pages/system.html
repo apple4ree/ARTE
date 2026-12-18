@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <title>현재 시스템 구조 · ARTE</title>
     <link rel="stylesheet" href="site-nav.css?v=20261218e" />
-    <link rel="stylesheet" href="system.css?v=20261218e" />
+    <link rel="stylesheet" href="system.css?v=20261218f" />
     <script src="motion.js?v=20261218e" defer></script>
   </head>
   <body>
@@ -26,46 +26,45 @@
       <section class="org" aria-label="ARTE 조직도">
         <div class="card cover office">
           <h2>ARTE 전략 연구소</h2>
-          <p id="activity" role="status">연구 실험 확인 중…</p>
-          <small id="as-of"></small>
+          <p>팀과 역할을 선택하면 어떤 자료를 주고받는지 볼 수 있어요.</p>
         </div>
         <div class="teams" aria-label="팀별 업무 보기" role="group">
           <button class="card" data-team="desk" aria-controls="work" aria-pressed="false">
             <span class="kicker">01　GitHub Issues</span>
             <strong>업무지원팀</strong>
             <span>요청 접수와 작업 배정</span>
-            <small id="inbox-count">요청 확인 중…</small>
+            <small>개선 Codex · 요청 처리기</small>
           </button>
           <button class="card" data-team="lab" aria-controls="work" aria-pressed="true">
-            <span class="kicker">02　Agent</span>
+            <span class="kicker">02　연구 Agent</span>
             <strong>전략연구팀</strong>
             <span>시장 관측과 전략 설계</span>
-            <small id="patterns">연구 기록 확인 중…</small>
+            <small>관측 · 가설 · 설계 · 정제</small>
           </button>
           <button class="card" data-team="sim" aria-controls="work" aria-pressed="false">
             <span class="kicker">03　백테스트</span>
             <strong>모의거래팀</strong>
             <span>주문 재생과 손익 계산</span>
-            <small id="evaluations">평가 기록 확인 중…</small>
+            <small>Python 체결·계좌 엔진</small>
           </button>
           <button class="card" data-team="archive" aria-controls="work" aria-pressed="false">
             <span class="kicker">04　Research Graph</span>
             <strong>기록관리팀</strong>
             <span>계보와 결과 보관</span>
-            <small id="available">저장 실험 확인 중…</small>
+            <small>연구 기억 · 계보 · 요약</small>
           </button>
         </div>
       </section>
-      <section id="work" aria-live="polite"></section>
-      <section class="card handoff">
-        <h2>팀 사이에 오가는 자료</h2>
-        <div><b>개선 요청</b><span>GitHub Issue</span> → <span>업무지원팀의 Codex가 코드 수정·검사</span> → <span>PR과 작업 일지</span></div>
-        <div><b>전략 연구</b><span>전략연구팀의 진입식</span> → <span>모의거래팀의 발굴 구간 장부</span> → <span>전략연구팀이 다음 후보 설계</span></div>
-        <div><b>결과 공유</b><span>전략과 평가 결과</span> → <span>기록관리팀이 계보와 손익 연결</span> → <span>다음 연구에서 참조</span></div>
+      <section id="work" aria-labelledby="team-title">
+        <div class="team-title">
+          <h2 id="team-title"></h2>
+          <button id="back-teams">↑ 조직도</button>
+        </div>
+        <p id="team-note"></p>
+        <nav id="roles" aria-label="팀 내부 역할"></nav>
+        <article id="profile" aria-live="polite"></article>
       </section>
     </main>
-    <script src="workspace.js?v=20261218e"></script>
-    <script src="issues.js?v=20261218e"></script>
-    <script src="system.js?v=20261218e"></script>
+    <script src="system.js?v=20261218f"></script>
   </body>
 </html>
