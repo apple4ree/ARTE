@@ -9,10 +9,10 @@
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'"
     />
     <title>협업 게시판 · ARTE</title>
-    <link rel="stylesheet" href="site-nav.css?v=20261218" />
-    <link rel="stylesheet" href="mail.css?v=20261218" />
-    <script src="issues.js?v=20261218" defer></script>
-    <script src="mail.js?v=20261218" defer></script>
+    <link rel="stylesheet" href="site-nav.css?v=20261218b" />
+    <link rel="stylesheet" href="mail.css?v=20261218b" />
+    <script src="issues.js?v=20261218b" defer></script>
+    <script src="mail.js?v=20261218b" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -29,7 +29,7 @@
       <div class="heading">
         <div>
           <h1>협업 게시판</h1>
-          <p>마일스톤으로 요청을 찾고, 상위 이슈에서 하위 작업의 일지까지 확인하세요.</p>
+          <p>작업 요청과 답변을 확인하고, 작업 일지에서 진행 과정을 살펴보세요.</p>
         </div>
         <div class="controls">
           <a href="https://github.com/apple4ree/ARTE/blob/main/docs/workspace/chat-intake.md">채팅 연결</a>
@@ -56,17 +56,18 @@
               type="search"
               id="search"
               aria-label="요청 검색"
-              placeholder="제목, #번호, 라벨, 요청자 검색"
+              placeholder="제목, #번호, 태그, 요청자 검색"
               disabled
             />
             <div class="filters">
-              <label>이슈 상태
-                <select id="issue-state" disabled><option value="">전체 상태</option><option value="open">열림</option><option value="closed">닫힘</option></select>
+              <label>요청 상태
+                <select id="issue-state" disabled><option value="">전체 상태</option><option value="open">진행 가능</option><option value="closed">종료된 요청</option></select>
               </label>
               <label>마일스톤
                 <select id="milestone" disabled><option value="">전체 마일스톤</option></select>
               </label>
             </div>
+            <p class="state-help">‘진행 가능’은 아직 종료하지 않은 요청이에요. 작업을 시작했는지는 최근 기록에서 확인하세요.</p>
             <button id="clear-run" hidden></button>
           </div>
           <div id="list"></div>

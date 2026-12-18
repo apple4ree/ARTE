@@ -36,26 +36,82 @@ const journalHeadings = [
   "추적 요약",
 ];
 
-function journalSections(content) {
-  const blocks = content.split(/^#### [1-5]\. (.+)\n/gm);
-  if (
-    blocks.length !== 11 ||
-    !journalHeadings.every((name, i) => blocks[i * 2 + 1] === name)
-  )
-    return null;
-  return journalHeadings.map((_, i) => blocks[i * 2 + 2].trim());
+// Rebuild the reading view using only formatting elements. Never insert
+// GitHub's HTML, original attributes or embedded resources into the live DOM.
+const formatting = new Set(
+  ("p h1 h2 h3 h4 h5 h6 hr br ul ol li strong b em i del s blockquote " +
+   "code pre kbd sub sup table thead tbody tfoot tr th td details summary dl dt dd").split(" "),
+);
+
+function readableBody(entry) {
+  const box = el("div", null, "body");
+  if (entry.html == null) {
+    box.classList.add("plain");
+    box.textContent = entry.content.replace(/^<!-- arte-(?:request|result|claim):[^>]+ -->\s*/gm, "");
+    return box;
+  }
+  const template = document.createElement("template");
+  template.innerHTML = entry.html;
+  function copy(parent, source) {
+    for (const node of source.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        parent.append(node.data);
+        continue;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) continue;
+      const tag = node.localName;
+      if (["script","style","iframe","object","svg","math","template"].includes(tag)) continue;
+      let target = parent;
+      if (formatting.has(tag)) {
+        target = el(tag);
+        if (tag === "ol" && node.hasAttribute("start")) target.start = node.start;
+      } else if (tag === "a" || tag === "img") {
+        const href = node.getAttribute(tag === "a" ? "href" : "src") || "";
+        const label = tag === "img" ? node.getAttribute("alt") || "첨부 이미지 보기" : "";
+        if (tag === "img" && parent.tagName === "A") parent.append(label);
+        else if (/^https?:\/\//i.test(href)) target = sourceLink(label, href);
+        else if (label) parent.append(label);
+      } else if (tag === "input" && node.type === "checkbox") {
+        target = el("input");
+        target.type = "checkbox";
+        target.disabled = true;
+        target.checked = node.checked;
+      }
+      if (target !== parent) parent.append(target);
+      copy(target, node);
+    }
+  }
+  copy(box, template.content);
+  return box;
 }
 
-function journalText(text) {
-  const box = el("div", null, "body");
-  // GitHub 본문은 텍스트로 표시하고 HTTP(S) Markdown 링크만 활성화한다.
-  for (const part of text.split(/(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g)) {
-    const link = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(part);
-    box.append(
-      link ? sourceLink(link[1], link[2]) : document.createTextNode(part),
-    );
-  }
-  return box;
+function journalSections(entry) {
+  const body = readableBody(entry);
+  const headings = [...body.querySelectorAll(":scope > h4")];
+  if (headings.length !== journalHeadings.length ||
+      !headings.every((h, i) => h.textContent.trim() === (i + 1) + ". " + journalHeadings[i]))
+    return null;
+  return headings.map(h => {
+    const section = el("div", null, "body");
+    while (h.nextSibling && h.nextSibling.nodeName !== "H4")
+      section.append(h.nextSibling);
+    return section;
+  });
+}
+
+const labelNames = new Map([
+  ["arte-inbox", "작업 요청"],
+  ["arte-journal", "작업 일지"],
+  ["arte-backtest", "백테스트"],
+  ["enhancement", "기능 개선"],
+]);
+
+function requestState(issue) {
+  if (!issue.closedAt) return "진행 가능";
+  if (issue.reason === "completed") return "처리 완료";
+  if (issue.reason === "not_planned") return "진행하지 않음";
+  if (issue.reason === "duplicate") return "중복 요청";
+  return "처리 종료";
 }
 
 async function copyJournal(task, button) {
@@ -99,7 +155,7 @@ async function copyJournal(task, button) {
       "### 작업 일지\n<!-- arte-request:" + task.id + " -->\n\n" + body;
     try {
       await navigator.clipboard.writeText(draft);
-      button.textContent = "복사됨 · Issue 댓글에 붙여넣기";
+      button.textContent = "복사됨 · GitHub 댓글에 붙여넣기";
     } catch {
       const input = $("journal-draft") || document.createElement("textarea");
       input.id = "journal-draft";
@@ -121,7 +177,7 @@ function journalActions(detail, task) {
   detail.append(
     compose,
     document.createTextNode(" "),
-    sourceLink("Issue에 작성 ↗", task.issue.url + "#new_comment_field"),
+    sourceLink("GitHub에 일지 작성 ↗", task.issue.url + "#new_comment_field"),
   );
 }
 
@@ -132,19 +188,17 @@ function showJournal(detail, task) {
   jump.onclick = () => $("timeline-heading").focus();
   heading.append(el("h3", "최근 작업 일지"), jump);
   detail.append(heading);
-  const sections = journalSections(entry.content) || [
-    `- 기록 시각 · ${displayTime(entry.time)}\n- 할당된 업무 · ${task.name}\n- 업무 태그 (현재) · ${task.issue.labels.nodes.map((l) => l.name).join(", ") || "없음"}\n- 요약 · ${entry.summary || "미기록"}`,
-    entry.content,
-    "미기록",
-    "미기록",
-    entry.summary || "미기록",
-  ];
+  const sections = journalSections(entry);
+  if (!sections) {
+    detail.append(readableBody(entry), sourceLink("일지 원문 ↗", entry.url));
+    return;
+  }
   for (const [i, content] of sections.entries()) {
     const section = el("details");
     section.open = i === 4;
     section.append(
       el("summary", i + 1 + ". " + journalHeadings[i]),
-      journalText(content),
+      content,
     );
     detail.append(section);
   }
@@ -203,7 +257,7 @@ function showRelations(detail, task, journal) {
     parent = roots.get(parent.id)?.issue.parent;
   }
   if (ancestors.length) {
-    const path = el("p", "상위 이슈");
+    const path = el("p", "상위 요청");
     for (const link of ancestors) path.append(" › ", link);
     box.append(path);
   }
@@ -213,8 +267,8 @@ function showRelations(detail, task, journal) {
     const progress = el("progress");
     progress.max = total;
     progress.value = completed;
-    progress.setAttribute("aria-label", "닫힌 하위 이슈");
-    group.append(el("strong", "하위 이슈 · " + completed + "/" + total + " 닫힘"), progress);
+    progress.setAttribute("aria-label", "종료된 하위 작업");
+    group.append(el("strong", "하위 작업 " + total + "개 중 " + completed + "개 종료"), progress);
     const list = el("ul");
     for (const child of children) {
       const item = el("li");
@@ -223,7 +277,7 @@ function showRelations(detail, task, journal) {
     }
     group.append(list);
     if (children.length < issue.subIssuesSummary.total)
-      group.append(sourceLink("GitHub에서 전체 하위 이슈 보기 ↗", issue.url));
+      group.append(sourceLink("GitHub에서 전체 하위 작업 보기 ↗", issue.url));
     box.append(group);
   }
   if (box.childElementCount) detail.append(box);
@@ -301,7 +355,8 @@ function draw() {
         t.run,
         t.strategy,
         t.status,
-        ...t.issue.labels.nodes.map((l) => l.name),
+        requestState(t.issue),
+        ...t.issue.labels.nodes.flatMap(l => [l.name, labelNames.get(l.name)]),
       ]
         .join(" ")
         .toLowerCase()
@@ -336,7 +391,7 @@ function draw() {
     if (t === selected) row.setAttribute("aria-current", "true");
     const entry = lastJournal(t);
     const meta = el("span", null, "meta");
-    meta.append(el("span", t.issue.closedAt ? "닫힘" : "열림", t.issue.closedAt ? "state closed" : "state"),
+    meta.append(el("span", requestState(t.issue), t.issue.closedAt ? "state closed" : "state"),
       el("time", displayTime(journal ? entry.time : t.updated)));
     row.append(
       meta,
@@ -348,8 +403,7 @@ function draw() {
           " · 요청 " +
           t.ordinal +
           " · " +
-          (journal ? entry.author : t.author) + " · " +
-          t.status +
+          (journal ? entry.author : t.author) +
           (t.run
             ? " · " + [t.run, t.strategy].filter(Boolean).join(" / ")
             : ""),
@@ -357,7 +411,7 @@ function draw() {
     );
     const tags = el("span", null, "tags");
     if (t.issue.milestone) tags.append(el("span", t.issue.milestone.title, "milestone"));
-    for (const label of t.issue.labels.nodes) tags.append(el("span", label.name));
+    for (const label of t.issue.labels.nodes) tags.append(el("span", labelNames.get(label.name) || label.name));
     if (tags.childElementCount) row.append(tags);
     if (journal && entry.summary) row.append(el("small", entry.summary));
     row.onclick = () => {
@@ -388,17 +442,21 @@ function draw() {
       " · " +
       t.author +
       " · " +
-      t.status,
+      requestState(t.issue),
     "sub",
   );
   byline.append(sourceLink("GitHub 원문 ↗", t.messages[0].url));
   detail.append(byline);
+  if (!journal) {
+    const latest = t.messages.at(-1);
+    detail.append(el("p", "최근 기록 · " + latest.stage + " · " + displayTime(latest.time), "latest"));
+  }
   showRelations(detail, t, journal);
   journalActions(detail, t);
   const grouped = journal && Boolean(t.children?.length);
   if (journal) {
     if (t.latestJournal) showJournal(detail, t);
-    const heading = el("h3", grouped ? "상위 이슈와 하위 작업 일지 · 시간순" : "Issue 전체 작업 순서");
+    const heading = el("h3", grouped ? "전체 작업 순서 · 하위 작업 포함" : "전체 작업 순서");
     heading.id = "timeline-heading";
     heading.tabIndex = -1;
     detail.append(heading);
@@ -418,7 +476,7 @@ function draw() {
       ),
       stamp,
     );
-    const body = el("div", event.content, "body");
+    const body = readableBody(event);
     if (journal) {
       if (grouped && event.issueNumber !== t.issue.number) {
         const link = el("a", "하위 작업 일지 열기");
@@ -426,7 +484,7 @@ function draw() {
         item.append(" · ", link);
       }
       if (event.summary)
-        item.append(el("p", event.summary.replaceAll("`", "")));
+        item.append(el("p", event.summary));
       const expandable = el("details");
       expandable.append(el("summary", event.author + " · 본문 보기"), body);
       item.append(expandable, sourceLink("GitHub 기록 ↗", event.url));

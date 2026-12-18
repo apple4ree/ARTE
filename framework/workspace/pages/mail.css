@@ -270,12 +270,12 @@ summary {
 #detail > details {
   border-bottom: 1px solid var(--line);
 }
-#detail > details summary {
+#detail > details > summary {
   padding: 14px 4px;
   font-weight: 600;
   color: var(--ink);
 }
-#detail > details[open] summary {
+#detail > details[open] > summary {
   color: var(--blue);
 }
 #detail > details + a {
@@ -283,7 +283,6 @@ summary {
   margin-top: 10px;
 }
 .body {
-  white-space: pre-wrap;
   font-size: 17px;
   line-height: 1.85;
   margin: 6px 0 14px;
@@ -292,21 +291,21 @@ summary {
   list-style: none;
   padding: 0;
 }
-.events li {
+.events > li {
   padding: 12px 0;
   border-top: 1px solid var(--line);
 }
-.journal li {
+.journal > li {
   position: relative;
   margin-left: 5px;
   border: 0;
   border-left: 2px solid var(--line);
   padding: 0 0 24px 18px;
 }
-.journal li:last-child {
+.journal > li:last-child {
   border-color: transparent;
 }
-.journal li::before {
+.journal > li::before {
   content: "";
   position: absolute;
   left: -6px;
@@ -318,14 +317,14 @@ summary {
   background: var(--blue);
   box-sizing: border-box;
 }
-.events strong {
+.events > li > strong {
   margin-right: 10px;
 }
 .events time {
   display: inline-block;
 }
-.events p,
-.events details {
+.events > li > p,
+.events > li > details {
   margin: 6px 0;
 }
 @media (max-width: 720px) {
@@ -389,3 +388,72 @@ summary {
     max-height: none;
   }
 }
+.state-help {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.latest {
+  margin: 0 0 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.body.plain { white-space: pre-wrap }
+.body > :first-child { margin-top: 0 }
+.body :is(h1,h2,h3,h4,h5,h6) {
+  font-size: 18px;
+  margin: 1.3em 0 .45em;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.body :is(h1,h2,h3) { font-size: 21px }
+.body :is(h1,h2) {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+.body :is(p,ul,ol,blockquote,table,pre,details) { margin: .65em 0 }
+.body :is(ul,ol) { padding-left: 1.45em }
+.body li + li { margin-top: .35em }
+.body li::marker { color: #496291 }
+.body li :is(ul,ol) { margin: .25em 0 }
+.body a { text-decoration: underline; text-underline-offset: 3px }
+.body hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0 }
+.body blockquote {
+  border-left: 4px solid #91addf;
+  background: var(--raised);
+  padding: 4px 16px;
+  color: var(--muted);
+}
+.body :is(code,kbd,pre) {
+  font: 15px/1.65 ui-monospace,monospace;
+  background: #edf2fa;
+  border-radius: 5px;
+  padding: 2px 5px;
+  overflow-wrap: anywhere;
+}
+.body pre {
+  white-space: pre;
+  overflow-x: auto;
+  padding: 14px 16px;
+  color: #eaf2ff;
+  background: #142746;
+  border-radius: 9px;
+}
+.body pre code { padding: 0; background: none }
+.body input[type="checkbox"] { width: auto; margin: 0 6px 0 0 }
+.body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+.body :is(th,td) {
+  padding: 8px 12px;
+  border: 1px solid #c8d4e6;
+  text-align: left;
+  white-space: nowrap;
+}
+.body th { background: #eaf1fb }
+.body tr:nth-child(even) { background: var(--raised) }

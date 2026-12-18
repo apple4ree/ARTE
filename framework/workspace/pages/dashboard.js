@@ -118,18 +118,18 @@ async function showIssues(force) {
     <b><span>#${t.issue.number}</span>${esc(log ? t.latestJournal.summary || t.name : t.name)}</b>
     <small>${timeLabel(log ? t.latestJournal.time : t.updated)}</small></a>`;
   $("#issues").innerHTML =
-    `<p>열린 Issue의 요청 ${open.length}건 · 일지 있는 요청 ${logs.length}건</p>
+    `<p>진행 가능한 요청 ${open.length}건 · 일지가 있는 요청 ${logs.length}건</p>
   <h3>최근 작업 일지</h3>${
     logs
       .slice(0, 3)
       .map((t) => entry(t, true))
       .join("") || "기록 없음"
   }
-  <h3>열린 Issue의 요청</h3>${
+  <h3>진행 가능한 요청</h3>${
     open
       .slice(0, 2)
       .map((t) => entry(t, false))
-      .join("") || "열린 요청 없음"
+      .join("") || "진행 가능한 요청 없음"
   }
   <small>GitHub 조회 ${timeLabel(time)}</small>`;
 }

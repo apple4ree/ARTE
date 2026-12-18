@@ -16,7 +16,11 @@ async function publicRows(path, signal) {
     const response = await fetch(
       "https://api.github.com/repos/apple4ree/ARTE/" + path +
         "&per_page=100&page=" + page,
-      { signal, credentials: "omit", referrerPolicy: "no-referrer" },
+      {
+        signal, credentials: "omit", referrerPolicy: "no-referrer",
+        // Keep the original body for ARTE commands and GitHub's rendered version for reading.
+        headers: { Accept: "application/vnd.github.full+json" },
+      },
     );
     if (response.status === 403 || response.status === 429)
       throw Error("GitHub 조회가 제한됐어요. 잠시 후 다시 조회하거나 원문을 열어 주세요.");
@@ -28,7 +32,7 @@ async function publicRows(path, signal) {
 }
 
 async function readTasks(signal, force = false) {
-  const key = "arte-public-issues-v1";
+  const key = "arte-public-issues-v2";
   let data;
   try { data = JSON.parse(sessionStorage.getItem(key)); } catch {}
   if (force || !data || Date.now() - data.time > 90000) {
@@ -40,11 +44,13 @@ async function readTasks(signal, force = false) {
     try { sessionStorage.setItem(key, JSON.stringify(data)); } catch {}
   }
   const record = row => ({
-    id: row.node_id, body: row.body, author: row.user, url: row.html_url,
+    id: row.node_id, body: row.body, html: row.body_html, text: row.body_text,
+    author: row.user, url: row.html_url,
     createdAt: row.created_at, lastEditedAt: row.updated_at !== row.created_at ? row.updated_at : null,
   });
   const issues = new Map(data.issues.map(row => [row.url, {
     ...record(row), number: row.number, title: row.title, closedAt: row.closed_at,
+    reason: row.state_reason,
     labels: { nodes: row.labels }, subIssuesSummary: row.sub_issues_summary || { total: 0 },
     milestone: row.milestone && { ...row.milestone, url: row.milestone.html_url },
     messages: [],
@@ -106,7 +112,7 @@ function threadTasks(issue, comments) {
         run: match?.[1] || "",
         strategy: match?.[2] || "",
         ordinal: requests.size + 1,
-        status: match && record.lastEditedAt ? "편집된 요청" : "등록됨",
+        status: match && record.lastEditedAt ? "요청 수정" : "요청 등록",
         messages: [],
         thread,
         updated: record.createdAt,
@@ -121,10 +127,13 @@ function threadTasks(issue, comments) {
       const link = /^<!-- arte-request:([^\s>]+) -->$/m.exec(body);
       target = link ? requests.get(link[1]) : requests.get(issue.id) || latest;
     } else {
-      stage = record === issue ? "Issue 생성" : "댓글";
+      stage = record === issue ? "요청 등록" : "댓글";
       target = latest;
     }
+    if (summary && record.text)
+      summary = /^(?:작업 요약|요약) · (.+)$/m.exec(record.text)?.[1] || summary;
     const event = {
+      html: record.html,
       issueNumber: issue.number,
       stage,
       isJournal: Boolean(
@@ -146,7 +155,6 @@ function threadTasks(issue, comments) {
   }
   const issueTask = requests.get(issue.id);
   if (issueTask && !issueTask.run && issue.closedAt) {
-    issueTask.status = "Issue 종료";
     if (issueTask.updated < issue.closedAt) issueTask.updated = issue.closedAt;
   }
   return Array.from(requests.values());
