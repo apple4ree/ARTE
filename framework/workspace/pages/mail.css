@@ -112,7 +112,7 @@ input::placeholder {
 }
 .filters {
   display: grid;
-  grid-template-columns: 2fr 3fr;
+  grid-template-columns: 1fr;
   gap: 10px;
   margin-top: 10px;
 }
@@ -204,10 +204,6 @@ time,
   border-radius: 12px;
   color: var(--muted);
   overflow-wrap: anywhere;
-}
-.tags .milestone {
-  color: var(--blue);
-  background: var(--tint);
 }
 .empty {
   padding: 18px;
@@ -457,3 +453,94 @@ summary {
 }
 .body th { background: #eaf1fb }
 .body tr:nth-child(even) { background: var(--raised) }
+.task-views,
+.trace-meta,
+.trace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.task-views { margin: 0 0 18px; font-weight: 650 }
+.task-views a {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--tint);
+}
+.trace-links > div:not(:empty) {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: var(--raised);
+}
+.trace-links strong { color: var(--muted); font-size: 15px }
+.trace {
+  counter-reset: step;
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0 0 0 17px;
+}
+.trace > li {
+  position: relative;
+  padding: 0 0 32px 32px;
+  border-left: 2px solid #c9daf2;
+  counter-increment: step;
+  scroll-margin-top: 20px;
+}
+.trace > li:last-child { border-color: transparent; padding-bottom: 0 }
+.trace > li::before {
+  content: counter(step);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  left: -18px;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--blue);
+  font-size: 16px;
+  font-weight: 700;
+}
+.trace > li:last-child::before { color: white; background: var(--blue) }
+.trace-meta { min-height: 34px; font-size: 15px; color: var(--muted) }
+.trace-meta strong { color: var(--ink); font-size: 18px }
+.trace h4 { margin: 6px 0; font-size: 17px }
+.trace > li > p { margin: 6px 0 10px; line-height: 1.75 }
+.trace > li > details { margin: 8px 0 }
+.trace-actions { margin-top: 8px; font-size: 15px }
+.trace-actions a:not(:last-child) {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+@media(max-width: 720px) {
+  .toolbar nav { width: 100%; gap: 1px; justify-content: space-between }
+  .toolbar nav a { font-size: 15px; padding: 8px 5px; flex: auto; text-align: center }
+  .trace-meta { gap: 2px 10px }
+  .trace-meta time { width:100%; order: 1; font-size:14px }
+  .trace > li { padding-left:24px }
+  .trace > li > details[open] .body { font-size:16px }
+  .task-views { gap: 6px }
+  .task-views a { font-size:15px; padding-inline:9px }
+}
+.trace-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 14px 0 20px;
+  color: var(--muted);
+}
+.trace-steps button {
+  background: var(--raised);
+  color: var(--blue);
+  padding: 7px 10px;
+  font-size: 15px;
+}
+.trace-steps button:last-child { background: var(--tint); border-color: #9ab7ed }
+#detail { scroll-margin-top: 24px }

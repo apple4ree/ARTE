@@ -15,7 +15,7 @@ async function publicRows(path, signal) {
   for (let page = 1; ; page++) {
     const response = await fetch(
       "https://api.github.com/repos/apple4ree/ARTE/" + path +
-        "&per_page=100&page=" + page,
+        (path.includes("?") ? "&" : "?") + "per_page=100&page=" + page,
       {
         signal, credentials: "omit", referrerPolicy: "no-referrer",
         // Keep the original body for ARTE commands and GitHub's rendered version for reading.
@@ -52,7 +52,7 @@ async function readTasks(signal, force = false) {
     ...record(row), number: row.number, title: row.title, closedAt: row.closed_at,
     reason: row.state_reason,
     labels: { nodes: row.labels }, subIssuesSummary: row.sub_issues_summary || { total: 0 },
-    milestone: row.milestone && { ...row.milestone, url: row.milestone.html_url },
+    blockedBy: row.issue_dependencies_summary?.blocked_by || 0,
     messages: [],
   }]));
   for (const row of data.issues) issues.get(row.url).parent = issues.get(row.parent_issue_url);
@@ -99,7 +99,7 @@ function threadTasks(issue, comments) {
         /^(?:\*\*작업 요약\*\*|- 요약) · (.+)$/m.exec(content)?.[1] || "";
       target.status = stage;
     } else if (match || (record === issue &&
-      (labeled || issue.parent || issue.milestone || issue.subIssuesSummary.total))) {
+      (labeled || issue.parent || issue.subIssuesSummary.total))) {
       stage = requests.size ? "후속 요청" : "요청 등록";
       target = {
         id: record.id,
@@ -134,6 +134,7 @@ function threadTasks(issue, comments) {
       summary = /^(?:작업 요약|요약) · (.+)$/m.exec(record.text)?.[1] || summary;
     const event = {
       html: record.html,
+      title: /^할당된 업무 · (.+)$/m.exec(record.text || "")?.[1] || "",
       issueNumber: issue.number,
       stage,
       isJournal: Boolean(

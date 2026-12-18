@@ -133,7 +133,7 @@ async function copyJournal(task, button) {
       category: "[분류 / 항목]",
       progress: "[작업 순서와 실제 수행 내용]",
       output: "[결과물과 확인 결과]",
-      references: "- [코드·문서·결과 링크]",
+      references: "- [관련 PR·커밋·문서·결과물의 GitHub 링크]",
       symptom: "[관찰한 현상]",
       cause: "[확인한 원인 또는 원인 미확인]",
       action: "[조치와 확인 결과]",
@@ -184,7 +184,7 @@ function journalActions(detail, task) {
 function showJournal(detail, task) {
   const entry = task.latestJournal;
   const heading = el("div", null, "section-heading");
-  const jump = el("button", "작업 순서 보기 ↓");
+  const jump = el("button", "이전 일지 보기 ↓");
   jump.onclick = () => $("timeline-heading").focus();
   heading.append(el("h3", "최근 작업 일지"), jump);
   detail.append(heading);
@@ -207,7 +207,10 @@ function showJournal(detail, task) {
 
 function indexIssues() {
   roots = new Map(tasks.filter((t) => t.id === t.issue.id).map((t) => [t.id, t]));
-  for (const root of roots.values()) root.children = [];
+  for (const root of roots.values()) {
+    root.children = [];
+    root.prior = priorNumbers(root.issue);
+  }
   for (const root of roots.values())
     roots.get(root.issue.parent?.id)?.children.push(root);
 
@@ -220,40 +223,27 @@ function indexIssues() {
       root = roots.get(root.issue.parent?.id);
     }
   }
-  const select = $("milestone");
-  const previous = select.value;
-  const milestones = new Map();
-  for (const { issue } of tasks) {
-    if (issue.milestone) milestones.set(issue.milestone.number, issue.milestone.title);
-  }
-  select.replaceChildren(new Option("전체 마일스톤", ""), new Option("미지정", "none"));
-  for (const [number, title] of [...milestones].sort((a, b) => a[1].localeCompare(b[1], "ko")))
-    select.add(new Option(title, String(number)));
-  if ([...select.options].some((o) => o.value === previous)) select.value = previous;
 }
 
 function lastJournal(task) {
   return task.groupJournal || task.latestJournal;
 }
 
-function relatedLink(issue, journal) {
+function relatedLink(issue, view) {
   const root = roots.get(issue.id);
   const title = "#" + issue.number + " " + issue.title;
   if (!root) return sourceLink(title + " ↗", issue.url);
-  const link = el("a", title);
-  link.href = "#" + (journal && lastJournal(root) ? "journal" : "inbox") + "/" + issue.number;
-  return link;
+  return taskLink(root, view === "journal" && !lastJournal(root) ? "inbox" : view, title);
 }
 
-function showRelations(detail, task, journal) {
+function showRelations(detail, task, view) {
   const { issue } = task;
   const children = roots.get(issue.id)?.children || [];
   const box = el("section", null, "relations");
-  if (issue.milestone) box.append(sourceLink("마일스톤 · " + issue.milestone.title, issue.milestone.url));
   const ancestors = [];
   let parent = issue.parent;
   while (parent) {
-    ancestors.unshift(relatedLink(parent, journal));
+    ancestors.unshift(relatedLink(parent, view));
     parent = roots.get(parent.id)?.issue.parent;
   }
   if (ancestors.length) {
@@ -272,7 +262,7 @@ function showRelations(detail, task, journal) {
     const list = el("ul");
     for (const child of children) {
       const item = el("li");
-      item.append(relatedLink(child.issue, journal));
+      item.append(relatedLink(child.issue, view));
       list.append(item);
     }
     group.append(list);
@@ -294,6 +284,170 @@ function groupTimeline(task) {
   return events.sort((a, b) => a.time.localeCompare(b.time) || a.issueNumber - b.issueNumber);
 }
 
+// Match the same explicit predecessor field as workspace/journal.py.
+// A mention in a comment or in a list of references is not a dependency.
+function priorNumbers(issue) {
+  const text = (issue.body || "").replace(/\r\n/g, "\n");
+  const sections = [
+    ...text.matchAll(/^### 선행 Issue[ \t]*\n([\s\S]*?)(?=^#{1,6} |(?![\s\S]))/gm),
+    ...text.matchAll(/^선행 Issue[ \t]*[:：][ \t]*(.*)$/gm),
+  ];
+  const numbers = new Set();
+  for (const [, section] of sections) {
+    const ref = /(?<![\w/#-])(?:https:\/\/github\.com\/apple4ree\/ARTE\/issues\/|(?:apple4ree\/ARTE)?#)([1-9]\d{0,8})\b/gi;
+    for (const [, n] of section.matchAll(ref)) {
+      if (+n !== issue.number) numbers.add(+n);
+    }
+  }
+  return numbers;
+}
+
+function taskLink(task, view, label) {
+  const link = el("a", label);
+  link.href = "#" + view + "/" + task.issue.number + "/" + task.ordinal;
+  return link;
+}
+
+function traceRelations(detail, task) {
+  const box = el("div", null, "trace-links");
+  const group = (label, links) => {
+    if (!links.length) return;
+    const line = el("div");
+    line.append(el("strong", label), ...links);
+    box.append(line);
+  };
+  const root = roots.get(task.issue.id) || task;
+  root.prior ??= priorNumbers(task.issue);
+  const prior = root.prior;
+  const previous = el("div");
+  function predecessors() {
+    previous.replaceChildren();
+    if (!prior.size) return;
+    previous.append(el("strong", "이전 작업"));
+    for (const number of prior) {
+      const root = [...roots.values()].find(t => t.issue.number === number);
+      previous.append(root ? taskLink(root,"trace","#" + number + " " + root.name)
+        : sourceLink("#" + number + " ↗", "https://github.com/apple4ree/ARTE/issues/" + number));
+    }
+  }
+  predecessors();
+  box.append(previous);
+  if (task.issue.blockedBy && !root.dependenciesLoaded) {
+    root.dependencies ??= publicRows("issues/" + task.issue.number + "/dependencies/blocked_by", controller.signal);
+    root.dependencies.then(rows => {
+        for (const row of rows)
+          if (row.repository_url === "https://api.github.com/repos/apple4ree/ARTE") prior.add(row.number);
+        root.dependenciesLoaded = true;
+        predecessors();
+      }).catch(() => {
+        root.dependencies = null;
+        previous.append(sourceLink("GitHub에서 선행 요청 확인 ↗", task.issue.url));
+      });
+  }
+  group("이어진 작업", [...roots.values()].filter(t => t.prior.has(task.issue.number))
+    .map(t => taskLink(t, "trace", "#" + t.issue.number + " " + t.name)));
+  group("같은 글의 다른 요청", tasks.filter(t => t.issue.id === task.issue.id && t.id !== task.id)
+    .map(t => taskLink(t, "trace", "요청 " + t.ordinal + " · " + t.name)));
+  detail.append(box);
+}
+
+function traceEvents(task) {
+  const events = [...task.messages];
+  const pending = [...(task.children || [])];
+  const addClose = issue => {
+    if (!issue.closedAt) return;
+    events.push({
+      time: issue.closedAt, issueNumber: issue.number, url: issue.url,
+      stage: "요청 종료", summary: "#" + issue.number + " · " + requestState(issue), closed: true,
+    });
+  };
+  addClose(task.issue);
+  while (pending.length) {
+    const child = pending.pop();
+    events.push(...child.thread);
+    addClose(child.issue);
+    pending.push(...child.children);
+  }
+  return events.sort((a, b) => a.time.localeCompare(b.time) || a.issueNumber - b.issueNumber);
+}
+
+function artifactLinks(body) {
+  const links = new Map();
+  for (const a of body.querySelectorAll("a[href]")) {
+    const match = /^https:\/\/github\.com\/apple4ree\/(ARTE(?:-workspace)?)\/(pull|commit)\/(\d+|[a-f\d]{7,40})(?=[/?#]|$)/i.exec(a.href);
+    if (!match) continue;
+    const [, repo, type, id] = match;
+    const name = (repo.endsWith("-workspace") ? "Pages " : "") +
+      (type === "pull" ? "PR #" + id : "커밋 " + id.slice(0,7));
+    links.set(name, sourceLink(name + " ↗", match[0]));
+  }
+  return [...links.values()];
+}
+
+function showTrace(detail, task) {
+  traceRelations(detail, task);
+  const entries = task.trace;
+  const heading = el("div", null, "section-heading");
+  heading.append(el("h3", "작업 경로 · " + entries.length + "건"));
+  const jump = el("button", "최근 기록으로 ↓");
+  jump.onclick = () => list.lastElementChild.focus();
+  heading.append(jump);
+  detail.append(heading);
+  if (task.children?.length) detail.append(el("p", "하위 작업의 기록도 시간순으로 표시해요.", "sub"));
+  const strip = el("nav", null, "trace-steps");
+  strip.setAttribute("aria-label", "작업 단계로 이동");
+  const list = el("ol", null, "trace");
+  let lastStage, step, repetitions;
+  for (const event of entries) {
+    const item = el("li");
+    item.tabIndex = -1;
+    if (lastStage !== event.stage) {
+      lastStage = event.stage;
+      repetitions = 1;
+      step = el("button", event.stage);
+      step.onclick = () => {
+        item.focus({preventScroll: true});
+        item.scrollIntoView({block:"start"});
+      };
+      if (strip.childElementCount) strip.append(el("span", "→"));
+      strip.append(step);
+    } else {
+      step.textContent = event.stage + " " + (++repetitions) + "건";
+    }
+    const child = event.issueNumber !== task.issue.number;
+    const meta = el("div", null, "trace-meta");
+    const time = el("time", displayTime(event.time));
+    time.dateTime = event.time;
+    meta.append(el("strong", event.stage), time);
+    if (event.author) meta.append(el("span", event.author));
+    item.append(meta);
+    if (child) {
+      const target = tasks.find(t => t.issue.number === event.issueNumber && t.ordinal === (event.ordinal || 1));
+      if (target) item.append(taskLink(target, "trace", "#" + event.issueNumber + " " + target.name));
+    }
+    if (event.title && event.title !== task.name) item.append(el("h4", event.title));
+    if (event.summary) item.append(el("p", event.summary));
+    const actions = el("div", null, "trace-actions");
+    if (!event.closed) {
+      const body = readableBody(event);
+      if (!event.summary) {
+        const text = body.querySelector("p")?.textContent?.trim();
+        if (text && !text.startsWith("/arte ")) {
+          item.append(el("p", text.length > 140 ? text.slice(0,140) + "…" : text));
+        }
+      }
+      const expanded = el("details");
+      expanded.append(el("summary", "본문 보기"), body);
+      item.append(expanded);
+      actions.append(...artifactLinks(body));
+    }
+    actions.append(sourceLink("GitHub 원문 ↗", event.url));
+    item.append(actions);
+    list.append(item);
+  }
+  detail.append(strip, list);
+}
+
 function matchesRun(task) {
   if (!run || task.run === run) return true;
   if (!/^[a-zA-Z0-9_-]+$/.test(run)) return false;
@@ -302,21 +456,23 @@ function matchesRun(task) {
 }
 
 function openRoute() {
-  const match = /^#(?:inbox|journal)\/(\d+)(?:\/(\d+))?$/.exec(location.hash);
+  const match = /^#(?:inbox|journal|trace)\/(\d+)(?:\/(\d+))?$/.exec(location.hash);
   if (match && connected) {
     const target = tasks.find((t) => t.issue.number === Number(match[1]) && t.ordinal === Number(match[2] || 1));
     if (target) {
       selected = target;
       $("search").value = "";
-      if ($("milestone").value !== String(target.issue.milestone?.number || "none"))
-        $("milestone").value = "";
       if ($("issue-state").value !== (target.issue.closedAt ? "closed" : "open"))
         $("issue-state").value = "";
       if (!matchesRun(target)) clearRun();
     }
   }
   draw();
-  if (match && connected) focusMobileDetail();
+  if (match && connected) {
+    focusMobileDetail();
+    if (innerWidth > 720 && $("detail").getBoundingClientRect().top < 0)
+      $("detail").scrollIntoView({block:"start"});
+  }
 }
 
 function focusMobileDetail() {
@@ -326,25 +482,27 @@ function focusMobileDetail() {
 }
 
 function draw() {
-  const journal = location.hash.split("/")[0] === "#journal";
-  (journal ? $("journal-tab") : $("inbox-tab")).setAttribute(
-    "aria-current",
-    "page",
-  );
-  (journal ? $("inbox-tab") : $("journal-tab")).removeAttribute("aria-current");
-  document.title = (journal ? "작업 일지" : "작업 요청함") + " · 협업 게시판 · ARTE";
-  $("list-heading").textContent = journal ? "작업별 일지" : "요청 목록";
+  const views = { inbox: "작업 요청함", journal: "작업 일지", trace: "작업 경로" };
+  const key = location.hash.slice(1).split("/")[0];
+  const view = Object.hasOwn(views, key) ? key : "inbox";
+  const journal = view === "journal";
+  const trace = view === "trace";
+  for (const name of Object.keys(views)) {
+    const link = $(name + "-tab");
+    if (name === view) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  document.title = views[view] + " · 협업 게시판 · ARTE";
+  $("list-heading").textContent = journal ? "작업별 일지" : trace ? "요청별 작업 경로" : "요청 목록";
   $("clear-run").hidden = !run;
   $("clear-run").textContent = run + " 필터 해제 ×";
   const search = $("search").value.trim().toLowerCase();
   const issueNumber = /^#(\d+)$/.exec(search)?.[1];
-  const milestone = $("milestone").value;
   const state = $("issue-state").value;
   const visible = tasks.filter(
     (t) =>
       (!journal || lastJournal(t)) &&
       (!state || state === (t.issue.closedAt ? "closed" : "open")) &&
-      (!milestone || milestone === String(t.issue.milestone?.number || "none")) &&
       matchesRun(t) &&
       (!issueNumber || String(t.issue.number) === issueNumber) &&
       [
@@ -355,6 +513,7 @@ function draw() {
         t.run,
         t.strategy,
         t.status,
+        ...t.messages.flatMap(e => [e.title, e.summary, e.stage]),
         requestState(t.issue),
         ...t.issue.labels.nodes.flatMap(l => [l.name, labelNames.get(l.name)]),
       ]
@@ -362,18 +521,28 @@ function draw() {
         .toLowerCase()
         .includes(search),
   );
+  if (trace) {
+    for (const task of visible) task.trace = traceEvents(task);
+    visible.sort((a, b) => b.trace.at(-1).time.localeCompare(a.trace.at(-1).time));
+  }
   if (journal)
     visible.sort((a, b) => lastJournal(b).time.localeCompare(lastJournal(a).time));
   selected = visible.find((t) => t.id === selected?.id) || visible[0];
+  for (const name of Object.keys(views)) {
+    const canOpen = selected && (name !== "journal" || lastJournal(selected));
+    $(name + "-tab").href = "#" + name + (canOpen && name !== view &&
+      (!matchMedia("(max-width:720px)").matches || location.hash.includes("/"))
+      ? "/" + selected.issue.number + "/" + selected.ordinal : "");
+  }
   const detailRoute = selected && location.hash ===
-    `#${journal ? "journal" : "inbox"}/${selected.issue.number}/${selected.ordinal}`;
+    `#${view}/${selected.issue.number}/${selected.ordinal}`;
   const issueRoute = selected?.ordinal === 1 && location.hash ===
-    `#${journal ? "journal" : "inbox"}/${selected.issue.number}`;
+    `#${view}/${selected.issue.number}`;
   document.querySelector(".panes").dataset.view =
     detailRoute || issueRoute ? "detail" : "list";
   $("list").replaceChildren();
   $("detail").hidden = !connected;
-  $("search").disabled = $("issue-state").disabled = $("milestone").disabled = !connected;
+  $("search").disabled = $("issue-state").disabled = !connected;
   if (connected) $("list-heading").textContent += " · " + visible.length;
   $("detail").replaceChildren();
   if (!visible.length) {
@@ -392,7 +561,7 @@ function draw() {
     const entry = lastJournal(t);
     const meta = el("span", null, "meta");
     meta.append(el("span", requestState(t.issue), t.issue.closedAt ? "state closed" : "state"),
-      el("time", displayTime(journal ? entry.time : t.updated)));
+      el("time", displayTime(journal ? entry.time : trace ? t.trace.at(-1).time : t.updated)));
     row.append(
       meta,
       el("strong", t.name),
@@ -410,23 +579,27 @@ function draw() {
       ),
     );
     const tags = el("span", null, "tags");
-    if (t.issue.milestone) tags.append(el("span", t.issue.milestone.title, "milestone"));
     for (const label of t.issue.labels.nodes) tags.append(el("span", labelNames.get(label.name) || label.name));
     if (tags.childElementCount) row.append(tags);
+    if (trace) {
+      row.append(el("small", "기록 " + t.trace.length + "건 · 최근 " + t.trace.at(-1).stage));
+    }
     if (journal && entry.summary) row.append(el("small", entry.summary));
     row.onclick = () => {
       selected = t;
-      const route = "#" + (journal ? "journal" : "inbox") + "/" + t.issue.number + "/" + t.ordinal;
+      const route = "#" + view + "/" + t.issue.number + "/" + t.ordinal;
       const mobile = matchMedia("(max-width:720px)").matches;
       if (mobile) history.pushState(null, "", route);
       else history.replaceState(null, "", route);
       draw();
       if (mobile)
         focusMobileDetail();
-      else
+      else {
+        if ($("detail").getBoundingClientRect().top < 0) $("detail").scrollIntoView({block:"start"});
         $("list")
           .querySelector("[aria-current]")
           ?.focus({ preventScroll: true });
+      }
     };
     $("list").append(row);
   }
@@ -447,11 +620,23 @@ function draw() {
   );
   byline.append(sourceLink("GitHub 원문 ↗", t.messages[0].url));
   detail.append(byline);
+  const navigation = el("div", null, "task-views");
+  if (trace) {
+    navigation.append(taskLink(t,"inbox","요청 원문 보기"));
+    if (lastJournal(t)) navigation.append(taskLink(t,"journal","최근 작업 일지"));
+  } else {
+    navigation.append(taskLink(t,"trace","작업 경로 보기 →"));
+  }
+  detail.append(navigation);
+  showRelations(detail, t, view);
+  if (trace) {
+    showTrace(detail, t);
+    return;
+  }
   if (!journal) {
     const latest = t.messages.at(-1);
     detail.append(el("p", "최근 기록 · " + latest.stage + " · " + displayTime(latest.time), "latest"));
   }
-  showRelations(detail, t, journal);
   journalActions(detail, t);
   const grouped = journal && Boolean(t.children?.length);
   if (journal) {
@@ -535,7 +720,7 @@ function changeFilter() {
   draw();
 }
 $("search").oninput = changeFilter;
-$("issue-state").onchange = $("milestone").onchange = changeFilter;
+$("issue-state").onchange = changeFilter;
 function clearRun() {
   run = "";
   const url = new URL(location.href);
