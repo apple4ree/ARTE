@@ -31,14 +31,6 @@ function sourceLink(label, url) {
   return link;
 }
 
-const journalHeadings = [
-  "기본정보",
-  "작업 정보",
-  "이슈 및 특이사항",
-  "AI 구조적 활용 기록",
-  "추적 요약",
-];
-
 // Rebuild the reading view using only formatting elements. Never insert
 // GitHub's HTML, original attributes or embedded resources into the live DOM.
 const formatting = new Set(
@@ -169,20 +161,6 @@ function showRequest(detail, task) {
   }
 }
 
-function journalSections(entry) {
-  const body = readableBody(entry);
-  const headings = [...body.querySelectorAll(":scope > h4")];
-  if (headings.length !== journalHeadings.length ||
-      !headings.every((h, i) => h.textContent.trim() === (i + 1) + ". " + journalHeadings[i]))
-    return null;
-  return headings.map(h => {
-    const section = el("div", null, "body");
-    while (h.nextSibling && h.nextSibling.nodeName !== "H4")
-      section.append(h.nextSibling);
-    return section;
-  });
-}
-
 const labelNames = new Map([
   ["arte-inbox", "작업 요청"],
   ["arte-journal", "작업 일지"],
@@ -268,24 +246,11 @@ function journalActions(detail, task) {
   detail.append(write);
 }
 
-function showJournal(detail, task) {
-  const entry = task.latestJournal;
-  detail.append(el("h3", "최근 작업 일지"));
-  const sections = journalSections(entry);
-  if (!sections) {
-    detail.append(readableBody(entry), sourceLink("일지 원문 ↗", entry.url));
-    return;
-  }
-  for (const [i, content] of sections.entries()) {
-    const section = el("details");
-    section.open = i === 4;
-    section.append(
-      el("summary", i + 1 + ". " + journalHeadings[i]),
-      content,
-    );
-    detail.append(section);
-  }
-  detail.append(sourceLink("일지 원문 ↗", entry.url));
+function journalBody(entry) {
+  const body = readableBody(entry);
+  body.classList.add("journal-body");
+  for (const part of body.querySelectorAll("details")) part.open = true;
+  return body;
 }
 
 function indexIssues() {
@@ -731,7 +696,10 @@ function draw() {
     return;
   }
   const grouped = Boolean(t.children?.length);
-  if (t.latestJournal) showJournal(detail, t);
+  if (t.latestJournal) {
+    detail.append(el("h3", "최근 작업 일지"), journalBody(t.latestJournal),
+      sourceLink("일지 원문 ↗", t.latestJournal.url));
+  }
   const events = el("ol", null, "events journal");
   const historyEvents = grouped ? groupTimeline(t) : t.thread;
   for (const event of historyEvents) {
@@ -747,21 +715,25 @@ function draw() {
       ),
       stamp,
     );
-    const body = readableBody(event);
     if (grouped && event.issueNumber !== t.issue.number) {
       const link = el("a", "하위 작업 일지 열기");
       link.href = "#journal/" + event.issueNumber + "/" + event.ordinal;
       item.append(" · ", link);
     }
-    if (event.summary)
-      item.append(el("p", event.summary));
-    const expandable = el("details");
-    expandable.append(el("summary", event.author + " · 본문 보기"), body);
-    item.append(expandable, sourceLink("GitHub 기록 ↗", event.url));
+    if (event.isJournal) {
+      if (event !== t.latestJournal) item.append(journalBody(event));
+    } else {
+      if (event.summary) item.append(el("p", event.summary));
+      const expandable = el("details");
+      expandable.append(el("summary", event.author + " · 본문 보기"), readableBody(event));
+      item.append(expandable);
+    }
+    item.append(sourceLink("GitHub 기록 ↗", event.url));
     events.append(item);
   }
   if (t.latestJournal) {
     const history = el("details");
+    history.open = historyEvents.some(event => event.isJournal && event !== t.latestJournal);
     history.append(el("summary", grouped ? "전체 작업 순서 · 하위 작업 포함" : "전체 작업 순서"), events);
     detail.append(history);
   } else detail.append(events);

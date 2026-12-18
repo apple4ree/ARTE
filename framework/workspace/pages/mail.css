@@ -221,7 +221,13 @@ summary {
 #detail > details[open] > summary {
   color: var(--blue);
 }
-#detail > details + a {
+#detail .journal-body > h4 {
+  color: var(--blue);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  margin-top: 24px;
+}
+#detail > .journal-body + a {
   display: inline-block;
   margin-top: 10px;
 }
