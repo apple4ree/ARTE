@@ -10,8 +10,10 @@ let tasks = [];
 let roots = new Map();
 let selected;
 let run = new URL(location.href).searchParams.get("run") || "";
-let controller;
+const controller = new AbortController();
+let loadError = "";
 let connected = false;
+const mobileLayout = matchMedia("(max-width:720px)");
 
 function el(tag, value, className) {
   const node = document.createElement(tag);
@@ -174,20 +176,19 @@ async function copyJournal(task, button) {
 function journalActions(detail, task) {
   const compose = el("button", "이 요청의 일지 양식 복사");
   compose.onclick = () => copyJournal(task, compose);
-  detail.append(
+  const write = el("details");
+  write.append(
+    el("summary", "일지 작성"),
     compose,
-    document.createTextNode(" "),
+    " ",
     sourceLink("GitHub에 일지 작성 ↗", task.issue.url + "#new_comment_field"),
   );
+  detail.append(write);
 }
 
 function showJournal(detail, task) {
   const entry = task.latestJournal;
-  const heading = el("div", null, "section-heading");
-  const jump = el("button", "이전 일지 보기 ↓");
-  jump.onclick = () => $("timeline-heading").focus();
-  heading.append(el("h3", "최근 작업 일지"), jump);
-  detail.append(heading);
+  detail.append(el("h3", "최근 작업 일지"));
   const sections = journalSections(entry);
   if (!sections) {
     detail.append(readableBody(entry), sourceLink("일지 원문 ↗", entry.url));
@@ -476,9 +477,9 @@ function openRoute() {
 }
 
 function focusMobileDetail() {
-  if (!matchMedia("(max-width:720px)").matches || !$("back-list").getClientRects().length) return;
+  if (!mobileLayout.matches || !$("back-list").getClientRects().length) return;
   $("back-list").focus({ preventScroll: true });
-  document.querySelector(".reader").scrollIntoView({ block: "start" });
+  document.querySelector(".toolbar").scrollIntoView({ block: "nearest" });
 }
 
 function draw() {
@@ -531,7 +532,7 @@ function draw() {
   for (const name of Object.keys(views)) {
     const canOpen = selected && (name !== "journal" || lastJournal(selected));
     $(name + "-tab").href = "#" + name + (canOpen && name !== view &&
-      (!matchMedia("(max-width:720px)").matches || location.hash.includes("/"))
+      (!mobileLayout.matches || location.hash.includes("/"))
       ? "/" + selected.issue.number + "/" + selected.ordinal : "");
   }
   const detailRoute = selected && location.hash ===
@@ -549,8 +550,13 @@ function draw() {
     const name = journal ? "일지" : "요청";
     const message = connected
       ? (journal ? "표시할 작업 일지가 없습니다." : "표시할 요청이 없습니다.")
-      : $("status").textContent;
+      : loadError || "작업 불러오는 중…";
     $("list").append(el("p", message, "empty"));
+    if (loadError) {
+      const retry = el("button", "다시 시도");
+      retry.onclick = refresh;
+      $("list").append(retry);
+    }
     if (connected)
       $("detail").append(el("p", name + " 목록이 비어 있습니다.", "empty"));
     return;
@@ -560,8 +566,11 @@ function draw() {
     if (t === selected) row.setAttribute("aria-current", "true");
     const entry = lastJournal(t);
     const meta = el("span", null, "meta");
-    meta.append(el("span", requestState(t.issue), t.issue.closedAt ? "state closed" : "state"),
-      el("time", displayTime(journal ? entry.time : trace ? t.trace.at(-1).time : t.updated)));
+    const updated = journal ? entry.time : trace ? t.trace.at(-1).time : t.updated;
+    const timestamp = el("time", displayTime(updated).slice(0, 16));
+    timestamp.dateTime = updated;
+    timestamp.title = displayTime(updated);
+    meta.append(el("span", requestState(t.issue), t.issue.closedAt ? "state closed" : "state"), timestamp);
     row.append(
       meta,
       el("strong", t.name),
@@ -578,9 +587,6 @@ function draw() {
             : ""),
       ),
     );
-    const tags = el("span", null, "tags");
-    for (const label of t.issue.labels.nodes) tags.append(el("span", labelNames.get(label.name) || label.name));
-    if (tags.childElementCount) row.append(tags);
     if (trace) {
       row.append(el("small", "기록 " + t.trace.length + "건 · 최근 " + t.trace.at(-1).stage));
     }
@@ -588,7 +594,7 @@ function draw() {
     row.onclick = () => {
       selected = t;
       const route = "#" + view + "/" + t.issue.number + "/" + t.ordinal;
-      const mobile = matchMedia("(max-width:720px)").matches;
+      const mobile = mobileLayout.matches;
       if (mobile) history.pushState(null, "", route);
       else history.replaceState(null, "", route);
       draw();
@@ -620,32 +626,17 @@ function draw() {
   );
   byline.append(sourceLink("GitHub 원문 ↗", t.messages[0].url));
   detail.append(byline);
-  const navigation = el("div", null, "task-views");
-  if (trace) {
-    navigation.append(taskLink(t,"inbox","요청 원문 보기"));
-    if (lastJournal(t)) navigation.append(taskLink(t,"journal","최근 작업 일지"));
-  } else {
-    navigation.append(taskLink(t,"trace","작업 경로 보기 →"));
-  }
-  detail.append(navigation);
   showRelations(detail, t, view);
   if (trace) {
     showTrace(detail, t);
     return;
   }
-  if (!journal) {
+  if (!journal && t.messages.length > 1) {
     const latest = t.messages.at(-1);
     detail.append(el("p", "최근 기록 · " + latest.stage + " · " + displayTime(latest.time), "latest"));
   }
-  journalActions(detail, t);
   const grouped = journal && Boolean(t.children?.length);
-  if (journal) {
-    if (t.latestJournal) showJournal(detail, t);
-    const heading = el("h3", grouped ? "전체 작업 순서 · 하위 작업 포함" : "전체 작업 순서");
-    heading.id = "timeline-heading";
-    heading.tabIndex = -1;
-    detail.append(heading);
-  }
+  if (journal && t.latestJournal) showJournal(detail, t);
   const events = el("ol", null, journal ? "events journal" : "events");
   const historyEvents = grouped ? groupTimeline(t) : journal ? t.thread : t.messages;
   for (const event of historyEvents) {
@@ -662,7 +653,7 @@ function draw() {
       stamp,
     );
     const body = readableBody(event);
-    if (journal) {
+    if (journal || (event.isJournal && event !== t.messages[0])) {
       if (grouped && event.issueNumber !== t.issue.number) {
         const link = el("a", "하위 작업 일지 열기");
         link.href = "#journal/" + event.issueNumber + "/" + event.ordinal;
@@ -676,45 +667,33 @@ function draw() {
     } else item.append(el("div", event.author, "sub"), body);
     events.append(item);
   }
-  detail.append(events);
+  if (journal && t.latestJournal) {
+    const history = el("details");
+    history.append(el("summary", grouped ? "전체 작업 순서 · 하위 작업 포함" : "전체 작업 순서"), events);
+    detail.append(history);
+  } else detail.append(events);
+  journalActions(detail, t);
 }
 
 async function refresh() {
-  controller?.abort();
-  const pending = new AbortController();
-  controller = pending;
-  $("refresh").disabled = true;
-  $("status").textContent = "GitHub에서 읽는 중…";
+  loadError = "";
+  $("list").setAttribute("aria-busy", "true");
+  draw();
   try {
-    const result = await readTasks(pending.signal, connected);
-    if (pending.signal.aborted) return;
-    tasks = result.tasks;
+    tasks = (await readTasks(controller.signal)).tasks;
     indexIssues();
-    const firstLoad = !connected;
     connected = true;
-    $("status").textContent = "최근 조회 " + displayTime(result.time);
-    if (firstLoad) openRoute();
-    else draw();
   } catch (error) {
-    if (pending.signal.aborted) return;
-
-    $("status").textContent =
-      error instanceof TypeError
-        ? "GitHub 연결을 확인한 뒤 다시 시도하세요."
-        : error.message;
-    if (connected) $("status").textContent += " · 이전 목록 유지";
-    draw();
-  } finally {
-    if (controller === pending)
-      $("refresh").disabled = false;
+    loadError = error instanceof TypeError ? "GitHub 연결을 확인해 주세요." : error.message;
   }
+  $("list").setAttribute("aria-busy", "false");
+  openRoute();
 }
 
 $("back-list").onclick = () => {
   changeFilter();
   $("list").querySelector("[aria-current]")?.focus();
 };
-$("refresh").onclick = refresh;
 function changeFilter() {
   if (location.hash.includes("/")) history.replaceState(null, "", location.hash.split("/")[0]);
   draw();
@@ -732,6 +711,6 @@ $("clear-run").onclick = () => {
   draw();
 };
 
+mobileLayout.addEventListener("change", draw);
 window.addEventListener("hashchange", openRoute);
 refresh();
-draw();

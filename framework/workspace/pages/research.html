@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>Research Graph · ARTE</title>
-    <link rel="stylesheet" href="site-nav.css?v=20261218" />
-    <link rel="stylesheet" href="evidence.css?v=20261218" />
-    <link rel="stylesheet" href="research.css?v=20261218" />
+    <link rel="stylesheet" href="site-nav.css?v=20261218d" />
+    <link rel="stylesheet" href="evidence.css?v=20261218d" />
+    <link rel="stylesheet" href="research.css?v=20261218d" />
+    <script src="motion.js?v=20261218d" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -22,11 +23,8 @@
     </header>
     <main>
       <div class="heading">
-        <div>
-          <h1>Research Graph</h1>
-          <p>시장 관측에서 가설과 전략이 만들어진 과정을 따라가세요.</p>
-        </div>
-        <label>저장 실험 선택<select id="runs" disabled></select></label>
+        <h1>Research Graph</h1>
+        <select id="runs" aria-label="저장 실험 선택" disabled></select>
       </div>
       <p id="notice" role="status">연구 기록 불러오는 중…</p>
       <div id="research" hidden>
@@ -62,7 +60,7 @@
         </div>
       </div>
     </main>
-    <script src="workspace.js?v=20261218"></script>
-    <script src="research.js?v=20261218"></script>
+    <script src="workspace.js?v=20261218d"></script>
+    <script src="research.js?v=20261218d"></script>
   </body>
 </html>

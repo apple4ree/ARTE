@@ -33,7 +33,7 @@ async function compareRun(run) {
     panel.innerHTML = `<div class="profit-table"><table class="${large ? "large" : ""}">
       <thead><tr><th scope="col">전략</th>${stages.map((stage) => `<th scope="col">${esc(stage)}</th>`).join("")}</tr></thead>
       <tbody>${rows.join("")}</tbody></table></div>
-      <small>${run.stale ? "이전 추출본 · " : ""}청산 거래 기준 · 비용 차감 후 · 손익을 선택하면 해당 구간의 성과 분석으로 이동합니다.</small>`;
+      <small>${run.stale ? "이전 추출본 · " : ""}청산 거래 기준 · 비용 차감 후</small>`;
   } catch (e) {
     if (ticket === comparisonRequest) panel.textContent = e.message;
   }
@@ -59,7 +59,14 @@ async function showServer() {
   const active = fresh ? h.active : [];
   const stale = ready.filter((r) => r.stale).length;
   const due = Date.parse(c.nextCollectionAt) < Date.now();
-  $("#health").innerHTML = `<div class="stats">${
+  $("#health summary").textContent = [
+    fresh ? "서버 응답 확인" : "서버 확인 필요",
+    fresh && "실행 중 " + active.length + "개",
+    "분석 가능 " + ready.length + "개",
+    due && "수집 예정 시각 경과",
+  ].filter(Boolean).join(" · ");
+  $("#health").classList.toggle("warn", !fresh || due);
+  $("#health div").innerHTML = `<div class="stats">${
     stat(
       "서버 상태 수집",
       fresh ? "최근 응답" : "확인 필요",
@@ -105,8 +112,8 @@ async function showServer() {
   }
   </section>`;
 }
-async function showIssues(force) {
-  const { tasks, time } = await readTasks(undefined, force);
+async function showIssues() {
+  const { tasks } = await readTasks();
   const logs = tasks
     .filter((t) => t.latestJournal)
     .sort((a, b) => b.latestJournal.time.localeCompare(a.latestJournal.time));
@@ -118,37 +125,31 @@ async function showIssues(force) {
     <b><span>#${t.issue.number}</span>${esc(log ? t.latestJournal.summary || t.name : t.name)}</b>
     <small>${timeLabel(log ? t.latestJournal.time : t.updated)}</small></a>`;
   $("#issues").innerHTML =
-    `<p>진행 가능한 요청 ${open.length}건 · 일지가 있는 요청 ${logs.length}건</p>
-  <h3>최근 작업 일지</h3>${
+    `<h3>최근 작업 일지</h3>${
     logs
       .slice(0, 3)
       .map((t) => entry(t, true))
       .join("") || "기록 없음"
   }
-  <h3>진행 가능한 요청</h3>${
+  <h3>진행 가능한 요청 · ${open.length}건</h3>${
     open
       .slice(0, 2)
       .map((t) => entry(t, false))
       .join("") || "진행 가능한 요청 없음"
-  }
-  <small>GitHub 조회 ${timeLabel(time)}</small>`;
+  }`;
 }
-async function refresh(force) {
-  $("#refresh").disabled = true;
-  await Promise.all([
-    showServer().catch((e) => {
-      $("#health").textContent = e.message;
-      $("#experiments").textContent = "실험 결과 연결 대기";
-    }),
-    showIssues(force).catch((e) => {
-      $("#issues").textContent = e.message;
-    }),
-  ]);
-  $("#refresh").disabled = false;
+
+function updateServer() {
+  showServer().catch((e) => {
+    $("#health summary").textContent = e.message;
+    $("#health div").replaceChildren();
+    $("#experiments").textContent = "실험 결과 연결 대기";
+  });
 }
-$("#refresh").onclick = () => refresh(true);
-refresh(false);
+showIssues().catch((e) => {
+  $("#issues").textContent = e.message;
+});
+updateServer();
 setInterval(() => {
-  if (!document.hidden && !$("#refresh").disabled)
-    showServer().catch((e) => ($("#health").textContent = e.message));
+  if (!document.hidden) updateServer();
 }, 300000);

@@ -158,7 +158,7 @@ function chart(t, parent = null) {
   ).join("");
   const gradient = t === currentData?.trades ? "main-fill" : "trade-fill";
   const hint = t.length ? "청산 시각 기준 · 미실현 손익 제외" : "청산 거래 없음 · 실현손익 0원";
-  return `<div class="plot-card curve"><div class="plot-heading"><b>누적 실현손익 <small>원</small></b><span>시간별 · KRX <button class="replay-motion" aria-label="차트 애니메이션 다시 보기">↻</button></span></div>
+  return `<div class="plot-card curve"><div class="plot-heading"><b>누적 실현손익 <small>원</small></b><span>시간별 · KRX</span></div>
     ${parent ? '<div class="plot-legend"><span>자식</span><span>부모</span></div>' : ""}
     <div class="plot-frame">${guides}
       <svg class="equity-plot" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-label="시간별 누적 실현손익" role="group">
@@ -343,10 +343,10 @@ function renderPerformance(n, data) {
     <div><span>승률</span><b>${win}</b><small>수익 ${number(s.wins)} · 손실 ${number(s.losses)}</small></div>
     <div><span>청산 거래</span><b>${number(s.count)}<small>건</small></b><small>${number(data.symbols.filter(v=>v.count>0).length)}개 종목</small></div>
     <div><span>주문 체결률</span><b>${pct(s.fillRate)}</b><small>체결 ${number(s.filled)} / ${number(s.orders)}건</small></div>
-  </div>${chart(data.trades)}<div id="research-slot"></div>${symbolSection()}${outcome(s)}${fillCard(s)}<div class="plot-card"><div class="plot-heading"><b>일별 청산 거래</b><span>${number(s.count)}건</span></div>${bars(
+  </div>${chart(data.trades)}<div id="research-slot"></div>${symbolSection()}<details class="trade-stats"><summary>승패·체결률 상세 및 일별 청산 거래</summary>${outcome(s)}${fillCard(s)}<div class="plot-card"><div class="plot-heading"><b>일별 청산 거래</b><span>${number(s.count)}건</span></div>${bars(
     daily(data.trades).map((d) => ({ label: d.date, value: d.count })),
     { unit: "건", signed: false, metric: "daily-count" },
-  )}</div>${sourceInfo(data)}`;
+  )}</div></details>${sourceInfo(data)}`;
 }
 function sourceInfo(data) {
   return `<details class="source-info"><summary>데이터 출처 · 계산 기준</summary><p>저장된 백테스트 결과의 스냅샷. 실거래·실시간 모니터링 아님.</p><p>초기자금 ${number(data.stats.initial)}원. 손익은 청산 장부의 비용 차감 후 순손익 합계.</p><p>주문 체결률은 주문 건수 기준, 수량 체결률은 총 주문 수량 기준으로 재계산합니다. 거절 주문은 제외합니다.</p><code>${esc(data.source.ledger)}</code><small>원장 SHA-256: ${esc(data.source.sha256)}</small><a href="${portalOrigin}/strategy-atlas/${esc(selectedNode().stages[stage].file)}" download>현재 전략 데이터 JSON ↓</a></details>`;
@@ -470,12 +470,6 @@ function bindChartInteractions(root) {
       guide.style.display = "none";
       points.forEach((p) => p.classList.remove("active-point"));
     });
-    card.querySelector(".replay-motion").onclick = () => {
-      card.classList.add("manual-replay");
-      card.classList.remove("is-visible");
-      void card.offsetWidth;
-      card.classList.add("is-visible");
-    };
   });
 }
 const orderCache = new Map();
@@ -865,24 +859,26 @@ function openTrades(symbol) {
   bindChartInteractions($("#trade-charts"));
 }
 function filters() {
+  const families = [...new Set(nodes.map((n) => n.family))];
+  const roots = nodes.filter((n) => !n.parent);
+  $("#families").hidden = $("#reset").hidden = families.length < 2 && roots.length < 2;
   $("#families").innerHTML =
-    `<button data-family="all" class="selected">전체 가설</button>${[...new Set(nodes.map((n) => n.family))].map((f) => `<button data-family="${esc(f)}">${esc(f)}</button>`).join("")}<select id="root-filter" aria-label="원본 전략별 계보"><option value="all">전체 원본 전략</option>${nodes
-      .filter((n) => !n.parent)
-      .map((n) => `<option value="${esc(n.id)}">${esc(n.id)}</option>`)
+    `<button data-family="all" class="selected">전체 가설</button>${families.map((f) => `<button data-family="${esc(f)}">${esc(f)}</button>`).join("")}<select id="root-filter" aria-label="원본 전략별 계보"><option value="all">전체 원본 전략</option>${roots.map((n) => `<option value="${esc(n.id)}">${esc(n.id)}</option>`)
       .join("")}</select>`;
-  document.querySelectorAll("[data-family]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        family = b.dataset.family;
-        rootFilter = "all";
-        $("#root-filter").value = "all";
-        document
-          .querySelectorAll("[data-family]")
-          .forEach((x) => x.classList.toggle("selected", x === b));
-        drawGraph();
-        $(".graph-scroll").scrollTop = 0;
-      }),
-  );
+  $("#root-filter").hidden = roots.length < 2;
+  document.querySelectorAll("[data-family]").forEach((b) => {
+    b.hidden = families.length < 2;
+    b.onclick = () => {
+      family = b.dataset.family;
+      rootFilter = "all";
+      $("#root-filter").value = "all";
+      document
+        .querySelectorAll("[data-family]")
+        .forEach((x) => x.classList.toggle("selected", x === b));
+      drawGraph();
+      $(".graph-scroll").scrollTop = 0;
+    };
+  });
   $("#root-filter").onchange = (e) => {
     rootFilter = e.target.value;
     family = "all";
@@ -900,23 +896,8 @@ let runCatalog = null,
   runRequest = 0;
 function renderRunPicker() {
   $(".run-select").innerHTML =
-    `<label for="run-picker">저장 실험</label><select id="run-picker" aria-label="저장 실험 선택">${runCatalog.runs.map((r) => `<option value="${esc(r.id)}" ${r.id === activeRun?.id ? "selected" : ""} ${r.available ? "" : "disabled"}>${esc(runLabel(r))} · ${number(r.strategies)}전략${r.available ? "" : r.collectionState === "SOURCE_UNAVAILABLE" ? " · 원본 없음" : " · 수집 대기"}</option>`).join("")}</select><button class="quiet" id="refresh-runs" aria-label="결과 새로고침" title="결과 새로고침">↻</button>`;
+    `<select id="run-picker" aria-label="저장 실험 선택">${runCatalog.runs.map((r) => `<option value="${esc(r.id)}" ${r.id === activeRun?.id ? "selected" : ""} ${r.available ? "" : "disabled"}>${esc(runLabel(r))} · ${number(r.strategies)}전략${r.available ? "" : r.collectionState === "SOURCE_UNAVAILABLE" ? " · 원본 없음" : " · 수집 대기"}</option>`).join("")}</select>`;
   $("#run-picker").onchange = (e) => openRun(e.target.value);
-  $("#refresh-runs").onclick = async () => {
-    try {
-      await fetchCatalog();
-      renderRunPicker();
-      renderCollectionStatus();
-      const latest = runCatalog.runs.find(
-        (r) => r.id === activeRun?.id && r.available,
-      );
-      if (latest && latest.snapshot !== activeRun.snapshot)
-        await openRun(latest.id);
-    } catch (e) {
-      $("#collection-status").textContent =
-        "수집 목록을 불러오지 못했습니다. 다시 시도해 주세요.";
-    }
-  };
 }
 function renderCollectionStatus() {
   const current =

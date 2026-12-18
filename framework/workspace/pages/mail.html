@@ -9,10 +9,11 @@
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'"
     />
     <title>협업 게시판 · ARTE</title>
-    <link rel="stylesheet" href="site-nav.css?v=20261218c" />
-    <link rel="stylesheet" href="mail.css?v=20261218c" />
-    <script src="issues.js?v=20261218c" defer></script>
-    <script src="mail.js?v=20261218c" defer></script>
+    <link rel="stylesheet" href="site-nav.css?v=20261218d" />
+    <link rel="stylesheet" href="mail.css?v=20261218d" />
+    <script src="issues.js?v=20261218d" defer></script>
+    <script src="mail.js?v=20261218d" defer></script>
+    <script src="motion.js?v=20261218d" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -26,49 +27,34 @@
       <a class="repo" href="https://github.com/apple4ree/ARTE">GitHub ↗</a>
     </header>
     <main>
-      <div class="heading">
-        <div>
-          <h1>협업 게시판</h1>
-          <p>작업 경로에서 요청이 접수된 뒤 어떤 작업을 거쳐 결과가 나왔는지 확인하세요.</p>
-        </div>
-        <div class="controls">
-          <a href="https://github.com/apple4ree/ARTE/blob/main/docs/workspace/chat-intake.md">채팅 연결</a>
-          <a href="https://github.com/apple4ree/ARTE/issues/new?template=backtest.md">백테스트 요청 ↗</a>
-          <a class="primary" href="https://github.com/apple4ree/ARTE/issues/new?template=framework-improvement.yml">새 개선 요청 ↗</a>
-        </div>
-      </div>
+      <h1 class="sr-only">협업 게시판</h1>
       <div class="toolbar">
         <nav aria-label="게시판 보기">
           <a id="inbox-tab" href="#inbox">작업 요청함</a
           ><a id="journal-tab" href="#journal">작업 일지</a>
           <a id="trace-tab" href="#trace">작업 경로</a>
         </nav>
-        <div class="controls">
-          <span id="status" role="status"></span
-          ><button id="refresh">다시 조회</button>
-          <a href="https://github.com/apple4ree/ARTE/issues">GitHub 원문 ↗</a>
-        </div>
+        <a class="primary" href="https://github.com/apple4ree/ARTE/issues/new?template=framework-improvement.yml">+ 개선 요청</a>
       </div>
       <div class="panes" data-view="list">
         <section class="list-pane" aria-labelledby="list-heading">
           <div class="list-tools">
-            <h2 id="list-heading">요청 목록</h2>
+            <h2 class="sr-only" id="list-heading">요청 목록</h2>
             <input
               type="search"
               id="search"
               aria-label="요청 검색"
-              placeholder="제목, #번호, 작업 기록 검색"
+              placeholder="제목, #번호, 기록 검색"
               disabled
             />
-            <div class="filters">
-              <label>요청 상태
-                <select id="issue-state" disabled><option value="">전체 상태</option><option value="open">진행 가능</option><option value="closed">종료된 요청</option></select>
-              </label>
-            </div>
-            <p class="state-help">‘진행 가능’은 아직 종료하지 않은 요청이에요. 작업을 시작했는지는 최근 기록에서 확인하세요.</p>
+            <select id="issue-state" aria-label="요청 상태" title="진행 가능은 아직 종료하지 않은 요청입니다." disabled>
+              <option value="">전체 상태</option>
+              <option value="open">진행 가능</option>
+              <option value="closed">종료된 요청</option>
+            </select>
             <button id="clear-run" hidden></button>
           </div>
-          <div id="list"></div>
+          <div id="list" aria-busy="true"></div>
         </section>
         <section class="reader" aria-label="선택한 작업">
           <button type="button" id="back-list">← 목록으로</button>

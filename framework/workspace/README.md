@@ -49,7 +49,7 @@
 
 Claude 웹·ChatGPT 웹에서 GitHub Issues의 쓰기 도구로 같은 저장소에 개선 요청이나 백테스트를 접수한다. 개인 계정의 OAuth 연결과 프로젝트 지침은 [채팅 접수 안내](../../docs/workspace/chat-intake.md)에 있다.
 
-게시판의 **백테스트 요청**으로 Issue를 열거나, 채팅에서 `arte-backtest` 라벨과 아래 본문으로 요청한다. 종목과 날짜를 바꾸면 새 실행 결과가 나온다.
+[GitHub 백테스트 요청 양식](https://github.com/apple4ree/ARTE/issues/new?template=backtest.md)으로 Issue를 열거나, 채팅에서 `arte-backtest` 라벨과 아래 본문으로 요청한다. 종목과 날짜를 바꾸면 새 실행 결과가 나온다.
 
 ```text
 /arte backtest

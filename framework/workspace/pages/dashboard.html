@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>대시보드 · ARTE</title>
-    <link rel="stylesheet" href="site-nav.css?v=20261218b" />
-    <link rel="stylesheet" href="evidence.css?v=20261218b" />
-    <link rel="stylesheet" href="research.css?v=20261218b" />
+    <link rel="stylesheet" href="site-nav.css?v=20261218d" />
+    <link rel="stylesheet" href="evidence.css?v=20261218d" />
+    <link rel="stylesheet" href="research.css?v=20261218d" />
+    <script src="motion.js?v=20261218d" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -21,13 +22,7 @@
       <a class="repo" href="https://github.com/apple4ree/ARTE">GitHub ↗</a>
     </header>
     <main>
-      <div class="heading">
-        <div>
-          <h1>대시보드</h1>
-          <p>저장된 백테스트의 구간별 실현손익과 최근 작업을 확인하세요.</p>
-        </div>
-        <button id="refresh">새로고침 ↻</button>
-      </div>
+      <h1 class="sr-only">대시보드</h1>
       <section class="comparison" hidden>
         <div class="row">
           <h2>전략별 실현손익</h2>
@@ -35,7 +30,10 @@
         </div>
         <div id="profits" aria-live="polite"></div>
       </section>
-      <div id="health" role="status">서버 기록 불러오는 중…</div>
+      <details id="health">
+        <summary>서버 기록 불러오는 중…</summary>
+        <div></div>
+      </details>
       <div class="pair">
         <div id="experiments"></div>
         <section>
@@ -47,8 +45,8 @@
         </section>
       </div>
     </main>
-    <script src="workspace.js?v=20261218b"></script>
-    <script src="issues.js?v=20261218c"></script>
-    <script src="dashboard.js?v=20261218b"></script>
+    <script src="workspace.js?v=20261218d"></script>
+    <script src="issues.js?v=20261218d"></script>
+    <script src="dashboard.js?v=20261218d"></script>
   </body>
 </html>

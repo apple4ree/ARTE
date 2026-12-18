@@ -6,11 +6,11 @@ small,
 #counts,
 label {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 15px;
 }
 small {
   display: block;
-  font-size: 15px;
+  font-size: 14px;
 }
 button[aria-pressed="true"],
 button[aria-pressed="true"]:enabled:hover {
@@ -32,21 +32,24 @@ button[aria-pressed="true"]:enabled:hover {
   flex-wrap: wrap;
 }
 .heading {
-  margin-bottom: 24px;
-}
-.heading label {
-  max-width: 100%;
+  margin-bottom: 16px;
 }
 .heading select {
-  display: block;
-  margin-top: 6px;
-  width: 310px;
+  width: min(480px, 100%);
+  font-weight: 600;
 }
+#health summary {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+#health.warn summary { color: #924300; }
+#health[open] summary { margin-bottom: 14px; }
 section,
 .stat {
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 24px;
+  padding: 20px;
   background: white;
   min-width: 0;
 }
@@ -66,7 +69,7 @@ section,
   justify-content: flex-start;
 }
 .pills button {
-  font-size: 16px;
+  font-size: 15px;
   padding: 7px 12px;
 }
 #flow {
@@ -92,7 +95,7 @@ section,
 }
 .column h3 {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 15px;
   margin: 0 0 4px;
 }
 .stack {
@@ -111,7 +114,7 @@ section,
 .stack b {
   display: block;
   margin: 4px 0;
-  font-size: 16px;
+  font-size: 15px;
 }
 .stack button[aria-pressed="true"] small {
   color: #254683;
@@ -146,7 +149,7 @@ summary {
 }
 ol {
   padding-left: 24px;
-  font-size: 16px;
+  font-size: 15px;
 }
 li {
   margin-top: 10px;
@@ -177,12 +180,12 @@ li {
 .entry b {
   display: block;
   margin-bottom: 4px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
 }
 .entry span {
   color: var(--blue);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   margin-right: 8px;
 }
@@ -207,9 +210,6 @@ section > .row:first-child {
   main {
     margin-top: 20px;
   }
-  h1 {
-    font-size: 28px;
-  }
   section {
     padding: 16px;
   }
@@ -217,15 +217,15 @@ section > .row:first-child {
     padding: 14px;
   }
   .stat b {
-    font-size: 22px;
+    font-size: 20px;
   }
   .stat small {
-    font-size: 14px;
+    font-size: 13px;
     word-break: normal;
   }
   .pills button {
     padding: 7px;
-    font-size: 14px;
+    font-size: 13px;
   }
   #flow {
     flex-direction: column;
@@ -252,14 +252,11 @@ section > .row:first-child {
     grid-column: 1/-1;
   }
   .stack b {
-    font-size: 16px;
+    font-size: 15px;
   }
   .stack small {
-    font-size: 14px;
+    font-size: 13px;
   }
-}
-.heading p {
-  margin-top: 6px;
 }
 .stat:first-child:not(.warn) b {
   color: var(--gain);
@@ -271,7 +268,7 @@ section > .row:first-child {
   font-family: ui-monospace, monospace;
 }
 .stack button[data-strategy] b {
-  font-size: 18px;
+  font-size: 16px;
 }
 .entry:hover {
   text-decoration: none;
@@ -296,9 +293,8 @@ section > .row:first-child {
 }
 @media (max-width: 540px) {
   .stack button[data-strategy] b {
-    font-size: 16px;
+    font-size: 15px;
   }
-  .heading label,
   .heading select {
     width: 100%;
   }
@@ -309,10 +305,10 @@ section > .row:first-child {
 .stack strong {
   display: block;
   margin-top: 8px;
-  font-size: 17px;
+  font-size: 15px;
 }
 .comparison {
-  margin: 0 0 24px;
+  margin: 0 0 16px;
 }
 #compare-run {
   width: min(480px, 100%);
@@ -328,7 +324,7 @@ section > .row:first-child {
   text-align: right;
 }
 .profit-table th {
-  font-size: 16px;
+  font-size: 15px;
   padding: 10px 15px;
   text-align: left;
 }
@@ -357,7 +353,7 @@ section > .row:first-child {
 }
 .profit-table a {
   display: block;
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
   padding: 10px 14px;
 }
@@ -392,13 +388,13 @@ section > .row:first-child {
     grid-column: 1/-1;
     border: 0;
     padding: 10px 0 0;
-    font-size: 15px;
+    font-size: 14px;
   }
   .profit-table tbody td {
     min-width: 0;
   }
   .stack strong {
-    font-size: 16px;
+    font-size: 15px;
   }
 }
 
@@ -415,11 +411,21 @@ section > .row:first-child {
   .profit-table .large a {
     display: flex;
     justify-content: space-between;
-    font-size: 16px;
+    font-size: 15px;
   }
   .profit-table .large a:before {
     content: attr(data-name);
     font-weight: 500;
     color: var(--muted);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #flow path {
+    stroke-dasharray: 1;
+    animation: connect 350ms ease-out;
+  }
+  @keyframes connect {
+    from { stroke-dashoffset: 1; }
   }
 }

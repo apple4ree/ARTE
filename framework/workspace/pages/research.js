@@ -32,7 +32,7 @@ function connect() {
       ? `${x},${mid} ${u},${mid}`
       : `${mid},${y} ${mid},${v}`;
     paths.push(
-      `<path d="M${x},${y} C${line} ${u},${v}" fill="none" stroke="${b.classList.contains("path") ? "#275acb" : "#97a8c4"}" stroke-width="2"/>`,
+      `<path pathLength="1" d="M${x},${y} C${line} ${u},${v}" fill="none" stroke="${b.classList.contains("path") ? "#275acb" : "#97a8c4"}" stroke-width="2"/>`,
     );
   }
   svg.innerHTML = paths.join("");

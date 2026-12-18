@@ -10,9 +10,9 @@
   --tint: #eaf2ff;
   --gain: #007452;
   --loss: #bd2844;
-  --shadow: 0 3px 10px #23365206;
+  --shadow: 0 6px 20px #203f7109;
   font:
-    16px/1.6 -apple-system,
+    15px/1.6 -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     "Apple SD Gothic Neo",
@@ -41,9 +41,16 @@ body {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 main {
   width: min(1500px, 94%);
-  margin: 28px auto 64px;
+  margin: 20px auto 56px;
 }
 h1,
 h2,
@@ -52,16 +59,16 @@ h3 {
   letter-spacing: -0.035em;
 }
 h1 {
-  font-size: clamp(28px, 2.5vw, 36px);
+  font-size: clamp(23px, 2.1vw, 29px);
 }
 h2 {
-  font-size: 22px;
+  font-size: 20px;
 }
 h3 {
-  font-size: 18px;
+  font-size: 16px;
 }
 small {
-  font-size: 14px;
+  font-size: 13px;
 }
 a,
 summary {
@@ -85,7 +92,7 @@ input,
 select {
   max-width: 100%;
   min-width: 0;
-  padding: 8px 13px;
+  padding: 7px 11px;
   background: white;
   border: 1px solid #bac9de;
   border-radius: 8px;
@@ -115,9 +122,27 @@ select:hover {
   display: flex;
   align-items: center;
   gap: clamp(32px, 5vw, 88px);
-  background: #0f203e;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(115deg, #0c1830, #142d54 74%, #112943);
   padding: 0 max(3%, (100% - 1500px)/2);
-  min-height: 68px;
+  min-height: 58px;
+}
+.site-header::before,
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.site-header::before {
+  background: radial-gradient(ellipse 260px 120px at var(--light, 76%) 95%, #3173ff60, transparent),
+    radial-gradient(ellipse 180px 90px at var(--glow, 90%) 0, #36dbcf42, transparent);
+}
+.site-header::after {
+  background: radial-gradient(#bbddff45 1px, transparent 1.2px) var(--shift, 0px) 0 / 13px 13px;
+  mask-image: linear-gradient(100deg, transparent 50%, black 78%, transparent 98%);
 }
 .site-header a {
   color: #e4ebfc;
@@ -129,7 +154,7 @@ select:hover {
   color: white;
   gap: 11px;
   font:
-    800 24px/1 system-ui,
+    800 21px/1 system-ui,
     sans-serif;
   letter-spacing: 0.025em;
 }
@@ -152,8 +177,8 @@ select:hover {
 }
 .site-header nav a {
   font-weight: 600;
-  border-bottom: 4px solid transparent;
-  padding-top: 4px;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
   white-space: nowrap;
 }
 .site-header nav a[aria-current],
@@ -163,7 +188,7 @@ select:hover {
 }
 .site-header .repo {
   margin-left: auto;
-  font-size: 15px;
+  font-size: 14px;
   gap: 7px;
 }
 .site-header .repo:hover {
@@ -184,8 +209,8 @@ select:hover {
     padding: 0 4%;
   }
   .site-header .site-brand {
-    min-height: 50px;
-    font-size: 21px;
+    min-height: 44px;
+    font-size: 19px;
   }
   .site-brand::before {
     transform: scale(0.86);
@@ -195,10 +220,10 @@ select:hover {
     grid-area: 2/1/3/3;
     justify-content: space-between;
     gap: 4px;
-    min-height: 46px;
+    min-height: 42px;
   }
   .site-header nav a {
-    font-size: clamp(14px, 3.75vw, 16px);
+    font-size: clamp(13px, 3.55vw, 15px);
   }
   main {
     margin-top: 18px;
@@ -213,6 +238,35 @@ select:hover {
   .site-header nav a {
     min-height: 40px;
     justify-content: center;
-    font-size: 15px;
+    font-size: 14px;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-header a, button, .entry, .toolbar a, .profit-table tbody tr {
+    transition: color 160ms, background-color 160ms, border-color 160ms, box-shadow 160ms;
+  }
+  .site-brand::before {
+    transition: transform 280ms ease;
+  }
+  .site-brand:hover::before {
+    transform: perspective(140px) rotateY(-22deg) rotateZ(-6deg);
+  }
+  #detail > h2, .kpis, #record, details[open] > .body {
+    animation: appear 220ms ease-out;
+  }
+  @keyframes appear {
+    from { opacity: 0.5; transform: translateY(4px); }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .node:hover, .stack button:hover, .entry:hover, #list .row:hover, .kpis > div:hover {
+    background-image: radial-gradient(ellipse 170px 110px at var(--x) var(--y), #387dff18, transparent);
+  }
+  .node:hover, .stack button:hover {
+    box-shadow: 0 3px 9px #174cc421;
+  }
+}
+@media (max-width: 720px) {
+  main :is(input, select, textarea):focus { font-size: 16px; }
 }
