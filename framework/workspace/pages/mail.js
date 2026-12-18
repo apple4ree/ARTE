@@ -7,6 +7,7 @@ const seoulTime = new Intl.DateTimeFormat("sv-SE", {
 });
 const displayTime = (value) => seoulTime.format(new Date(value)).replaceAll("-", "/") + " KST";
 let tasks = [];
+let backgrounds = {};
 let roots = new Map();
 let selected;
 let run = new URL(location.href).searchParams.get("run") || "";
@@ -87,6 +88,87 @@ function readableBody(entry) {
   return box;
 }
 
+function requestName(task) {
+  if (!task.run) return task.name;
+  return task.strategy ? task.strategy + " 전략 결과 조회" : "저장 실험 전체 결과 조회";
+}
+
+// Extract only an explicit section from the request's own sanitized Markdown.
+function requestParts(entry) {
+  const body = readableBody(entry);
+  const reason = el("div", null, "body");
+  const heading = /^(요청 배경|요청 이유|요청 목적|요청 사유)$/;
+  if (body.classList.contains("plain")) {
+    const section = /^#{1,6} +(요청 배경|요청 이유|요청 목적|요청 사유)[ \t]*\n([\s\S]*?)(?=^#{1,6} |(?![\s\S]))/m.exec(body.textContent);
+    if (section) {
+      reason.textContent = section[2].trim();
+      reason.classList.add("plain");
+      body.textContent = body.textContent.replace(section[0], "").trim();
+    }
+  } else {
+    const start = [...body.children].find(n => /^H[1-6]$/.test(n.tagName) && heading.test(n.textContent.trim()));
+    if (start) {
+      while (start.nextSibling && !/^H[1-6]$/.test(start.nextSibling.nodeName))
+        reason.append(start.nextSibling);
+      start.remove();
+    }
+    const first = body.firstElementChild;
+    if (first && /^H[1-6]$/.test(first.tagName) &&
+        /^(요청|요청 내용|개선 요청|개선할 부분과 원하는 동작)$/.test(first.textContent.trim()))
+      first.remove();
+  }
+  return { body, reason };
+}
+
+function commandFields(task) {
+  const entry = task.request;
+  if (task.run) return [
+    ["요청", "저장된 실험 결과를 조회해 주세요."],
+    ["실험 ID", task.run],
+    ["대상 전략", task.strategy || "전체 전략"],
+  ];
+  if (!entry.content.startsWith("/arte backtest\n")) return null;
+  try {
+    const spec = JSON.parse(entry.content.slice("/arte backtest\n".length));
+    if (!spec.run || !spec.strategy || !Array.isArray(spec.symbols) || !Array.isArray(spec.dates)) return null;
+    return [
+      ["요청", "지정한 종목과 날짜에 전략을 재생해 주세요."],
+      ["실험 ID", spec.run],
+      ["전략", spec.strategy],
+      ["종목 코드", spec.symbols.join(", ")],
+      ["거래일", spec.dates.map(d => String(d).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1/$2/$3")).join(", ")],
+    ];
+  } catch {
+    return null;
+  }
+}
+
+function showRequest(detail, task) {
+  const { body, reason } = requestParts(task.request);
+  const fields = commandFields(task);
+  const background = el("section", null, "background");
+  const title = el("h3", "요청 배경");
+  if (!reason.textContent.trim() || /^_?No response_?$/.test(reason.textContent.trim())) {
+    const note = backgrounds[task.id];
+    const purpose = fields && !task.run && /^백테스트\s*·\s*(.+)$/.exec(task.issue.title)?.[1]?.trim();
+    if (note) title.append(el("small", "기존 기록 요약"));
+    else if (purpose) title.append(el("small", "요청 제목"));
+    reason.textContent = note || purpose || "요청자가 별도로 작성한 배경이 없습니다.";
+  }
+  background.append(title, reason);
+  detail.append(background, el("h3", "요청 내용"));
+  if (fields) {
+    const list = el("dl", null, "request-fields");
+    for (const [label, value] of fields) list.append(el("dt", label), el("dd", value));
+    const raw = el("details");
+    raw.append(el("summary", "접수 명령 원문"), el("pre", task.request.content));
+    detail.append(list, raw);
+  } else {
+    if (!body.textContent.trim() && !body.querySelector("a")) body.append("요청 내용이 비어 있습니다.");
+    detail.append(body);
+  }
+}
+
 function journalSections(entry) {
   const body = readableBody(entry);
   const headings = [...body.querySelectorAll(":scope > h4")];
@@ -126,7 +208,7 @@ async function copyJournal(task, button) {
     const values = {
       date: new Date().toISOString().slice(0, 10),
       task: task.name,
-      origin: task.messages[0].url,
+      origin: task.request.url,
       tags:
         task.issue.labels.nodes.map((label) => label.name).join(", ") ||
         "미기록",
@@ -449,23 +531,30 @@ function showTrace(detail, task) {
   detail.append(strip, list);
 }
 
-function matchesRun(task) {
+function matchesRun(task, inbox) {
   if (!run || task.run === run) return true;
   if (!/^[a-zA-Z0-9_-]+$/.test(run)) return false;
   const name = new RegExp("(^|[^a-zA-Z0-9_-])" + run + "($|[^a-zA-Z0-9_-])");
-  return task.messages.some(m => name.test(m.content));
+  return inbox ? name.test(task.request.content) : task.messages.some(m => name.test(m.content));
+}
+
+function requestedTask() {
+  const match = /^#(?:inbox|journal|trace)\/(\d+)(?:\/(\d+))?$/.exec(location.hash);
+  if (!match) return null;
+  const number = Number(match[1]);
+  const ordinal = Number(match[2] || 1);
+  return { number, ordinal, target: tasks.find(t => t.issue.number === number && t.ordinal === ordinal) };
 }
 
 function openRoute() {
-  const match = /^#(?:inbox|journal|trace)\/(\d+)(?:\/(\d+))?$/.exec(location.hash);
+  const match = requestedTask();
   if (match && connected) {
-    const target = tasks.find((t) => t.issue.number === Number(match[1]) && t.ordinal === Number(match[2] || 1));
+    const target = match.target;
     if (target) {
-      selected = target;
       $("search").value = "";
       if ($("issue-state").value !== (target.issue.closedAt ? "closed" : "open"))
         $("issue-state").value = "";
-      if (!matchesRun(target)) clearRun();
+      if (!matchesRun(target, location.hash.startsWith("#inbox"))) clearRun();
     }
   }
   draw();
@@ -486,7 +575,9 @@ function draw() {
   const views = { inbox: "작업 요청함", journal: "작업 일지", trace: "작업 경로" };
   const key = location.hash.slice(1).split("/")[0];
   const view = Object.hasOwn(views, key) ? key : "inbox";
+  const inbox = view === "inbox";
   const journal = view === "journal";
+  $("search").placeholder = inbox ? "제목, #번호, 요청 내용 검색" : "제목, #번호, 기록 검색";
   const trace = view === "trace";
   for (const name of Object.keys(views)) {
     const link = $(name + "-tab");
@@ -504,19 +595,19 @@ function draw() {
     (t) =>
       (!journal || lastJournal(t)) &&
       (!state || state === (t.issue.closedAt ? "closed" : "open")) &&
-      matchesRun(t) &&
+      matchesRun(t, inbox) &&
       (!issueNumber || String(t.issue.number) === issueNumber) &&
       [
         t.issue.title,
-        t.name,
+        inbox ? requestName(t) : t.name,
         "#" + t.issue.number,
         t.author,
         t.run,
         t.strategy,
-        t.status,
-        ...t.messages.flatMap(e => [e.title, e.summary, e.stage]),
+        ...(inbox ? [t.request.content, backgrounds[t.id]] :
+          [t.status, ...t.messages.flatMap(e => [e.title, e.summary, e.stage])]),
         requestState(t.issue),
-        ...t.issue.labels.nodes.flatMap(l => [l.name, labelNames.get(l.name)]),
+        ...t.issue.labels.nodes.filter(l => !inbox || l.name !== "arte-journal").flatMap(l => [l.name, labelNames.get(l.name)]),
       ]
         .join(" ")
         .toLowerCase()
@@ -528,25 +619,20 @@ function draw() {
   }
   if (journal)
     visible.sort((a, b) => lastJournal(b).time.localeCompare(lastJournal(a).time));
-  selected = visible.find((t) => t.id === selected?.id) || visible[0];
+  const route = requestedTask();
+  selected = route ? route.target : visible.find(t => t.id === selected?.id) || visible[0];
   for (const name of Object.keys(views)) {
-    const canOpen = selected && (name !== "journal" || lastJournal(selected));
-    $(name + "-tab").href = "#" + name + (canOpen && name !== view &&
+    $(name + "-tab").href = "#" + name + (selected && name !== view &&
       (!mobileLayout.matches || location.hash.includes("/"))
       ? "/" + selected.issue.number + "/" + selected.ordinal : "");
   }
-  const detailRoute = selected && location.hash ===
-    `#${view}/${selected.issue.number}/${selected.ordinal}`;
-  const issueRoute = selected?.ordinal === 1 && location.hash ===
-    `#${view}/${selected.issue.number}`;
-  document.querySelector(".panes").dataset.view =
-    detailRoute || issueRoute ? "detail" : "list";
+  document.querySelector(".panes").dataset.view = connected && route ? "detail" : "list";
   $("list").replaceChildren();
   $("detail").hidden = !connected;
   $("search").disabled = $("issue-state").disabled = !connected;
   if (connected) $("list-heading").textContent += " · " + visible.length;
   $("detail").replaceChildren();
-  if (!visible.length) {
+  if (!visible.length && !(connected && route)) {
     const name = journal ? "일지" : "요청";
     const message = connected
       ? (journal ? "표시할 작업 일지가 없습니다." : "표시할 요청이 없습니다.")
@@ -566,20 +652,19 @@ function draw() {
     if (t === selected) row.setAttribute("aria-current", "true");
     const entry = lastJournal(t);
     const meta = el("span", null, "meta");
-    const updated = journal ? entry.time : trace ? t.trace.at(-1).time : t.updated;
+    const updated = journal ? entry.time : trace ? t.trace.at(-1).time : t.request.time;
     const timestamp = el("time", displayTime(updated).slice(0, 16));
     timestamp.dateTime = updated;
     timestamp.title = displayTime(updated);
     meta.append(el("span", requestState(t.issue), t.issue.closedAt ? "state closed" : "state"), timestamp);
     row.append(
       meta,
-      el("strong", t.name),
+      el("strong", inbox ? requestName(t) : t.name),
       el(
         "small",
         "#" +
           t.issue.number +
-          " · 요청 " +
-          t.ordinal +
+          (inbox ? (t.ordinal > 1 ? " · 후속 요청 " + t.ordinal : "") : " · 요청 " + t.ordinal) +
           " · " +
           (journal ? entry.author : t.author) +
           (t.run
@@ -611,34 +696,44 @@ function draw() {
   }
   const t = selected;
   const detail = $("detail");
-  detail.append(el("h2", t.name));
+  if (!t) {
+    detail.append(el("p", "#" + route.number + "의 요청 " + route.ordinal + "번을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.", "empty"),
+      sourceLink("GitHub에서 확인 ↗", "https://github.com/apple4ree/ARTE/issues/" + route.number));
+    return;
+  }
+  detail.append(el("h2", inbox ? requestName(t) : t.name));
   const byline = el(
     "p",
     "#" +
       t.issue.number +
-      " · 요청 " +
-      t.ordinal +
+      (inbox ? " · " + displayTime(t.request.time) : " · 요청 " + t.ordinal) +
       " · " +
       t.author +
       " · " +
       requestState(t.issue),
     "sub",
   );
-  byline.append(sourceLink("GitHub 원문 ↗", t.messages[0].url));
+  byline.append(sourceLink("GitHub 원문 ↗", t.request.url));
   detail.append(byline);
+  if (inbox) {
+    showRequest(detail, t);
+    showRelations(detail, t, view);
+    return;
+  }
   showRelations(detail, t, view);
   if (trace) {
     showTrace(detail, t);
     return;
   }
-  if (!journal && t.messages.length > 1) {
-    const latest = t.messages.at(-1);
-    detail.append(el("p", "최근 기록 · " + latest.stage + " · " + displayTime(latest.time), "latest"));
+  if (!lastJournal(t)) {
+    detail.append(el("p", "아직 이 요청에 연결된 작업 일지가 없습니다.", "empty"));
+    journalActions(detail, t);
+    return;
   }
-  const grouped = journal && Boolean(t.children?.length);
-  if (journal && t.latestJournal) showJournal(detail, t);
-  const events = el("ol", null, journal ? "events journal" : "events");
-  const historyEvents = grouped ? groupTimeline(t) : journal ? t.thread : t.messages;
+  const grouped = Boolean(t.children?.length);
+  if (t.latestJournal) showJournal(detail, t);
+  const events = el("ol", null, "events journal");
+  const historyEvents = grouped ? groupTimeline(t) : t.thread;
   for (const event of historyEvents) {
     const item = el("li");
     const stamp = el("time", displayTime(event.time));
@@ -647,27 +742,25 @@ function draw() {
       el(
         "strong",
         (grouped ? "#" + event.issueNumber + " · " : "") +
-        (journal && event.ordinal ? "요청 " + event.ordinal + " · " : "") +
+        (event.ordinal ? "요청 " + event.ordinal + " · " : "") +
           event.stage,
       ),
       stamp,
     );
     const body = readableBody(event);
-    if (journal || (event.isJournal && event !== t.messages[0])) {
-      if (grouped && event.issueNumber !== t.issue.number) {
-        const link = el("a", "하위 작업 일지 열기");
-        link.href = "#journal/" + event.issueNumber + "/" + event.ordinal;
-        item.append(" · ", link);
-      }
-      if (event.summary)
-        item.append(el("p", event.summary));
-      const expandable = el("details");
-      expandable.append(el("summary", event.author + " · 본문 보기"), body);
-      item.append(expandable, sourceLink("GitHub 기록 ↗", event.url));
-    } else item.append(el("div", event.author, "sub"), body);
+    if (grouped && event.issueNumber !== t.issue.number) {
+      const link = el("a", "하위 작업 일지 열기");
+      link.href = "#journal/" + event.issueNumber + "/" + event.ordinal;
+      item.append(" · ", link);
+    }
+    if (event.summary)
+      item.append(el("p", event.summary));
+    const expandable = el("details");
+    expandable.append(el("summary", event.author + " · 본문 보기"), body);
+    item.append(expandable, sourceLink("GitHub 기록 ↗", event.url));
     events.append(item);
   }
-  if (journal && t.latestJournal) {
+  if (t.latestJournal) {
     const history = el("details");
     history.append(el("summary", grouped ? "전체 작업 순서 · 하위 작업 포함" : "전체 작업 순서"), events);
     detail.append(history);
@@ -680,7 +773,13 @@ async function refresh() {
   $("list").setAttribute("aria-busy", "true");
   draw();
   try {
-    tasks = (await readTasks(controller.signal)).tasks;
+    const [result, notes] = await Promise.all([
+      readTasks(controller.signal),
+      fetch("request-backgrounds.json?v=20261218g")
+        .then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    ]);
+    tasks = result.tasks;
+    backgrounds = notes;
     indexIssues();
     connected = true;
   } catch (error) {

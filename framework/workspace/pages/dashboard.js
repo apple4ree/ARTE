@@ -104,7 +104,7 @@ async function showIssues() {
   const open = tasks.filter((t) => !t.issue.closedAt);
   const entry = (t, log) => `<a class="entry" href="mail.html#${log ? "journal" : "inbox"}/${t.issue.number}/${t.ordinal}">
     <b><span>#${t.issue.number}</span>${esc(log ? t.latestJournal.title || t.latestJournal.summary || t.name : t.name)}</b>
-    <small>${timeLabel(log ? t.latestJournal.time : t.updated)}</small></a>`;
+    <small>${timeLabel(log ? t.latestJournal.time : t.request.time)}</small></a>`;
   $("#requests").innerHTML = open.slice(0, 3).map(t => entry(t, false)).join("") || "진행 가능한 요청 없음";
   $("#issues").innerHTML = logs.slice(0, 3).map(t => entry(t, true)).join("") || "일지 없음";
 }

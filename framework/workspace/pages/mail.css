@@ -305,11 +305,30 @@ summary {
     max-height: none;
   }
 }
-.latest {
-  margin: 0 0 18px;
-  font-size: 14px;
-  color: var(--muted);
+.background {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-top: 22px;
 }
+.background h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--blue);
+  margin: 0 0 6px;
+}
+.background small { font-size: 13px; font-weight: 500; }
+.background .body, .background .body > :last-child { margin-bottom: 0; }
+.request-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 18px;
+}
+.request-fields dt { color: var(--muted); }
+.request-fields dd { margin: 0; }
+.request-fields + details pre { white-space: pre-wrap; font-size: 14px; }
 .body.plain { white-space: pre-wrap }
 .body > :first-child { margin-top: 0 }
 .body :is(h1,h2,h3,h4,h5,h6) {

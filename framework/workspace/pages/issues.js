@@ -58,7 +58,7 @@ async function readTasks(signal, force = false) {
   for (const row of data.issues) issues.get(row.url).parent = issues.get(row.parent_issue_url);
   for (const row of data.comments) issues.get(row.issue_url)?.messages.push(record(row));
   const tasks = [...issues.values()].flatMap(issue => threadTasks(issue, issue.messages));
-  tasks.sort((a, b) => b.updated.localeCompare(a.updated));
+  tasks.sort((a, b) => b.request.time.localeCompare(a.request.time));
   return { tasks, time: data.time };
 }
 
@@ -115,7 +115,6 @@ function threadTasks(issue, comments) {
         status: match && record.lastEditedAt ? "요청 수정" : "요청 등록",
         messages: [],
         thread,
-        updated: record.createdAt,
       };
       requests.set(record.id, target);
       latest = target;
@@ -151,12 +150,8 @@ function threadTasks(issue, comments) {
     if (target) {
       target.messages.push(event);
       if (event.isJournal) target.latestJournal = event;
-      target.updated = record.createdAt;
+      if (record.id === target.id) target.request = event;
     }
-  }
-  const issueTask = requests.get(issue.id);
-  if (issueTask && !issueTask.run && issue.closedAt) {
-    if (issueTask.updated < issue.closedAt) issueTask.updated = issue.closedAt;
   }
   return Array.from(requests.values());
 }
