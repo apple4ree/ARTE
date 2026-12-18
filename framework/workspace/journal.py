@@ -11,10 +11,17 @@ from urllib.parse import quote
 TEMPLATE = Template((Path(__file__).parent / "pages/journal-template.md").read_text(encoding="utf-8"))
 MANUAL_LINK = re.compile(r"^<!-- arte-request:([^\s>]+) -->$", re.MULTILINE)
 RESULT = re.compile(r"^<!-- arte-result:([^\s>]+) -->\n")
+ANALYSIS_FIELDS = ("요청 요지", "요청 배경", "원문 근거", "완료 조건", "확인할 점")
 
 HISTORY = """query($owner:String!,$repo:String!,$number:Int!,$before:String){
  repository(owner:$owner,name:$repo){issue(number:$number){comments(last:50,before:$before){
  pageInfo{hasPreviousPage startCursor} nodes{url body author{login} editor{login} lastEditedAt}}}}}"""
+
+
+def manual_journal(body):
+    return body.startswith("### 작업 일지\n") or (
+        MANUAL_LINK.match(body) is not None and
+        body.partition("\n")[2].lstrip().startswith("#### 1. 기본정보\n"))
 
 
 def predecessor_numbers(body, repo):
@@ -35,7 +42,7 @@ def journal_excerpt(body, url):
     # 과거 서버 회신에는 다섯 항목이나 판단 문장이 없을 수 있다.
     summary = trace.strip() if heading else field("요약") or body.partition("\n")[2].strip()
     entry = {"일지 원문": url, "추적 요약": summary[:800]}
-    for key in ("판단과 근거", "결과물", "확인 필요사항"):
+    for key in (*ANALYSIS_FIELDS, "판단과 근거", "결과물", "확인 필요사항"):
         value = field(key)
         if value:
             entry[key] = value
@@ -114,7 +121,7 @@ def prior_journals(gh, repo, number, body, actor, discovered=None):
                 if n in discovered and comment["url"] != discovered[n]:
                     continue
                 author = (comment["author"] or {}).get("login")
-                if not author or not (text.startswith("### 작업 일지\n") or
+                if not author or not (manual_journal(text) or
                                       (author == actor and RESULT.match(text))):
                     continue
                 users = {author}
@@ -178,7 +185,7 @@ def index_thread(db, issue, comments, login, command_pattern):
         if match or (event is issue and labeled):
             latest = event["id"]
             requests[latest] = (latest, issue["number"], task_name(issue, event, match.groups() if match else None), event["url"])
-        elif body.startswith("### 작업 일지\n"):
+        elif manual_journal(body):
             link = MANUAL_LINK.search(body)
             target = link[1] if link else root if root in requests else latest
         elif (result := RESULT.match(body)) and (event["author"] or {}).get("login") == login:
@@ -187,7 +194,7 @@ def index_thread(db, issue, comments, login, command_pattern):
             journals.append((event["id"], target, event["url"]))
             excerpt = journal_excerpt(body, event["url"])
             text = " ".join([issue["title"], *(excerpt.get(k, "") for k in
-                            ("추적 요약", "판단과 근거", "결과물"))])
+                            ("요청 요지", "요청 배경", "추적 요약", "판단과 근거", "결과물"))])
             search.append((event["id"], issue["number"], event["url"], " ".join(sorted(search_terms(text)))))
     with db:
         db.execute("DELETE FROM work_requests WHERE issue_number=?", (issue["number"],))

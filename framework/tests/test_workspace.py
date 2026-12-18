@@ -36,6 +36,7 @@ def test_journal_index_links_followups_without_using_latest_comment():
     events = [
         record("first", "/arte result run A"), record("second", "/arte result run B"),
         record("manual", "### 작업 일지\n<!-- arte-request:first -->\n본문"),
+        record("linked", "<!-- arte-request:second -->\n#### 1. 기본정보\n\n본문"),
         record("auto", "<!-- arte-result:first -->\n회신"),
         record("legacy", "### 작업 일지\n과거 기록"),
         record("bad", "### 작업 일지\n<!-- arte-request:unknown -->\n본문"),
@@ -45,9 +46,13 @@ def test_journal_index_links_followups_without_using_latest_comment():
         for _ in range(2):
             index_thread(db, issue, events, "server", worker.COMMAND)
         assert dict(db.execute("SELECT event, request_event FROM work_journals")) == {
-            "manual": "first", "auto": "first", "legacy": "root"}
+            "manual": "first", "linked": "second", "auto": "first", "legacy": "root"}
         assert db.execute("SELECT name FROM work_requests WHERE event='second'").fetchone() == ("run / B 조회",)
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
+
+
+ANALYSIS = {"요청 요지": "명령 안내 보완", "요청 배경": "원문에 이유 미기재",
+            "원문 근거": "개선해 주세요", "완료 조건": "기존 명령을 유지", "확인할 점": "안내 위치"}
 
 
 def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkeypatch, tmp_path):
@@ -74,7 +79,7 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
         if path == "graphql":
             rows = []
             if payload["variables"]["number"] == 2:
-                rows.append(dict(body="### 작업 일지\n#### 5. 추적 요약\n기존 명령 유지", author={"login":"writer"},
+                rows.append(dict(body="<!-- arte-request:2 -->\n#### 1. 기본정보\n\n#### 5. 추적 요약\n기존 명령 유지", author={"login":"writer"},
                                  editor=None, lastEditedAt=None, url="https://github.com/o/r/issues/2#issuecomment-1"))
             return {"data":{"repository":{"issue":{"comments":{"nodes":rows,"pageInfo":{"hasPreviousPage":False}}}}}}
         if "/pulls?" in path:
@@ -94,7 +99,13 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
             labels[n].remove("arte-inbox")
         else:
             return dict(items[n-1],state="open",labels=[{"name":v} for v in labels[n]])
+    analyzed = []
+    def analyze(prompt):
+        analyzed.append(prompt)
+        return ANALYSIS
+    monkeypatch.setattr(jobs, "ask", analyze)
     def prepare(issue):
+        assert issue["analysis"] == ANALYSIS
         generated.append(issue["number"])
         if issue["number"] == 3:
             assert issue["history"][0]["추적 요약"] == "기존 명령 유지"
@@ -119,6 +130,11 @@ def test_improvement_selects_one_authorized_issue_and_resumes_publication(monkey
     assert db.execute("SELECT request_event FROM work_journals").fetchall() == [("3",)]
     assert posted[-1][1].count("#### ") == 5 and "pull/5" in posted[-1][1]
     assert "판단과 근거 · 기존 명령을 유지하기 위해" in posted[-1][1]
+    assert len(analyzed) == 1 and "기존 명령 유지" in analyzed[0]
+    assert "요청 분석 Agent" in posted[-1][1] and "개선 Codex" in posted[-1][1]
+    from framework.workspace.journal import journal_excerpt
+    excerpt = journal_excerpt(posted[-1][1], "/journal")
+    assert all(excerpt[k] == v for k, v in ANALYSIS.items())
     assert "[입력에 포함한 이전 일지](https://github.com/o/r/issues/2#issuecomment-1)" in posted[-1][1]
     tick()
     assert generated == [3,4]
@@ -168,7 +184,7 @@ def test_journal_handoff_reads_only_related_history_and_respects_edits():
     assert history[-1]["선행 Issue"].endswith("/3")
 
 
-def test_previous_journal_reaches_both_codex_prompts(monkeypatch):
+def test_request_analysis_reaches_both_improvement_prompts(monkeypatch):
     from framework.workspace import improvements as jobs
 
     entry = {"일지 원문": "https://github.com/o/r/issues/12#issuecomment-1",
@@ -182,12 +198,26 @@ def test_previous_journal_reaches_both_codex_prompts(monkeypatch):
     def ask(prompt):
         prompts.append(prompt)
         if len(prompts) == 1:
+            return ANALYSIS
+        if len(prompts) == 2:
             return {"read": ["README.md"]}
         return {"summary": "변경 없음", "edits": [], "tests": []}
 
     monkeypatch.setattr(jobs, "git", git)
     monkeypatch.setattr(jobs, "ask", ask)
+    issue = dict(title="후속 업무", body="개선해 주세요\n### 선행 Issue\n#12", number=13, history=[entry])
+    issue["analysis"] = jobs.analyze_request(issue, issue["history"])
     with pytest.raises(ValueError, match="변경 없음"):
-        jobs.prepare(dict(title="후속 업무", body="선행 Issue: #12", number=13, history=[entry]))
-    assert len(prompts) == 2
+        jobs.prepare(issue)
+    assert len(prompts) == 3
+    assert "요청 분석 Agent" in prompts[0] and "README.md" not in prompts[0]
+    assert all(all(v in p for v in ANALYSIS.values()) for p in prompts[1:])
     assert all(all(v in p for v in entry.values()) for p in prompts)
+
+
+def test_analysis_cannot_use_a_previous_journal_as_request_quote(monkeypatch):
+    from framework.workspace import improvements as jobs
+
+    monkeypatch.setattr(jobs, "ask", lambda _: ANALYSIS)
+    with pytest.raises(ValueError, match="원문 근거"):
+        jobs.analyze_request({"title": "안내", "body": "기존 명령 유지"}, [{"추적 요약": "개선해 주세요"}])
